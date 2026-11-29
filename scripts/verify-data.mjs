@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 283, english: '375a7b50', englishText: 'a06ff1ac', domains: 5 },
+  ccaf: { count: 283, english: '771b0925', englishText: 'b68c59f3', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -226,7 +226,7 @@ for (const [cert, expected] of Object.entries(banks)) {
   if (cert === 'ccaf') {
     const byId = new Map(bank.qs.map(q => [q.id, q]));
     // Explicit reviewed quality flags; never infer UI warnings from translated explanations.
-    const expectedContentFlags = ["165","271","1232","1236","1239","1401","1412","1428"];
+    const expectedContentFlags = ["165","271","1232","1236","1239","1401","1428"];
     const expectedAnswerFlags = ["164","168","186","196","204","239","1232","1236","1239","1397","1401","1405","1406","1412","1417","1428","1432","1443","1448"];
     for (const q of bank.qs) {
       const expectedFlags = [
@@ -240,7 +240,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
     // Pin the reviewed Vietnamese question, choices and explanations independently.
-    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), 'aea97a4f', 'ccaf: Vietnamese wording changed');
+    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), 'a796da21', 'ccaf: Vietnamese wording changed');
     for (const q of bank.qs) {
       for (const stem of [q.q, q.v.q]) {
         assert.equal((stem.match(/<p(?: class="stem-paragraph")?>/g) || []).length, (stem.match(/<\/p>/g) || []).length, `ccaf:${q.id}: unbalanced stem paragraphs`);
@@ -321,6 +321,17 @@ for (const [cert, expected] of Object.entries(banks)) {
         assert.ok(q.qualityFlags?.includes('content'), 'ccaf:' + q.id + ': unflagged truncated option');
       }
     }
+    // Regression: restore original resource URI choices without treating an ambiguous key as verified.
+    const resourceTemplate = bank.qs.find(q => q.id === '1412');
+    assert.deepEqual(resourceTemplate.a, ['A']);
+    assert.equal(resourceTemplate.m, 1);
+    assert.deepEqual(resourceTemplate.qualityFlags, ['answer']);
+    assert.equal(resourceTemplate.tip.kind, 'caution');
+    const templateOptions = ["docs://documents/{doc_id}","template://documents?id={doc_id}","https://documents/{doc_id}","mcp://resources/documents:doc_id"];
+    assert.deepEqual(resourceTemplate.o, templateOptions.map((uri, i) => ({
+      k: 'ABCD'[i], h: '<p><code>' + uri + '</code></p>'
+    })));
+    assert.deepEqual(resourceTemplate.v.o, resourceTemplate.o.map(o => o.h));
     // Regression: preserve the restored helper-insertion scenario and answer mapping.
     const helperInsertion = bank.qs.find(q => q.id === '250');
     assert.deepEqual(helperInsertion.a, ['D']);
