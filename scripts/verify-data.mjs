@@ -10,7 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 283, english: 'eda39619', englishText: '4fa7c6a7', domains: 5 },
+  ccaf: { count: 283, english: 'dc011458', englishText: 'd11590d2', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -227,7 +227,7 @@ for (const [cert, expected] of Object.entries(banks)) {
   if (cert === 'ccaf') {
     const byId = new Map(bank.qs.map(q => [q.id, q]));
     // Explicit reviewed quality flags; never infer UI warnings from translated explanations.
-    const expectedContentFlags = ["165","271","1232","1236","1239","1401","1428"];
+    const expectedContentFlags = ["165","271","1236","1239","1401","1428"];
     const expectedAnswerFlags = ["164","168","186","196","204","239","1232","1236","1239","1397","1401","1405","1406","1412","1417","1428","1432","1443","1448"];
     for (const q of bank.qs) {
       const expectedFlags = [
@@ -241,7 +241,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
     // Pin the reviewed Vietnamese question, choices and explanations independently.
-    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '999a556d', 'ccaf: Vietnamese wording changed');
+    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), 'ebef6c21', 'ccaf: Vietnamese wording changed');
     for (const q of bank.qs) {
       for (const stem of [q.q, q.v.q]) {
         assert.equal((stem.match(/<p(?: class="stem-paragraph")?>/g) || []).length, (stem.match(/<\/p>/g) || []).length, `ccaf:${q.id}: unbalanced stem paragraphs`);
@@ -319,11 +319,27 @@ for (const [cert, expected] of Object.entries(banks)) {
       const placeholders = q.o.filter(o => /^<p>Option [A-D]<\/p>$/.test(o.h));
       // Question 1412 intentionally uses Option A–D labels to select URI choices shown in the stem.
       // Its complete bilingual URI list is checked explicitly in the regression below.
-      if (placeholders.length && q.id !== '1412') assert.ok(q.qualityFlags?.includes('content') && q.qualityFlags?.includes('answer'), 'ccaf:' + q.id + ': unflagged placeholder');
+      if (placeholders.length && !['1412', '1232'].includes(q.id)) assert.ok(q.qualityFlags?.includes('content') && q.qualityFlags?.includes('answer'), 'ccaf:' + q.id + ': unflagged placeholder');
       if (q.o.some(o => o.h.includes('[source truncated]')) || q.v.o.some(o => o.includes('(nguồn bị cắt)'))) {
         assert.ok(q.qualityFlags?.includes('content'), 'ccaf:' + q.id + ': unflagged truncated option');
       }
     }
+    // Regression: recover the CLI options from the supplied source screenshot without changing the answer mapping.
+    const ciQuestion = byId.get('1232');
+    const ciCommands = ["claude --batch \"Analyze this PR\"","claude -p \"Analyze this PR\" --output-format json --json-schema","CLAUDE_HEADLESS=true claude \"Analyze this PR\"","claude --ci-mode \"Analyze this PR\" --format structured"];
+    const ciOptionBlock = '<p class="stem-paragraph">' + ciCommands.map((command, i) =>
+      'ABCD'[i] + '. <code>' + command + '</code>'
+    ).join('<br class="stem-line">') + '</p>';
+    for (const question of [ciQuestion.q, ciQuestion.v.q]) {
+      assert.ok(question.endsWith(ciOptionBlock), 'ccaf:1232 missing or reordered CLI choices');
+      assert.ok(!question.includes('<img'), 'ccaf:1232 use selectable text, not an image');
+    }
+    assert.deepEqual(ciQuestion.o, [...'ABCD'].map(k => ({ k, h: '<p>Option ' + k + '</p>' })));
+    assert.deepEqual(ciQuestion.v.o, [...'ABCD'].map(k => '<p>Tùy chọn ' + k + '</p>'));
+    assert.deepEqual(ciQuestion.a, ['B']);
+    assert.equal(ciQuestion.m, 1);
+    assert.deepEqual(ciQuestion.qualityFlags, ['answer']);
+    assert.match(ciQuestion.e, /--json-schema.*cần một giá trị/);
     // Regression: keep the URI choices visible in the bilingual stem, independent of shuffled answer labels.
     const resourceTemplate = bank.qs.find(q => q.id === '1412');
     assert.deepEqual(resourceTemplate.a, ['A']);
@@ -350,6 +366,13 @@ for (const [cert, expected] of Object.entries(banks)) {
       const rendered = renderStem(question);
       assert.ok(rendered.endsWith('<div class="stem-group"><div class="stem-items">' + expectedResourceRows + '</div></div>'),
         'ccaf:1412 all four URI options must share one visual group');
+    }
+    const ciRows = ciCommands.map((command, i) =>
+      '<div class="stem-item"><strong class="stem-item-label">' + 'ABCD'[i] + '.</strong> <code>' + command + '</code></div>'
+    ).join('');
+    for (const question of [ciQuestion.q, ciQuestion.v.q]) {
+      assert.ok(renderStem(question).endsWith('<div class="stem-group"><div class="stem-items">' + ciRows + '</div></div>'),
+        'ccaf:1232 all four CLI choices must render in one visual group');
     }
     // Preserve introductory text for existing multi-line examples.
     const introSample = '<p>Conditions:<br class="stem-line">(1) First<br class="stem-line">(2) Second</p>';

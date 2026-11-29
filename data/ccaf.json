@@ -6963,10 +6963,9 @@
     {
       "id": "1232",
       "qualityFlags": [
-        "content",
         "answer"
       ],
-      "q": "<p>You are integrating Claude Code into a Continuous Integration (CI) pipeline to run automated security analysis. </p><p class=\"stem-paragraph\">Which flag combination must be used to ensure the automated job runs without hanging and produces machine-parseable output?</p>",
+      "q": "<p>You are integrating Claude Code into a Continuous Integration (CI) pipeline to run automated security analysis. </p><p class=\"stem-paragraph\">Which flag combination must be used to ensure the automated job runs without hanging and produces machine-parseable output?</p><p class=\"stem-paragraph\">A. <code>claude --batch \"Analyze this PR\"</code><br class=\"stem-line\">B. <code>claude -p \"Analyze this PR\" --output-format json --json-schema</code><br class=\"stem-line\">C. <code>CLAUDE_HEADLESS=true claude \"Analyze this PR\"</code><br class=\"stem-line\">D. <code>claude --ci-mode \"Analyze this PR\" --format structured</code></p>",
       "o": [
         {
           "k": "A",
@@ -6988,10 +6987,10 @@
       "a": [
         "B"
       ],
-      "e": "[Không thể xác minh đáp án] Nguồn chỉ hiển thị các nhãn Option A–D nên chưa thể xác nhận B. Về nguyên tắc, dùng print mode (-p) cùng --output-format json hoặc stream-json, tùy cách ứng dụng cần xử lý output.",
+      "e": "[Cảnh báo] B là đáp án dự kiến vì -p chạy Claude Code ở print mode (không tương tác), còn --output-format json tạo output JSON để pipeline xử lý. --json-schema dùng để ràng buộc cấu trúc output và cần một giá trị JSON Schema hợp lệ; ảnh nguồn chỉ hiển thị tên cờ, không có giá trị đi kèm. Các lựa chọn còn lại không sử dụng tổ hợp cờ này.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang tích hợp Claude Code vào một pipeline Continuous Integration (CI) để chạy phân tích bảo mật tự động. </p><p class=\"stem-paragraph\">Tổ hợp cờ nào phải được dùng để đảm bảo job tự động chạy mà không bị treo và tạo ra output có thể được máy phân tích?</p>",
+        "q": "<p>Bạn đang tích hợp Claude Code vào một pipeline Continuous Integration (CI) để chạy phân tích bảo mật tự động. </p><p class=\"stem-paragraph\">Tổ hợp cờ nào phải được dùng để đảm bảo job tự động chạy mà không bị treo và tạo ra output có thể được máy phân tích?</p><p class=\"stem-paragraph\">A. <code>claude --batch \"Analyze this PR\"</code><br class=\"stem-line\">B. <code>claude -p \"Analyze this PR\" --output-format json --json-schema</code><br class=\"stem-line\">C. <code>CLAUDE_HEADLESS=true claude \"Analyze this PR\"</code><br class=\"stem-line\">D. <code>claude --ci-mode \"Analyze this PR\" --format structured</code></p>",
         "o": [
           "<p>Tùy chọn A</p>",
           "<p>Tùy chọn B</p>",
@@ -7002,7 +7001,7 @@
       "topic": "d3",
       "tip": {
         "kind": "caution",
-        "text": "Đề thiếu lựa chọn: CI dùng -p và output JSON.",
+        "text": "CI không tương tác → -p; output máy đọc → --output-format json. --json-schema cần giá trị.",
         "cues": []
       }
     },
