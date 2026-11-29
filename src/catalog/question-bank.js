@@ -10,7 +10,7 @@ async function loadQuestionBank(cert) {
   if (BANK_LOADING.has(cert)) return BANK_LOADING.get(cert);
 
   const pending = (async () => {
-    const response = await fetch(`./data/${cert}.json`);
+    const response = await fetch(`${import.meta.env?.BASE_URL || "/"}data/${cert}.json`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const bank = await response.json();
     if (!bank || !Array.isArray(bank.qs) || bank.qs.length !== QUESTION_COUNTS[cert])

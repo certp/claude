@@ -1,19 +1,22 @@
 # Claude Cert Practice
 
-Static, client-side practice app with three certification question banks.
+TanStack Start / React practice app with Tailwind CSS v4 and three client-side certification question banks. Static prerendered deployment, no backend or account required.
 
 ## Repository structure
 
-- `index.html`: HTML entry shell; no inline JavaScript or CSS.
-- `src/app.js`: application composition, route dispatch and startup.
+- `src/routes/`: TanStack Start file routes, metadata and HTML document.
+- `src/router.tsx`: typed TanStack Router configuration.
+- `src/app.js`: route-scoped client adapter for the existing practice controllers.
+- `src/home/HomePage.tsx`, `src/backup/BackupPanel.tsx`: React home and full backup components.
+- `vite.config.ts`: TanStack Start, Vite and Tailwind v4 integration.
 - `src/core/`: app state, hash routing, storage, timer, keyboard and question-session helpers.
 - `src/catalog/`: certificate blueprints, question-bank loading and selection controls.
 - `src/learn/`, `src/exam/`: session persistence and controllers; exam sampling, scoring and review.
 - `src/memory/`, `src/backup/`: learning ledger, statistics, journal recovery and full backup.
 - `src/home/`, `src/ui/`: home and reusable rendering components.
-- `styles/`: base, practice and responsive CSS in the original cascade order.
+- `styles/app.css`: CSS-first Tailwind v4 theme and utilities; component styles remain in base, practice and responsive CSS.
 - `scripts/verify-architecture.mjs`: module syntax, dependency graph and HTML shell checks.
-- `data/ccaf.json`: 309 Claude Certified Architect questions.
+- `data/ccaf.json`: 283 Claude Certified Architect questions.
 - `data/ccao.json`: 193 Claude Certified Associate questions.
 - `data/ccdf.json`: 155 Claude Certified Developer questions.
 - `scripts/verify-data.mjs`: data validation, official domain IDs and English-content regression checks.
@@ -24,13 +27,14 @@ Static, client-side practice app with three certification question banks.
 
 ## Run locally
 
-Because the question banks are loaded with `fetch()`, serve the repository over HTTP instead of double-clicking `index.html` from a `file://` URL:
+Node.js 22.12+ is required.
 
 ```sh
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
 
-Open http://localhost:8000/ and choose a certification. The homepage uses lightweight question counts, and only the selected certification's JSON file is downloaded. The site can also be deployed unchanged to a static web host such as GitHub Pages.
+For production, run `npm run build`; the static site is emitted to `dist/client`. Set `APP_BASE=/claude/` for a GitHub Pages project site. The seven known routes are prerendered, so deep links and refresh work without a server or SPA fallback. GitHub Pages must use **Settings → Pages → Source: GitHub Actions**; the deploy workflow publishes only the generated client directory. Legacy hash bookmarks redirect to the corresponding route. The app origin and localStorage keys must remain unchanged to keep local progress.
 
 ## Editing questions
 
@@ -78,4 +82,6 @@ Run `node scripts/verify-memory.mjs` for memory rule, merging, storage recovery 
 
 ## Architecture and development
 
-Native ES modules; no framework, transpiler or production build step. Serve the repository over HTTP(S). The entry point composes route controllers; domain algorithms and storage modules do not depend on controllers. `AppState` owns transient state and language; `ExamTimer` owns the timer lifecycle. Storage keys, question-bank format and backup wire format are unchanged. Prefer importing domain functions directly in new tests; the legacy source-shape adapter exists only to preserve older isolated regression fixtures. Run `npm test` for all Node checks. Browser CI serves the actual HTML, CSS, and modules.
+TanStack Start owns routing, HTML and prerendering; React owns Home and Backup. The existing learning and exam renderers run inside a route-scoped client adapter, with event/timer cleanup on navigation. A subsequent JSX port can replace the adapter without changing domain logic. The question banks, algorithms, persistence, and wire formats remain unchanged. Tailwind v4 uses CSS-first configuration and Vite's official plugin; Preflight is omitted intentionally to preserve rich text and native control styling. Existing specialized CSS is retained where utility conversion would risk UI regressions. Tailwind v4 targets Safari 16.4+, Chrome 111+ and Firefox 128+; older Safari 15 is not supported.
+
+Run `npm test` for domain and architecture checks. Run `npm run build`, then `npx playwright install chromium` and `npm run test:browser -- chromium` to test the actual static build. CI builds with the project subpath and tests all three browser engines.

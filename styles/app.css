@@ -1,0 +1,17 @@
+/* Tailwind v4 CSS-first configuration. Preflight is intentionally omitted:
+   question-bank rich text and native form controls must retain their layout. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./base.css";
+@import "./practice.css";
+@import "./responsive.css";
+@source "../src";
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+}

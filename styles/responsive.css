@@ -12,7 +12,7 @@
   .topbar-in{padding:8px 12px}.brand small{display:none}
   .qtext{font-size:16px}.btn{padding:9px 13px}
 }
-.topic-label{max-width:100%}.topic-label select{min-width:0;max-width:min(56vw,24em)}
+.topic-label{max-width:100%}.topic-label select{@apply min-w-0;max-width:min(56vw,24em)}
 .mobile-toggle,.map-toggle{display:none}
 @media(max-width:760px){
   .home{padding:24px 14px}.home p.lead{margin-bottom:22px}.cards{grid-template-columns:minmax(0,1fr);gap:12px}.cert-card{padding:18px;gap:8px}.cert-card .badge{align-self:start;height:38px}
@@ -21,14 +21,14 @@
   .mobile-toggle{display:inline-flex}.mobile-toggle[aria-expanded=false]+.actions{display:none}
   .mobile-toggle+.actions{width:100%;padding:10px 0 2px;border-top:1px solid var(--line)}.actions:empty{display:none}
   .btn{min-height:44px}.btn select{font:inherit;font-size:16px;min-height:40px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px}
-  .topic-label{width:100%;justify-content:space-between;white-space:normal}.topic-label select{flex:1;max-width:100%;width:0}
+  .topic-label{width:100%;@apply justify-between;white-space:normal}.topic-label select{flex:1;max-width:100%;width:0}
   .layout{padding:10px;gap:10px;grid-template-columns:minmax(0,1fr)}.side{padding:5px 12px;gap:8px}.side h3{gap:8px;justify-content:flex-start}.side h3>span{margin-left:auto}
   .map-toggle{display:inline-block;background:var(--surface-2);color:var(--ink);border:0;border-radius:9px;min-width:48px;min-height:44px;font-weight:600}
   .side:not(.map-open) :is(#map-slot,.legend){display:none}.side.map-open{padding-bottom:12px}.map{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}.map .node{min-height:44px}
   .main{gap:10px}.stats{gap:5px}.stats .chip{padding:3px 8px}.stats .spacer,.kbd{display:none}.stats .btn:disabled{display:none}
-  .qcard{padding:15px}.qtext{line-height:1.55;margin-bottom:16px}.qhead{gap:6px;margin-bottom:12px}.rich{min-width:0;overflow-wrap:anywhere}.rich pre,.rich table{max-width:100%;overflow:auto}.rich table{display:block}
-  .opt{gap:8px;padding:12px 10px}.opt .mark{width:26px;height:26px}.opt .t{min-width:0;padding:0}.qfoot{gap:6px;margin-top:18px;padding-top:13px}.qfoot .btn{flex:1;padding:9px 6px;white-space:normal}
-  .hero,.result{padding:18px}.result>div{min-width:0;max-width:100%}.hero .rules{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.rule{padding:8px 3px}.rule span{font-size:12px}.result .actions{justify-content:center}
+  .qcard{padding:15px}.qtext{line-height:1.55;margin-bottom:16px}.qhead{gap:6px;margin-bottom:12px}.rich{@apply min-w-0;overflow-wrap:anywhere}.rich pre,.rich table{max-width:100%;overflow:auto}.rich table{display:block}
+  .opt{gap:8px;padding:12px 10px}.opt .mark{width:26px;height:26px}.opt .t{@apply min-w-0;padding:0}.qfoot{gap:6px;margin-top:18px;padding-top:13px}.qfoot .btn{flex:1;padding:9px 6px;white-space:normal}
+  .hero,.result{padding:18px}.result>div{@apply min-w-0;max-width:100%}.hero .rules{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.rule{padding:8px 3px}.rule span{font-size:12px}.result .actions{justify-content:center}
 }
 @media (min-width:761px) and (max-width:1199px),
        (min-width:761px) and (max-width:1440px) and (any-pointer:coarse){
@@ -44,7 +44,7 @@
     background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)
   }
   #settings-toggle+.actions .topic-label{width:100%}
-  #settings-toggle+.actions select{min-width:0;max-width:100%;font:inherit}
+  #settings-toggle+.actions select{@apply min-w-0;max-width:100%;font:inherit}
   #settings-toggle+.actions .seg{margin:0}
   .side{top:60px}
 }

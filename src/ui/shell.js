@@ -22,15 +22,21 @@ function closeSettings(){
   toggle?.setAttribute('aria-expanded','false');
 }
 function installShellListeners(){
-  document.addEventListener('pointerdown', e => {
+  const onPointer = e => {
     if (appState.settingsOpen && !e.target.closest('#settings-toggle,#header-actions')) closeSettings();
-  });
-  document.addEventListener('keydown', e => {
+  };
+  const onKey = e => {
     if (appState.settingsOpen && e.key === 'Escape'){
       closeSettings();
       $('#settings-toggle')?.focus();
     }
-  });
+  };
+  document.addEventListener('pointerdown', onPointer);
+  document.addEventListener('keydown', onKey);
+  return ()=>{
+    document.removeEventListener('pointerdown', onPointer);
+    document.removeEventListener('keydown', onKey);
+  };
 }
 function bindTop(){
   const toggle = $('#settings-toggle');

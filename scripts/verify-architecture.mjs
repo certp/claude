@@ -26,16 +26,17 @@ function visit(path,ancestors=[]){
   for(const dep of graph.get(path)||[])visit(dep,[...ancestors,path]);
   visited.add(path);
 }
-const entry=join(root,'src','app.js');
-visit(entry);
-assert.equal(visited.size,modules.length,'Unused or disconnected app modules');
-for(const path of modules.filter(path=>path!==entry))await import(pathToFileURL(path));
-const html=readFileSync(join(root,'index.html'),'utf8');
-assert.match(html,/<script type="module" src=".\/src\/app\.js"><\/script>/);
-assert.doesNotMatch(html,/<style>|<script>/);
-assert.ok(html.split('\n').length<30,'HTML shell must remain small');
-for(const name of ['base','practice','responsive']){
-  assert.ok(html.includes('./styles/'+name+'.css'));
-  assert.ok(readFileSync(join(root,'styles',name+'.css'),'utf8').length>0);
-}
-console.log('PASS: '+modules.length+' native modules, syntax, resolved imports, no circular dependencies and small HTML shell');
+for(const path of modules)visit(path);
+for(const path of modules)await import(pathToFileURL(path));
+const config=readFileSync(join(root,'vite.config.ts'),'utf8');
+const rootRoute=readFileSync(join(root,'src/routes/__root.tsx'),'utf8');
+const styles=readFileSync(join(root,'styles/app.css'),'utf8');
+const packageJson=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
+assert.ok(packageJson.dependencies['@tanstack/react-start']);
+assert.match(packageJson.devDependencies.tailwindcss,/^4\./);
+assert.match(config,/tanstackStart\(/);
+assert.match(config,/tailwindcss\(\)/);
+assert.match(rootRoute,/name: 'robots', content: 'noindex'/);
+assert.match(styles,/@import "tailwindcss\/utilities.css"/);
+assert.match(styles,/@theme inline/);
+console.log('PASS: '+modules.length+' domain modules, syntax, dependency graph, TanStack Start and Tailwind v4 configuration');

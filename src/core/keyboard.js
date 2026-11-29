@@ -9,8 +9,8 @@ import { examGo, paintExam } from '../exam/exam-controller.js';
 import { toggleSel } from '../ui/question-card.js';
 
 function installKeyboard(){
-  document.addEventListener('keydown', e => {
-    if (!appState.route.cert || $('#modal-root').firstChild || e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.('input,select,textarea,button,[contenteditable]')) return;
+  const onKey = e => {
+    if (!appState.route.cert || $('#modal-root')?.firstChild || e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.('input,select,textarea,button,[contenteditable]')) return;
     if (appState.route.mode==='learn' && appState.learn?.order.length){
       const id = appState.learn.order[appState.learn.idx], q = displayedQuestion(BY_ID[appState.route.cert][id], appState.learn), checked = appState.learn.checked[id] || appState.reveal;
       if (e.key==='ArrowRight') learnGo(appState.learn.idx+1);
@@ -23,7 +23,9 @@ function installKeyboard(){
       else if (e.key==='ArrowLeft') examGo(appState.exam.idx-1);
       else if (/^[1-9]$/.test(e.key) && q.o[+e.key-1]){ appState.exam.ans[id] = toggleSel(q, exSel(id), q.o[+e.key-1].k); saveExam(); paintExam(); }
     }
-  });
+  };
+  document.addEventListener('keydown', onKey);
+  return ()=>document.removeEventListener('keydown', onKey);
 }
 
 export { installKeyboard };

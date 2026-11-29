@@ -16,6 +16,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build static production application
+        env:
+          APP_BASE: /claude/
+        run: npm run build
+      - name: Type-check React routes
+        run: npx tsc --noEmit
       - name: Verify module architecture
         run: node scripts/verify-architecture.mjs
       - name: Verify question banks and English content
@@ -42,9 +50,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install pinned browser test tooling
-        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build static production application
+        env:
+          APP_BASE: /claude/
+        run: npm run build
       - name: Install browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Verify memory wire compatibility
+      - name: Verify production routing, UI and memory wire compatibility
+        env:
+          APP_BASE: /claude/
         run: node scripts/verify-memory-browser.mjs ${{ matrix.browser }}

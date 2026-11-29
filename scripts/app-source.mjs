@@ -16,7 +16,6 @@ const modules = [
   "memory/statistics",
   "memory/memory-view",
   "backup/backup-service",
-  "backup/backup-panel",
   "memory/session-journal",
   "core/utils",
   "core/timer",
@@ -26,7 +25,6 @@ const modules = [
   "exam/exam-session",
   "core/router",
   "ui/modal",
-  "home/home",
   "ui/shell",
   "ui/question-card",
   "learn/learn-controller",
@@ -47,6 +45,7 @@ export function readModule(name) {
 export function readAppSource() {
   const styles = ['base','practice','responsive'].map(name=>
     readFileSync(new URL('../styles/'+name+'.css',import.meta.url),'utf8'));
-  return [readFileSync(new URL('../index.html',import.meta.url),'utf8'),...styles,
-    ...modules.map(readModule)].join('\n');
+  return [...styles,...modules.map(readModule),
+    readFileSync(new URL('../src/home/HomePage.tsx',import.meta.url),'utf8'),
+    readFileSync(new URL('../src/backup/BackupPanel.tsx',import.meta.url),'utf8')].join('\n');
 }

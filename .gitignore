@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.tanstack/
+.vite/
+*.local
+src/routeTree.gen.ts

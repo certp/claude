@@ -1,41 +1,46 @@
 import { appState } from './core/app-state.js';
-import { parseHash, startRouter } from './core/router.js';
 import { stopTimer } from './core/timer.js';
 import { installKeyboard } from './core/keyboard.js';
 import { DATA, loadQuestionBank } from './catalog/question-bank.js';
-import { certById } from './catalog/certificates.js';
 import { showBankLoading, showBankError } from './ui/bank-status.js';
 import { installShellListeners } from './ui/shell.js';
-import { renderHome } from './home/home.js';
+import { dismissModal } from './ui/modal.js';
 import { loadLearn } from './learn/learn-session.js';
 import { renderLearn } from './learn/learn-controller.js';
 import { loadExam } from './exam/exam-session.js';
 import { renderExam } from './exam/exam-controller.js';
+import { LS } from './core/storage.js';
 
-let renderGeneration = 0;
-async function render(){
-  const generation = ++renderGeneration;
-  stopTimer();
-  const r = parseHash();
-  appState.beginRoute(r);
-  if (!r.cert) return renderHome();
-  const c = certById(r.cert);
-  document.title = `${c.code} • ${r.mode==='exam'?'Thi':'Học'} • Claude Cert Practice`;
-  if (!DATA[r.cert]) {
-    showBankLoading();
-    try {
-      await loadQuestionBank(r.cert);
-    } catch (error) {
-      if (generation === renderGeneration)
-        showBankError(r.cert, error, render);
-      return;
+// Client-only adapter for the existing question controllers. React owns its
+// lifecycle; it never renders or accesses browser storage during prerender.
+function mountPractice(route){
+  let disposed=false;
+  appState.beginRoute(route);
+  appState.learn=appState.exam=null;
+  appState.language=LS.get('ccprac.v1.lang')||'en';
+  const cleanupShell=installShellListeners();
+  const cleanupKeyboard=installKeyboard();
+  async function render(){
+    if(disposed)return;
+    stopTimer();
+    if(!DATA[route.cert]){
+      showBankLoading();
+      try{await loadQuestionBank(route.cert);}
+      catch(error){if(!disposed)showBankError(route.cert,error,render);return;}
     }
+    if(disposed)return;
+    if(route.mode==='learn'){appState.learn=loadLearn(route.cert);renderLearn();}
+    else{appState.exam=loadExam(route.cert);appState.clearReview();renderExam();}
   }
-  // A newer hash appState.route takes precedence over an older pending fetch.
-  if (generation !== renderGeneration) return;
-  if (r.mode === 'learn'){ appState.learn = loadLearn(r.cert); renderLearn(); }
-  else { appState.exam = loadExam(r.cert); appState.reviewFilter = appState.reviewId = null; renderExam(); }
+  void render();
+  return ()=>{
+    disposed=true;
+    stopTimer();
+    cleanupShell();
+    cleanupKeyboard();
+    appState.beginRoute({cert:null,mode:null});
+    dismissModal();
+  };
 }
-installShellListeners();
-installKeyboard();
-startRouter(render);
+
+export { mountPractice };

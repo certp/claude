@@ -1,10 +1,13 @@
 import * as ledger from '../src/memory/ledger.js';
 const api=ledger;
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,statSync} from 'node:fs';
+import {resolve,extname,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:http';
 import {chromium,firefox,webkit} from 'playwright';
-const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const base=process.env.APP_BASE || '/';
+const output=fileURLToPath(new URL('../dist/client/',import.meta.url));
 const T=1700000000000;
 const events=[
   {id:'0123456789abcdef0123456789abcdef',cert:'ccaf',questionId:'1232',correct:true,at:T,mode:'learn'},
@@ -18,20 +21,26 @@ const v3=api.compactMemoryLedger(v1);
 const expected=api.validateMemoryLedger(v3).events;
 const engine=process.argv[2];
 assert.ok(['chromium','firefox','webkit'].includes(engine));
+const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
-  if(path==='/app'){res.setHeader('Content-Type','text/html');res.end(html);return;}
-  if(/^\/src\/[a-z0-9/-]+\.js$/.test(path)){
-    res.setHeader('Content-Type','application/javascript');res.end(readFileSync(new URL('..'+path,import.meta.url)));return;
+  // Keep the browser codec fixture separate from the production bundle.
+  if(path==='/codec-fixture/'){
+    res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Memory codec test</title>');return;
   }
-  if(/^\/styles\/[a-z-]+\.css$/.test(path)){
-    res.setHeader('Content-Type','text/css');res.end(readFileSync(new URL('..'+path,import.meta.url)));return;
-  }
-  if(/^\/data\/(?:ccaf|ccao|ccdf)\.json$/.test(path)){
-    res.setHeader('Content-Type','application/json');
+  if(/^\/src\/memory\/(ledger|history)\.js$/.test(path)){
+    res.setHeader('Content-Type','application/javascript');
     res.end(readFileSync(new URL('..'+path,import.meta.url)));return;
   }
-  res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Memory codec test</title>');
+  if(!path.startsWith(base)){res.writeHead(404).end();return;}
+  try{
+    let file=resolve(output,decodeURIComponent(path.slice(base.length)));
+    const root=resolve(output);
+    if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return;}
+    if(statSync(file).isDirectory())file=resolve(file,'index.html');
+    res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');
+    res.end(readFileSync(file));
+  }catch{res.writeHead(404).end();}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
@@ -40,7 +49,9 @@ try{
   const context=await browser.newContext(),page=await context.newPage();
   const pageErrors=[];
   page.on('pageerror',error=>pageErrors.push(error.message));
-  await page.goto('http://127.0.0.1:'+server.address().port);
+  const origin='http://127.0.0.1:'+server.address().port;
+  const appUrl=origin+base;
+  await page.goto(origin+'/codec-fixture/');
   const result=await page.evaluate(async ({v1,v2,v3})=>{
     const api={...await import('/src/memory/ledger.js'),...await import('/src/memory/history.js')};
     const imported=api.validateMemoryLedger(v3).events;
@@ -72,7 +83,10 @@ try{
   // Actual UI: verify course navigation, selected/checked answers, shuffled order,
   // retries, pasted legacy exports and clipboard denial fallback.
   await page.evaluate(()=>localStorage.clear());
-  await page.goto('http://127.0.0.1:'+server.address().port+'/app');
+  await page.goto(appUrl);
+  await page.locator('[data-cert="ccaf"]').waitFor();
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex');
+  assert.equal(await page.locator('.cards').evaluate(el=>getComputedStyle(el).display),'grid','Tailwind CSS compiled and loaded');
   const assertNoBackup=async()=>{
     assert.equal(await page.locator('.memory-data, #memory-export, #memory-import').count(),0);
   };
@@ -94,7 +108,11 @@ try{
     await assertHomeBackup();
   };
   const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')));
-  await enter('ccaf');
+  // Verify backwards-compatible hash bookmarks and direct static routes.
+  await page.goto(appUrl+'#/ccaf/learn');
+  await page.waitForURL(url=>url.pathname.endsWith('/ccaf/learn/')||url.pathname.endsWith('/ccaf/learn'));
+  await page.locator('#main-slot .qcard').waitFor();
+  await assertNoBackup();
   await page.locator('#question-count').selectOption('10');
   await page.locator('[data-order="rnd"]').click();
   const questions=JSON.parse(readFileSync(new URL('../data/ccaf.json',import.meta.url),'utf8')).qs;
@@ -171,10 +189,10 @@ try{
   assert.equal((await stored()).idx,0);
   await enter('ccaf');
   assert.equal(await page.locator('[data-lang="vi"]').getAttribute('class'),'on');
-  await page.goto('http://127.0.0.1:'+server.address().port+'/app#/ccao/exam');
+  await page.goto(appUrl+'ccao/exam/');
   await page.locator('#btn-start').waitFor();
   await assertNoBackup();
-  await page.goto('http://127.0.0.1:'+server.address().port+'/app#/ccaf/exam');
+  await page.goto(appUrl+'ccaf/exam/');
   await page.locator('#main-slot .qcard').waitFor();
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('ccprac.v1.ccaf.exam'))),full.sessions.ccaf.exam);
   await assertNoBackup();
@@ -183,7 +201,7 @@ try{
   const examBackup=JSON.parse(await page.locator('#memory-text').inputValue());
   assert.deepEqual(examBackup.sessions.ccaf.exam,full.sessions.ccaf.exam);
   assert.equal(api.validateMemoryLedger(examBackup.memory).events.length,5);
-  await page.goto('http://127.0.0.1:'+server.address().port+'/app#/ccaf/exam');
+  await page.goto(appUrl+'ccaf/exam/');
   await page.locator('#btn-submit').click();
   await page.locator('#modal-root [data-x="1"]').click();
   await page.locator('#btn-retake').waitFor();
