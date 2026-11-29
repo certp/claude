@@ -26,3 +26,23 @@ jobs:
         run: node scripts/verify-exam-review.mjs
       - name: Verify memory statistics and import/export
         run: node scripts/verify-memory.mjs
+
+  browser-memory:
+    name: Memory codec (${{ matrix.browser }})
+    # Playwright 1.56.1 supports Ubuntu 24.04, not the rolling ubuntu-latest image.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test tooling
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Verify memory wire compatibility
+        run: node scripts/verify-memory-browser.mjs ${{ matrix.browser }}
