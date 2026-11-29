@@ -12288,49 +12288,50 @@
     },
     {
       "id": "1484",
-      "q": "<p>An architect is rolling out a GitHub MCP server for the whole engineering team. Every teammate has their own GitHub personal access token, and the config must be checked into the repo without ever committing a real secret. </p><p class=\"stem-paragraph\">How should the architect configure this?</p>",
+      "q": "<p>An architect is rolling out a GitHub MCP server for the whole engineering team. Every teammate has their own GitHub personal access token, and the config must be checked into the repo without ever committing a real secret.</p><p class=\"stem-paragraph\">How should the architect configure this?</p>",
       "o": [
-        {
-          "k": "D",
-          "h": "<p>Add the server with project scope in .mcp.json, and add that file to .gitignore, with each teammate keeping their own token in the header of their local copy</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Add the server with local scope, and set the header to <code>Authorization: Bearer</code> … [source truncated]</p>"
-        },
         {
           "k": "A",
           "h": "<p>Add the server with project scope in .mcp.json, and set the header to <code>Authorization: Bearer ${GITHUB_TOKEN}</code>, with each teammate defining that variable in their shell environment</p>"
         },
         {
           "k": "B",
-          "h": "<p>Add the server with user scope in ~/.claude.json, and set the header to <code>Authorization: Bearer</code> … [source truncated]</p>"
+          "h": "<p>Add the server with user scope in ~/.claude.json, and set the header to <code>Authorization: Bearer &lt;token&gt;</code>, with each teammate filling in their own token on their machine</p>"
+        },
+        {
+          "k": "C",
+          "h": "<p>Add the server with local scope, and set the header to <code>Authorization: Bearer &lt;token&gt;</code> in .mcp.json, with each teammate replacing the placeholder with their own token</p>"
+        },
+        {
+          "k": "D",
+          "h": "<p>Add the server with project scope in .mcp.json, and add that file to .gitignore, with each teammate keeping their own token in the header of their local copy</p>"
         }
       ],
       "a": [
         "A"
       ],
-      "e": "[Cảnh báo nguồn bị cắt] B và C thiếu phần cuối sau Authorization: Bearer. A phù hợp với yêu cầu chia sẻ cấu hình .mcp.json và dùng biến môi trường riêng; không thể xác minh nguyên văn hai lựa chọn bị mất.",
+      "e": "Project scope lưu cấu hình MCP dùng chung trong .mcp.json ở thư mục gốc của project. Claude Code hỗ trợ thay thế biến môi trường trong HTTP header, nên mỗi thành viên chỉ cần khai báo GITHUB_TOKEN trong môi trường shell của mình. Repository chỉ lưu tham chiếu ${GITHUB_TOKEN}, không chứa token thật. User scope và local scope là cấu hình cá nhân, không đáp ứng yêu cầu chia sẻ qua repository; local scope cũng không được lưu trong .mcp.json. Đưa .mcp.json vào .gitignore không đáp ứng yêu cầu commit file cấu hình.",
       "m": 1,
       "v": {
-        "q": "<p>Một kiến trúc sư đang triển khai một GitHub MCP server cho toàn bộ nhóm kỹ sư. Mỗi đồng nghiệp có GitHub personal access token riêng, và cấu hình phải được check vào repo mà không bao giờ commit một secret thật. </p><p class=\"stem-paragraph\">Kiến trúc sư nên cấu hình việc này như thế nào?</p>",
+        "q": "<p>Một kiến trúc sư đang triển khai GitHub MCP server cho toàn bộ đội ngũ kỹ thuật. Mỗi thành viên có GitHub personal access token riêng. File cấu hình phải được commit vào repository nhưng tuyệt đối không được chứa secret thật.</p><p class=\"stem-paragraph\">Kiến trúc sư nên cấu hình như thế nào?</p>",
         "o": [
-          "<p>Thêm server ở project scope trong .mcp.json, đưa file này vào .gitignore và để mỗi thành viên lưu token riêng trong header của bản sao cục bộ.</p>",
-          "<p>Thêm server ở local scope và đặt header là Authorization: Bearer … (nguồn bị cắt).</p>",
-          "<p>Thêm server ở project scope trong .mcp.json, đặt header là <code>Authorization: Bearer ${GITHUB_TOKEN}</code> và để mỗi thành viên tự khai báo biến này trong shell.</p>",
-          "<p>Thêm server ở user scope trong ~/.claude.json và đặt header là Authorization: Bearer … (nguồn bị cắt).</p>"
+          "<p>Thêm server ở project scope trong <code>.mcp.json</code>, đặt header là <code>Authorization: Bearer ${GITHUB_TOKEN}</code> và để mỗi thành viên tự khai báo biến môi trường này trong shell của mình.</p>",
+          "<p>Thêm server ở user scope trong <code>~/.claude.json</code>, đặt header là <code>Authorization: Bearer &lt;token&gt;</code> và để mỗi thành viên điền token riêng trên máy của mình.</p>",
+          "<p>Thêm server ở local scope, đặt header là <code>Authorization: Bearer &lt;token&gt;</code> trong <code>.mcp.json</code> và để mỗi thành viên thay placeholder bằng token riêng.</p>",
+          "<p>Thêm server ở project scope trong <code>.mcp.json</code>, đưa file này vào <code>.gitignore</code> và để mỗi thành viên lưu token riêng trong header của bản sao cục bộ.</p>"
         ]
       },
       "topic": "d2",
       "tip": {
-        "kind": "caution",
-        "text": "Hai lựa chọn thiếu nội dung; cần đối chiếu lại nguồn gốc.",
-        "cues": []
-      },
-      "qualityFlags": [
-        "content",
-        "answer"
-      ]
+        "kind": "cue",
+        "text": "Chia sẻ cấu hình, giữ token riêng → project scope + biến môi trường.",
+        "cues": [
+          {
+            "key": "A",
+            "phrase": "${GITHUB_TOKEN}"
+          }
+        ]
+      }
     },
     {
       "id": "1485",
