@@ -79,3 +79,12 @@ All other keys remain unchanged in this targeted follow-up. Placeholder or ambig
 ## Validation
 
 Compared all 309 source tuples against main; checked translation presence, choice count, domain IDs, malformed Vietnamese character tokens, and balanced paragraph/list tags. The repository verifier also pins the reviewed mappings and warning presence. Full browser/CI execution is separate from these data-level checks.
+
+## OCR repair rebased onto deduplicated CCAF (2026-11-29)
+
+The current main bank has 283 questions (26 duplicates removed). The previous OCR proposal was reapplied only to surviving IDs: 160, 273, 1232, 1234, 1236, 1237, 1239, 1240, 1385, 1401, 1402, 1406, 1410, 1420, 1430, 1460. Removed IDs 246 and 257 were not restored; newer Vietnamese translations were preserved except for targeted OCR changes and repaired explanations/choices. No IDs, domains, answer keys or question count changed. Historical audit findings above refer to the original 309-question bank.
+
+- 1402: join detached B fragment to A as `process_refund.`; relabel former E as B, normalize choices to A–D, align Vietnamese and retain C/D. Reconstructed from surviving fragments, not independently verified against the original screenshot.
+- 1430: restore `tool_use`, `tool_use_id` and `is_error: false`; retain A/B and update the explanation and tip.
+- Other repairs: stray quote (160), trailing page number (273), slash commands, filenames and paths, and the recoverable code fragments in 1401. 1236 B, 1239 C, 1401 A/C, and placeholder choices in 1232, 1412, 1428 remain flagged rather than invented.
+- Recompute fingerprints for the 283-question bank, keep the deduplication assertion, add quote-balance checks with the existing 1236 B exception and targeted OCR/choice-count regressions.
