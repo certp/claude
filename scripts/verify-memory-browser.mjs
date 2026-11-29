@@ -87,6 +87,18 @@ try{
   await page.locator('[data-cert="ccaf"]').waitFor();
   assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex');
   assert.equal(await page.locator('.cards').evaluate(el=>getComputedStyle(el).display),'grid','Tailwind CSS compiled and loaded');
+  const originalViewport=page.viewportSize();
+  const desktopColumns=await page.locator('.cards').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  assert.ok(desktopColumns>1,'Desktop certificate grid uses multiple columns');
+  const lightBackground=await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
+  await page.emulateMedia({colorScheme:'dark'});
+  const darkBackground=await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
+  assert.notEqual(darkBackground,lightBackground,'System dark mode changes theme tokens');
+  await page.emulateMedia({colorScheme:'light'});
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.locator('.cards').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1,'Mobile certificate grid uses one column');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Home has no horizontal overflow on mobile');
+  await page.setViewportSize(originalViewport);
   const assertNoBackup=async()=>{
     assert.equal(await page.locator('.memory-data, #memory-export, #memory-import').count(),0);
   };
@@ -113,6 +125,20 @@ try{
   await page.waitForURL(url=>url.pathname.endsWith('/ccaf/learn/')||url.pathname.endsWith('/ccaf/learn'));
   await page.locator('#main-slot .qcard').waitFor();
   await assertNoBackup();
+  assert.equal(await page.locator('.qtext').evaluate(el=>getComputedStyle(el).fontWeight),'700','Question stem remains bold');
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#settings-toggle').waitFor({state:'visible'});
+  assert.ok(await page.locator('#header-actions').isHidden(),'Mobile settings initially collapsed');
+  await page.locator('#settings-toggle').click();
+  await page.locator('#header-actions').waitFor({state:'visible'});
+  await page.locator('#settings-toggle').click();
+  await page.locator('#header-actions').waitFor({state:'hidden'});
+  await page.locator('.map-toggle').click();
+  await page.locator('#map-slot').waitFor({state:'visible'});
+  await page.locator('.map-toggle').click();
+  await page.locator('#map-slot').waitFor({state:'hidden'});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Practice has no horizontal overflow on mobile');
+  await page.setViewportSize(originalViewport);
   await page.locator('#question-count').selectOption('10');
   await page.locator('[data-order="rnd"]').click();
   const questions=JSON.parse(readFileSync(new URL('../data/ccaf.json',import.meta.url),'utf8')).qs;
@@ -190,7 +216,7 @@ try{
   await page.locator('#memory-message').filter({hasText:'Khôi phục 1 mục'}).waitFor();
   assert.equal((await stored()).idx,0);
   await enter('ccaf');
-  assert.equal(await page.locator('[data-lang="vi"]').getAttribute('class'),'on');
+  assert.ok((await page.locator('[data-lang="vi"]').getAttribute('class')).split(' ').includes('on'));
   await page.goto(appUrl+'ccao/exam/');
   await page.locator('#btn-start').waitFor();
   await assertNoBackup();

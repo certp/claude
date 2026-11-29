@@ -127,7 +127,7 @@ export function BackupPanel({ onImported }: { onImported: () => void }) {
         <label htmlFor="memory-text" id="memory-text-label">{mode === 'export' ? 'JSON backup toàn bộ — sao chép nội dung' : 'Dán JSON backup (hoặc thống kê V1/V2/V3) từ thiết bị khác'}</label>
         <textarea className="block w-full min-w-0 min-h-[110px] max-h-[45vh] resize-y rounded-[9px] border border-line bg-surface-alt p-2.5 font-mono text-[13px] leading-normal text-ink [overflow-wrap:anywhere] focus:outline-2 focus:outline-offset-1 focus:outline-primary" ref={textarea} id="memory-text" rows={5} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off"
           readOnly={mode === 'export'} placeholder={mode === 'import' ? 'Dán dữ liệu JSON vào đây…' : ''} value={text} onChange={event => setText(event.target.value)} />
-        <label id="backup-policy-wrap" hidden={mode !== 'import'}>Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng: <select className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink font-[inherit] max-[760px]:min-h-11 max-[760px]:text-base" id="backup-policy" value={policy} onChange={event => setPolicy(event.target.value as Policy)}>
+        <label id="backup-policy-wrap" hidden={mode !== 'import'}>Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng: <select className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base" id="backup-policy" value={policy} onChange={event => setPolicy(event.target.value as Policy)}>
           <option value="keep">Giữ dữ liệu thiết bị này (mặc định)</option>
           <option value="restore">Ưu tiên dữ liệu từ backup</option>
         </select></label>

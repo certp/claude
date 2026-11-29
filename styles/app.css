@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @source "../src";
 
+/* Compact settings on tablets and smaller desktop windows. */
+@custom-variant compact {
+  @media (min-width: 761px) and (max-width: 1199px),
+         (min-width: 761px) and (max-width: 1440px) and (any-pointer: coarse) {
+    @slot;
+  }
+}
+
 /* Application theme tokens. Component layout lives in JSX utility classes. */
 :root{
   --bg:#f4f5fb; --surface:#ffffff; --surface-2:#f1f2f9; --ink:#14172b; --muted:#6a6f8a; --line:#e3e5f1;

@@ -65,12 +65,12 @@ export function LearnPage({ cert, initial }) {
   },confirmReset)
   return <>
     <Topbar cert={cert} mode="learn">
-      <label className={buttonClass('default','topic-label max-w-full max-[760px]:w-full max-[760px]:justify-between max-[760px]:whitespace-normal')}>Domain <select className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink font-[inherit] max-[760px]:min-h-11 max-[760px]:text-base max-w-[min(56vw,24em)] max-[760px]:w-0 max-[760px]:max-w-full max-[760px]:flex-1" id="topic-filter" value={s.topic||''} onChange={e=>reorder(s.shuffle,{topic:e.target.value},true)}>{topicOptions(cert.id).map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
-      <label className={buttonClass()}>Số câu <select className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink font-[inherit] max-[760px]:min-h-11 max-[760px]:text-base" id="question-count" value={s.size||'ALL'} onChange={e=>reorder(s.shuffle,{size:e.target.value},true)}>{sizes.map(size=><option key={size}>{size}</option>)}</select></label>
-      <div className="seg ml-2 inline-flex gap-0.5 rounded-[13px] bg-surface-alt p-1 max-[900px]:ml-0" title="Ngôn ngữ câu hỏi" style={{'--accent':cert.accent}}>
+      <label className={buttonClass('default','topic-label max-w-full max-[760px]:w-full max-[760px]:justify-between max-[760px]:whitespace-normal')}>Domain <select className="min-w-0 max-w-[min(56vw,24em)] rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base max-[760px]:w-0 max-[760px]:max-w-full max-[760px]:flex-1" id="topic-filter" value={s.topic||''} onChange={e=>reorder(s.shuffle,{topic:e.target.value},true)}>{topicOptions(cert.id).map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+      <label className={buttonClass()}>Số câu <select className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base" id="question-count" value={s.size||'ALL'} onChange={e=>reorder(s.shuffle,{size:e.target.value},true)}>{sizes.map(size=><option key={size}>{size}</option>)}</select></label>
+      <div className="seg ml-2 inline-flex gap-0.5 rounded-[13px] bg-surface-alt p-1 max-[900px]:ml-0 compact:ml-0" title="Ngôn ngữ câu hỏi" style={{'--accent':cert.accent}}>
         {['en','vi','both'].map(lang=><button key={lang} data-lang={lang} className={segmentClass(language===lang)} onClick={()=>{setLanguage(lang);LS.set('ccprac.v1.lang',lang);setPeek(null)}}>{lang==='both'?'EN+VI':lang.toUpperCase()}</button>)}
       </div>
-      <div className="seg ml-2 inline-flex gap-0.5 rounded-[13px] bg-surface-alt p-1 max-[900px]:ml-0" title="Thứ tự câu hỏi" style={{'--accent':cert.accent}}>
+      <div className="seg ml-2 inline-flex gap-0.5 rounded-[13px] bg-surface-alt p-1 max-[900px]:ml-0 compact:ml-0" title="Thứ tự câu hỏi" style={{'--accent':cert.accent}}>
         <button data-order="seq" className={segmentClass(!s.shuffle)} onClick={()=>reorder(false)}>Thứ tự gốc</button>
         <button data-order="rnd" className={segmentClass(s.shuffle)} onClick={()=>reorder(true)}>Xáo trộn</button>
       </div>
@@ -83,7 +83,7 @@ export function LearnPage({ cert, initial }) {
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
         <section className="panel memory-practice rounded-[16px] border border-line bg-surface shadow-panel flex min-w-0 flex-col gap-2 px-[18px] py-3.5 max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px]">
           <div className="memory-practice-head flex flex-wrap items-center gap-x-3.5 gap-y-2 max-[760px]:flex-col max-[760px]:items-stretch"><label htmlFor="memory-filter"><b>Luyện theo mức độ ghi nhớ</b></label>
-            <select className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink font-[inherit] max-[760px]:min-h-11 max-[760px]:text-base flex-1" id="memory-filter" value={s.memoryFilter||'all'} onChange={e=>changeFilter(e.target.value)}>{memoryFilterOptions(cert.id,s.topic).map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>
+            <select className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base flex-1" id="memory-filter" value={s.memoryFilter||'all'} onChange={e=>changeFilter(e.target.value)}>{memoryFilterOptions(cert.id,s.topic).map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>
             <button type="button" className={buttonClass()} id="memory-new-round" onClick={()=>changeFilter(s.memoryFilter)}>Lượt mới</button></div>
           <p className="sub text-muted text-sm">Kết hợp với Domain và Số câu. Đổi bộ lọc hoặc chọn Lượt mới để cập nhật danh sách; lịch sử vẫn được giữ.</p>
         </section>

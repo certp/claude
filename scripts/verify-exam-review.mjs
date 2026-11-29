@@ -12,7 +12,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html=['base','practice','responsive'].map(name=>readFileSync(join(root,'styles',name+'.css'),'utf8')).join('\n');
 const render=(component,props)=>renderToStaticMarkup(React.createElement(component,props));
 const questionHTML=(q,number,options)=>render(QuestionCard,{question:q,number,...options});
 const answerTipHTML=q=>render(AnswerTip,{question:q});
@@ -64,12 +63,12 @@ const markup = review.examReviewHTML({id:'mock'}, 3, 1, 1, EXM.ids, 'multi');
 assert.match(markup, /data-status="incorrect"/);
 assert.match(markup, /Bạn chọn:<\/b> C/);
 assert.match(markup, /Đáp án đúng:<\/b> A, C/);
-assert.match(markup, /class="opt right" data-opt="a" disabled="" aria-pressed="true"/,
+assert.match(markup, /class="opt [^"]*\bright\b[^"]*" data-opt="a" disabled="" aria-pressed="true"/,
   'A selected correct option must remain visibly selected');
-assert.match(markup, /class="opt right" data-opt="c" disabled="" aria-pressed="false"/,
+assert.match(markup, /class="opt [^"]*\bright\b[^"]*" data-opt="c" disabled="" aria-pressed="false"/,
   'An unselected correct option must not appear selected');
-assert.match(markup, /class="choice-flag chosen">Bạn đã chọn/);
-assert.match(markup, /class="choice-flag correct">Đáp án đúng/);
+assert.match(markup, /class="choice-flag chosen[^"]*">Bạn đã chọn/);
+assert.match(markup, /class="choice-flag correct[^"]*">Đáp án đúng/);
 assert.match(markup, /Multi-answer explanation/);
 assert.match(markup, /Mẹo nhận diện đáp án/);
 assert.match(markup, /Compare the context &lt;before&gt; choosing\./);
@@ -108,10 +107,10 @@ assert.equal(makeReview(null).examReviewHTML({id:'mock'}, 3, 1, 1, [], undefined
 
 // Warnings are visible before answering in learning and after submission in review.
 const qualityLearn = questionHTML(questions[0], 1, {mode:'learn'});
-assert.match(qualityLearn, /class="qhead"[^]*Nội dung có thể bị lỗi[^]*Đáp án có thể sai[^]*class="qtext rich"/);
-assert.match(markup, /class="qhead"[^]*Nội dung có thể bị lỗi[^]*Đáp án có thể sai[^]*class="qtext rich"/);
-assert.match(blank, /class="quality-tag answer"/);
-assert.doesNotMatch(blank, /class="quality-tag content"/);
+assert.match(qualityLearn, /class="qhead[^"]*"[^]*Nội dung có thể bị lỗi[^]*Đáp án có thể sai[^]*class="qtext rich[^"]*"/);
+assert.match(markup, /class="qhead[^"]*"[^]*Nội dung có thể bị lỗi[^]*Đáp án có thể sai[^]*class="qtext rich[^"]*"/);
+assert.match(blank, /class="quality-tag answer[^"]*"/);
+assert.doesNotMatch(blank, /class="quality-tag content[^"]*"/);
 assert.doesNotMatch(correct, /class="quality-tag/, 'Untagged questions must not display empty warnings');
 const contentOnly = {...questions[0], qualityFlags:['content']};
 assert.match(questionHTML(contentOnly, 1, {mode:'learn'}), /Nội dung có thể bị lỗi/);
@@ -184,10 +183,6 @@ for (const stem of [
 ]) assert.equal(stripMarkup(formatQuestionStem(stem)), stripMarkup(stem), 'Preserve ambiguous or literal quotes');
 const curly = '<p>Example: “<br class="stem-line">Step 1: finish.”</p>';
 assert.equal(stripMarkup(formatQuestionStem(curly)), 'Example: Step 1: finish.');
-assert.match(html, /\.qtext\{[^}]*font-weight:700(?:;|\})/);
-assert.match(html, /\.qtext \.stem-ask\{[^}]*font-weight:700(?:;|\})/);
-assert.doesNotMatch(html, /\.qtext \.stem-ask\{[^}]*border-top/);
-assert.match(html, /\.qtext \.en\{[^}]*font-weight:inherit;[^}]*border-top:0/);
 for (const stem of [example.q,example.v.q]) {
   const rendered = formatQuestionStem(stem);
   assert.equal((rendered.match(/class="stem-item"/g)||[]).length,2);
@@ -197,8 +192,13 @@ for (const stem of [example.q,example.v.q]) {
 const requirements = ccaf.find(q=>q.id==='1443');
 assert.equal((formatQuestionStem(requirements.v.q).match(/class="stem-item"/g)||[]).length,3);
 assert.equal(formatQuestionStem('<p>What is next?</p>'), '<p>What is next?</p>');
-assert.match(html, /\.qtext \.stem-item\+\.stem-item\{border-top:/);
-assert.match(html, /\.qtext \.stem-request-label\{display:block/);
+// Verify the real JSX includes the required rich-text utility variants.
+const styledStem=questionHTML(formatted,1,{mode:'learn'});
+assert.match(styledStem,/class="qtext rich[^"]*font-bold/);
+assert.ok(styledStem.includes('[&amp;_.stem-ask]:font-bold'));
+assert.ok(styledStem.includes('[&amp;_.stem-item+.stem-item]:border-t'));
+assert.ok(styledStem.includes('[&amp;_.stem-request-label]:block'));
+assert.ok(styledStem.includes('[&amp;_.en]:border-t-0'));
 const preSubmit = questionHTML(questions[0], 1, {selected:['a'], mode:'exam'});
 assert.doesNotMatch(preSubmit, /quality-tag|Nội dung có thể bị lỗi|Đáp án có thể sai/,
   'Active exams must not expose editorial warnings');
