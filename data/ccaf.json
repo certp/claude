@@ -896,37 +896,37 @@
     },
     {
       "id": "170",
-      "q": "<p>Your order management system requires tools for three distinct operations: issuing refunds (requires amount and reason), canceling orders (requires reason), and res (requires shipping address). </p><p class=\"stem-paragraph\">Each operation shares an order id parameter but has different additional requirements. You notice during testing that with your current frequently omits required parameters or includes irrelevant ones. </p><p class=\"stem-paragraph\">What design change will most effectively improve parameter accuracy?</p>",
+      "q": "<p>Your order management system requires tools for three distinct operations: issuing refunds (requires amount and reason), canceling orders (requires reason), and requesting reshipments (requires shipping address).</p><p class=\"stem-paragraph\">Each operation shares an <code>order_id</code> parameter but has different additional requirements. You notice during testing that with your current unified tool design, the agent frequently omits required parameters or includes irrelevant ones.</p><p class=\"stem-paragraph\">What design change will most effectively improve parameter accuracy?</p>",
       "o": [
         {
-          "k": "C",
-          "h": "<p>Keep one unified tool but add JSON Schema if-then-else conditionals to enforce that parameters like amount are required only when the operation type is \"refund\".</p>"
-        },
-        {
           "k": "A",
-          "h": "<p>Split into three separate tools (each defining only the parameters required for that specific operation).</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Keep one unified tool with a nested operation object parameter whose internal structure varies by operation type, documented in the tool description.</p>"
+          "h": "<p>Keep one unified tool with a nested <code>operation_details</code> object parameter whose internal structure varies by operation type, documented in the tool description.</p>"
         },
         {
           "k": "B",
-          "h": "<p>Keep one unified tool with all parameters marked optional, but add few-shot examples in the system prompt showing correct parameter combinations for each operation.</p>"
+          "h": "<p>Keep one unified tool but add JSON Schema if-then-else conditionals to enforce that parameters like amount are required only when the operation type is “refund”.</p>"
+        },
+        {
+          "k": "C",
+          "h": "<p>Split into three separate tools (<code>issue_refund</code>, <code>cancel_order</code>, <code>request_reshipment</code>), each defining only the parameters required for that specific operation.</p>"
+        },
+        {
+          "k": "D",
+          "h": "<p>Keep one unified tool with all parameters marked optional, but add detailed few-shot examples in the system prompt showing correct parameter combinations for each operation type.</p>"
         }
       ],
       "a": [
-        "A"
+        "C"
       ],
-      "e": "[Cảnh báo nguồn bị cắt] Tên thao tác thứ ba và một phần câu bị cắt. Tách thành ba tool theo từng thao tác. Mỗi tool chỉ cần schema chứa các tham số liên quan, nhờ đó model ít truyền thiếu hoặc thừa tham số.",
+      "e": "Tách thành ba tool riêng giúp mỗi tool có schema đơn giản, chỉ chứa các tham số liên quan và khai báo rõ những tham số bắt buộc. issue_refund cần order_id, amount và reason; cancel_order cần order_id và reason; request_reshipment cần order_id và địa chỉ giao hàng. Agent không phải suy luận tổ hợp tham số theo loại thao tác trong một schema chung. Điều kiện if-then-else có thể giúp kiểm tra tính hợp lệ nhưng vẫn giữ schema phức tạp. Object lồng nhau và few-shot examples chủ yếu hướng dẫn agent, không tự đảm bảo truyền đủ và đúng tham số.",
       "m": 1,
       "v": {
-        "q": "<p>Hệ thống quản lý đơn hàng cần các tool cho ba thao tác riêng: hoàn tiền (cần amount và reason), hủy đơn hàng (cần reason) và một thao tác yêu cầu shipping address (tên thao tác trong nguồn bị cắt thành \"res\"). </p><p class=\"stem-paragraph\">Các thao tác dùng chung order id nhưng cần tham số bổ sung khác nhau. Khi kiểm thử, agent thường bỏ sót tham số bắt buộc hoặc đưa vào tham số không liên quan. </p><p class=\"stem-paragraph\">Thay đổi thiết kế nào cải thiện độ chính xác của tham số hiệu quả nhất?</p>",
+        "q": "<p>Hệ thống quản lý đơn hàng của bạn cần các tool cho ba thao tác riêng biệt: hoàn tiền (cần số tiền và lý do), hủy đơn hàng (cần lý do) và yêu cầu gửi lại hàng (cần địa chỉ giao hàng).</p><p class=\"stem-paragraph\">Cả ba thao tác đều dùng chung tham số <code>order_id</code> nhưng có các yêu cầu bổ sung khác nhau. Khi kiểm thử thiết kế dùng chung một tool hiện tại, bạn nhận thấy agent thường bỏ sót tham số bắt buộc hoặc truyền thêm tham số không liên quan.</p><p class=\"stem-paragraph\">Thay đổi thiết kế nào giúp cải thiện độ chính xác khi truyền tham số hiệu quả nhất?</p>",
         "o": [
-          "<p>Giữ một tool thống nhất nhưng thêm các điều kiện if-then-else của JSON Schema để các tham số như amount chỉ bắt buộc khi loại thao tác là \"refund\".</p>",
-          "<p>Tách thành ba tool riêng biệt (mỗi tool chỉ định nghĩa các tham số cần thiết cho thao tác cụ thể đó).</p>",
-          "<p>Giữ một tool thống nhất với một tham số đối tượng operation lồng nhau có cấu trúc bên trong thay đổi theo loại thao tác, được ghi lại trong mô tả tool.</p>",
-          "<p>Giữ một tool thống nhất với tất cả tham số được đánh dấu tùy chọn, nhưng thêm few-shot examples trong system prompt cho thấy các tổ hợp tham số đúng cho từng thao tác.</p>"
+          "<p>Tiếp tục sử dụng một tool chung với tham số object lồng nhau <code>operation_details</code>, có cấu trúc thay đổi tùy theo loại thao tác và được mô tả trong tool description.</p>",
+          "<p>Tiếp tục sử dụng một tool chung nhưng thêm điều kiện if-then-else trong JSON Schema để các tham số như số tiền chỉ bắt buộc khi loại thao tác là “refund”.</p>",
+          "<p>Tách thành ba tool riêng biệt (<code>issue_refund</code>, <code>cancel_order</code>, <code>request_reshipment</code>), mỗi tool chỉ định nghĩa các tham số cần thiết cho thao tác tương ứng.</p>",
+          "<p>Tiếp tục sử dụng một tool chung với tất cả tham số đều là tùy chọn, nhưng bổ sung few-shot examples chi tiết trong system prompt để minh họa cách kết hợp tham số đúng cho từng loại thao tác.</p>"
         ]
       },
       "topic": "d2",
@@ -935,14 +935,11 @@
         "text": "Mỗi thao tác cần tham số khác nhau → tách thành các tool riêng.",
         "cues": [
           {
-            "key": "A",
+            "key": "C",
             "phrase": "three separate tools"
           }
         ]
-      },
-      "qualityFlags": [
-        "content"
-      ]
+      }
     },
     {
       "id": "171",
