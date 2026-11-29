@@ -8869,23 +8869,23 @@
       "qualityFlags": [
         "answer"
       ],
-      "q": "<p>An MCP server offers a templated resource to fetch specific documentation pages by ID. </p><p class=\"stem-paragraph\">What is the correct URI syntax pattern utilized by the MCP Python SDK to represent this parameterized resource?</p>",
+      "q": "<p>An MCP server offers a templated resource to fetch specific documentation pages by ID. </p><p class=\"stem-paragraph\">What is the correct URI syntax pattern utilized by the MCP Python SDK to represent this parameterized resource?</p><p class=\"stem-paragraph\">A. <code>docs://documents/{doc_id}</code><br class=\"stem-line\">B. <code>template://documents?id={doc_id}</code><br class=\"stem-line\">C. <code>https://documents/{doc_id}</code><br class=\"stem-line\">D. <code>mcp://resources/documents:doc_id</code></p>",
       "o": [
         {
           "k": "A",
-          "h": "<p><code>docs://documents/{doc_id}</code></p>"
+          "h": "<p>Option A</p>"
         },
         {
           "k": "B",
-          "h": "<p><code>template://documents?id={doc_id}</code></p>"
+          "h": "<p>Option B</p>"
         },
         {
           "k": "C",
-          "h": "<p><code>https://documents/{doc_id}</code></p>"
+          "h": "<p>Option C</p>"
         },
         {
           "k": "D",
-          "h": "<p><code>mcp://resources/documents:doc_id</code></p>"
+          "h": "<p>Option D</p>"
         }
       ],
       "a": [
@@ -8894,12 +8894,12 @@
       "e": "[Không thể xác minh đáp án duy nhất] A là đáp án dự kiến: URI dùng custom scheme docs:// và placeholder {doc_id}. SDK ánh xạ placeholder này với tham số cùng tên của hàm xử lý resource. Tuy nhiên, C cũng có cú pháp URI template hợp lệ; MCP khuyến nghị chỉ dùng https:// khi client có thể tự truy cập resource trên web. B cũng là một URI template theo RFC 6570, nhưng khả năng khớp tham số trong query string phụ thuộc vào phiên bản và cách triển khai SDK. D không có placeholder trong ngoặc nhọn nên doc_id chỉ là văn bản cố định. Đề không nêu scheme bắt buộc, phiên bản SDK hay điều kiện truy cập, vì vậy không thể khẳng định chỉ A đúng về cú pháp. Tham khảo: MCP Python SDK — URI templates and path safety (https://py.sdk.modelcontextprotocol.io/servers/uri-templates/) và MCP Specification 2025-11-25 — Resources (https://modelcontextprotocol.io/specification/2025-11-25/server/resources).",
       "m": 1,
       "v": {
-        "q": "<p>Một MCP server cung cấp resource template để lấy từng trang tài liệu theo ID.</p><p class=\"stem-paragraph\">MCP Python SDK sử dụng mẫu cú pháp URI nào để biểu diễn resource có tham số này?</p>",
+        "q": "<p>Một MCP server cung cấp resource template để lấy từng trang tài liệu theo ID.</p><p class=\"stem-paragraph\">MCP Python SDK sử dụng mẫu cú pháp URI nào để biểu diễn resource có tham số này?</p><p class=\"stem-paragraph\">A. <code>docs://documents/{doc_id}</code><br class=\"stem-line\">B. <code>template://documents?id={doc_id}</code><br class=\"stem-line\">C. <code>https://documents/{doc_id}</code><br class=\"stem-line\">D. <code>mcp://resources/documents:doc_id</code></p>",
         "o": [
-          "<p><code>docs://documents/{doc_id}</code></p>",
-          "<p><code>template://documents?id={doc_id}</code></p>",
-          "<p><code>https://documents/{doc_id}</code></p>",
-          "<p><code>mcp://resources/documents:doc_id</code></p>"
+          "<p>Tùy chọn A</p>",
+          "<p>Tùy chọn B</p>",
+          "<p>Tùy chọn C</p>",
+          "<p>Tùy chọn D</p>"
         ]
       },
       "topic": "d2",

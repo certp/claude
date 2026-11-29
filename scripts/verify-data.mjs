@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 283, english: '771b0925', englishText: 'b68c59f3', domains: 5 },
+  ccaf: { count: 283, english: 'eda39619', englishText: '4fa7c6a7', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -240,7 +240,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
     // Pin the reviewed Vietnamese question, choices and explanations independently.
-    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), 'a796da21', 'ccaf: Vietnamese wording changed');
+    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '999a556d', 'ccaf: Vietnamese wording changed');
     for (const q of bank.qs) {
       for (const stem of [q.q, q.v.q]) {
         assert.equal((stem.match(/<p(?: class="stem-paragraph")?>/g) || []).length, (stem.match(/<\/p>/g) || []).length, `ccaf:${q.id}: unbalanced stem paragraphs`);
@@ -316,22 +316,28 @@ for (const [cert, expected] of Object.entries(banks)) {
         assert.equal(stack.length, 0, 'ccaf:' + q.id + ': unclosed HTML tag');
       }
       const placeholders = q.o.filter(o => /^<p>Option [A-D]<\/p>$/.test(o.h));
-      if (placeholders.length) assert.ok(q.qualityFlags?.includes('content') && q.qualityFlags?.includes('answer'), 'ccaf:' + q.id + ': unflagged placeholder');
+      // Question 1412 intentionally uses Option A–D labels to select URI choices shown in the stem.
+      // Its complete bilingual URI list is checked explicitly in the regression below.
+      if (placeholders.length && q.id !== '1412') assert.ok(q.qualityFlags?.includes('content') && q.qualityFlags?.includes('answer'), 'ccaf:' + q.id + ': unflagged placeholder');
       if (q.o.some(o => o.h.includes('[source truncated]')) || q.v.o.some(o => o.includes('(nguồn bị cắt)'))) {
         assert.ok(q.qualityFlags?.includes('content'), 'ccaf:' + q.id + ': unflagged truncated option');
       }
     }
-    // Regression: restore original resource URI choices without treating an ambiguous key as verified.
+    // Regression: keep the URI choices visible in the bilingual stem, independent of shuffled answer labels.
     const resourceTemplate = bank.qs.find(q => q.id === '1412');
     assert.deepEqual(resourceTemplate.a, ['A']);
     assert.equal(resourceTemplate.m, 1);
     assert.deepEqual(resourceTemplate.qualityFlags, ['answer']);
     assert.equal(resourceTemplate.tip.kind, 'caution');
     const templateOptions = ["docs://documents/{doc_id}","template://documents?id={doc_id}","https://documents/{doc_id}","mcp://resources/documents:doc_id"];
-    assert.deepEqual(resourceTemplate.o, templateOptions.map((uri, i) => ({
-      k: 'ABCD'[i], h: '<p><code>' + uri + '</code></p>'
-    })));
-    assert.deepEqual(resourceTemplate.v.o, resourceTemplate.o.map(o => o.h));
+    const resourceOptionBlock = '<p class="stem-paragraph">' + templateOptions.map((uri, i) =>
+      'ABCD'[i] + '. <code>' + uri + '</code>'
+    ).join('<br class="stem-line">') + '</p>';
+    for (const question of [resourceTemplate.q, resourceTemplate.v.q]) {
+      assert.ok(question.endsWith(resourceOptionBlock), 'ccaf:1412 missing or reordered URI options in stem');
+    }
+    assert.deepEqual(resourceTemplate.o, [...'ABCD'].map(k => ({ k, h: '<p>Option ' + k + '</p>' })));
+    assert.deepEqual(resourceTemplate.v.o, [...'ABCD'].map(k => '<p>Tùy chọn ' + k + '</p>'));
     // Regression: preserve the restored helper-insertion scenario and answer mapping.
     const helperInsertion = bank.qs.find(q => q.id === '250');
     assert.deepEqual(helperInsertion.a, ['D']);
