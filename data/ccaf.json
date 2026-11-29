@@ -7367,7 +7367,7 @@
       "a": [
         "B"
       ],
-      "e": "Dùng fork_session để thử hướng refactor có thể dẫn đến nhiều thay đổi. Nhánh thử nghiệm giữ được context ban đầu mà không ảnh hưởng đến session chính.",
+      "e": "Dùng tính năng fork session để thử hướng refactor có thể dẫn đến nhiều thay đổi. Nhánh thử nghiệm giữ được context ban đầu mà không ảnh hưởng đến session chính.",
       "m": 1,
       "v": {
         "q": "<p>Bạn đang phân tích một codebase legacy khổng lồ và muốn thử một hướng refactoring khác có khả năng gây ra thay đổi lớn, mà không làm nhiễu context window của session chính. </p><p class=\"stem-paragraph\">Bạn nên dùng tính năng quản lý session nào?</p>",
