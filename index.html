@@ -128,6 +128,8 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .memory-transfer{display:flex;flex-direction:column;gap:8px;min-width:0}
 .memory-transfer[hidden]{display:none}
 .memory-transfer textarea{display:block;width:100%;min-width:0;min-height:110px;max-height:45vh;resize:vertical;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.memory-transfer select{max-width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px}
+.memory-transfer label[hidden]{display:none}
 .memory-transfer textarea:focus{outline:2px solid var(--accent,var(--primary));outline-offset:1px}
 @media(max-width:760px){.memory-practice,.memory-data{padding:12px}.memory-practice-head{align-items:stretch;flex-direction:column}.memory-practice select{min-height:44px}.memory-data .actions .btn{flex:1;white-space:normal}}
 .qnum{background:var(--accent);color:#fff;border-radius:10px;padding:3px 12px;font-weight:800;font-size:13px}
@@ -970,30 +972,168 @@ function memoryFilterOptions(cert,topic,filter){
     return '<option value="'+value+'"'+(value===memoryFilterValue(filter)?' selected':'')+'>'+label+' ('+count+')</option>';
   }).join('');
 }
-// File and clipboard transfers use the same versioned JSON and merge validation.
-function memoryExportText(){
-  for(const cert of Object.keys(QUESTION_COUNTS))for(const mode of ['learn','exam']){
-    const key=KEY(cert,mode),state=LS.get(key);
-    if(state?.memoryPending?.length)flushMemoryState(key,state);
-  }
-  const ledger=readMemoryLedger();
-  return {text:JSON.stringify(compactMemoryLedger(ledger)),count:ledger.events.length};
+/* BEGIN FULL BACKUP */
+// Explicit allowlist: never import arbitrary localStorage keys or question banks.
+const BACKUP_SCHEMA='claude-cert-practice-backup';
+const BACKUP_LANG_KEY='ccprac.v1.lang';
+const backupObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const backupOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const backupId=v=>typeof v==='string'&&v.length>0&&v.length<=128&&!['__proto__','constructor','prototype'].includes(v);
+const backupIds=v=>Array.isArray(v)&&v.every(backupId)&&new Set(v).size===v.length;
+const backupInt=v=>Number.isSafeInteger(v)&&v>=0;
+const backupError=()=>Error('Dữ liệu phiên học, phiên thi hoặc cài đặt không hợp lệ.');
+function backupMap(value,check){
+  if(!backupObject(value)||!Object.entries(value).every(([id,v])=>backupId(id)&&check(v)))throw backupError();
 }
-function memoryImportText(text){
+function backupSession(value,cert,mode){
+  if(!backupObject(value))throw backupError();
+  const allowed=mode==='learn'
+    ? ['topic','size','memoryFilter','shuffle','order','idx','ans','checked','optionOrders','retry','fullOrder','memoryPending']
+    : ['phase','domains','topic','size','ids','idx','ans','start','end','correct','wrong','practice','optionOrders','memoryPending'];
+  if(Object.keys(value).some(k=>!allowed.includes(k)))throw backupError();
+  const has=k=>backupOwn(value,k);
+  if(has('topic')&&typeof value.topic!=='string')throw backupError();
+  if(has('size')&&!['ALL','10','20','30','OFFICIAL'].includes(value.size))throw backupError();
+  if(has('ans'))backupMap(value.ans,backupIds);
+  if(has('optionOrders')&&value.optionOrders!==null)
+    backupMap(value.optionOrders,v=>Array.isArray(v)&&v.length>0&&v.every(backupInt)&&new Set(v).size===v.length&&v.every(i=>i<v.length));
+  if(mode==='learn'){
+    if(!backupIds(value.order)||!backupInt(value.idx)||value.idx>=Math.max(1,value.order.length)||
+       !has('ans')||!has('checked')||typeof value.shuffle!=='boolean')throw backupError();
+    backupMap(value.checked,v=>typeof v==='boolean');
+    if(has('memoryFilter')&&memoryFilterValue(value.memoryFilter)!==value.memoryFilter)throw backupError();
+    if(has('retry')&&typeof value.retry!=='boolean')throw backupError();
+    if(has('fullOrder')&&value.fullOrder!==null&&!backupIds(value.fullOrder))throw backupError();
+    if(value.retry&&(!backupIds(value.fullOrder)||!value.order.every(id=>value.fullOrder.includes(id))))throw backupError();
+  }else{
+    if(!['intro','run','result'].includes(value.phase))throw backupError();
+    if(has('domains')&&!backupIds(value.domains))throw backupError();
+    if(has('practice')&&typeof value.practice!=='boolean')throw backupError();
+    if(value.phase!=='intro'){
+      if(!backupIds(value.ids)||!value.ids.length||!backupInt(value.idx)||value.idx>=value.ids.length||
+         !has('ans')||!validMemoryTime(value.start))throw backupError();
+      if(value.phase==='result'&&(!validMemoryTime(value.end)||!backupInt(value.correct)||
+         value.correct>value.ids.length||!backupIds(value.wrong)||!value.wrong.every(id=>value.ids.includes(id))||
+         value.correct+value.wrong.length!==value.ids.length))throw backupError();
+    }
+  }
+  let pending=[];
+  if(has('memoryPending')){
+    if(!Array.isArray(value.memoryPending))throw backupError();
+    pending=validateMemoryLedger({...emptyMemoryLedger(),events:value.memoryPending}).events;
+    if(pending.some(e=>e.cert!==cert||e.mode!==mode))throw backupError();
+  }
+  const session={...value};delete session.memoryPending;
+  return {session,pending};
+}
+function backupRead(storage,key){
+  const raw=storage.getItem(key);
+  return raw===null?null:JSON.parse(raw);
+}
+function backupSnapshot(storage){
+  const sessions={},pending=[];
+  for(const cert of MEMORY_CERTS){
+    const modes={};
+    for(const mode of ['learn','exam']){
+      const value=backupRead(storage,KEY(cert,mode));
+      if(value===null)continue;
+      const checked=backupSession(value,cert,mode);
+      modes[mode]=checked.session;pending.push(...checked.pending);
+    }
+    if(Object.keys(modes).length)sessions[cert]=modes;
+  }
+  const lang=backupRead(storage,BACKUP_LANG_KEY);
+  if(lang!==null&&!['en','vi','both'].includes(lang))throw backupError();
+  return {sessions,settings:lang===null?{}:{lang},pending};
+}
+function backupValidate(value){
+  if(!backupObject(value)||value.schema!==BACKUP_SCHEMA||value.version!==1||
+     !backupObject(value.sessions)||!backupObject(value.settings)||
+     Object.keys(value.sessions).some(cert=>!MEMORY_CERTS.includes(cert))||
+     Object.keys(value.settings).some(key=>key!=='lang')||
+     (backupOwn(value.settings,'lang')&&!['en','vi','both'].includes(value.settings.lang)))throw backupError();
+  const sessions={},pending=[];
+  for(const [cert,modes] of Object.entries(value.sessions)){
+    if(!backupObject(modes)||Object.keys(modes).some(mode=>!['learn','exam'].includes(mode)))throw backupError();
+    sessions[cert]={};
+    for(const [mode,session] of Object.entries(modes)){
+      const checked=backupSession(session,cert,mode);
+      sessions[cert][mode]=checked.session;pending.push(...checked.pending);
+    }
+  }
+  const memory=mergeMemoryLedgers(validateMemoryLedger(value.memory),{...emptyMemoryLedger(),events:pending}).ledger;
+  return {sessions,settings:value.settings,memory};
+}
+function memoryExportText(storage=localStorage){
+  const snapshot=backupSnapshot(storage);
+  // Export pending journal events without requiring extra free storage or mutating local data.
+  const ledger=mergeMemoryLedgers(readMemoryLedger(storage,false),{...emptyMemoryLedger(),events:snapshot.pending}).ledger;
+  const value={schema:BACKUP_SCHEMA,version:1,memory:compactMemoryLedger(ledger),sessions:snapshot.sessions,settings:snapshot.settings};
+  return {text:JSON.stringify(value),count:ledger.events.length};
+}
+// A multi-key localStorage update is not a transaction. Validate and prepare
+// everything first, then restore original values on a failed write.
+function backupApply(storage,changes){
+  const originals=new Map([...changes.keys()].map(k=>[k,storage.getItem(k)])),written=[];
+  try{
+    for(const [key,raw] of changes){
+      if(originals.get(key)===raw)continue;
+      storage.setItem(key,raw);written.push(key);
+    }
+  }catch(error){
+    let rollbackFailed=false;
+    for(const key of written.reverse()){
+      try{const raw=originals.get(key);if(raw===null)storage.removeItem(key);else storage.setItem(key,raw);}
+      catch(rollback){rollbackFailed=true;}
+    }
+    if(rollbackFailed)throw Error('Khôi phục dữ liệu sau lỗi lưu thất bại. Hãy giữ bản backup và kiểm tra dung lượng bộ nhớ.');
+    throw Error('Không thể lưu backup; dữ liệu trước import đã được giữ lại.');
+  }
+}
+function memoryImportText(text,policy='keep',storage=localStorage){
   if(typeof text!=='string'||!text.trim())throw Error('Hãy dán dữ liệu JSON.');
   if(new Blob([text]).size>10*1024*1024)throw Error('Dữ liệu vượt quá 10 MB.');
-  const incoming=validateMemoryLedger(JSON.parse(text.trim()));
-  const added=writeMemoryEvents(incoming.events);
-  return {added,existing:incoming.events.length-added};
+  const value=JSON.parse(text.trim());
+  if(value?.schema!==BACKUP_SCHEMA){
+    const incoming=validateMemoryLedger(value);
+    const added=writeMemoryEvents(incoming.events,storage);
+    return {added,existing:incoming.events.length-added};
+  }
+  if(!['keep','restore'].includes(policy))throw backupError();
+  const incoming=backupValidate(value),local=backupSnapshot(storage);
+  const before=mergeMemoryLedgers(readMemoryLedger(storage,false),{...emptyMemoryLedger(),events:local.pending}).ledger;
+  const merged=mergeMemoryLedgers(before,incoming.memory);
+  const changes=new Map();
+  let restored=0,kept=0;
+  for(const cert of MEMORY_CERTS)for(const mode of ['learn','exam']){
+    const current=local.sessions[cert]?.[mode],next=incoming.sessions[cert]?.[mode];
+    if(next&&(!current||policy==='restore')){
+      changes.set(KEY(cert,mode),JSON.stringify(next));
+      if(JSON.stringify(current)!==JSON.stringify(next))restored++;
+    }else if(current&&next&&JSON.stringify(current)!==JSON.stringify(next))kept++;
+    // Local pending journals were merged before any session is replaced.
+    // Leave journals on kept sessions intact; later recovery is idempotent.
+  }
+  if(backupOwn(incoming.settings,'lang')){
+    if(!backupOwn(local.settings,'lang')||policy==='restore'){
+      changes.set(BACKUP_LANG_KEY,JSON.stringify(incoming.settings.lang));
+      if(local.settings.lang!==incoming.settings.lang)restored++;
+    }else if(local.settings.lang!==incoming.settings.lang)kept++;
+  }
+  changes.set(MEMORY_KEY,JSON.stringify(compactMemoryLedger(merged.ledger)));
+  backupApply(storage,changes);
+  return {full:true,added:merged.added,existing:incoming.memory.events.length-merged.added,restored,kept};
 }
+/* END FULL BACKUP */
 function memoryDataHTML(){
   const pending=Object.keys(QUESTION_COUNTS).some(cert=>['learn','exam'].some(mode=>LS.get(KEY(cert,mode))?.memoryPending?.length));
-  return '<section class="panel memory-data"><div><h3>Dữ liệu ghi nhớ</h3><p class="sub">Sao chép hoặc dán JSON để hợp nhất thống kê giữa các thiết bị. File vẫn được hỗ trợ.</p></div>'+
-    '<div class="actions"><button type="button" class="btn" id="memory-export" aria-expanded="false" aria-controls="memory-transfer">Export thống kê</button>'+
-    '<button type="button" class="btn" id="memory-import" aria-expanded="false" aria-controls="memory-transfer">Import thống kê</button></div>'+
+  return '<section class="panel memory-data"><div><h3>Sao lưu toàn bộ dữ liệu</h3><p class="sub">Sao lưu thống kê, tiến độ Học/Thi và ngôn ngữ của cả ba chứng chỉ. Hỗ trợ copy/paste và file JSON.</p></div>'+
+    '<div class="actions"><button type="button" class="btn" id="memory-export" aria-expanded="false" aria-controls="memory-transfer">Export toàn bộ</button>'+
+    '<button type="button" class="btn" id="memory-import" aria-expanded="false" aria-controls="memory-transfer">Import backup</button></div>'+
     '<div class="memory-transfer" id="memory-transfer" hidden>'+
     '<label for="memory-text" id="memory-text-label"></label>'+
     '<textarea id="memory-text" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>'+
+    '<label id="backup-policy-wrap" hidden>Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng: <select id="backup-policy"><option value="keep">Giữ dữ liệu thiết bị này (mặc định)</option><option value="restore">Ưu tiên dữ liệu từ backup</option></select></label>'+
     '<div class="actions"><button type="button" class="btn primary" id="memory-transfer-action"></button>'+
     '<button type="button" class="btn" id="memory-transfer-file"></button>'+
     '<button type="button" class="btn" id="memory-transfer-close">Đóng</button></div>'+
@@ -1005,6 +1145,7 @@ function bindMemoryData(refresh){
   const panel=$('#memory-transfer'),area=$('#memory-text'),label=$('#memory-text-label');
   const action=$('#memory-transfer-action'),fileButton=$('#memory-transfer-file'),close=$('#memory-transfer-close');
   if(!exportButton||!importButton||!input||!panel||!area||!label||!action||!fileButton||!close)return;
+  const policyWrap=$('#backup-policy-wrap'),policy=$('#backup-policy');
   let mode=null;
   const message=(text,error=false)=>{
     const el=$('#memory-message');if(el){el.textContent=text;el.classList.toggle('error',error);}
@@ -1014,7 +1155,8 @@ function bindMemoryData(refresh){
     panel.hidden=false;
     exportButton.setAttribute('aria-expanded',String(mode==='export'));
     importButton.setAttribute('aria-expanded',String(mode==='import'));
-    label.textContent=mode==='export'?'JSON thống kê — sao chép toàn bộ nội dung':'Dán JSON thống kê từ thiết bị khác';
+    label.textContent=mode==='export'?'JSON backup toàn bộ — sao chép nội dung':'Dán JSON backup (hoặc thống kê V1/V2/V3) từ thiết bị khác';
+    policyWrap.hidden=mode!=='import';policy.value='keep';
     area.readOnly=mode==='export';
     area.placeholder=mode==='import'?'Dán dữ liệu JSON vào đây…':'';
     area.value=text;
@@ -1030,17 +1172,22 @@ function bindMemoryData(refresh){
     try{
       const result=memoryExportText();
       open('export',result.text);
-      message('Đã tạo JSON với '+result.count+' lượt trả lời.');
+      message('Đã tạo full backup với '+result.count+' lượt trả lời, tiến độ Học/Thi và cài đặt.');
     }catch(error){message('Không thể export: '+error.message,true);}
   };
   importButton.onclick=()=>{open('import');message('');};
   close.onclick=()=>{const trigger=mode==='export'?exportButton:importButton;hide();trigger.focus();};
-  const importText=text=>{
+  const importText=async text=>{
     try{
-      const result=memoryImportText(text);
+      const result=memoryImportText(text,policy.value);
       hide();
-      refresh?.();
-      message('Đã hợp nhất '+result.added+' lượt mới; '+result.existing+' lượt đã tồn tại.'+(route.mode==='learn'?' Chọn Lượt mới để cập nhật danh sách luyện tập.':''));
+      if(result.full){
+        LANG=LS.get(BACKUP_LANG_KEY)||'en';
+        await render(); // reload active session from restored storage, not stale LRN/EXM
+      }else refresh?.();
+      message('Đã hợp nhất '+result.added+' lượt mới; '+result.existing+' lượt đã tồn tại.'+
+        (result.full?' Khôi phục '+result.restored+' mục; giữ '+result.kept+' mục trên thiết bị này.':'')+
+        (route.mode==='learn'?' Chọn Lượt mới để cập nhật danh sách luyện tập.':''));
     }catch(error){message('Không thể import: '+error.message,true);}
   };
   action.onclick=async()=>{
@@ -1064,7 +1211,7 @@ function bindMemoryData(refresh){
     try{
       const url=URL.createObjectURL(new Blob([area.value],{type:'application/json'}));
       const anchor=document.createElement('a');anchor.href=url;
-      anchor.download='claude-memory-'+new Date().toISOString().slice(0,10)+'.json';
+      anchor.download='claude-backup-'+new Date().toISOString().slice(0,10)+'.json';
       document.body.append(anchor);anchor.click();anchor.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
       message('Đã tạo file JSON.');
@@ -1077,7 +1224,7 @@ function bindMemoryData(refresh){
       if(file.size>10*1024*1024)throw Error('File vượt quá 10 MB.');
       const text=await file.text();
       if(!panel.isConnected||mode!=='import')return;
-      area.value=text;importText(text);
+      area.value=text;await importText(text);
     }catch(error){if(panel.isConnected&&mode==='import')message('Không thể import: '+error.message,true);}
   };
 }
@@ -1177,7 +1324,16 @@ const saveLearn = () => LS.set(KEY(route.cert,'learn'), LRN);
 function loadExam(c){
   const s = recoverMemorySession(KEY(c,'exam'),LS.get(KEY(c,'exam')));
   if(s) s.domains=normalizeExamDomains(c,s.domains,s.topic);
-  if (s && s.phase && (s.phase==='intro' || (Array.isArray(s.ids) && s.ids.length && s.ids.every(i => BY_ID[c][i])))) return s;
+  if(s&&s.phase==='intro')return s;
+  if(s&&['run','result'].includes(s.phase)&&Array.isArray(s.ids)&&s.ids.length&&s.ids.every(id=>Object.prototype.hasOwnProperty.call(BY_ID[c],id))){
+    s.idx=Math.max(0,Math.min(s.idx||0,s.ids.length-1));
+    if(s.optionOrders)for(const id of s.ids){
+      const order=s.optionOrders[id],n=BY_ID[c][id].o.length;
+      if(!Array.isArray(order)||order.length!==n||new Set(order).size!==n||!order.every(i=>Number.isInteger(i)&&i>=0&&i<n))
+        s.optionOrders[id]=optionOrders([id],c)[id];
+    }
+    return s;
+  }
   return {phase:'intro'};
 }
 const saveExam = () => LS.set(KEY(route.cert,'exam'), EXM);
@@ -1650,8 +1806,8 @@ function renderExam(){
       <div id="map-slot"></div>
       <div class="legend"><span><i style="background:var(--ok)"></i>Đã chọn</span><span><i style="background:var(--gray)"></i>Chưa làm</span><span><i style="background:var(--warn);width:12px;height:12px;border-radius:99px"></i>Nhiều đáp án</span></div>
     </aside>
-    <main class="main" id="main-slot"></main></div>`;
-  bindTop();
+    <main class="main"><div class="main" id="main-slot"></div>${memoryDataHTML()}</main></div>`;
+  bindTop();bindMemoryData(()=>paintExam());
   $('#btn-submit').onclick = submitExam;
   const tick = () => { const t = $('#timer'); if (t) t.textContent = fmtTime((Date.now()-EXM.start)/1000); };
   tick(); timerHandle = setInterval(tick, 1000);
@@ -1751,7 +1907,8 @@ function renderExamIntro(c){
         <div class="rule" style="--accent:${c.accent}"><b>80%</b><span>Mục tiêu luyện tập (không phải điểm chuẩn Anthropic)</span></div>
       </div>
       <button class="btn primary lg" id="btn-start" ${n?'':'disabled'} style="background:${c.accent};border-color:${c.accent}">${ic('play')}Bắt đầu thi</button>
-    </section></main></div>`;
+    </section>${memoryDataHTML()}</main></div>`;
+  bindMemoryData(()=>renderExamIntro(c));
   const setDomains = (ids, focus) => {
     EXM.domains = ids;
     delete EXM.topic;
