@@ -22,9 +22,29 @@ const shuffle = xs => {
   }
   return out;
 };
-const { weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, examDomainPicker } = new Function(
-  'BLUEPRINTS', 'DATA', 'shuffle', snippet[1] + '\nreturn {weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, examDomainPicker};'
+const { weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, examDomainPicker, balancedExamOrder, retryExamIds } = new Function(
+  'BLUEPRINTS', 'DATA', 'shuffle', snippet[1] + '\nreturn {weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, examDomainPicker, balancedExamOrder, retryExamIds};'
 )(BLUEPRINTS, DATA, shuffle);
+
+
+// For counts c_i, the minimum number of equal adjacent pairs is
+// max(0, 2*max(c_i)-n-1). An evenly spread dominant domain also
+// achieves the theoretical minimum maximum run length.
+function assertBalanced(sequence, message){
+  const counts = new Map();
+  let adjacent=0, run=0, longest=0, previous;
+  for(const topic of sequence){
+    counts.set(topic,(counts.get(topic)||0)+1);
+    if(topic===previous){ adjacent++; run++; }
+    else run=1;
+    longest=Math.max(longest,run);
+    previous=topic;
+  }
+  const max=Math.max(0,...counts.values());
+  const minimum=Math.max(0,2*max-sequence.length-1);
+  assert.equal(adjacent,minimum,message+': avoidable same-domain adjacency');
+  assert.equal(longest,Math.ceil(max/(sequence.length-max+1)),message+': avoidable long domain run');
+}
 
 const official = {
   ccaf: [16,11,12,12,9],
@@ -52,6 +72,7 @@ for(const [cert, blueprint] of Object.entries(BLUEPRINTS)){
       const actual=Object.fromEntries(blueprint.domains.map(d=>[d.id,0]));
       for(const id of ids)actual[byId.get(id).topic]++;
       assert.deepEqual(actual,expected,cert+': weighted composition does not match quotas');
+      assertBalanced(ids.map(id=>byId.get(id).topic),cert+' official '+n);
     }
   }
   console.log('PASS '+cert+': '+bank.length+' eligible questions, official domain distribution '+official[cert].join('/'));
@@ -90,6 +111,11 @@ for(const [cert, blueprint] of Object.entries(BLUEPRINTS)){
       assert.equal(ids.length,n);
       assert.equal(new Set(ids).size,n);
       assert.ok(ids.every(id=>selected.includes(byId.get(id).topic)));
+      assertBalanced(ids.map(id=>byId.get(id).topic),cert+' mixed '+selected.join('/')+' '+n);
+      const retry=retryExamIds(cert,ids);
+      assert.deepEqual(new Set(retry),new Set(ids));
+      assert.equal(retry.length,ids.length);
+      assertBalanced(retry.map(id=>byId.get(id).topic),cert+' retry');
       for(const d of blueprint.domains){
         assert.equal(ids.filter(id=>byId.get(id).topic===d.id).length,expected[d.id]);
       }
@@ -104,3 +130,31 @@ assert.match(html,/if\(!count\) return;/);
 assert.match(html,/id="btn-start" \$\{n\?'':'disabled'\}/);
 assert.match(html,/EXM = \{phase:'intro', domains:EXM\.domains/);
 assert.match(html,/EXM = \{domains:EXM\.domains, size:EXM\.size/);
+
+// Exhaustively cover small synthetic distributions (including empty groups,
+// ties, single domains, and heavily skewed mixes). Check exact membership,
+// optimal adjacency/run length, and that caller-owned arrays are not mutated.
+for(let mask=0;mask<6**4;mask++){
+  let digits=mask;
+  const groups=Array.from({length:4},(_,i)=>{
+    const n=digits%6; digits=Math.floor(digits/6);
+    return Array.from({length:n},(_,j)=>i+':'+j);
+  });
+  const snapshot=JSON.stringify(groups);
+  const result=balancedExamOrder(groups);
+  assert.deepEqual([...result].sort(),groups.flat().sort());
+  assert.equal(JSON.stringify(groups),snapshot);
+  assertBalanced(result.map(id=>id.split(':')[0]),'synthetic '+mask);
+}
+// Deterministically exercise different random choices, avoiding flaky
+// probabilistic assertions while proving the order is not fixed.
+const makeInterleave = randomize => new Function('BLUEPRINTS','DATA','shuffle',
+  snippet[1]+'\nreturn balancedExamOrder;')(BLUEPRINTS,DATA,randomize);
+const groups=[['a1','a2'],['b1','b2'],['c1','c2']];
+const forward=makeInterleave(xs=>xs.slice())(groups);
+const reverse=makeInterleave(xs=>xs.slice().reverse())(groups);
+assert.notDeepEqual(forward,reverse);
+assertBalanced(forward.map(id=>id[0]),'forward random choices');
+assertBalanced(reverse.map(id=>id[0]),'reverse random choices');
+assert.match(html,/ids: retryExamIds\(route.cert,EXM.wrong\)/);
+console.log('PASS: balanced shuffle, optimal domain spacing, randomized choices and retries');

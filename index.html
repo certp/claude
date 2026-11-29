@@ -485,9 +485,55 @@ function examDomainQuotas(cert, number, scope){
   }
   return quotas;
 }
+// Interleave independently randomized groups while preserving every sampled ID.
+// Minimize adjacent same-domain pairs; if a domain dominates, spread its
+// unavoidable repeats evenly across the gaps instead of leaving a long tail.
+function balancedExamOrder(groups){
+  const queues = groups.filter(ids=>ids.length).map(ids=>ids.slice());
+  const total = queues.reduce((sum,ids)=>sum+ids.length,0);
+  if(queues.length<=1) return queues[0]||[];
+  const dominant = queues.findIndex(ids=>ids.length>total-ids.length+1);
+  if(dominant>=0){
+    const majority = queues[dominant];
+    const others = shuffle(queues.flatMap((ids,i)=>i===dominant?[]:ids));
+    const gaps = others.length+1;
+    const base = Math.floor(majority.length/gaps);
+    const extra = majority.length%gaps;
+    const sizes = shuffle(Array.from({length:gaps},(_,i)=>base+(i<extra?1:0)));
+    const result = [];
+    for(let i=0;i<gaps;i++){
+      for(let j=0;j<sizes[i];j++) result.push(majority.pop());
+      if(i<others.length) result.push(others[i]);
+    }
+    return result;
+  }
+  const result = [];
+  let previous = -1;
+  for(let remaining=total;remaining>0;remaining--){
+    // A candidate is safe only if the remaining multiset can still be
+    // arranged with no equal neighbors, given the chosen preceding domain.
+    const candidates = queues.map((_,i)=>i).filter(i=>i!==previous && queues[i].length &&
+      queues.every((ids,j)=>2*(ids.length-(j===i?1:0))<=remaining-(j===i?1:0)));
+    if(!candidates.length) throw Error('No feasible domain interleave');
+    const next = shuffle(candidates)[0];
+    result.push(queues[next].pop());
+    previous = next;
+  }
+  return result;
+}
 function scopedExamIds(cert, number, scope){
   const quotas = examDomainQuotas(cert,number,scope);
-  return shuffle(scope.domains.flatMap(id=>shuffle(scope.pools[id]).slice(0,quotas[id])));
+  return balancedExamOrder(scope.domains.map(id=>shuffle(scope.pools[id]).slice(0,quotas[id])));
+}
+function retryExamIds(cert, ids){
+  const topics = new Map(DATA[cert].qs.map(q=>[q.id,q.topic]));
+  const groups = new Map();
+  for(const id of ids){
+    const topic = topics.get(id)||'review';
+    if(!groups.has(topic)) groups.set(topic,[]);
+    groups.get(topic).push(id);
+  }
+  return balancedExamOrder([...groups.values()].map(shuffle));
 }
 function examDomainPicker(cert, scope){
   const pools = examPools(cert);
@@ -1111,7 +1157,7 @@ function paintExam(){
 function examGo(i){ if (i<0||i>=EXM.ids.length) return; EXM.idx=i; saveExam(); paintExam(); scrollToQuestion(); }
 function startRetryExam(){
   if (!EXM.wrong || !EXM.wrong.length) return;
-  EXM = {domains:EXM.domains, size:EXM.size || '10', phase:'run', ids: shuffle(EXM.wrong), ans:{}, idx:0, start:Date.now(), practice:true};
+  EXM = {domains:EXM.domains, size:EXM.size || '10', phase:'run', ids: retryExamIds(route.cert,EXM.wrong), ans:{}, idx:0, start:Date.now(), practice:true};
   EXM.optionOrders = optionOrders(EXM.ids, route.cert);
   reviewFilter = reviewId = null; saveExam(); renderExam(); window.scrollTo(0,0);
 }
