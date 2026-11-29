@@ -7357,7 +7357,7 @@
         },
         {
           "k": "A",
-          "h": "<ul>\n<li>resume</li>\n</ul>"
+          "h": "<p>resume</p>"
         },
         {
           "k": "D",
@@ -7374,7 +7374,7 @@
         "o": [
           "<p>Fork session</p>",
           "<p>/compact</p>",
-          "<ul>\n<li>Resume</li>\n</ul>",
+          "<p>Resume</p>",
           "<p>/clear</p>"
         ]
       },
