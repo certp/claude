@@ -521,7 +521,7 @@
     },
     {
       "id": "161",
-      "q": "<p>After the web search agent finds 25 sources (120K tokens of raw content), the document analysis agent extracts key insights (15K tokens), and the synthesis agent produces a coherent narrative draft (3K tokens), the coordinator must pass context to the report generation agent for the final output with proper source citations. </p><p class=\"stem-paragraph\">What context- passing strategy provides the best balance of completeness and efficiency?</p>",
+      "q": "<p>After the web search agent finds 25 sources (120K tokens of raw content), the document analysis agent extracts key insights (15K tokens), and the synthesis agent produces a coherent narrative draft (3K tokens), the coordinator must pass context to the report generation agent for the final output with proper source citations. </p><p class=\"stem-paragraph\">What context-passing strategy provides the best balance of completeness and efficiency?</p>",
       "o": [
         {
           "k": "B",
@@ -687,7 +687,7 @@
       "a": [
         "C"
       ],
-      "e": "Theo cách phân loại của câu hỏi, request thiếu tham số bắt buộc là lỗi giao thức JSON-RPC. Nếu API bên ngoài trả về 404 hoặc 503 trong lúc thực thi tool, hãy trả tool result có isError: true để agent biết thao tác thất bại.",
+      "e": "[Cảnh báo phụ thuộc SDK] C là đáp án nguồn theo cách phân loại lỗi giao thức và lỗi thực thi. Tuy nhiên, lỗi thiếu đối số của một tool hợp lệ có thể được SDK trả bằng isError: true để model sửa input; request JSON-RPC không hợp lệ là lỗi giao thức. Hai lỗi backend 404 và 503 nên được báo là tool execution error.",
       "m": 1,
       "v": {
         "q": "<p>MCP server cung cấp tool check_availability để truy vấn API lịch bên ngoài. Khi kiểm thử, bạn gặp ba lỗi: <br class=\"stem-line\">(1) request sai định dạng do thiếu tham số bắt buộc user_email; <br class=\"stem-line\">(2) API lịch trả 404 vì người dùng được chỉ định không tồn tại; <br class=\"stem-line\">(3) API lịch trả 503 vì dịch vụ tạm thời không khả dụng. </p><p class=\"stem-paragraph\">Theo cơ chế xử lý lỗi của MCP, nên báo cáo từng lỗi như thế nào?</p>",
@@ -729,7 +729,7 @@
       "a": [
         "B"
       ],
-      "e": "Tool nên trả dữ liệu có cấu trúc, kèm document ID và metadata. Nếu chỉ trả tên tài liệu dưới dạng văn bản, agent có thể không đủ thông tin để thực hiện các thao tác tiếp theo.",
+      "e": "[Cảnh báo nguồn bị cắt] Phần mô tả thao tác tiếp theo bị hỏng. Tool nên trả dữ liệu có cấu trúc, kèm document ID và metadata. Nếu chỉ trả tên tài liệu dưới dạng văn bản, agent có thể không đủ thông tin để thực hiện các thao tác tiếp theo.",
       "m": 1,
       "v": {
         "q": "<p>Tool documents (query) trả kết quả dạng văn bản \"Found 3 documents: Q2 Budget Proposal, Q2 Budget Forecast, Annual Review\". Bạn muốn agent thực hiện các thao tác tiếp theo trên tài liệu (phần mô tả thao tác trong nguồn tiếng Anh bị hỏng). </p><p class=\"stem-paragraph\">Định dạng trả về nào hỗ trợ tốt nhất workflow nhiều bước?</p>",
@@ -750,7 +750,10 @@
             "phrase": "document IDs and metadata"
           }
         ]
-      }
+      },
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "166",
@@ -805,7 +808,7 @@
       "o": [
         {
           "k": "B",
-          "h": "<p>Handle transient errors (timeouts, 503s) with automatic retries inside the tool implementation, and surface non-transient errors (permission denied, validation fallures) to the agent with descriptive messages so it can take corrective action.</p>"
+          "h": "<p>Handle transient errors (timeouts, 503s) with automatic retries inside the tool implementation, and surface non-transient errors (permission denied, validation failures) to the agent with descriptive messages so it can take corrective action.</p>"
         },
         {
           "k": "A",
@@ -901,7 +904,7 @@
         },
         {
           "k": "A",
-          "h": "<p>Split into three separate tools (each defining only the parameters required for that specific operation.</p>"
+          "h": "<p>Split into three separate tools (each defining only the parameters required for that specific operation).</p>"
         },
         {
           "k": "D",
@@ -915,12 +918,12 @@
       "a": [
         "A"
       ],
-      "e": "Tách thành ba tool theo từng thao tác. Mỗi tool chỉ cần schema chứa các tham số liên quan, nhờ đó model ít truyền thiếu hoặc thừa tham số.",
+      "e": "[Cảnh báo nguồn bị cắt] Tên thao tác thứ ba và một phần câu bị cắt. Tách thành ba tool theo từng thao tác. Mỗi tool chỉ cần schema chứa các tham số liên quan, nhờ đó model ít truyền thiếu hoặc thừa tham số.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống quản lý đơn hàng cần các tool cho ba thao tác riêng: hoàn tiền (cần amount và reason), hủy đơn hàng (cần reason) và một thao tác yêu cầu shipping address (tên thao tác trong nguồn bị cắt thành \"res\"). </p><p class=\"stem-paragraph\">Các thao tác dùng chung order id nhưng cần tham số bổ sung khác nhau. Khi kiểm thử, agent thường bỏ sót tham số bắt buộc hoặc đưa vào tham số không liên quan. </p><p class=\"stem-paragraph\">Thay đổi thiết kế nào cải thiện độ chính xác của tham số hiệu quả nhất?</p>",
         "o": [
-          "<p>Giữ một tool thống nhất nhưng thêm các điều kiện if-then-else của JSON Schema để bắt buộc các tham số như amount chỉ là bắt buộc khi loại thao tác là \"refund\".</p>",
+          "<p>Giữ một tool thống nhất nhưng thêm các điều kiện if-then-else của JSON Schema để các tham số như amount chỉ bắt buộc khi loại thao tác là \"refund\".</p>",
           "<p>Tách thành ba tool riêng biệt (mỗi tool chỉ định nghĩa các tham số cần thiết cho thao tác cụ thể đó).</p>",
           "<p>Giữ một tool thống nhất với một tham số đối tượng operation lồng nhau có cấu trúc bên trong thay đổi theo loại thao tác, được ghi lại trong mô tả tool.</p>",
           "<p>Giữ một tool thống nhất với tất cả tham số được đánh dấu tùy chọn, nhưng thêm few-shot examples trong system prompt cho thấy các tổ hợp tham số đúng cho từng thao tác.</p>"
@@ -936,7 +939,10 @@
             "phrase": "three separate tools"
           }
         ]
-      }
+      },
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "171",
@@ -987,11 +993,11 @@
     },
     {
       "id": "172",
-      "q": "<p>Your scheduling agent uses get_available_slots(date, provider_id) to retrieve open appointment times, then book_appointment(provider_id, slot_time, patient_id) to reserve a slot. tickets show that 15% of booking attempts fall with \"slot no longer available\" because another user booked the slot between the availability check and the booking call. </p><p class=\"stem-paragraph\">How should you r these tools?</p>",
+      "q": "<p>Your scheduling agent uses get_available_slots(date, provider_id) to retrieve open appointment times, then book_appointment(provider_id, slot_time, patient_id) to reserve a slot. Tickets show that 15% of booking attempts fail with \"slot no longer available\" because another user booked the slot between the availability check and the booking call. </p><p class=\"stem-paragraph\">How should you redesign these tools?</p>",
       "o": [
         {
           "k": "A",
-          "h": "<p>Modify book_appointment to return detailed failure information including currently available alternative slots when the requested slot is unavailable, enabling the agent to retry with a di time.</p>"
+          "h": "<p>Modify book_appointment to return detailed failure information including currently available alternative slots when the requested slot is unavailable, enabling the agent to retry with a different time.</p>"
         },
         {
           "k": "D",
@@ -1012,11 +1018,11 @@
       "e": "Nếu kiểm tra chỗ trống và đặt chỗ là hai thao tác riêng, người khác có thể đặt mất chỗ trong khoảng thời gian giữa hai bước. Gộp chúng thành thao tác atomic như find_and_book để trả về booking đã xác nhận hoặc các khung giờ thay thế.",
       "m": 1,
       "v": {
-        "q": "<p>Agent lập lịch của bạn dùng get_available_slots(date, provider_id) để lấy các khung giờ còn trống, sau đó book_appointment(provider_id, slot_time, patient_id) để đặt một khung giờ. </p><p class=\"stem-paragraph\">Các ticket cho thấy 15% lần đặt lịch thất bại với lỗi \"slot no longer available\" vì một người dùng khác đã đặt khung giờ đó giữa lúc kiểm tra khung giờ còn trống và lúc gọi đặt lịch. </p><p class=\"stem-paragraph\">Bạn nên thiết kế lại các tool này như thế nào?</p>",
+        "q": "<p>Agent lập lịch của bạn dùng get_available_slots(date, provider_id) để lấy các khung giờ còn trống, sau đó book_appointment(provider_id, slot_time, patient_id) để đặt một khung giờ. </p><p class=\"stem-paragraph\">Các ticket báo lỗi cho thấy 15% lần đặt lịch thất bại với lỗi \"slot no longer available\" vì một người dùng khác đã đặt khung giờ đó giữa lúc kiểm tra khung giờ còn trống và lúc gọi đặt lịch. </p><p class=\"stem-paragraph\">Bạn nên thiết kế lại các tool này như thế nào?</p>",
         "o": [
           "<p>Sửa book_appointment để trả về thông tin thất bại chi tiết, bao gồm các khung giờ thay thế hiện đang trống khi khung giờ được yêu cầu không còn khả dụng, giúp agent thử lại với một thời điểm khác.</p>",
           "<p>Gộp cả hai tool thành một find_and_book_appointment duy nhất kiểm tra khung giờ còn trống và đặt lịch một cách nguyên tử (atomic), trả về lịch hẹn đã xác nhận hoặc danh sách các khung giờ thay thế còn trống.</p>",
-          "<p>Giữ cả hai tool nhưng thêm logic retry vào system prompt của agent, hướng dẫn nó gửi lại get_available_slots và chọn một thời điểm khác nếu việc đặt lịch thất bại.</p>",
+          "<p>Giữ cả hai tool nhưng thêm logic retry vào system prompt của agent, hướng dẫn nó gọi lại get_available_slots và chọn một thời điểm khác nếu việc đặt lịch thất bại.</p>",
           "<p>Thêm một tool hold_slot(provider_id, slot_time) tạo một lượt giữ chỗ tạm thời trong 60 giây, yêu cầu agent gọi nó giữa lúc kiểm tra khung giờ còn trống và đặt lịch.</p>"
         ]
       },
@@ -1183,7 +1189,7 @@
         },
         {
           "k": "B",
-          "h": "<p>Build a regex-based post-processing layer that scans source documents for citation patterns and methodology keywords, populating empty fields when the model falls to extract.</p>"
+          "h": "<p>Build a regex-based post-processing layer that scans source documents for citation patterns and methodology keywords, populating empty fields when the model fails to extract.</p>"
         },
         {
           "k": "C",
@@ -1191,7 +1197,7 @@
         },
         {
           "k": "A",
-          "h": "<p>Modify your schema to make citations and methodology optional, and flag Incomplete records for manual review rather than falling validation.</p>"
+          "h": "<p>Modify your schema to make citations and methodology optional, and flag Incomplete records for manual review rather than failing validation.</p>"
         }
       ],
       "a": [
@@ -1269,7 +1275,7 @@
     },
     {
       "id": "179",
-      "q": "<p>Your invoice extraction uses tool use with strict JSON schemas. JSON syntax errors never occur, but 12% of extractions fail semantic validation--for example, line Item amounts don't extracted total, or vendor IDs don't match valid formats. </p><p class=\"stem-paragraph\">These failures currently route to manual review. </p><p class=\"stem-paragraph\">What's the most effective approach to reduce manual review volume while m accuracy?</p>",
+      "q": "<p>Your invoice extraction uses tool use with strict JSON schemas. JSON syntax errors never occur, but 12% of extractions fail semantic validation--for example, line item amounts don't match the extracted total, or vendor IDs don't match valid formats. </p><p class=\"stem-paragraph\">These failures currently route to manual review. </p><p class=\"stem-paragraph\">What's the most effective approach to reduce manual review volume while maintaining accuracy?</p>",
       "o": [
         {
           "k": "D",
@@ -1277,15 +1283,15 @@
         },
         {
           "k": "C",
-          "h": "<p>When validation falls, make a follow-up request with the document, extraction, and validation errors for model correction.</p>"
+          "h": "<p>When validation fails, make a follow-up request with the document, extraction, and validation errors for model correction.</p>"
         },
         {
           "k": "A",
-          "h": "<p>Retry the extraction up to 3 times when validation fallis, accepting the first result that passes validation.</p>"
+          "h": "<p>Retry the extraction up to 3 times when validation fails, accepting the first result that passes validation.</p>"
         },
         {
           "k": "B",
-          "h": "<p>Implement post-processing logic that automatically corrects common amors, such as recalculating totais from line items when sums don't match.</p>"
+          "h": "<p>Implement post-processing logic that automatically corrects common errors, such as recalculating totals from line items when sums don't match.</p>"
         }
       ],
       "a": [
@@ -1316,7 +1322,7 @@
     },
     {
       "id": "180",
-      "q": "<p>Your team is extracting structured data from 50,000 legacy legal contracts under a two-week deadline. </p><p class=\"stem-paragraph\">Initial testing with 500 sample documents shows 82% pass JSON schema first attempt, while the remaining 18% fall due to diverse issues—missing required fields, malformed dates, and incorrectly identified parties. </p><p class=\"stem-paragraph\">Documents that fail typically need refinements targeting their specific failure modes before extraction succeeds. </p><p class=\"stem-paragraph\">Which batch processing strategy is the most cost-efficient while still meeting the deadline?</p>",
+      "q": "<p>Your team is extracting structured data from 50,000 legacy legal contracts under a two-week deadline. </p><p class=\"stem-paragraph\">Initial testing with 500 sample documents shows 82% pass JSON schema first attempt, while the remaining 18% fail due to diverse issues—missing required fields, malformed dates, and incorrectly identified parties. </p><p class=\"stem-paragraph\">Documents that fail typically need refinements targeting their specific failure modes before extraction succeeds. </p><p class=\"stem-paragraph\">Which batch processing strategy is the most cost-efficient while still meeting the deadline?</p>",
       "o": [
         {
           "k": "C",
@@ -1410,7 +1416,7 @@
     },
     {
       "id": "182",
-      "q": "<p>Your system must extract event details from calendar invitations and output JSON that strictly conforms to a schema with fields for title, date, time, location, and attendees. </p><p class=\"stem-paragraph\">Downstream reject any malformed or non- conformant JSON. </p><p class=\"stem-paragraph\">What approach provides the most reliable schema compliance?</p>",
+      "q": "<p>Your system must extract event details from calendar invitations and output JSON that strictly conforms to a schema with fields for title, date, time, location, and attendees. </p><p class=\"stem-paragraph\">Downstream reject any malformed or non-conformant JSON. </p><p class=\"stem-paragraph\">What approach provides the most reliable schema compliance?</p>",
       "o": [
         {
           "k": "A",
@@ -1504,7 +1510,7 @@
     },
     {
       "id": "185",
-      "q": "<p>Your system has been operating with 100% human review for 3 months. Analysis shows that extractions with model confidence &gt;90% have 97% accuracy overall. To reduce reviewer workload, you plan to automate high- confidence extractions. </p><p class=\"stem-paragraph\">Before deploying, what validation step is most critical?</p>",
+      "q": "<p>Your system has been operating with 100% human review for 3 months. Analysis shows that extractions with model confidence &gt;90% have 97% accuracy overall. To reduce reviewer workload, you plan to automate high-confidence extractions. </p><p class=\"stem-paragraph\">Before deploying, what validation step is most critical?</p>",
       "o": [
         {
           "k": "D",
@@ -1573,7 +1579,7 @@
       "a": [
         "A"
       ],
-      "e": "Định nghĩa tool, system prompt và nội dung tài liệu đều tiêu tốn input token. Khi tổng số token gần giới hạn context 200K của tình huống, model có thể không xử lý đầy đủ phần cuối tài liệu.",
+      "e": "[Cảnh báo thiếu dữ kiện] A nhắc đúng rằng tool definitions và system prompt chiếm context. Tuy nhiên, gần giới hạn context không tự động làm mất phần cuối tài liệu; B cũng có thể giải thích hiện tượng. Cần kiểm tra token budget, việc cắt input và đánh giá trên tài liệu dài.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống trích xuất dùng tool_use với JSON schema gồm 12 field và phần mô tả chi tiết, tổng cộng khoảng 2.500 token cho toàn bộ định nghĩa tool. Với tài liệu dưới 150K token, độ chính xác đạt 98%. </p><p class=\"stem-paragraph\">Với tài liệu dài 175–190K token, độ chính xác giảm còn 71% và thông tin ở một phần ba cuối tài liệu thường xuyên bị bỏ sót. Context window của model là 200K token. </p><p class=\"stem-paragraph\">Đâu là nguyên nhân có khả năng xảy ra nhất?</p>",
@@ -1586,15 +1592,13 @@
       },
       "topic": "d5",
       "tip": {
-        "kind": "cue",
-        "text": "Tài liệu gần đầy context → tính cả system prompt và định nghĩa tool.",
-        "cues": [
-          {
-            "key": "A",
-            "phrase": "Tool definitions consume input context tokens"
-          }
-        ]
-      }
+        "kind": "caution",
+        "text": "Gần context limit không đồng nghĩa tự động mất phần cuối; kiểm tra token budget.",
+        "cues": []
+      },
+      "qualityFlags": [
+        "answer"
+      ]
     },
     {
       "id": "187",
@@ -1620,7 +1624,7 @@
       "a": [
         "A"
       ],
-      "e": "Yêu cầu model trả cả calculated_total (tổng các dòng hàng) và stated_total (tổng ghi trên hóa đơn). Nếu hai số khác nhau, chuyển cho người kiểm tra thay vì tự sửa một giá trị để làm chúng khớp nhau.",
+      "e": "A giữ riêng tổng tính toán và tổng ghi trên hóa đơn, rồi chuyển trường hợp lệch cho người kiểm tra. Trong triển khai thực tế, nên tính tổng bằng code và so sánh đúng subtotal, thuế, chiết khấu với grand total; không mặc định tổng line item phải bằng grand total.",
       "m": 1,
       "v": {
         "q": "<p>Pipeline trích xuất của bạn xử lý các hóa đơn và trích xuất line item, subtotal, tiền thuế và grand total. </p><p class=\"stem-paragraph\">Trong quá trình đánh giá, bạn phát hiện rằng ở 18% lượt trích xuất, tổng số tiền của các line item đã trích xuất không khớp với grand total đã trích xuất—đôi khi do lỗi OCR trong tài liệu nguồn, đôi khi do lỗi trích xuất của model. </p><p class=\"stem-paragraph\">Các hệ thống kế toán downstream từ chối các bản ghi có tổng không khớp. </p><p class=\"stem-paragraph\">Cách hiệu quả nhất để cải thiện độ tin cậy khi trích xuất là gì?</p>",
@@ -1739,7 +1743,7 @@
     },
     {
       "id": "190",
-      "q": "<p>Monitoring shows 12% of extractions fall Pydantic validation with specific errors like \"expected float for quantity, got '2 to 3\". Retrying these requests without modification produces failures. </p><p class=\"stem-paragraph\">What's the most effective approach to recover from these validation failures?</p>",
+      "q": "<p>Monitoring shows 12% of extractions fail Pydantic validation with specific errors like \"expected float for quantity, got '2 to 3'\". Retrying these requests without modification produces failures. </p><p class=\"stem-paragraph\">What's the most effective approach to recover from these validation failures?</p>",
       "o": [
         {
           "k": "C",
@@ -1881,7 +1885,7 @@
     },
     {
       "id": "193",
-      "q": "<p>You're Implementing a feature where users refine their playlist preferences through multiple conversation turns. </p><p class=\"stem-paragraph\">After deploying, you notice Claude's responses don't reflect what us earlier in the same conversation—for example, a user says they love jazz, but two messages later Claude asks what genres they enjoy. </p><p class=\"stem-paragraph\">What is the most likely cause?</p>",
+      "q": "<p>You're implementing a feature where users refine their playlist preferences through multiple conversation turns. </p><p class=\"stem-paragraph\">After deploying, you notice Claude's responses don't reflect what users said earlier in the same conversation—for example, a user says they love jazz, but two messages later Claude asks what genres they enjoy. </p><p class=\"stem-paragraph\">What is the most likely cause?</p>",
       "o": [
         {
           "k": "B",
@@ -1975,7 +1979,7 @@
     },
     {
       "id": "195",
-      "q": "<p>During initial testing, you notice that Claude doesn't seem to remember vocabulary words from earlier in the conversation. When a student asks \"Can you quiz me on those words?\", responds as if no words have been discussed. </p><p class=\"stem-paragraph\">What is the most likely explanation?</p>",
+      "q": "<p>During initial testing, you notice that Claude doesn't seem to remember vocabulary words from earlier in the conversation. When a student asks \"Can you quiz me on those words?\", Claude responds as if no words have been discussed. </p><p class=\"stem-paragraph\">What is the most likely explanation?</p>",
       "o": [
         {
           "k": "B",
@@ -2315,7 +2319,7 @@
         },
         {
           "k": "D",
-          "h": "<p>Start preference configuration by asking about genres, temps, and artists they prefer for focus.</p>"
+          "h": "<p>Start preference configuration by asking about genres, tempos, and artists they prefer for focus.</p>"
         },
         {
           "k": "A",
@@ -2373,7 +2377,7 @@
       "a": [
         "D"
       ],
-      "e": "Với model hỗ trợ prefill, thêm một assistant message chưa hoàn chỉnh có phần mở đầu đi thẳng vào nội dung. Model sẽ viết tiếp từ đó, tránh lặp lại lời chào.",
+      "e": "[Cảnh báo phụ thuộc phiên bản] D chỉ phù hợp với model hỗ trợ assistant prefill. Claude 4.6 trở lên không hỗ trợ prefill; với các model đó, B (hướng dẫn cụ thể trong system prompt) phù hợp hơn trong các lựa chọn hiện có.",
       "m": 1,
       "v": {
         "q": "<p>Người dùng phản ánh rằng các phản hồi có cảm giác lặp lại qua các lượt—mỗi tin nhắn đều mở đầu bằng những cụm từ như \"Certainly!\" hoặc \"I'd be happy to help!\" ngay cả khi cuộc hội thoại đã diễn ra khá lâu. </p><p class=\"stem-paragraph\">Bạn muốn các phản hồi tự nhiên hơn, không có những câu mở đầu lặp lại này. </p><p class=\"stem-paragraph\">Cách nào hiệu quả nhất?</p>",
@@ -2386,15 +2390,13 @@
       },
       "topic": "d4",
       "tip": {
-        "kind": "cue",
-        "text": "Muốn bỏ lời chào lặp → assistant prefill nếu model hỗ trợ.",
-        "cues": [
-          {
-            "key": "D",
-            "phrase": "partial assistant message"
-          }
-        ]
-      }
+        "kind": "caution",
+        "text": "Prefill chỉ dùng được trên model hỗ trợ; Claude 4.6 trở lên không hỗ trợ.",
+        "cues": []
+      },
+      "qualityFlags": [
+        "answer"
+      ]
     },
     {
       "id": "206",
@@ -2594,7 +2596,7 @@
         },
         {
           "k": "C",
-          "h": "<p>Rely on MCP tools to re-fetch relevant information on demand when the customer references earller issues.</p>"
+          "h": "<p>Rely on MCP tools to re-fetch relevant information on demand when the customer references earlier issues.</p>"
         },
         {
           "k": "D",
@@ -2727,7 +2729,7 @@
     },
     {
       "id": "229",
-      "q": "<p>When the agent calls lookup order and receives order details showing the item was purchased 45 days ago, how does the agentic loop determine whether to call process refund escalate to human next?</p>",
+      "q": "<p>When the agent calls lookup order and receives order details showing the item was purchased 45 days ago, how does the agentic loop determine whether to call process refund or escalate to human next?</p>",
       "o": [
         {
           "k": "D",
@@ -3338,7 +3340,7 @@
     },
     {
       "id": "236",
-      "q": "<p>The system routes documents with extraction confidence below 85% to human review. A quarterly audit reveals that 12% of high-confidence extractions (&gt;85%) also contain errors—cases where the model finds plausible-but- incorrect values. </p><p class=\"stem-paragraph\">Error sources vary: comparison tables showing competitor specs, appendices referencing different product variants, and ambiguous phrasing the model misinterprets. You need a sustainable strategy to catch these high-confidence errors and measure whether improvements reduce the error rate over time. </p><p class=\"stem-paragraph\">What approach is most effective?</p>",
+      "q": "<p>The system routes documents with extraction confidence below 85% to human review. A quarterly audit reveals that 12% of high-confidence extractions (&gt;85%) also contain errors—cases where the model finds plausible-but-incorrect values. </p><p class=\"stem-paragraph\">Error sources vary: comparison tables showing competitor specs, appendices referencing different product variants, and ambiguous phrasing the model misinterprets. You need a sustainable strategy to catch these high-confidence errors and measure whether improvements reduce the error rate over time. </p><p class=\"stem-paragraph\">What approach is most effective?</p>",
       "o": [
         {
           "k": "D",
@@ -3432,7 +3434,7 @@
     },
     {
       "id": "237",
-      "q": "<p>Your extraction uses tool use with a JSON schema where property_type is defined as an enum: ['house', 'apartment', \"condo\", \"townhouse\"]. After deployment, 8% of extractions fall schema validation. </p><p class=\"stem-paragraph\">Investigation reveals listings mention many uncommon property types—\"studio\", \"loft\", \"duplex\", \"mobile home\", \"tiny house\", \"converted warehouse\"—and new types continue appearing regularly. </p><p class=\"stem-paragraph\">What's the most effective long-term solution?</p>",
+      "q": "<p>Your extraction uses tool use with a JSON schema where property_type is defined as an enum: ['house', 'apartment', \"condo\", \"townhouse\"]. After deployment, 8% of extractions fail schema validation. </p><p class=\"stem-paragraph\">Investigation reveals listings mention many uncommon property types—\"studio\", \"loft\", \"duplex\", \"mobile home\", \"tiny house\", \"converted warehouse\"—and new types continue appearing regularly. </p><p class=\"stem-paragraph\">What's the most effective long-term solution?</p>",
       "o": [
         {
           "k": "A",
@@ -3998,7 +4000,7 @@
       "o": [
         {
           "k": "B",
-          "h": "<p>Use Glob with a pattern like *<em>/</em>eval to find files, then Read each matching file.</p>"
+          "h": "<p>Use Glob with a pattern like <code>**/*eval</code> to find files, then Read each matching file.</p>"
         },
         {
           "k": "C",
@@ -4021,7 +4023,7 @@
       "v": {
         "q": "<p>Bạn đang xây dựng một quy trình quét bảo mật. </p><p class=\"stem-paragraph\">Khi các kỹ sư cần xác định tất cả các vị trí xuất hiện của một hàm nguy hiểm như eval() trong một codebase lớn, agent của bạn nên dùng tool nào để tìm kiếm nội dung?</p>",
         "o": [
-          "<p>Dùng Glob với pattern như *<em>/</em>eval để tìm các file, sau đó Read từng file khớp.</p>",
+          "<p>Dùng Glob với pattern như <code>**/*eval</code> để tìm các file, sau đó Read từng file khớp.</p>",
           "<p>Dùng Bash chạy ls -R | grep eval để liệt kê đệ quy các file chứa eval.</p>",
           "<p>Dùng Grep để tìm kiếm pattern \"eval(\" trong tất cả các file của codebase.</p>",
           "<p>Read file entry chính của dự án và lần theo các câu lệnh import để truy xuất nguồn gốc nơi eval có thể được dùng.</p>"
@@ -4158,7 +4160,7 @@
       "a": [
         "B"
       ],
-      "e": "Nếu Edit không tìm được chuỗi duy nhất, có thể dùng Read để đọc file, xác định vị trí cần chèn hàm rồi dùng Write để cập nhật file. Cách này tránh phải đoán một old_string quá dài hoặc thay thế hàng loạt bằng replace_all.",
+      "e": "[Cảnh báo nguồn bị cắt] Câu hỏi thiếu ngữ cảnh thao tác chèn hàm. Nếu Edit không tìm được chuỗi duy nhất, có thể dùng Read để đọc file, xác định vị trí cần chèn hàm rồi dùng Write để cập nhật file. Cách này tránh phải đoán một old_string quá dài hoặc thay thế hàng loạt bằng replace_all.",
       "m": 1,
       "v": {
         "q": "<p>Tham số old_string không thể tìm được văn bản duy nhất để khớp — file có các docstring, tên biến và mẫu cấu trúc lặp đi lặp lại. </p><p class=\"stem-paragraph\">Cách đáng tin cậy để hoàn thành việc chèn này là gì?</p>",
@@ -4179,7 +4181,10 @@
             "phrase": "add the function at the appropriate location, then Write"
           }
         ]
-      }
+      },
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "251",
@@ -4243,7 +4248,7 @@
         },
         {
           "k": "C",
-          "h": "<p>Configure a Post ToolUse hook with an Edit|Write matcher that automatically runs Prettier on each file Claude modifies.</p>"
+          "h": "<p>Configure a PostToolUse hook with an Edit|Write matcher that automatically runs Prettier on each file Claude modifies.</p>"
         },
         {
           "k": "D",
@@ -4271,7 +4276,7 @@
         "cues": [
           {
             "key": "C",
-            "phrase": "Post ToolUse hook"
+            "phrase": "PostToolUse hook"
           }
         ],
         "contrast": "#292: bắt buộc phê duyệt → backend; #290: chặn trước → PreToolUse."
@@ -4467,7 +4472,7 @@
     },
     {
       "id": "258",
-      "q": "<p>Your team frequently migrates React components to Vue. You've written a step-by-step workflow for Claude Code to follow during each migration, and you want every developer on the team to invoke it by typing /migrate- component. </p><p class=\"stem-paragraph\">The workflow should stay in sync as the team iterates on it. </p><p class=\"stem-paragraph\">Where should you place the skill file?</p>",
+      "q": "<p>Your team frequently migrates React components to Vue. You've written a step-by-step workflow for Claude Code to follow during each migration, and you want every developer on the team to invoke it by typing <code>/migrate-component</code>. </p><p class=\"stem-paragraph\">The workflow should stay in sync as the team iterates on it. </p><p class=\"stem-paragraph\">Where should you place the skill file?</p>",
       "o": [
         {
           "k": "B",
@@ -4492,7 +4497,7 @@
       "e": "Đặt skill trong .claude/skills/migrate-component/SKILL.md ở thư mục gốc dự án và commit vào repository. Khi nhóm cập nhật skill, mọi lập trình viên lấy phiên bản mới qua version control mà không phải tự đồng bộ file cấu hình cá nhân.",
       "m": 1,
       "v": {
-        "q": "<p>Nhóm của bạn thường xuyên di chuyển (migrate) các component React sang Vue. Bạn đã viết một quy trình từng bước để Claude Code tuân theo trong mỗi lần migrate, và bạn muốn mỗi lập trình viên trong nhóm gọi nó bằng cách gõ /migrate- component. </p><p class=\"stem-paragraph\">Quy trình này cần luôn đồng bộ khi nhóm tiếp tục cải tiến nó. </p><p class=\"stem-paragraph\">Bạn nên đặt file skill ở đâu?</p>",
+        "q": "<p>Nhóm của bạn thường xuyên di chuyển (migrate) các component React sang Vue. Bạn đã viết một quy trình từng bước để Claude Code tuân theo trong mỗi lần migrate, và bạn muốn mỗi lập trình viên trong nhóm gọi nó bằng cách gõ <code>/migrate-component</code>. </p><p class=\"stem-paragraph\">Quy trình này cần luôn đồng bộ khi nhóm tiếp tục cải tiến nó. </p><p class=\"stem-paragraph\">Bạn nên đặt file skill ở đâu?</p>",
         "o": [
           "<p>Trong .claude/settings.json của dự án, dùng một mục skillOverrides để đăng ký và định nghĩa quy trình</p>",
           "<p>Dưới dạng một khối hướng dẫn chi tiết trong file CLAUDE.md gốc của dự án</p>",
@@ -4659,7 +4664,7 @@
       "o": [
         {
           "k": "D",
-          "h": "<p>Create path-specific rules in claude/rules/handlers.md with YAML frontmatter scoping the error handling instructions to your API handler files.</p>"
+          "h": "<p>Create path-specific rules in .claude/rules/handlers.md with YAML frontmatter scoping the error handling instructions to your API handler files.</p>"
         },
         {
           "k": "B",
@@ -4714,11 +4719,11 @@
         },
         {
           "k": "B",
-          "h": "<p>Create a shared-standards.nd that uses @imports to combine all three standards, then have each package's CLAUDE.md import that combined file.</p>"
+          "h": "<p>Create a shared-standards.md that uses @imports to combine all three standards, then have each package's CLAUDE.md import that combined file.</p>"
         },
         {
           "k": "A",
-          "h": "<p>Create claude/rules/ files for each standard with YAML frontmatter paths listing every package directory where that standard should apply.</p>"
+          "h": "<p>Create .claude/rules/ files for each standard with YAML frontmatter paths listing every package directory where that standard should apply.</p>"
         }
       ],
       "a": [
@@ -4731,8 +4736,8 @@
         "o": [
           "<p>Đặt tất cả tiêu chuẩn vào CLAUDE.md gốc kèm các chỉ dẫn ghi đè như \"ignore security-rules.md when working in packages that don't handle user data.\"</p>",
           "<p>Dùng @imports trong CLAUDE.md của từng package để chỉ tham chiếu các file tiêu chuẩn cụ thể liên quan đến package đó, dựa trên hiểu biết của maintainer về domain của package.</p>",
-          "<p>Tạo một shared-standards.nd dùng @imports để kết hợp cả ba tiêu chuẩn, rồi để CLAUDE.md của từng package import file tổng hợp đó.</p>",
-          "<p>Tạo các file trong claude/rules/ cho từng tiêu chuẩn với YAML frontmatter paths liệt kê mọi thư mục package mà tiêu chuẩn đó cần áp dụng.</p>"
+          "<p>Tạo một shared-standards.md dùng @imports để kết hợp cả ba tiêu chuẩn, rồi để CLAUDE.md của từng package import file tổng hợp đó.</p>",
+          "<p>Tạo các file trong .claude/rules/ cho từng tiêu chuẩn với YAML frontmatter paths liệt kê mọi thư mục package mà tiêu chuẩn đó cần áp dụng.</p>"
         ]
       },
       "topic": "d3",
@@ -4796,7 +4801,7 @@
     },
     {
       "id": "265",
-      "q": "<p>After your daily batch of 10,000 documents completes, 300 documents (3%) failed with \"context_length_exceeded\" errors. The results file identifies each failure by custom_id. </p><p class=\"stem-paragraph\">What's the most cost- effective approach to process these failures?</p>",
+      "q": "<p>After your daily batch of 10,000 documents completes, 300 documents (3%) failed with \"context_length_exceeded\" errors. The results file identifies each failure by custom_id. </p><p class=\"stem-paragraph\">What's the most cost-effective approach to process these failures?</p>",
       "o": [
         {
           "k": "B",
@@ -4890,7 +4895,7 @@
     },
     {
       "id": "267",
-      "q": "<p>After deploying automated code review, developers report that approximately 35% of flagged findings are false positives falling into consistent patterns: style suggestion contradicting team conventions, security warnings for patterns safe in your deployment context, and performance suggestions that would degrade your specific use ca. </p><p class=\"stem-paragraph\">You want to reduce false positives while maintaining the ability to catch genuine issues. </p><p class=\"stem-paragraph\">Which approach best enables the model to generalize its judgment to novel co patterns it hasn't seen before?</p>",
+      "q": "<p>After deploying automated code review, developers report that approximately 35% of flagged findings are false positives falling into consistent patterns: style suggestion contradicting team conventions, security warnings for patterns safe in your deployment context, and performance suggestions that would degrade your specific use case. </p><p class=\"stem-paragraph\">You want to reduce false positives while maintaining the ability to catch genuine issues. </p><p class=\"stem-paragraph\">Which approach best enables the model to generalize its judgment to novel code patterns it hasn't seen before?</p>",
       "o": [
         {
           "k": "A",
@@ -5100,7 +5105,7 @@
       "a": [
         "A"
       ],
-      "e": "Một prompt xử lý nhiều nhóm vấn đề cùng lúc có thể khiến khả năng phát hiện nhóm này tăng nhưng nhóm khác giảm. Tách review thành các prompt chuyên biệt cho bảo mật/API và business logic, rồi tổng hợp finding trước khi đăng.",
+      "e": "[Cảnh báo nguồn bị cắt] Nguồn thiếu tên nhóm finding có recall 82%. Một prompt xử lý nhiều nhóm vấn đề cùng lúc có thể khiến khả năng phát hiện nhóm này tăng nhưng nhóm khác giảm. Tách review thành các prompt chuyên biệt cho bảo mật/API và business logic, rồi tổng hợp finding trước khi đăng.",
       "m": 1,
       "v": {
         "q": "<p>Công cụ review tự động dùng một prompt duy nhất cho bảo mật, thiết kế API và tính đúng đắn của business logic. Bộ đánh giá cho thấy recall đạt 82% ở nhóm phát hiện được nêu trong đề, nhưng chỉ đạt 34% với edge case của business logic khi tính điểm bài quiz. </p><p class=\"stem-paragraph\">Khi thêm few-shot examples về lỗi logic, recall của logic tăng lên 41% nhưng recall của thiết kế API giảm còn 68%. </p><p class=\"stem-paragraph\">Bạn nên xử lý trade-off này như thế nào để cải thiện khả năng phát hiện ở cả hai nhóm?</p>",
@@ -5121,7 +5126,10 @@
             "phrase": "separate focused prompts"
           }
         ]
-      }
+      },
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "273",
@@ -5784,11 +5792,11 @@
     },
     {
       "id": "294",
-      "q": "<p>You're implementing the escalation logic for when the agent should call a human. Your team processes for different approaches for triggering escalation. </p><p class=\"stem-paragraph\">Which approach will most reliably identify cases that genuinely require human intervention?</p>",
+      "q": "<p>You're implementing the escalation logic for when the agent should call a human. Your team is considering different approaches for triggering escalation. </p><p class=\"stem-paragraph\">Which approach will most reliably identify cases that genuinely require human intervention?</p>",
       "o": [
         {
           "k": "B",
-          "h": "<p>Configure the agent to escalate after three consecutive tools fails to resolve the customer's stated issue, ensuring a reasonable attempt before involving a human.</p>"
+          "h": "<p>Configure the agent to escalate after three consecutive tool failures to resolve the customer's stated issue, ensuring a reasonable attempt before involving a human.</p>"
         },
         {
           "k": "C",
@@ -5878,7 +5886,7 @@
     },
     {
       "id": "296",
-      "q": "<p>You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. </p><p class=\"stem-paragraph\">You need to design prompts that provide actionable feedback and minimize false positives. Your automated review jobs take 18 seconds to initialize before Claude begins analyzing code. </p><p class=\"stem-paragraph\">Profiling reveals that the delay results from automatically discovering hooks, MCP servers, plugins, skills, and multiple nested CLAUDE.md files throughout the monorepo. You need to reduce startup time while ensuring reviews still enforce the coding standards documented in the root- level CLAUDE.md file. </p><p class=\"stem-paragraph\">What is the most effective approach?</p>",
+      "q": "<p>You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. </p><p class=\"stem-paragraph\">You need to design prompts that provide actionable feedback and minimize false positives. Your automated review jobs take 18 seconds to initialize before Claude begins analyzing code. </p><p class=\"stem-paragraph\">Profiling reveals that the delay results from automatically discovering hooks, MCP servers, plugins, skills, and multiple nested CLAUDE.md files throughout the monorepo. You need to reduce startup time while ensuring reviews still enforce the coding standards documented in the root-level CLAUDE.md file. </p><p class=\"stem-paragraph\">What is the most effective approach?</p>",
       "o": [
         {
           "k": "B",
@@ -5925,7 +5933,7 @@
     },
     {
       "id": "297",
-      "q": "<p>You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. </p><p class=\"stem-paragraph\">It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers. An engineer submits two requests: <br class=\"stem-line\">Request A: “Rename the getUserData function to fetchUserProfile everywhere it’s used.” <br class=\"stem-line\">Request B: “Improve error handling throughout the data processing module—add try/catch blocks, meaningful error messages, and ensure failures don’t silently corrupt data.” </p><p class=\"stem-paragraph\">For which request does specifying an explicit multi-phase workflow (such as analyze ? propose ? implement with review) most improve outcome quality?</p>",
+      "q": "<p>You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. </p><p class=\"stem-paragraph\">It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers. An engineer submits two requests: <br class=\"stem-line\">Request A: “Rename the getUserData function to fetchUserProfile everywhere it’s used.” <br class=\"stem-line\">Request B: “Improve error handling throughout the data processing module—add try/catch blocks, meaningful error messages, and ensure failures don’t silently corrupt data.” </p><p class=\"stem-paragraph\">For which request does specifying an explicit multi-phase workflow (such as analyze → propose → implement with review) most improve outcome quality?</p>",
       "o": [
         {
           "k": "D",
@@ -6349,11 +6357,11 @@
     },
     {
       "id": "307",
-      "q": "<p>You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution. </p><p class=\"stem-paragraph\">Your team has connected a custom MCP server that provides DevOps workflow templates. The server exposes several MCP prompts (such as deploy_checklist and incident_response ) in addition to tools. </p><p class=\"stem-paragraph\">How do these MCP prompts become accessible within Claude Code?</p>",
+      "q": "<p>You are using Claude Code to accelerate software development. Your team uses it for code generation, refactoring, debugging, and documentation. You need to integrate it into your development workflow with custom slash commands, CLAUDE.md configurations, and understand when to use plan mode vs direct execution. </p><p class=\"stem-paragraph\">Your team has connected a custom MCP server that provides DevOps workflow templates. The server exposes several MCP prompts (such as deploy_checklist and incident_response) in addition to tools. </p><p class=\"stem-paragraph\">How do these MCP prompts become accessible within Claude Code?</p>",
       "o": [
         {
           "k": "D",
-          "h": "<p>They appear as slash commands (e.g., <code>/mcp__servername__deploy_checklist</code> ) that you can invoke, with arguments passed after the command name.</p>"
+          "h": "<p>They appear as slash commands (e.g., <code>/mcp__servername__deploy_checklist</code>) that you can invoke, with arguments passed after the command name.</p>"
         },
         {
           "k": "A",
@@ -6365,7 +6373,7 @@
         },
         {
           "k": "C",
-          "h": "<p>They are surfaced as @ -mentionable resources alongside files, fetched and attached to your message when referenced.</p>"
+          "h": "<p>They are surfaced as @-mentionable resources alongside files, fetched and attached to your message when referenced.</p>"
         }
       ],
       "a": [
@@ -6374,9 +6382,9 @@
       "e": "MCP prompts được cung cấp trong Claude Code dưới dạng slash command, ví dụ /mcp__server__prompt. Người dùng có thể gọi prompt và truyền tham số theo định nghĩa.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang dùng Claude Code để đẩy nhanh việc phát triển phần mềm. Nhóm của bạn dùng nó cho việc tạo code, refactoring, debugging và tài liệu. Bạn cần tích hợp nó vào quy trình phát triển của mình với các slash command tùy chỉnh, cấu hình CLAUDE.md, và hiểu khi nào dùng plan mode so với direct execution. </p><p class=\"stem-paragraph\">Nhóm của bạn đã kết nối một MCP server tùy chỉnh cung cấp các mẫu quy trình DevOps. Server này mở ra một số MCP prompt (chẳng hạn deploy_checklist và incident_response ) ngoài các tool. </p><p class=\"stem-paragraph\">Các MCP prompt này trở nên khả dụng trong Claude Code bằng cách nào?</p>",
+        "q": "<p>Bạn đang dùng Claude Code để đẩy nhanh việc phát triển phần mềm. Nhóm của bạn dùng nó cho việc tạo code, refactoring, debugging và tài liệu. Bạn cần tích hợp nó vào quy trình phát triển của mình với các slash command tùy chỉnh, cấu hình CLAUDE.md, và hiểu khi nào dùng plan mode so với direct execution. </p><p class=\"stem-paragraph\">Nhóm của bạn đã kết nối một MCP server tùy chỉnh cung cấp các mẫu quy trình DevOps. Server này cung cấp một số MCP prompt (chẳng hạn deploy_checklist và incident_response) ngoài các tool. </p><p class=\"stem-paragraph\">Claude Code cung cấp các MCP prompt này cho người dùng bằng cách nào?</p>",
         "o": [
-          "<p>Chúng xuất hiện dưới dạng các slash command (ví dụ: <code>/mcp__servername__deploy_checklist</code> ) mà bạn có thể gọi, với các đối số được truyền sau tên lệnh.</p>",
+          "<p>Chúng xuất hiện dưới dạng các slash command (ví dụ: <code>/mcp__servername__deploy_checklist</code>) mà bạn có thể gọi, với các đối số được truyền sau tên lệnh.</p>",
           "<p>Chúng được tự động thêm vào đầu mỗi cuộc hội thoại như context bổ sung cấp hệ thống, ảnh hưởng đến hành vi của Claude trong suốt phiên.</p>",
           "<p>Chúng được thêm vào tool registry của Claude Code cùng với các tool của server, được model tự động gọi khi liên quan đến tác vụ.</p>",
           "<p>Chúng được hiển thị dưới dạng các resource có thể @-mention cùng với các file, được lấy và đính kèm vào tin nhắn của bạn khi được tham chiếu.</p>"
@@ -6819,7 +6827,7 @@
     },
     {
       "id": "292",
-      "q": "<p>Your expense reimbursement agent processes employee requests using a process reimbursement tool. </p><p>Company policy requires that <strong>reimbursements above $500</strong> must be approved before funds are disbursed. </p><p>The agent handles hundreds of requests daily, and you need the threshold enforcement to be tamper-proof regardless of how the agent is prompted ensures the <strong>$500 approval threshold</strong> cannot be bypassed?</p>",
+      "q": "<p>Your expense reimbursement agent processes employee requests using a process reimbursement tool. </p><p>Company policy requires that <strong>reimbursements above $500</strong> must be approved before funds are disbursed. </p><p>The agent handles hundreds of requests daily, and you need the threshold enforcement to be tamper-proof regardless of how the agent is prompted. What ensures the <strong>$500 approval threshold</strong> cannot be bypassed?</p>",
       "o": [
         {
           "k": "A",
@@ -6827,11 +6835,11 @@
         },
         {
           "k": "C",
-          "h": "<p>The process reimbursement tool accepts amount and details, and internally enforces the threshold; amounts $500 are auto-disbursed and the tool returns a success confirmation. Amounts &gt;$500 cause the tool to create a pending approval request and return a status indicating manager review is pending.</p>"
+          "h": "<p>The process reimbursement tool accepts amount and details, and internally enforces the threshold; amounts &lt;= $500 are auto-disbursed and the tool returns a success confirmation. Amounts &gt;$500 cause the tool to create a pending approval request and return a status indicating manager review is pending.</p>"
         },
         {
           "k": "B",
-          "h": "<p>Provide two tools: auto reimburse (hard-coded limit of $500) and manager approval. Include detailed system prompt instructions telling the agent to check the amount and use the appropriate tool. Add a Post ToolUse hook that logs which tool was called for auditing.</p>"
+          "h": "<p>Provide two tools: auto reimburse (hard-coded limit of $500) and manager approval. Include detailed system prompt instructions telling the agent to check the amount and use the appropriate tool. Add a PostToolUse hook that logs which tool was called for auditing.</p>"
         },
         {
           "k": "D",
@@ -6848,7 +6856,7 @@
         "o": [
           "<p>Tool process reimbursement nhận một tham số approved by manager. System prompt chỉ dẫn agent chỉ đặt giá trị này thành true sau khi xác nhận rằng một manager đã phê duyệt yêu cầu. Một script audit hằng đêm xem xét tất cả các khoản hoàn ứng có approved by manager được đặt thành true.</p>",
           "<p>Tool process reimbursement nhận amount và details, tự thực thi ngưỡng: khoản từ $500 trở xuống được giải ngân tự động và trả xác nhận thành công; khoản trên $500 tạo yêu cầu phê duyệt đang chờ người quản lý xem xét.</p>",
-          "<p>Cung cấp hai tool: auto reimburse (giới hạn cứng $500) và manager approval. Đưa vào chỉ dẫn system prompt chi tiết yêu cầu agent kiểm tra số tiền và dùng tool phù hợp. Thêm một Post ToolUse hook ghi log tool nào đã được gọi để phục vụ audit.</p>",
+          "<p>Cung cấp hai tool: auto reimburse (giới hạn cứng $500) và manager approval. Đưa vào chỉ dẫn system prompt chi tiết yêu cầu agent kiểm tra số tiền và dùng tool phù hợp. Thêm một PostToolUse hook ghi log tool nào đã được gọi để phục vụ audit.</p>",
           "<p>Triển khai việc kiểm tra ngưỡng trong một PreToolUse hook kiểm tra tham số amount trước khi process reimbursement chạy. Nếu số tiền vượt quá $500, hook sửa đổi context để thêm cờ requires approval: true mà tool sẽ kiểm tra trước khi giải ngân.</p>"
         ]
       },
@@ -6866,7 +6874,7 @@
     },
     {
       "id": "1229",
-      "q": "<p>Your schema includes a 'skills: string[] field. Production monitoring reveals three consistency issues: <br class=\"stem-line\">(1) compound phrases like \"Python and SQL\" are sometimes kept as one entry, sometimes split; <br class=\"stem-line\">(2) implied but unstated skills occasionally appear in extractions; <br class=\"stem-line\">(3) similar documents produce wildly different array lengths (5-10 vs 40+ entries). </p><p class=\"stem-paragraph\">Your prompt currently says \"Extract all skills mentioned.\" </p><p class=\"stem-paragraph\">What's the most effective improvement?</p>",
+      "q": "<p>Your schema includes a <code>skills: string[]</code> field. Production monitoring reveals three consistency issues: <br class=\"stem-line\">(1) compound phrases like \"Python and SQL\" are sometimes kept as one entry, sometimes split; <br class=\"stem-line\">(2) implied but unstated skills occasionally appear in extractions; <br class=\"stem-line\">(3) similar documents produce wildly different array lengths (5-10 vs 40+ entries). </p><p class=\"stem-paragraph\">Your prompt currently says \"Extract all skills mentioned.\" </p><p class=\"stem-paragraph\">What's the most effective improvement?</p>",
       "o": [
         {
           "k": "A",
@@ -7404,7 +7412,7 @@
         },
         {
           "k": "B",
-          "h": "<p>An access failure should silently return an empty array C] to smoothly transition to alternative tools.</p>"
+          "h": "<p>An access failure should silently return an empty array [] to smoothly transition to alternative tools.</p>"
         },
         {
           "k": "A",
@@ -7942,7 +7950,7 @@
       "a": [
         "C"
       ],
-      "e": "isError cho biết tool đã gặp lỗi, còn isRetryable cho biết có nên thử lại cùng tool call hay không. Agent cần phân biệt hai thông tin này để tránh retry không cần thiết.",
+      "e": "isError là field của MCP cho biết tool thất bại. isRetryable là metadata do ứng dụng định nghĩa để chỉ rõ có an toàn và hợp lý khi gọi lại đúng tool hay không; MCP không bắt buộc field này.",
       "m": 1,
       "v": {
         "q": "<p>Khi triển khai một phản hồi lỗi có cấu trúc cho một MCP tool, thuộc tính nào cho biết rõ cho agent liệu nó có nên thử lại chính xác cùng tool call đó hay không?</p>",
@@ -8165,7 +8173,7 @@
         },
         {
           "k": "B",
-          "h": "<p>Negative sentiment triggers the model's Constitutional A1 safety filters, automatically terminating the session.</p>"
+          "h": "<p>Negative sentiment triggers the model's Constitutional AI safety filters, automatically terminating the session.</p>"
         },
         {
           "k": "C",
@@ -8200,7 +8208,7 @@
     },
     {
       "id": "1231",
-      "q": "<p>A customer returns 4 hours after their initiar session about the same billing dispute. The previous 32-turn session contains lookup_order results showing \"Status: PENDING, Expected resolution: 24-48 hours.\" </p><p class=\"stem-paragraph\">In testing, you observe that when resuming sessions with stale tool results, the agent often references the outdated data in responses (e.g., \"I see your refund is still being processed\") even after subsequent fresh tool calls return different information. </p><p class=\"stem-paragraph\">What approach most reliably handles returning customers?</p>",
+      "q": "<p>A customer returns 4 hours after their initial session about the same billing dispute. The previous 32-turn session contains lookup_order results showing \"Status: PENDING, Expected resolution: 24-48 hours.\" </p><p class=\"stem-paragraph\">In testing, you observe that when resuming sessions with stale tool results, the agent often references the outdated data in responses (e.g., \"I see your refund is still being processed\") even after subsequent fresh tool calls return different information. </p><p class=\"stem-paragraph\">What approach most reliably handles returning customers?</p>",
       "o": [
         {
           "k": "D",
@@ -8216,7 +8224,7 @@
         },
         {
           "k": "B",
-          "h": "<p>Resume with full history and add a system prompt instruction telling the agent to always prefer the most recent tool results when multiple calls to thesame tool exist in context.</p>"
+          "h": "<p>Resume with full history and add a system prompt instruction telling the agent to always prefer the most recent tool results when multiple calls to the same tool exist in context.</p>"
         }
       ],
       "a": [
@@ -8310,7 +8318,7 @@
         },
         {
           "k": "C",
-          "h": "<p>The loop relies exclusively on a sequence of PreTool1Jse hooks to determine the control flow.</p>"
+          "h": "<p>The loop relies exclusively on a sequence of PreToolUse hooks to determine the control flow.</p>"
         }
       ],
       "a": [
@@ -8324,7 +8332,7 @@
           "<p>Vòng lặp thực thi một chuỗi tool được hard-code ánh xạ tới các ý định người dùng được định nghĩa trước.</p>",
           "<p>Vòng lặp yêu cầu mất điểm kiểm tra human-in-the-loop ở mỗi lượt để xác thực hành động tiếp theo.</p>",
           "<p>Model tự suy luận linh hoạt về tool cần gọi tiếp theo dựa trên context và kết quả tool trước đó.</p>",
-          "<p>Vòng lặp chỉ dựa vào một chuỗi các PreTool1Jse hook để xác định luồng điều khiển.</p>"
+          "<p>Vòng lặp chỉ dựa vào một chuỗi các PreToolUse hook để xác định luồng điều khiển.</p>"
         ]
       },
       "topic": "d1",
@@ -8560,7 +8568,7 @@
       "a": [
         "B"
       ],
-      "e": "Vấn đề đủ đơn giản để xử lý ngay. Hãy ghi nhận sự bực bội của khách, nói rõ có thể giúp họ ngay và cho họ chọn tiếp tục hay chuyển cho nhân viên. Trong tình huống này, khách chưa đưa ra yêu cầu chuyển giao dứt khoát.",
+      "e": "[Cảnh báo cách diễn đạt] B là đáp án nguồn nếu hiểu khách chỉ muốn được hỗ trợ hiệu quả, chưa yêu cầu rõ một nhân viên thật. Nếu câu nói được hiểu là yêu cầu gặp người thật, phải tôn trọng yêu cầu và chuyển giao ngay (C). Không dùng sự bực bội làm tiêu chí escalation duy nhất.",
       "m": 1,
       "v": {
         "q": "<p>Một khách hàng viết: \"I've been going back and forth on this return for days. I just want to speak to someone who can actually help me.\" Agent đã xác nhận qua lookup_order rằng việc đổi trả này đơn giản - nằm trong chính sách và đủ điều kiện để xử lý ngay lập tức. </p><p class=\"stem-paragraph\">Agent nên làm gì?</p>",
@@ -8573,15 +8581,13 @@
       },
       "topic": "d5",
       "tip": {
-        "kind": "cue",
-        "text": "Đã xác minh có thể xử lý → đề chọn đề nghị xử lý hoặc chuyển người; tôn trọng yêu cầu gặp người.",
-        "cues": [
-          {
-            "key": "B",
-            "phrase": "offer to complete it or escalate"
-          }
-        ]
-      }
+        "kind": "caution",
+        "text": "Phân biệt yêu cầu gặp người thật với mong muốn được hỗ trợ hiệu quả.",
+        "cues": []
+      },
+      "qualityFlags": [
+        "answer"
+      ]
     },
     {
       "id": "1406",
@@ -8841,7 +8847,7 @@
       "a": [
         "D"
       ],
-      "e": "Khi stop_reason là \"end_turn\", model đã kết thúc lượt phản hồi bình thường. Không dựa vào nội dung văn bản để đoán khi nào dừng agentic loop; các trạng thái kết thúc khác cần được xử lý riêng.",
+      "e": "Đọc stop_reason thay vì đoán qua text. end_turn là kết thúc lượt bình thường; tool_use yêu cầu thực thi tool và gửi kết quả. Xử lý riêng max_tokens, pause_turn, stop_sequence và các trạng thái khác; không mặc định mọi trạng thái khác tool_use đều thành công.",
       "m": 1,
       "v": {
         "q": "<p>Khi xây dựng vòng lặp hội thoại để xử lý việc gọi tool nhiều lượt, tín hiệu đáng tin cậy duy nhất để xác định Claude đã hoàn tất việc yêu cầu tool và vòng lặp nên kết thúc là gì?</p>",
@@ -8920,7 +8926,7 @@
         },
         {
           "k": "C",
-          "h": "<p>Return structured error metadata including an isError: true flag, the error category, and an isRetryable': true boolean.</p>"
+          "h": "<p>Return structured error metadata including an isError: true flag, the error category, and an isRetryable: true boolean.</p>"
         },
         {
           "k": "A",
@@ -8934,7 +8940,7 @@
       "a": [
         "C"
       ],
-      "e": "Khi tool gặp timeout, trả lỗi có cấu trúc gồm isError: true, loại lỗi và isRetryable: true. Agent có thể nhận biết đây là lỗi tạm thời và cân nhắc retry.",
+      "e": "Trả tool result với isError: true và metadata do ứng dụng định nghĩa như errorCategory, isRetryable. Với thao tác đọc database bị timeout, có thể retry giới hạn nếu lỗi tạm thời; không áp dụng mặc định cho thao tác có side effect.",
       "m": 1,
       "v": {
         "q": "<p>Một MCP tool ở backend gặp timeout khi truy vấn cơ sở dữ liệu. </p><p class=\"stem-paragraph\">Thiết kế phản hồi lỗi có cấu trúc nào là cách tiếp cận đúng để truyền lỗi này đến agent?</p>",
@@ -9128,7 +9134,7 @@
       "e": "[Cảnh báo cách diễn đạt] C là lựa chọn gần đúng nhất, nhưng chỉ PreToolUse có thể chặn giao dịch trước khi tool thực thi. PostToolUse chạy sau khi tool đã hoàn thành nên không thể ngăn giao dịch đã xảy ra.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn cần bảo đảm chặn mọi giao dịch hoàn tiền vượt quá $500 bằng logic xác định trước (deterministic) và chuyển cho nhân viên xử lý. </p><p class=\"stem-paragraph\">Về mặt kiến trúc, nên dùng cách nào để thực thi quy tắc nghiệp vụ quan trọng này bằng Agent SDK là gì?</p>",
+        "q": "<p>Bạn cần bảo đảm chặn mọi giao dịch hoàn tiền vượt quá $500 bằng logic xác định trước (deterministic) và chuyển cho nhân viên xử lý. </p><p class=\"stem-paragraph\">Về mặt kiến trúc, nên dùng cơ chế nào của Agent SDK để thực thi quy tắc nghiệp vụ quan trọng này?</p>",
         "o": [
           "<p>Triển khai hook (ví dụ PostToolUse hoặc PreToolUse) để can thiệp và chặn việc thực thi tool bằng code.</p>",
           "<p>Thêm cảnh báo mạnh, viết hoa trong system prompt, cấm hoàn tiền trên $500.</p>",
@@ -9296,7 +9302,7 @@
         },
         {
           "k": "B",
-          "h": "<p>Add - -output-format json and supply the required structure via the --json-schema CLI flag.</p>"
+          "h": "<p>Add --output-format json and supply the required structure via the --json-schema CLI flag.</p>"
         },
         {
           "k": "C",
@@ -10206,7 +10212,7 @@
         },
         {
           "k": "A",
-          "h": "<p>It provides a guaranteed I-hour latency SLA for enterprise tier accounts.</p>"
+          "h": "<p>It provides a guaranteed 1-hour latency SLA for enterprise tier accounts.</p>"
         },
         {
           "k": "D",
@@ -10246,7 +10252,7 @@
     },
     {
       "id": "1441",
-      "q": "<p>You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. </p><p class=\"stem-paragraph\">It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers. An engineer asks the agent to find all callers of a function before removing it. </p><p class=\"stem-paragraph\">The function is defined in a core library but is also exposed through wrapper modules that rename the function for domain-specific use (e.g., `calculateTax` in the library becomes `computeOrderTax` in the orders module). </p><p class=\"stem-paragraph\">What exploration strategy will most reliably identify all callers?</p>",
+      "q": "<p>You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. </p><p class=\"stem-paragraph\">It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers. An engineer asks the agent to find all callers of a function before removing it. </p><p class=\"stem-paragraph\">The function is defined in a core library but is also exposed through wrapper modules that rename the function for domain-specific use (e.g., <code>calculateTax</code> in the library becomes <code>computeOrderTax</code> in the orders module). </p><p class=\"stem-paragraph\">What exploration strategy will most reliably identify all callers?</p>",
       "o": [
         {
           "k": "D",
@@ -10344,7 +10350,7 @@
       "o": [
         {
           "k": "B",
-          "h": "<p>Move all three requirements into .claude/rules/ as path-scoped rules: one targeting db/migrations/<strong> that forbids editing those files, and others targeting </strong>/*.ts for the logging convention and formatting instruction.</p>"
+          "h": "<p>Move all three requirements into .claude/rules/ as path-scoped rules: one targeting <code>db/migrations/**</code> that forbids editing those files, and others targeting <code>**/*.ts</code> for the logging convention and formatting instruction.</p>"
         },
         {
           "k": "A",
@@ -10352,22 +10358,22 @@
         },
         {
           "k": "D",
-          "h": "<p>Configure hooks for all three: a PreToolUse hook script that blocks Edit calls targeting db/migrations/,a PreToolUse hook script that adds logging convention context before edits, and a PostToolUse hook that runs Prettier after TypeScript edits.</p>"
+          "h": "<p>Configure hooks for all three: a PreToolUse hook script that blocks Edit calls targeting db/migrations/, a PreToolUse hook script that adds logging convention context before edits, and a PostToolUse hook that runs Prettier after TypeScript edits.</p>"
         },
         {
           "k": "C",
-          "h": "<p>Rewrite all three requirements in CLAUDE.md using stronger directive language and add few- shot examples that demonstrate Claude refusing to edit migration files and running Prettier after edits.</p>"
+          "h": "<p>Rewrite all three requirements in CLAUDE.md using stronger directive language and add few-shot examples that demonstrate Claude refusing to edit migration files and running Prettier after edits.</p>"
         }
       ],
       "a": [
         "A"
       ],
-      "e": "Mỗi yêu cầu cần cơ chế phù hợp: permissions.deny để cấm sửa migration, CLAUDE.md để ghi quy ước logging và hook PostToolUse để tự chạy Prettier sau khi sửa file.",
+      "e": "[Cảnh báo phạm vi] A phân bổ đúng loại cơ chế: permission, CLAUDE.md và hook. Tuy nhiên, chỉ deny Edit và chỉ match Edit chưa đủ để bảo đảm mọi cách sửa file bị chặn hoặc mọi thay đổi được format. Cần áp dụng quy tắc cho các tool ghi file liên quan, kiểm soát Bash và dùng sandbox khi cần.",
       "m": 1,
       "v": {
         "q": "<p>Team dùng Claude Code để tăng tốc viết code, refactor, debug và tạo tài liệu. Bạn cần tích hợp Claude vào workflow phát triển bằng custom slash command và CLAUDE.md, đồng thời biết khi nào nên dùng plan mode hoặc direct execution. </p><p class=\"stem-paragraph\">Team có ba yêu cầu đối với Claude Code:</p>\n<p>1. Tuyệt đối không sửa file trong db/migrations/.</p>\n<p>2. Ưu tiên module logging tùy chỉnh thay vì console.log.</p>\n<p>3. Tự động định dạng mọi file TypeScript bằng Prettier sau mỗi lần chỉnh sửa.</p>\n<p>Cả ba yêu cầu đang được ghi trong CLAUDE.md của project. Trong một session refactor phức tạp, lập trình viên phát hiện Claude đã sửa một file migration, vi phạm yêu cầu số 1. </p><p class=\"stem-paragraph\">Bạn nên phân bổ các yêu cầu vào những cơ chế cấu hình nào của Claude Code?</p>",
         "o": [
-          "<p>Chuyển cả ba yêu cầu vào <strong>.claude/rules/</strong> dưới dạng rule theo đường dẫn: một rule cho db/migrations/ cấm sửa file trong thư mục đó, các rule khác cho /*.ts quy định logging và định dạng code.</p>",
+          "<p>Chuyển cả ba yêu cầu vào <strong>.claude/rules/</strong> dưới dạng rule theo đường dẫn: một rule cho <code>db/migrations/**</code> cấm sửa file trong thư mục đó, các rule khác cho <code>**/*.ts</code> quy định logging và định dạng code.</p>",
           "<p>Thêm Edit(./db/migrations/**) vào permissions.deny trong cài đặt dự án, giữ ưu tiên logging trong CLAUDE.md, và thêm một hook PostToolUse trên tool Edit chạy Prettier trên các file TypeScript đã thay đổi.</p>",
           "<p>Cấu hình hook cho cả ba: PreToolUse chặn Edit vào db/migrations/, PreToolUse thêm context về quy ước logging trước khi sửa và PostToolUse chạy Prettier sau khi sửa TypeScript.</p>",
           "<p>Viết lại cả ba yêu cầu trong CLAUDE.md bằng ngôn ngữ chỉ thị mạnh hơn và thêm few-shot examples minh họa Claude từ chối sửa file migration và chạy Prettier sau khi chỉnh sửa.</p>"
@@ -10375,15 +10381,13 @@
       },
       "topic": "d3",
       "tip": {
-        "kind": "cue",
-        "text": "Cấm sửa migration → permissions.deny; quy ước → CLAUDE.md; format → PostToolUse.",
-        "cues": [
-          {
-            "key": "A",
-            "phrase": "permissions.deny"
-          }
-        ]
-      }
+        "kind": "caution",
+        "text": "Permission/hook đúng hướng; kiểm tra mọi đường ghi file và phạm vi matcher.",
+        "cues": []
+      },
+      "qualityFlags": [
+        "answer"
+      ]
     },
     {
       "id": "1444",
@@ -11100,7 +11104,7 @@
       "o": [
         {
           "k": "B",
-          "h": "<p>Utilizing the ---resume flag to inject the entire historical database record.</p>"
+          "h": "<p>Utilizing the --resume flag to inject the entire historical database record.</p>"
         },
         {
           "k": "D",
@@ -11123,7 +11127,7 @@
       "v": {
         "q": "<p>Trong các session hỗ trợ khách hàng kéo dài, một agent liên tục tóm tắt lịch sử hội thoại. Theo thời gian, nó quên mất chính xác account ID và số tiền đơn hàng của khách hàng. Mẫu kiến trúc nào ngăn chặn tốt nhất sự suy giảm context cụ thể này?</p>",
         "o": [
-          "<p>Dùng cờ ---resume (như trong nguồn) để đưa toàn bộ bản ghi lịch sử từ database vào context.</p>",
+          "<p>Dùng cờ --resume để đưa toàn bộ bản ghi lịch sử từ database vào context.</p>",
           "<p>Trích xuất các dữ kiện giao dịch vào một khối \"case facts\" bất biến đặt ở đầu context window.</p>",
           "<p>Chuyển sang model có context window lớn hơn và tắt hoàn toàn summarization.</p>",
           "<p>Tăng tần suất summarization từ mỗi 10 lượt lên mỗi 3 lượt.</p>"
@@ -11440,7 +11444,7 @@
       "o": [
         {
           "k": "D",
-          "h": "<p>Bash, to execute find. -type d -name \"<em>auth</em>\" and explore matching directories</p>"
+          "h": "<p>Bash, to execute <code>find . -type d -name \"auth\"</code> and explore matching directories</p>"
         },
         {
           "k": "A",
@@ -11530,7 +11534,7 @@
     },
     {
       "id": "1468",
-      "q": "<p>You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high- ambiguity requests like returns, billing disputes, and account issues. </p><p class=\"stem-paragraph\">It has access to your backend systems through custom Model Context Protocol (MCP) tools ( get_customer , lookup_order , process_refund , escalate_to_human ). Your target is 80%+ first-contact resolution while knowing when to escalate. </p><p class=\"stem-paragraph\">A customer contacts the agent about a warranty claim on a power drill. Resolving this requires multiple sequential tool calls: get_customer to look up their account, lookup_order to find the purchase details, and then either process_refund or escalate_to_human depending on warranty eligibility. </p><p class=\"stem-paragraph\">You're implementing the agentic loop that orchestrates these steps using the Claude API. </p><p class=\"stem-paragraph\">What is the primary mechanism your application uses to determine whether to continue the loop or stop?</p>",
+      "q": "<p>You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high-ambiguity requests like returns, billing disputes, and account issues. </p><p class=\"stem-paragraph\">It has access to your backend systems through custom Model Context Protocol (MCP) tools ( get_customer , lookup_order , process_refund , escalate_to_human ). Your target is 80%+ first-contact resolution while knowing when to escalate. </p><p class=\"stem-paragraph\">A customer contacts the agent about a warranty claim on a power drill. Resolving this requires multiple sequential tool calls: get_customer to look up their account, lookup_order to find the purchase details, and then either process_refund or escalate_to_human depending on warranty eligibility. </p><p class=\"stem-paragraph\">You're implementing the agentic loop that orchestrates these steps using the Claude API. </p><p class=\"stem-paragraph\">What is the primary mechanism your application uses to determine whether to continue the loop or stop?</p>",
       "o": [
         {
           "k": "A",
@@ -12292,7 +12296,7 @@
         },
         {
           "k": "C",
-          "h": "Add the server with local scope, and set the header to `Authorization: Bearer"
+          "h": "<p>Add the server with local scope, and set the header to <code>Authorization: Bearer</code> … [source truncated]</p>"
         },
         {
           "k": "A",
@@ -12300,13 +12304,13 @@
         },
         {
           "k": "B",
-          "h": "Add the server with user scope in ~/.claude.json, and set the header to `Authorization: Bearer"
+          "h": "<p>Add the server with user scope in ~/.claude.json, and set the header to <code>Authorization: Bearer</code> … [source truncated]</p>"
         }
       ],
       "a": [
         "A"
       ],
-      "e": "Đặt .mcp.json ở project scope và commit cấu hình dùng chung. Trong header, tham chiếu biến môi trường ${GITHUB_TOKEN}; mỗi thành viên tự thiết lập token trong shell của mình, không commit secret lên repository.",
+      "e": "[Cảnh báo nguồn bị cắt] B và C thiếu phần cuối sau Authorization: Bearer. A phù hợp với yêu cầu chia sẻ cấu hình .mcp.json và dùng biến môi trường riêng; không thể xác minh nguyên văn hai lựa chọn bị mất.",
       "m": 1,
       "v": {
         "q": "<p>Một kiến trúc sư đang triển khai một GitHub MCP server cho toàn bộ nhóm kỹ sư. Mỗi đồng nghiệp có GitHub personal access token riêng, và cấu hình phải được check vào repo mà không bao giờ commit một secret thật. </p><p class=\"stem-paragraph\">Kiến trúc sư nên cấu hình việc này như thế nào?</p>",
@@ -12319,23 +12323,22 @@
       },
       "topic": "d2",
       "tip": {
-        "kind": "cue",
-        "text": "MCP dùng chung, token riêng → .mcp.json dùng biến môi trường.",
-        "cues": [
-          {
-            "key": "A",
-            "phrase": "Authorization: Bearer ${GITHUB_TOKEN"
-          }
-        ]
-      }
+        "kind": "caution",
+        "text": "Hai lựa chọn thiếu nội dung; cần đối chiếu lại nguồn gốc.",
+        "cues": []
+      },
+      "qualityFlags": [
+        "content",
+        "answer"
+      ]
     },
     {
       "id": "1485",
-      "q": "<p>An architect asks Claude Code to identify every React test file in a codebase where naming mixes `.test.tsx`, `.spec.tsx`, and older files simply ending in `Test.tsx`, spread across many nested feature directories. </p><p class=\"stem-paragraph\">Only a list of matching file paths is needed, with no content inspection. </p><p class=\"stem-paragraph\">Which tool is the most direct fit?</p>",
+      "q": "<p>An architect asks Claude Code to identify every React test file in a codebase where naming mixes <code>.test.tsx</code>, <code>.spec.tsx</code>, and older files simply ending in <code>Test.tsx</code>, spread across many nested feature directories. </p><p class=\"stem-paragraph\">Only a list of matching file paths is needed, with no content inspection. </p><p class=\"stem-paragraph\">Which tool is the most direct fit?</p>",
       "o": [
         {
           "k": "C",
-          "h": "<p>Glob, using patterns such as <strong>/*.test.tsx, *<em>/</em>.spec.tsx, and </strong>/*Test.tsx to list the test file paths in the codebase</p>"
+          "h": "<p>Glob, using patterns such as <code>**/*.test.tsx</code>, <code>**/*.spec.tsx</code>, and <code>**/*Test.tsx</code> to list the test file paths in the codebase</p>"
         },
         {
           "k": "B",
@@ -12567,11 +12570,11 @@
     },
     {
       "id": "1490",
-      "q": "<p>A CI pipeline needs to parse Claude's response programmatically to decide whether a build step should fail. </p><p class=\"stem-paragraph\">The team wants the reply to always match a specific JSON shape, for example an object with a boolean `passed` field and an array of `issues` strings, regardless of how Claude phrases its reasoning. </p><p class=\"stem-paragraph\">Which invocation achieves this?</p>",
+      "q": "<p>A CI pipeline needs to parse Claude's response programmatically to decide whether a build step should fail. </p><p class=\"stem-paragraph\">The team wants the reply to always match a specific JSON shape, for example an object with a boolean <code>passed</code> field and an array of <code>issues</code> strings, regardless of how Claude phrases its reasoning. </p><p class=\"stem-paragraph\">Which invocation achieves this?</p>",
       "o": [
         {
           "k": "A",
-          "h": "<p>claude -p \"review this diff\" --output-format json --json-schema '{\"type\":\"object\",\"properties\":{\"passed\":{\"type\":\"boolean\"},\"issues\":{\"type\":\"array\",\"items\":{\"ty pe\":\"string\"}}},\"required\":[\"passed\",\"issues\"]}'</p>"
+          "h": "<p>claude -p \"review this diff\" --output-format json --json-schema '{\"type\":\"object\",\"properties\":{\"passed\":{\"type\":\"boolean\"},\"issues\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"passed\",\"issues\"]}'</p>"
         },
         {
           "k": "B",
@@ -12589,7 +12592,7 @@
       "a": [
         "A"
       ],
-      "e": "Dùng --output-format json và --json-schema để output có đúng cấu trúc yêu cầu, gồm passed và issues. CI có thể xử lý trực tiếp các field này.",
+      "e": "Dùng --output-format json cùng --json-schema để yêu cầu kết quả đúng schema. Claude Code trả object bao ngoài trên stdout; ứng dụng đọc structured_output để lấy passed và issues, đồng thời kiểm tra trạng thái lỗi trước khi quyết định build.",
       "m": 1,
       "v": {
         "q": "<p>CI pipeline cần xử lý phản hồi của Claude bằng code để quyết định một bước build có nên thất bại hay không. Team muốn phản hồi luôn theo cấu trúc JSON cụ thể, chẳng hạn object có field boolean passed và mảng chuỗi issues, bất kể Claude diễn đạt phần suy luận thế nào. </p><p class=\"stem-paragraph\">Lệnh nào đáp ứng yêu cầu?</p>",
@@ -12614,7 +12617,7 @@
     },
     {
       "id": "1491",
-      "q": "<p>A release pipeline calls `claude -p --output-format json \"summarize the changes in this release\"` and pipes the result to a script that reads `.result`. Finance now also wants each invocation's per-model API spend recorded for cost tracking, without adding any new flags. </p><p class=\"stem-paragraph\">Where does that information already appear?</p>",
+      "q": "<p>A release pipeline calls <code>claude -p --output-format json \"summarize the changes in this release\"</code> and pipes the result to a script that reads <code>.result</code>. Finance now also wants each invocation's per-model API spend recorded for cost tracking, without adding any new flags. </p><p class=\"stem-paragraph\">Where does that information already appear?</p>",
       "o": [
         {
           "k": "B",
@@ -12661,7 +12664,7 @@
     },
     {
       "id": "1492",
-      "q": "<p>A developer configured `allowed-tools: Write Edit` on a skill, expecting this to prevent Claude from ever calling Bash while the skill runs. During a session, Claude still calls Bash after asking for the user's approval. </p><p class=\"stem-paragraph\">Why did this happen, and what should the developer configure instead to fully remove Bash from the available pool while the skill is active?</p>",
+      "q": "<p>A developer configured <code>allowed-tools: Write Edit</code> on a skill, expecting this to prevent Claude from ever calling Bash while the skill runs. During a session, Claude still calls Bash after asking for the user's approval. </p><p class=\"stem-paragraph\">Why did this happen, and what should the developer configure instead to fully remove Bash from the available pool while the skill is active?</p>",
       "o": [
         {
           "k": "C",
@@ -12686,7 +12689,7 @@
       "e": "allowed-tools chỉ cấp phép trước cho các tool được liệt kê, không loại bỏ những tool khác. Dùng disallowed-tools: Bash để loại Bash trong thời gian skill có hiệu lực, hoặc permissions.deny nếu cần áp dụng ở phạm vi rộng hơn.",
       "m": 1,
       "v": {
-        "q": "<p>Một lập trình viên cấu hình `allowed-tools: Write Edit` trên một skill, kỳ vọng điều này sẽ ngăn Claude gọi Bash trong khi skill chạy. Trong một phiên, Claude vẫn gọi Bash sau khi xin phê duyệt của người dùng. </p><p class=\"stem-paragraph\">Tại sao điều này xảy ra, và lập trình viên nên cấu hình gì thay thế để loại bỏ hoàn toàn Bash khỏi tập tool khả dụng khi skill đang hoạt động?</p>",
+        "q": "<p>Một lập trình viên cấu hình <code>allowed-tools: Write Edit</code> trên một skill, kỳ vọng điều này sẽ ngăn Claude gọi Bash trong khi skill chạy. Trong một phiên, Claude vẫn gọi Bash sau khi xin phê duyệt của người dùng. </p><p class=\"stem-paragraph\">Tại sao điều này xảy ra, và lập trình viên nên cấu hình gì thay thế để loại bỏ hoàn toàn Bash khỏi tập tool khả dụng khi skill đang hoạt động?</p>",
         "o": [
           "<p><code>allowed-tools</code> chỉ quản lý các tool do người dùng gọi trực tiếp, không quản lý tool do Claude tự chọn. Đặt <code>model: inherit</code> để skill dùng model của session, từ đó giới hạn các tool Claude có thể tự gọi.</p>",
           "<p><code>allowed-tools</code> chỉ cấp phép trước cho các tool được liệt kê để chúng chạy mà không cần hỏi lại; các tool khác vẫn có thể được gọi. Thêm <code>disallowed-tools: Bash</code> vào skill để loại Bash khỏi danh sách tool Claude có thể gọi khi skill chạy.</p>",
@@ -12896,7 +12899,7 @@
     },
     {
       "id": "1497",
-      "q": "<p>A team building a resume-parsing tool wants to guarantee that structured candidate data is extracted via a `parse_resume` tool on the current turn. They also want to know whether Claude can include natural-language reasoning about ambiguous resume sections before that tool call. </p><p class=\"stem-paragraph\">Which `tool_choice` configuration should be used to guarantee the `parse_resume` call, and what does Anthropic documentation state about natural-language commentary before a forced tool call?</p>",
+      "q": "<p>A team building a resume-parsing tool wants to guarantee that structured candidate data is extracted via a <code>parse_resume</code> tool on the current turn. They also want to know whether Claude can include natural-language reasoning about ambiguous resume sections before that tool call. </p><p class=\"stem-paragraph\">Which <code>tool_choice</code> configuration should be used to guarantee the <code>parse_resume</code> call, and what does Anthropic documentation state about natural-language commentary before a forced tool call?</p>",
       "o": [
         {
           "k": "D",
@@ -12990,7 +12993,7 @@
     },
     {
       "id": "1499",
-      "q": "<p>An invoice-extraction pipeline returns structured JSON that is missing the required `invoice_number` field, even though the number is clearly printed on the source PDF. The team wants to retry the extraction with targeted feedback so the model can correct the omission. </p><p class=\"stem-paragraph\">Which retry design is most likely to succeed?</p>",
+      "q": "<p>An invoice-extraction pipeline returns structured JSON that is missing the required <code>invoice_number</code> field, even though the number is clearly printed on the source PDF. The team wants to retry the extraction with targeted feedback so the model can correct the omission. </p><p class=\"stem-paragraph\">Which retry design is most likely to succeed?</p>",
       "o": [
         {
           "k": "B",
@@ -13015,7 +13018,7 @@
       "e": "Thực hiện retry có mục tiêu bằng cách gửi lại PDF, JSON đã trích xuất và lỗi validation nêu rõ thiếu field invoice_number. Model có đủ thông tin để tập trung sửa đúng lỗi.",
       "m": 1,
       "v": {
-        "q": "<p>Một pipeline trích xuất hóa đơn trả về JSON có cấu trúc thiếu trường bắt buộc `invoice_number`, mặc dù số hóa đơn được in rõ ràng trên PDF nguồn. Nhóm muốn retry việc trích xuất với phản hồi có mục tiêu để model có thể sửa trường bị bỏ sót. </p><p class=\"stem-paragraph\">Thiết kế retry nào có nhiều khả năng thành công nhất?</p>",
+        "q": "<p>Một pipeline trích xuất hóa đơn trả về JSON có cấu trúc thiếu trường bắt buộc <code>invoice_number</code>, mặc dù số hóa đơn được in rõ ràng trên PDF nguồn. Nhóm muốn retry việc trích xuất với phản hồi có mục tiêu để model có thể sửa trường bị bỏ sót. </p><p class=\"stem-paragraph\">Thiết kế retry nào có nhiều khả năng thành công nhất?</p>",
         "o": [
           "<p>Gửi request mới chứa JSON bị lỗi và thông báo validation, bỏ PDF để giữ prompt retry ngắn.</p>",
           "<p>Gửi lại PDF cùng system prompt được viết lại để nhấn mạnh output JSON đúng schema, nhưng không nêu field bị thiếu hoặc kết quả lần đầu.</p>",

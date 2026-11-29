@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 283, english: '9ec736e8', englishText: '5115503a', domains: 5 },
+  ccaf: { count: 283, english: 'dd5a1bea', englishText: '95e9c6ac', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -103,9 +103,9 @@ const architectTopics = {
   "1503": "d5",
   "1505": "d5"
 };
-const architectSourceWarnings = ["196","239","1232","1236","1239","1401","1406","1412","1417","1428","1432","1448"];
+const architectSourceWarnings = ["196","239","1232","1236","1239","1401","1406","1412","1417","1428","1432","1448","165","170","250","271","186","204","1405","1443","1484","164"];
 
-const architectTipCautions = [...architectSourceWarnings, '1397', '164', '168'];
+const architectTipCautions = ["164","168","186","196","204","239","1232","1236","1239","1397","1401","1405","1406","1412","1417","1428","1432","1443","1448","1484"];
 const normalizedOption = s => s.replace(/<[^>]*>/g, ' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().toLowerCase();
 // A source phrase is not a universal shortcut: the same words can appear in a
 // distractor elsewhere. Require an explicit contextual distinction in such cases.
@@ -226,8 +226,8 @@ for (const [cert, expected] of Object.entries(banks)) {
   if (cert === 'ccaf') {
     const byId = new Map(bank.qs.map(q => [q.id, q]));
     // Explicit reviewed quality flags; never infer UI warnings from translated explanations.
-    const expectedContentFlags = ["1232","1236","1239","1401","1412","1428"];
-    const expectedAnswerFlags = ["164","168","196","239","1232","1236","1239","1397","1401","1406","1412","1417","1428","1432","1448"];
+    const expectedContentFlags = ["165","170","250","271","1232","1236","1239","1401","1412","1428","1484"];
+    const expectedAnswerFlags = ["164","168","186","196","204","239","1232","1236","1239","1397","1401","1405","1406","1412","1417","1428","1432","1443","1448","1484"];
     for (const q of bank.qs) {
       const expectedFlags = [
         ...(expectedContentFlags.includes(q.id) ? ['content'] : []),
@@ -240,7 +240,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
     // Pin the reviewed Vietnamese question, choices and explanations independently.
-    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '7414883f', 'ccaf: Vietnamese wording changed');
+    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '0b7535f3', 'ccaf: Vietnamese wording changed');
     for (const q of bank.qs) {
       for (const stem of [q.q, q.v.q]) {
         assert.equal((stem.match(/<p(?: class="stem-paragraph")?>/g) || []).length, (stem.match(/<\/p>/g) || []).length, `ccaf:${q.id}: unbalanced stem paragraphs`);
@@ -302,6 +302,38 @@ for (const [cert, expected] of Object.entries(banks)) {
     assert.equal(sessionFork.o[resumeChoice].h, '<p>resume</p>');
     assert.equal(sessionFork.v.o[resumeChoice], '<p>Resume</p>');
     assert.match(sessionFork.e, /fork session/);
+    // Guard technical literals and source completeness independently of fingerprints.
+    for (const q of bank.qs) {
+      for (const value of [q.q, q.v.q, ...q.o.map(o => o.h), ...q.v.o]) {
+        assert.equal(value.split(String.fromCharCode(96)).length % 2, 1, 'ccaf:' + q.id + ': unmatched backtick');
+        assert.doesNotMatch(value, /PreTool1Jse|Post ToolUse|---resume|- -output-format|\/migrate- component|validation fall(?:ures|is)|shared-standards\.nd|"ty pe"|@ -mentionable|empty array C\]/u, 'ccaf:' + q.id + ': technical OCR artifact');
+        assert.doesNotMatch(value, /(?:\*<em>\/<\/em>|\/<strong>[^<]*<\/strong>\/)/u, 'ccaf:' + q.id + ': glob damaged by markdown');
+        const stack = [];
+        for (const tag of value.matchAll(/<(\/?)(p|ul|ol|li|strong|em|code)(?:\s[^>]*)?>/g)) {
+          if (tag[1]) assert.equal(stack.pop(), tag[2], 'ccaf:' + q.id + ': mismatched HTML tag');
+          else stack.push(tag[2]);
+        }
+        assert.equal(stack.length, 0, 'ccaf:' + q.id + ': unclosed HTML tag');
+      }
+      const placeholders = q.o.filter(o => /^<p>Option [A-D]<\/p>$/.test(o.h));
+      if (placeholders.length) assert.ok(q.qualityFlags?.includes('content') && q.qualityFlags?.includes('answer'), 'ccaf:' + q.id + ': unflagged placeholder');
+      if (q.o.some(o => o.h.includes('[source truncated]')) || q.v.o.some(o => o.includes('(nguồn bị cắt)'))) {
+        assert.ok(q.qualityFlags?.includes('content'), 'ccaf:' + q.id + ': unflagged truncated option');
+      }
+    }
+    const globQuestion = byId.get('1485');
+    const globChoice = globQuestion.o.findIndex(o => o.k === 'C');
+    for (const option of [globQuestion.o[globChoice].h, globQuestion.v.o[globChoice]]) {
+      for (const pattern of ['**/*.test.tsx', '**/*.spec.tsx', '**/*Test.tsx']) {
+        assert.ok(option.includes('<code>' + pattern + '</code>'), 'ccaf: recursive glob must remain literal');
+      }
+    }
+    const schemaQuestion = byId.get('1490');
+    const schemaChoice = schemaQuestion.o.findIndex(o => o.k === 'A');
+    for (const option of [schemaQuestion.o[schemaChoice].h, schemaQuestion.v.o[schemaChoice]]) {
+      const schema = JSON.parse(option.match(/--json-schema '([^']+)'/)[1]);
+      assert.deepEqual(schema, {type:'object', properties:{passed:{type:'boolean'},issues:{type:'array',items:{type:'string'}}},required:['passed','issues']});
+    }
     const handoff = byId.get('1402');
     assert.match(handoff.o.find(o => o.k === 'A').h, /lookup_order tool is always called before process_refund\./u);
     assert.match(handoff.v.o[handoff.o.findIndex(o => o.k === 'A')], /lookup_order.*process_refund/u);
