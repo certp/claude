@@ -114,6 +114,18 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke
 /* ---------- Question card ---------- */
 .qcard{padding:clamp(18px,3vw,32px)}
 .qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;color:var(--muted);font-size:13px;font-weight:600}
+.memory-tag{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font-size:12px;font-weight:600}
+.memory-tag.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.memory-tag.forgotten,.memory-tag.stale{background:var(--warn-soft);border-color:var(--warn)}
+.memory-tag.good{background:var(--ok-soft);border-color:var(--ok)}
+.memory-wrong{color:var(--bad)}.memory-right{color:var(--ok)}
+.memory-practice,.memory-data{padding:14px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.memory-practice-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.memory-practice select{flex:1;min-width:0;max-width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px}
+.memory-practice .sub,.memory-data .sub,.memory-message{font-size:13px;color:var(--muted);margin:0}
+.memory-data h3{font-size:16px}.memory-message:empty{display:none}.memory-message.error{color:var(--bad)}
+.home>.memory-data{margin-top:24px}
+@media(max-width:760px){.memory-practice,.memory-data{padding:12px}.memory-practice-head{align-items:stretch;flex-direction:column}.memory-practice select{min-height:44px}.memory-data .actions .btn{flex:1;white-space:normal}}
 .qnum{background:var(--accent);color:#fff;border-radius:10px;padding:3px 12px;font-weight:800;font-size:13px}
 .tag{background:var(--warn-soft);color:var(--warn);padding:3px 10px;border-radius:99px}
 .quality-tag{display:inline-flex;align-items:center;max-width:100%;line-height:1.5;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
@@ -573,7 +585,7 @@ function weightedExamIds(cert, number){
 /* END WEIGHTED EXAM */
 
 function learnOrder(rnd){
-  const ids = topicIds(route.cert, LRN.topic);
+  const ids = learnPool(route.cert, LRN.topic, LRN.memoryFilter);
   return (rnd ? shuffle(ids) : ids).slice(0, countFor(LRN.size, ids.length));
 }
 const passMark = n => Math.ceil(n * 4 / 5);
@@ -625,6 +637,207 @@ const LS = {
 };
 const KEY = (c, m) => `ccprac.v1.${c}.${m}`;
 
+/* BEGIN MEMORY STATS */
+const MEMORY_KEY = 'ccprac.memory.v1';
+const MEMORY_SCHEMA = 'claude-cert-practice-memory';
+const MEMORY_DAY = 86400000;
+const MEMORY_LABELS = Object.freeze({
+  all:'Tất cả câu hỏi', weak:'Hay sai hoặc hay quên', 'ever-wrong':'Từng trả lời sai',
+  new:'Chưa luyện tập', learning:'Đang ghi nhớ', wrong:'Hay sai',
+  forgotten:'Hay quên', good:'Nhớ tốt', stale:'Đã lâu chưa ôn'
+});
+const memoryFilterValue = value => Object.hasOwn(MEMORY_LABELS,value) ? value : 'all';
+const emptyMemoryLedger = () => ({schema:MEMORY_SCHEMA,version:1,events:[]});
+function validateMemoryLedger(value){
+  if(!value || value.schema!==MEMORY_SCHEMA || value.version!==1 || !Array.isArray(value.events))
+    throw Error('File không đúng định dạng thống kê hoặc phiên bản chưa được hỗ trợ.');
+  const events = new Map();
+  for(const e of value.events){
+    if(!e || typeof e.id!=='string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(e.id) ||
+       !['ccaf','ccao','ccdf'].includes(e.cert) || typeof e.questionId!=='string' ||
+       !e.questionId.length || e.questionId.length>128 || typeof e.correct!=='boolean' ||
+       !Number.isSafeInteger(e.at) || e.at<=0 || e.at>8640000000000000 ||
+       !['learn','exam'].includes(e.mode))
+      throw Error('File có lượt trả lời không hợp lệ.');
+    const event = {id:e.id,cert:e.cert,questionId:e.questionId,correct:e.correct,at:e.at,mode:e.mode};
+    const previous = events.get(event.id);
+    if(previous && JSON.stringify(previous)!==JSON.stringify(event))
+      throw Error('File có ID lượt trả lời trùng nhưng nội dung khác nhau.');
+    events.set(event.id,event);
+  }
+  return {...emptyMemoryLedger(),events:[...events.values()]};
+}
+function mergeMemoryLedgers(local,incoming){
+  const before=validateMemoryLedger(local);
+  const merged=validateMemoryLedger({...emptyMemoryLedger(),events:[...before.events,...validateMemoryLedger(incoming).events]});
+  return {ledger:merged,added:merged.events.length-before.events.length};
+}
+function readMemoryLedger(storage=localStorage){
+  const raw=storage.getItem(MEMORY_KEY);
+  return raw===null ? emptyMemoryLedger() : validateMemoryLedger(JSON.parse(raw));
+}
+function writeMemoryEvents(events,storage=localStorage){
+  const merged=mergeMemoryLedgers(readMemoryLedger(storage),{...emptyMemoryLedger(),events});
+  if(merged.added) storage.setItem(MEMORY_KEY,JSON.stringify(merged.ledger));
+  return merged.added;
+}
+function memoryEvent(cert,questionId,correct,mode,at=Date.now(),id=memoryEventId()){
+  return {id,cert,questionId,correct,at,mode};
+}
+function memoryEventId(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+}
+function examMemoryEvents(cert,ids,answers,questions,at=Date.now(),makeId=memoryEventId){
+  return ids.flatMap(id=>{
+    const selected=answers[id]||[];
+    if(!selected.length) return [];
+    const correct=selected.length===questions[id].a.length && selected.every(k=>questions[id].a.includes(k));
+    return [memoryEvent(cert,id,correct,'exam',at,makeId())];
+  });
+}
+const blankMemoryStats = () => ({right:0,wrong:0,streak:0,lastAt:0,lastWrongAt:0,lapsed:false,everMastered:false});
+const memoryMastered = s => s.streak>=3 && s.right*5 >= (s.right+s.wrong)*4;
+function buildMemoryIndex(ledger){
+  const index=new Map();
+  const events=ledger.events.slice().sort((a,b)=>a.at-b.at || a.id.localeCompare(b.id));
+  for(const e of events){
+    const key=e.cert+':'+e.questionId;
+    const s=index.get(key)||blankMemoryStats();
+    if(e.correct){s.right++;s.streak++;}
+    else {
+      s.wrong++;s.streak=0;s.lastWrongAt=e.at;
+      if(s.everMastered)s.lapsed=true;
+    }
+    s.lastAt=e.at;
+    if(memoryMastered(s)){s.everMastered=true;s.lapsed=false;}
+    index.set(key,s);
+  }
+  return index;
+}
+function memoryStatus(s,now=Date.now()){
+  const total=s.right+s.wrong;
+  if(!total)return 'new';
+  if(memoryMastered(s))return now-s.lastAt>=7*MEMORY_DAY?'stale':'good';
+  if(s.lapsed)return 'forgotten';
+  if(s.wrong>=2 && s.wrong*2>=total)return 'wrong';
+  return 'learning';
+}
+function memoryMatches(s,filter,now=Date.now()){
+  const status=memoryStatus(s,now);
+  return filter==='all' || (filter==='weak' ? status==='wrong'||status==='forgotten'
+    : filter==='ever-wrong' ? s.wrong>0 : filter===status);
+}
+// Journal the finalized session before appending events. Recovering the same
+// immutable event IDs after interruption is idempotent, including imports.
+function flushMemoryState(key,state,storage=localStorage){
+  if(!state?.memoryPending?.length)return state;
+  writeMemoryEvents(state.memoryPending,storage);
+  const clean={...state};delete clean.memoryPending;
+  storage.setItem(key,JSON.stringify(clean));
+  return clean;
+}
+function commitMemoryState(key,next,events,storage=localStorage){
+  const journal={...next,memoryPending:events};
+  if(!events.length){delete journal.memoryPending;storage.setItem(key,JSON.stringify(journal));return {state:journal,pending:false};}
+  storage.setItem(key,JSON.stringify(journal));
+  try{return {state:flushMemoryState(key,journal,storage),pending:false};}
+  catch(error){return {state:journal,pending:true,error};}
+}
+/* END MEMORY STATS */
+
+let cachedMemoryRaw, cachedMemoryIndex=new Map(), memoryReadError=false;
+function currentMemoryIndex(){
+  try{
+    const raw=localStorage.getItem(MEMORY_KEY);
+    if(raw!==cachedMemoryRaw || memoryReadError){
+      cachedMemoryIndex=buildMemoryIndex(raw===null?emptyMemoryLedger():validateMemoryLedger(JSON.parse(raw)));
+      cachedMemoryRaw=raw;
+    }
+    memoryReadError=false;
+  }catch(error){memoryReadError=true;cachedMemoryIndex=new Map();}
+  return cachedMemoryIndex;
+}
+function questionMemory(cert,id){
+  return currentMemoryIndex().get(cert+':'+id)||blankMemoryStats();
+}
+function memoryTagHTML(cert,id){
+  const s=questionMemory(cert,id);
+  if(memoryReadError)return '<span class="memory-tag">Không đọc được thống kê</span>';
+  const status=memoryStatus(s);
+  return '<span class="memory-tag '+status+'" title="Thống kê tích lũy từ Học và Thi">'+MEMORY_LABELS[status]+
+    ' · <span class="memory-wrong">Sai '+s.wrong+'</span> · <span class="memory-right">Đúng '+s.right+'</span></span>';
+}
+function learnPool(cert,topic,filter){
+  const ids=topicIds(cert,topic), index=currentMemoryIndex(), now=Date.now();
+  const selected=memoryFilterValue(filter);
+  return ids.filter(id=>memoryMatches(index.get(cert+':'+id)||blankMemoryStats(),selected,now));
+}
+function memoryFilterOptions(cert,topic,filter){
+  const ids=topicIds(cert,topic),index=currentMemoryIndex(),now=Date.now();
+  return Object.entries(MEMORY_LABELS).map(([value,label])=>{
+    const count=ids.filter(id=>memoryMatches(index.get(cert+':'+id)||blankMemoryStats(),value,now)).length;
+    return '<option value="'+value+'"'+(value===memoryFilterValue(filter)?' selected':'')+'>'+label+' ('+count+')</option>';
+  }).join('');
+}
+function memoryDataHTML(){
+  return '<section class="panel memory-data"><div><h3>Dữ liệu ghi nhớ</h3><p class="sub">Lưu trên thiết bị này. Export hoặc import để hợp nhất lịch sử giữa các thiết bị.</p></div>'+
+    '<div class="actions"><button type="button" class="btn" id="memory-export">Export thống kê</button>'+
+    '<button type="button" class="btn" id="memory-import">Import thống kê</button>'+
+    '<input type="file" id="memory-file" accept=".json,application/json" hidden></div>'+
+    '<p class="memory-message" id="memory-message" role="status"></p></section>';
+}
+function bindMemoryData(refresh){
+  const exportButton=$('#memory-export'), importButton=$('#memory-import'), input=$('#memory-file');
+  if(!exportButton||!importButton||!input)return;
+  const message=(text,error=false)=>{
+    const el=$('#memory-message');if(el){el.textContent=text;el.classList.toggle('error',error);}
+  };
+  exportButton.onclick=()=>{
+    try{
+      // Recover pending events for both modes before exporting.
+      for(const cert of Object.keys(QUESTION_COUNTS))for(const mode of ['learn','exam']){
+        const key=KEY(cert,mode),state=LS.get(key);
+        if(state?.memoryPending?.length)flushMemoryState(key,state);
+      }
+      const ledger=readMemoryLedger();
+      const url=URL.createObjectURL(new Blob([JSON.stringify(ledger,null,2)],{type:'application/json'}));
+      const anchor=document.createElement('a');anchor.href=url;
+      anchor.download='claude-memory-'+new Date().toISOString().slice(0,10)+'.json';
+      document.body.append(anchor);anchor.click();anchor.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      message('Đã tạo file với '+ledger.events.length+' lượt trả lời.');
+    }catch(error){message('Không thể export: '+error.message,true);}
+  };
+  importButton.onclick=()=>input.click();
+  input.onchange=async()=>{
+    const file=input.files?.[0];input.value='';
+    if(!file)return;
+    try{
+      if(file.size>10*1024*1024)throw Error('File vượt quá 10 MB.');
+      const incoming=validateMemoryLedger(JSON.parse(await file.text()));
+      const added=writeMemoryEvents(incoming.events);
+      refresh?.();
+      message('Đã hợp nhất '+added+' lượt mới; '+(incoming.events.length-added)+' lượt đã tồn tại.');
+    }catch(error){message('Không thể import: '+error.message,true);}
+  };
+}
+function recoverMemorySession(key,state){
+  try{return flushMemoryState(key,state);}
+  catch(error){return state;}
+}
+function ensureMemorySession(key,state){
+  try{return flushMemoryState(key,state);}
+  catch(error){alert('Chưa lưu được thống kê. Hãy giải phóng dung lượng hoặc kiểm tra bộ nhớ trình duyệt rồi thử lại.');return null;}
+}
+function saveMemoryTransition(key,next,events){
+  try{
+    const result=commitMemoryState(key,next,events);
+    if(result.pending)alert('Kết quả đã lưu nhưng thống kê đang chờ đồng bộ vào bộ nhớ cục bộ. Hãy kiểm tra dung lượng và tải lại trang hoặc thử thao tác tiếp theo.');
+    return result.state;
+  }catch(error){alert('Không thể lưu kết quả vào bộ nhớ trình duyệt. Hãy kiểm tra dung lượng và thử lại.');return null;}
+}
+
+
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -655,10 +868,11 @@ function displayedQuestion(q, state){
   return {...q, o:order.map(i => q.o[i]), v:q.v && {...q.v, o:order.map(i => q.v.o[i])}};
 }
 function loadLearn(c){
-  const s = LS.get(KEY(c,'learn'));
+  const s = recoverMemorySession(KEY(c,'learn'),LS.get(KEY(c,'learn')));
   const previousTopic = s?.topic;
   if(s) s.topic=validTopic(c,s.topic);
-  const ids = topicIds(c,s?.topic);
+  if(s) s.memoryFilter=memoryFilterValue(s.memoryFilter);
+  const ids = learnPool(c,s?.topic,s?.memoryFilter);
   // Upgrade old topic filters without discarding previously selected answers/progress.
   // Old categories (agent/prompt/etc.) no longer exist in the official domain taxonomy.
   if(s && previousTopic && !s.topic && Array.isArray(s.order) && s.order.every(id=>BY_ID[c][id])){
@@ -669,18 +883,23 @@ function loadLearn(c){
     LS.set(KEY(c,'learn'),migrated);
     return migrated;
   }
-  if (s && Array.isArray(s.order) && (s.retry ? (s.fullOrder && s.fullOrder.length===countFor(s.size, ids.length)) : s.order.length===countFor(s.size, ids.length)) && s.order.every(i => BY_ID[c][i])) {
+  // Memory-filtered sessions are snapshots: answering a question may change
+  // its status, but must not remove it from the current learning round.
+  if (s && Array.isArray(s.order) && s.order.every(i => BY_ID[c][i]) &&
+      (s.retry ? (Array.isArray(s.fullOrder) && s.fullOrder.every(i=>BY_ID[c][i])) : true) &&
+      (s.memoryFilter!=='all' || (s.retry ? s.fullOrder.length===countFor(s.size, ids.length) : s.order.length===countFor(s.size, ids.length)))) {
+    s.idx=Math.max(0,Math.min(s.idx||0,s.order.length-1));
     if (s.shuffle && !s.optionOrders) {
       s.optionOrders = optionOrders(ids, c);
       LS.set(KEY(c,'learn'), s);
     }
     return s;
   }
-  return {shuffle:false, order:ids, idx:0, ans:{}, checked:{}};
+  return {shuffle:false, memoryFilter:memoryFilterValue(s?.memoryFilter), topic:s?.topic, size:s?.size, order:ids.slice(0,countFor(s?.size,ids.length)), idx:0, ans:{}, checked:{}};
 }
 const saveLearn = () => LS.set(KEY(route.cert,'learn'), LRN);
 function loadExam(c){
-  const s = LS.get(KEY(c,'exam'));
+  const s = recoverMemorySession(KEY(c,'exam'),LS.get(KEY(c,'exam')));
   if(s) s.domains=normalizeExamDomains(c,s.domains,s.topic);
   if (s && s.phase && (s.phase==='intro' || (Array.isArray(s.ids) && s.ids.length && s.ids.every(i => BY_ID[c][i])))) return s;
   return {phase:'intro'};
@@ -727,12 +946,13 @@ async function startCourse(cert){
   }
   // Ignore an outdated click if the user navigated away during loading.
   if (location.hash !== startingHash) return;
-  const previous = loadLearn(cert);
-  const {topic, size, shuffle:random} = previous;
-  const pool = topicIds(cert, topic);
+  const previous = ensureMemorySession(KEY(cert,'learn'),loadLearn(cert));
+  if(!previous){renderHome();return;}
+  const {topic, size, shuffle:random, memoryFilter} = previous;
+  const pool = learnPool(cert, topic, memoryFilter);
   const order = (random ? shuffle(pool) : pool).slice(0, countFor(size, pool.length));
   LS.set(KEY(cert,'learn'), {
-    topic, size, shuffle:random, order, idx:0, ans:{}, checked:{},
+    topic, size, memoryFilter, shuffle:random, order, idx:0, ans:{}, checked:{},
     optionOrders:random ? optionOrders(order,cert) : null
   });
   go(`#/${cert}/learn`);
@@ -745,17 +965,19 @@ function renderHome(){
     <h1>Luyện thi <span>Claude Certification</span></h1>
     <p class="lead">Chọn một chứng chỉ để bắt đầu. Học từng câu với giải thích chi tiết, hoặc chọn số câu để thi thử.</p>
     <div class="cards">${CERTS.map(c => {
-      const n = QUESTION_COUNTS[c.id], ls = LS.get(KEY(c.id,'learn'));
-      const done = ls && ls.checked ? Object.keys(ls.checked).length : 0;
-      const pct = Math.round(done/n*100);
+      const n = QUESTION_COUNTS[c.id];
+      const index=currentMemoryIndex();
+      const done=[...index.keys()].filter(key=>key.startsWith(c.id+':')).length;
+      const pct = Math.min(100,Math.round(done/n*100));
       return `<button class="cert-card" style="--accent:${c.accent}" data-cert="${c.id}">
         <div class="badge">${c.code}</div>
         <div><h2>${c.name}</h2></div><div class="sub">${c.sub}</div>
         <div class="desc">${c.desc}</div>
         <div><div class="bar"><i style="width:${pct}%"></i></div></div>
-        <div class="meta"><span><b>${n}</b> câu hỏi${done?` • Đã học <b>${done}</b>`:''}</span><span class="go">Bắt đầu ${ic('arrowR')}</span></div>
-      </button>`;}).join('')}</div></div>`;
+        <div class="meta"><span><b>${n}</b> câu hỏi${done?` • Đã luyện <b>${done}</b>`:''}</span><span class="go">Bắt đầu ${ic('arrowR')}</span></div>
+      </button>`;}).join('')}</div>${memoryDataHTML()}</div>`;
   $('#app').querySelectorAll('[data-cert]').forEach(b => b.onclick = () => startCourse(b.dataset.cert));
+  bindMemoryData(renderHome);
 }
 
 /* ---------- Shared pieces ---------- */
@@ -840,7 +1062,7 @@ function questionHTML(q, num, o){
         q.qualityFlags.includes('content') ? '<span class="quality-tag content" title="Câu hỏi hoặc lựa chọn có thể bị thiếu, sai chữ hoặc không đầy đủ.">Nội dung có thể bị lỗi</span>' : '',
         q.qualityFlags.includes('answer') ? '<span class="quality-tag answer" title="Đáp án đang dùng để chấm điểm có thể chưa chính xác hoặc chưa được xác minh.">Đáp án có thể sai</span>' : ''
       ].join('') : '';
-  return `<div class="qhead"><span class="qnum">Câu ${num}</span>${resultTag}${multi?`<span class="tag">Chọn ${q.m} đáp án</span>`:'<span>Chọn 1 đáp án</span>'}${qualityTags}${peekBtn}</div>
+  return `<div class="qhead"><span class="qnum">Câu ${num}</span>${resultTag}${multi?`<span class="tag">Chọn ${q.m} đáp án</span>`:'<span>Chọn 1 đáp án</span>'}${qualityTags}${o.mode==='exam'?'':o.memoryTag||''}${peekBtn}</div>
     <div class="qtext rich">${txt(formatQuestionStem(q.q), formatQuestionStem(q.v ? q.v.q : q.q))}</div>
     <div class="opts ${multi?'multi':''}">${opts}</div>`;
 }
@@ -945,8 +1167,18 @@ function renderLearn(){
       <div id="map-slot"></div>
       <div class="legend"><span><i style="background:var(--ok)"></i>Đúng</span><span><i style="background:var(--bad)"></i>Sai</span><span><i style="background:var(--gray)"></i>Chưa làm</span><span><i style="background:var(--warn);width:12px;height:12px;border-radius:99px"></i>Nhiều đáp án</span></div>
     </aside>
-    <main class="main" id="main-slot"></main></div>`;
+    <main class="main">
+      <section class="panel memory-practice">
+        <div class="memory-practice-head"><label for="memory-filter"><b>Luyện theo mức độ ghi nhớ</b></label>
+          <select id="memory-filter">${memoryFilterOptions(c.id,LRN.topic,LRN.memoryFilter)}</select></div>
+        <p class="sub">Kết hợp với Domain và Số câu. Đổi bộ lọc ghi nhớ bắt đầu lượt học mới; lịch sử vẫn được giữ.</p>
+      </section>
+      <div class="main" id="main-slot"></div>
+      ${memoryDataHTML()}
+    </main></div>`;
   bindTop();
+  bindMemoryData(()=>paintLearn());
+  $('#memory-filter').onchange = e => setMemoryFilter(e.target.value);
   $('#topic-filter').onchange = e => {
     LRN.topic = e.target.value;
     setOrder(LRN.shuffle,true);
@@ -963,7 +1195,16 @@ function renderLearn(){
   paintLearn();
 }
 function paintLearn(){
-  const c = certById(route.cert), id = LRN.order[LRN.idx], q = displayedQuestion(BY_ID[route.cert][id], LRN);
+  const c=certById(route.cert);
+  const filter=$('#memory-filter');
+  if(filter)filter.innerHTML=memoryFilterOptions(c.id,LRN.topic,LRN.memoryFilter);
+  if(!LRN.order.length){
+    $('#map-slot').innerHTML='';$('#side-count').textContent='0/0';
+    $('#main-slot').innerHTML='<section class="panel qcard"><h3>Không có câu hỏi phù hợp</h3><p class="sub">Hãy đổi domain hoặc bộ lọc ghi nhớ để tiếp tục.</p><button class="btn" id="memory-all">Tất cả câu hỏi</button></section>';
+    $('#memory-all').onclick=()=>setMemoryFilter('all');
+    return;
+  }
+  const id = LRN.order[LRN.idx], q = displayedQuestion(BY_ID[route.cert][id], LRN);
   const sel = LRN.ans[id] || [], checked = !!LRN.checked[id] || REVEAL;
   const st = learnStats(), n = LRN.order.length;
   const items = LRN.order.map(i => ({m: BY_ID[route.cert][i].m, cls: LRN.checked[i] ? (same(LRN.ans[i]||[], BY_ID[route.cert][i].a)?'done':'bad') : ''}));
@@ -981,7 +1222,7 @@ function paintLearn(){
       <button class="btn ${LRN.retry?'':'primary'}" id="btn-retry" ${st.ko?'':'disabled'} title="Chỉ làm lại những câu bạn đã trả lời sai">${ic('reset')}Làm lại câu sai (${st.ko})</button></div>
     <div class="progress"><i style="width:${(st.ok+st.ko)/n*100}%"></i></div>
     <section class="panel qcard">
-      ${questionHTML(q, LRN.idx+1, {selected:sel, checked, mode:'learn', showResult:checked})}
+      ${questionHTML(q, LRN.idx+1, {selected:sel, checked, mode:'learn', showResult:checked, memoryTag:memoryTagHTML(c.id,id)})}
       ${checked ? feedbackHTML(q, sel) : (q.m>1?`<div class="hint">Đã chọn ${sel.length}/${q.m}</div>`:'')}
       <div class="qfoot">
         <button class="btn" id="btn-prev" ${LRN.idx===0?'disabled':''}>${ic('arrowL')}Câu trước</button>
@@ -1014,9 +1255,25 @@ function scrollToQuestion(){
 }
 function learnGo(i){ if (i<0 || i>=LRN.order.length) return; peekId = null; LRN.idx=i; saveLearn(); paintLearn(); scrollToQuestion(); }
 function learnCheck(){
-  const id = LRN.order[LRN.idx], q = displayedQuestion(BY_ID[route.cert][id], LRN);
-  if ((LRN.ans[id]||[]).length !== q.m) return;
-  LRN.checked[id] = true; saveLearn(); paintLearn();
+  const id=LRN.order[LRN.idx];
+  if(!id || LRN.checked[id] || REVEAL)return;
+  const q=BY_ID[route.cert][id], selected=LRN.ans[id]||[];
+  if(selected.length!==q.m)return;
+  const key=KEY(route.cert,'learn'), clean=ensureMemorySession(key,LRN);
+  if(!clean)return;
+  const next={...clean,checked:{...clean.checked,[id]:true}};
+  const saved=saveMemoryTransition(key,next,[memoryEvent(route.cert,id,same(selected,q.a),'learn')]);
+  if(!saved)return;
+  LRN=saved;paintLearn();
+}
+function setMemoryFilter(value){
+  const clean=ensureMemorySession(KEY(route.cert,'learn'),LRN);
+  if(!clean){paintLearn();return;}
+  LRN={...clean,memoryFilter:memoryFilterValue(value),retry:false,idx:0,ans:{},checked:{}};
+  delete LRN.fullOrder;
+  LRN.order=learnOrder(LRN.shuffle);
+  LRN.optionOrders=LRN.shuffle?optionOrders(LRN.order,route.cert):null;
+  REVEAL=false;saveLearn();renderLearn();
 }
 function setOrder(rnd, force=false){
   if (!force && rnd === LRN.shuffle && !LRN.retry) return;
@@ -1043,9 +1300,12 @@ function exitRetry(){
   LRN.order = LRN.fullOrder; LRN.retry = false; delete LRN.fullOrder; LRN.idx = 0; saveLearn(); renderLearn();
 }
 async function resetLearn(){
+  const clean=ensureMemorySession(KEY(route.cert,'learn'),LRN);
+  if(!clean)return;
+  LRN=clean;
   const has = Object.keys(LRN.checked).length || Object.keys(LRN.ans).length;
-  if (has && !await confirmBox({title:'Làm lại từ đầu?', text:'Toàn bộ tiến độ học của bộ câu hỏi này sẽ bị xóa. '+(LRN.shuffle?'Thứ tự câu hỏi sẽ được xáo trộn lại.':'Thứ tự câu hỏi quay về mặc định.'), ok:'Làm lại', danger:true})) return;
-  LRN = {topic:LRN.topic, size:LRN.size, shuffle:LRN.shuffle, optionOrders:LRN.shuffle ? optionOrders(ALL_IDS(route.cert), route.cert) : null, order: learnOrder(LRN.shuffle), idx:0, ans:{}, checked:{}};
+  if (has && !await confirmBox({title:'Làm lại từ đầu?', text:'Tiến độ lượt học này sẽ bị xóa; thống kê ghi nhớ dài hạn vẫn được giữ. '+(LRN.shuffle?'Thứ tự câu hỏi sẽ được xáo trộn lại.':'Thứ tự câu hỏi quay về mặc định.'), ok:'Làm lại', danger:true})) return;
+  LRN = {topic:LRN.topic, size:LRN.size, memoryFilter:LRN.memoryFilter, shuffle:LRN.shuffle, optionOrders:LRN.shuffle ? optionOrders(ALL_IDS(route.cert), route.cert) : null, order: learnOrder(LRN.shuffle), idx:0, ans:{}, checked:{}};
   saveLearn(); renderLearn();
 }
 
@@ -1063,7 +1323,7 @@ function examReviewIds(cert, ids, answers, filter){
 function answerLetters(q, selected){
   return q.o.map((option,i) => selected.includes(option.k) ? L(i) : null).filter(Boolean).join(', ') || 'Không chọn';
 }
-function examReviewHTML(c, n, correct, un, reviewedIds, activeReviewId){
+function examReviewHTML(c, n, correct, un, reviewedIds, activeReviewId, memoryTagFor=()=> ''){
   if (!reviewFilter) return '';
   const reviewPosition = reviewedIds.indexOf(activeReviewId);
   let reviewCard = '';
@@ -1075,7 +1335,7 @@ function examReviewHTML(c, n, correct, un, reviewedIds, activeReviewId){
     reviewCard = `
       <div class="rv" data-status="${status}">
         <section class="panel qcard">
-          ${questionHTML(question, questionNumber, {selected, mode:'review', showResult:true, status})}
+          ${questionHTML(question, questionNumber, {selected, mode:'review', showResult:true, status, memoryTag:memoryTagFor(activeReviewId)})}
           <div class="hint review-answer"><b>Bạn chọn:</b> ${answerLetters(question, selected)}
             · <b class="answer-right">Đáp án đúng:</b> ${answerLetters(question, question.a)}</div>
           ${question.e||question.tip?`<div class="feedback review-explain">${question.e?`<div class="why rich"><b>Giải thích:</b> ${question.e}</div>`:''}${answerTipHTML(question)}</div>`:''}
@@ -1157,6 +1417,9 @@ function paintExam(){
 function examGo(i){ if (i<0||i>=EXM.ids.length) return; EXM.idx=i; saveExam(); paintExam(); scrollToQuestion(); }
 function startRetryExam(){
   if (!EXM.wrong || !EXM.wrong.length) return;
+  const clean=ensureMemorySession(KEY(route.cert,'exam'),EXM);
+  if(!clean)return;
+  EXM=clean;
   EXM = {domains:EXM.domains, size:EXM.size || '10', phase:'run', ids: retryExamIds(route.cert,EXM.wrong), ans:{}, idx:0, start:Date.now(), practice:true};
   EXM.optionOrders = optionOrders(EXM.ids, route.cert);
   reviewFilter = reviewId = null; saveExam(); renderExam(); window.scrollTo(0,0);
@@ -1172,14 +1435,21 @@ function startExam(){
   reviewFilter = reviewId = null; saveExam(); renderExam(); window.scrollTo(0,0);
 }
 async function submitExam(){
+  if(EXM?.phase!=='run')return;
+  const attempt=EXM,cert=route.cert;
   const n = EXM.ids.length, ans = exAnswered(), left = n-ans;
   const ok = await confirmBox({title:'Nộp bài thi?',
     text: left ? `Bạn còn <b>${left}</b> câu chưa làm (Đã làm ${ans}/${n}). Các câu chưa làm sẽ bị tính là sai.<br>Bạn có chắc chắn muốn nộp bài?` : `Bạn đã trả lời đủ ${n}/${n} câu.<br>Bạn có chắc chắn muốn nộp bài?`,
     ok:'Nộp bài', cancel:'Làm tiếp'});
-  if (!ok) return;
-  const wrong = EXM.ids.filter(id => !same(exSel(id), BY_ID[route.cert][id].a));
-  EXM.phase = 'result'; EXM.end = Date.now(); EXM.correct = n - wrong.length; EXM.wrong = wrong;
-  reviewFilter = reviewId = null; saveExam(); renderExam(); window.scrollTo(0,0);
+  if (!ok || EXM!==attempt || route.cert!==cert || route.mode!=='exam' || EXM.phase!=='run') return;
+  const wrong = EXM.ids.filter(id => !same(exSel(id), BY_ID[cert][id].a));
+  const key=KEY(cert,'exam'),clean=ensureMemorySession(key,EXM);
+  if(!clean)return;
+  const end=Date.now(), next={...clean,phase:'result',end,correct:n-wrong.length,wrong};
+  const saved=saveMemoryTransition(key,next,examMemoryEvents(cert,EXM.ids,EXM.ans,BY_ID[cert],end));
+  if(!saved)return;
+  EXM=saved;
+  reviewFilter = reviewId = null; renderExam(); window.scrollTo(0,0);
 }
 function renderExamIntro(c){
   const choice = EXM.size || 'OFFICIAL';
@@ -1243,7 +1513,7 @@ function renderExamResult(c){
   const un = report.unanswered;
   const reviewedIds = reviewFilter ? examReviewIds(c.id, EXM.ids, EXM.ans, reviewFilter) : [];
   const activeReviewId = reviewedIds.includes(reviewId) ? reviewId : reviewedIds[0];
-  const reviewHTML = examReviewHTML(c, n, correct, un, reviewedIds, activeReviewId);
+  const reviewHTML = examReviewHTML(c, n, correct, un, reviewedIds, activeReviewId,id=>memoryTagHTML(c.id,id));
   const pct = report.accuracy / 100, R = 76, C = 2*Math.PI*R;
   const items = EXM.ids.map(id => {
     const status = examReviewStatus(BY_ID[c.id][id], exSel(id));
@@ -1313,8 +1583,10 @@ function renderExamResult(c){
       </section>
       ${domainBreakdown}
       ${reviewHTML}
+      ${memoryDataHTML()}
     </main></div>`;
   bindTop();
+  bindMemoryData(()=>renderExamResult(c));
   const openReview = (filter, id) => {
     reviewFilter = filter;
     const ids = examReviewIds(c.id, EXM.ids, EXM.ans, filter);
@@ -1330,6 +1602,9 @@ function renderExamResult(c){
   };
   $('#btn-wrong').onclick = () => openReview('missed');
   $('#btn-retake').onclick = () => {
+    const clean=ensureMemorySession(KEY(route.cert,'exam'),EXM);
+    if(!clean)return;
+    EXM=clean;
     EXM = {phase:'intro', domains:EXM.domains, size:EXM.size || 'OFFICIAL'};
     reviewFilter = reviewId = null;
     saveExam(); renderExam();
@@ -1351,8 +1626,8 @@ function renderExamResult(c){
 
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown', e => {
-  if (!route.cert || $('#modal-root').firstChild || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (route.mode==='learn' && LRN){
+  if (!route.cert || $('#modal-root').firstChild || e.ctrlKey || e.metaKey || e.altKey || e.target?.closest?.('input,select,textarea,button,[contenteditable]')) return;
+  if (route.mode==='learn' && LRN?.order.length){
     const id = LRN.order[LRN.idx], q = displayedQuestion(BY_ID[route.cert][id], LRN), checked = LRN.checked[id] || REVEAL;
     if (e.key==='ArrowRight') learnGo(LRN.idx+1);
     else if (e.key==='ArrowLeft') learnGo(LRN.idx-1);

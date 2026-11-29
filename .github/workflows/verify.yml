@@ -24,3 +24,5 @@ jobs:
         run: node scripts/verify-scoring.mjs
       - name: Verify submitted answer review
         run: node scripts/verify-exam-review.mjs
+      - name: Verify memory statistics and import/export
+        run: node scripts/verify-memory.mjs
