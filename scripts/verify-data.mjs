@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 283, english: '6950491a', englishText: '6bbc81ac', domains: 5 },
+  ccaf: { count: 283, english: '9ec736e8', englishText: '5115503a', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -240,7 +240,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
     // Pin the reviewed Vietnamese question, choices and explanations independently.
-    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '6c3603f2', 'ccaf: Vietnamese wording changed');
+    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '7414883f', 'ccaf: Vietnamese wording changed');
     for (const q of bank.qs) {
       for (const stem of [q.q, q.v.q]) {
         assert.equal((stem.match(/<p(?: class="stem-paragraph")?>/g) || []).length, (stem.match(/<\/p>/g) || []).length, `ccaf:${q.id}: unbalanced stem paragraphs`);
@@ -288,9 +288,20 @@ for (const [cert, expected] of Object.entries(banks)) {
     for (const q of bank.qs) {
       assert.deepEqual(q.o.map(o => o.k).sort(), ['A', 'B', 'C', 'D'], `ccaf:${q.id}: expected four unique choices`);
       for (const value of [q.q, ...q.o.map(o => o.h), q.v.q, ...q.v.o]) {
-        assert.doesNotMatch(value, /ToollJse|process _ refund|\/ (?:compact|clear|init)\b|\. claude\/|CLAUDE\s+\.md|CLAUDE\.\s+md/u, `ccaf:${q.id}: known OCR artifact`);
+        assert.doesNotMatch(value, /ToollJse|discretio\s+Despite|\(3% failure rate\)\s+How|ant Irant|\bfleids\b|process _ refund|\/ (?:compact|clear|init)\b|\. claude\/|CLAUDE\s+\.md|CLAUDE\.\s+md/u, `ccaf:${q.id}: known OCR artifact`);
       }
     }
+    // Regression: preserve literal MCP command separators and avoid stray resume list markup.
+    const mcpPrompt = byId.get('307');
+    const mcpChoice = mcpPrompt.o.findIndex(o => o.k === 'D');
+    for (const option of [mcpPrompt.o[mcpChoice].h, mcpPrompt.v.o[mcpChoice]]) {
+      assert.ok(option.includes('<code>/mcp__servername__deploy_checklist</code>'), 'ccaf: MCP prompt command formatting');
+    }
+    const sessionFork = byId.get('1240');
+    const resumeChoice = sessionFork.o.findIndex(o => o.k === 'A');
+    assert.equal(sessionFork.o[resumeChoice].h, '<p>resume</p>');
+    assert.equal(sessionFork.v.o[resumeChoice], '<p>Resume</p>');
+    assert.match(sessionFork.e, /fork session/);
     const handoff = byId.get('1402');
     assert.match(handoff.o.find(o => o.k === 'A').h, /lookup_order tool is always called before process_refund\./u);
     assert.match(handoff.v.o[handoff.o.findIndex(o => o.k === 'A')], /lookup_order.*process_refund/u);

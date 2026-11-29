@@ -537,7 +537,7 @@
         },
         {
           "k": "C",
-          "h": "<p>Pass the synthesis draft along with a structured source index that maps key claims to their source URLs and ant Irant excerpts.</p>"
+          "h": "<p>Pass the synthesis draft along with a structured source index that maps key claims to their source URLs and relevant excerpts.</p>"
         }
       ],
       "a": [
@@ -3810,7 +3810,7 @@
       "o": [
         {
           "k": "A",
-          "h": "<p>Make all schema fleids required (non-nullable) with strict validation rules to ensure the model only outputs verifiable data.</p>"
+          "h": "<p>Make all schema fields required (non-nullable) with strict validation rules to ensure the model only outputs verifiable data.</p>"
         },
         {
           "k": "B",
@@ -5737,7 +5737,7 @@
     },
     {
       "id": "290",
-      "q": "<p>Compliance requires that refunds exceeding $500 must automatically escalate to a human agent-this rule cannot be left to model discretio Despite clear system prompt instructions, production logs show the agent occasionally processes high-value refunds directly (3% failure rate) How should you achieve guaranteed compliance?</p>",
+      "q": "<p>Compliance requires that refunds exceeding $500 must automatically escalate to a human agent—this rule cannot be left to model discretion. </p><p class=\"stem-paragraph\">Despite clear system prompt instructions, production logs show the agent occasionally processes high-value refunds directly (3% failure rate). </p><p class=\"stem-paragraph\">How should you achieve guaranteed compliance?</p>",
       "o": [
         {
           "k": "A",
