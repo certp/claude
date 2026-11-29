@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -338,6 +339,21 @@ for (const [cert, expected] of Object.entries(banks)) {
     }
     assert.deepEqual(resourceTemplate.o, [...'ABCD'].map(k => ({ k, h: '<p>Option ' + k + '</p>' })));
     assert.deepEqual(resourceTemplate.v.o, [...'ABCD'].map(k => '<p>Tùy chọn ' + k + '</p>'));
+    // Exercise the actual browser renderer, not just the stored stem markup.
+    const rendererSource = html.match(/function formatQuestionStem\(stem\)\{[\s\S]*?\n\}(?=\nfunction answerTipHTML)/u);
+    assert.ok(rendererSource, 'question stem renderer not found');
+    const renderStem = runInNewContext('(' + rendererSource[0] + ')');
+    const expectedResourceRows = templateOptions.map((uri, i) =>
+      '<div class="stem-item"><strong class="stem-item-label">' + 'ABCD'[i] + '.</strong> <code>' + uri + '</code></div>'
+    ).join('');
+    for (const question of [resourceTemplate.q, resourceTemplate.v.q]) {
+      const rendered = renderStem(question);
+      assert.ok(rendered.endsWith('<div class="stem-group"><div class="stem-items">' + expectedResourceRows + '</div></div>'),
+        'ccaf:1412 all four URI options must share one visual group');
+    }
+    // Preserve introductory text for existing multi-line examples.
+    const introSample = '<p>Conditions:<br class="stem-line">(1) First<br class="stem-line">(2) Second</p>';
+    assert.equal(renderStem(introSample), '<div class="stem-group"><p>Conditions:</p><div class="stem-items"><div class="stem-item"><strong class="stem-item-label">(1)</strong> First</div><div class="stem-item"><strong class="stem-item-label">(2)</strong> Second</div></div></div>');
     // Regression: preserve the restored helper-insertion scenario and answer mapping.
     const helperInsertion = bank.qs.find(q => q.id === '250');
     assert.deepEqual(helperInsertion.a, ['D']);
