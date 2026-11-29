@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 283, english: 'ad5f1c96', englishText: 'a0539484', domains: 5 },
+  ccaf: { count: 283, english: '6950491a', englishText: '6bbc81ac', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -100,7 +100,7 @@ const architectTopics = {
   "1503": "d5",
   "1505": "d5"
 };
-const architectSourceWarnings = ["196","239","1232","1236","1239","1401","1402","1406","1412","1417","1428","1430","1432","1448"];
+const architectSourceWarnings = ["196","239","1232","1236","1239","1401","1406","1412","1417","1428","1432","1448"];
 
 const architectTipCautions = [...architectSourceWarnings, '1397', '164', '168'];
 const normalizedOption = s => s.replace(/<[^>]*>/g, ' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -111,6 +111,22 @@ function tipCollisions(q, cue, questions) {
   return questions.filter(other => other.id !== q.id && other.o.some(
     o => !other.a.includes(o.k) && normalizedOption(o.h).includes(phrase)
   )).map(other => other.id);
+}
+
+// Track the one known truncated option until the original source can be recovered.
+// Do not silently accept newly introduced unbalanced quotation marks.
+function verifyArchitectQuotes(q) {
+  const fields = [['q', q.q], ['v.q', q.v.q], ['e', q.e], ['tip', q.tip.text]];
+  q.o.forEach((o, i) => fields.push(['o.' + o.k, o.h], ['v.o.' + o.k, q.v.o[i]]));
+  for (const [field, value] of fields) {
+    const plain = value.replace(/<[^>]*>/g, '').replace(/&quot;|&#34;|&#x22;/gi, '"').replace(/&ldquo;/g, '“').replace(/&rdquo;/g, '”');
+    if (q.id === '1236' && ['o.B', 'v.o.B'].includes(field)) {
+      assert.match(plain, /config\.json"\)/u, 'Known truncated source fragment changed; review exception');
+      continue;
+    }
+    assert.equal((plain.match(/"/g) ?? []).length % 2, 0, `ccaf:${q.id} ${field}: unbalanced double quote`);
+    assert.equal((plain.match(/“/g) ?? []).length, (plain.match(/”/g) ?? []).length, `ccaf:${q.id} ${field}: unbalanced curly quotes`);
+  }
 }
 
 function verifyArchitectTip(q, questions) {
@@ -130,11 +146,7 @@ function verifyArchitectTip(q, questions) {
   for (const cue of q.tip.cues) {
     assert.equal(typeof cue.phrase, 'string', `${label}: invalid phrase`);
     assert.equal(cue.phrase, cue.phrase.trim(), `${label}: phrase has stray whitespace`);
-    if (cue.label !== undefined) {
-      // Only the reviewed OCR correction may differ from the verified source phrase.
-      assert.ok(q.id === '1237' && cue.phrase === '/ compact' && cue.label === '/compact',
-        `${label}: unverified display alias`);
-    }
+    assert.equal(cue.label, undefined, `${label}: use the corrected source phrase directly`);
     const phrase = normalizedOption(cue.phrase);
     assert.ok(phrase.length >= 3, `${label}: empty/too-short phrase`);
     assert.ok(normalizedOption(q.o.find(o => o.k === cue.key).h).includes(phrase), `${label}: phrase absent from keyed option`);
@@ -210,6 +222,20 @@ for (const [cert, expected] of Object.entries(banks)) {
   }
   if (cert === 'ccaf') {
     const byId = new Map(bank.qs.map(q => [q.id, q]));
+    // Explicit reviewed quality flags; never infer UI warnings from translated explanations.
+    const expectedContentFlags = ["1232","1236","1239","1401","1412","1428"];
+    const expectedAnswerFlags = ["164","168","196","239","1232","1236","1239","1397","1401","1406","1412","1417","1428","1432","1448"];
+    for (const q of bank.qs) {
+      const expectedFlags = [
+        ...(expectedContentFlags.includes(q.id) ? ['content'] : []),
+        ...(expectedAnswerFlags.includes(q.id) ? ['answer'] : [])
+      ];
+      if (expectedFlags.length) assert.deepEqual(q.qualityFlags, expectedFlags, `ccaf:${q.id} missing or incorrect quality flags`);
+      else assert.equal(q.qualityFlags, undefined, `ccaf:${q.id} unexpected quality flags`);
+      if (q.tip.kind === 'caution') assert.ok(expectedFlags.includes('answer'), `ccaf:${q.id} uncertain answer must be tagged`);
+    }
+    assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
+    assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
     const normalizedQuestions = bank.qs.map(q => q.q.replace(/<[^>]*>/g, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim());
     assert.equal(new Set(normalizedQuestions).size, bank.qs.length, 'ccaf: duplicate normalized question text');
     for (const [id, topic] of Object.entries(architectTopics)) {
@@ -217,6 +243,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     }
     for (const q of bank.qs) {
       verifyArchitectTip(q, bank.qs);
+      verifyArchitectQuotes(q);
       if (q.tip.contrast !== undefined) {
         assert.equal(typeof q.tip.contrast, 'string', `ccaf:${q.id}: invalid contrast`);
         assert.ok(q.tip.contrast.length <= 120 && !/[\r\n]/u.test(q.tip.contrast), `ccaf:${q.id}: keep the contrast to one short line`);
@@ -242,6 +269,21 @@ for (const [cert, expected] of Object.entries(banks)) {
     for (const [id, correct] of Object.entries({"159":["B"],"239":["A"],"1402":["C","D"],"1407":["B"],"1408":["B"]})) {
       assert.deepEqual(byId.get(id)?.a, correct, `ccaf:${id} corrected answer key drifted`);
     }
+    // Current CCAF bank uses four choices, including multi-select questions.
+    for (const q of bank.qs) {
+      assert.deepEqual(q.o.map(o => o.k).sort(), ['A', 'B', 'C', 'D'], `ccaf:${q.id}: expected four unique choices`);
+      for (const value of [q.q, ...q.o.map(o => o.h), q.v.q, ...q.v.o]) {
+        assert.doesNotMatch(value, /ToollJse|process _ refund|\/ (?:compact|clear|init)\b|\. claude\/|CLAUDE\s+\.md|CLAUDE\.\s+md/u, `ccaf:${q.id}: known OCR artifact`);
+      }
+    }
+    const handoff = byId.get('1402');
+    assert.match(handoff.o.find(o => o.k === 'A').h, /lookup_order tool is always called before process_refund\./u);
+    assert.match(handoff.v.o[handoff.o.findIndex(o => o.k === 'A')], /lookup_order.*process_refund/u);
+    assert.equal(handoff.m, 2);
+    assert.equal(handoff.tip.kind, 'cue');
+    const toolLoop = byId.get('1430');
+    assert.match(toolLoop.o.find(o => o.k === 'B').h, /tool_use_id that matches/u);
+    assert.equal(toolLoop.tip.kind, 'cue');
     for (const id of architectSourceWarnings) {
       assert.match(byId.get(id)?.e ?? '', /^\[(Cảnh báo|Không thể xác minh)/u,
         `ccaf:${id} source warning missing`);

@@ -25,11 +25,11 @@ const { questionHTML, answerTipHTML, feedbackHTML } = new Function('LANG', 'peek
 const questions = [
   { id:'multi', m:2, q:'Multiple answer', a:['a','c'],
     o:[{k:'a',h:'Alpha'},{k:'b',h:'Beta'},{k:'c',h:'Gamma'}],
-    e:'Multi-answer explanation', tip:{kind:'cue',text:'Compare the context <before> choosing.',contrast:'Do not use this for <other> cases.',cues:[{key:'a',phrase:'Alpha'},{key:'c',phrase:'Gamma'}]} },
+    qualityFlags:['content','answer'], e:'Multi-answer explanation', tip:{kind:'cue',text:'Compare the context <before> choosing.',contrast:'Do not use this for <other> cases.',cues:[{key:'a',phrase:'Alpha'},{key:'c',phrase:'Gamma'}]} },
   { id:'single', m:1, q:'Single answer', a:['d'],
     o:[{k:'d',h:'Delta'},{k:'e',h:'Epsilon'}] },
   { id:'blank', m:1, q:'Unanswered', a:['f'],
-    o:[{k:'f',h:'Foxtrot'}], tip:{kind:'caution',text:'Uncertain source answer',cues:[]} }
+    o:[{k:'f',h:'Foxtrot'}], qualityFlags:['answer'], tip:{kind:'caution',text:'Uncertain source answer',cues:[]} }
 ];
 const BY_ID = { mock: Object.fromEntries(questions.map(q => [q.id, q])) };
 const EXM = {
@@ -118,7 +118,20 @@ const empty = review.examReviewHTML({id:'mock'}, 3, 1, 1, [], undefined);
 assert.match(empty, /Không có câu hỏi trong bộ lọc này/);
 assert.equal(makeReview(null).examReviewHTML({id:'mock'}, 3, 1, 1, [], undefined), '');
 
+// Warnings are visible before answering in learning and after submission in review.
+const qualityLearn = questionHTML(questions[0], 1, {mode:'learn'});
+assert.match(qualityLearn, /class="qhead"[^]*Nội dung có thể bị lỗi[^]*Đáp án có thể sai[^]*class="qtext rich"/);
+assert.match(markup, /class="qhead"[^]*Nội dung có thể bị lỗi[^]*Đáp án có thể sai[^]*class="qtext rich"/);
+assert.match(blank, /class="quality-tag answer"/);
+assert.doesNotMatch(blank, /class="quality-tag content"/);
+assert.doesNotMatch(correct, /class="quality-tag/, 'Untagged questions must not display empty warnings');
+const contentOnly = {...questions[0], qualityFlags:['content']};
+assert.match(questionHTML(contentOnly, 1, {mode:'learn'}), /Nội dung có thể bị lỗi/);
+assert.doesNotMatch(questionHTML(contentOnly, 1, {mode:'learn'}), /Đáp án có thể sai/);
+assert.doesNotMatch(questionHTML(questions[1], 1, {mode:'learn'}), /class="quality-tag/);
 const preSubmit = questionHTML(questions[0], 1, {selected:['a'], mode:'exam'});
+assert.doesNotMatch(preSubmit, /quality-tag|Nội dung có thể bị lỗi|Đáp án có thể sai/,
+  'Active exams must not expose editorial warnings');
 assert.doesNotMatch(preSubmit, /Bạn đã chọn|Đáp án đúng|answer-tip|Mẹo nhận diện đáp án|Compare the context|Phân biệt với câu dễ nhầm|Do not use this/,
   'The exam must never reveal selected/correct review labels before submission');
 assert.equal(JSON.stringify(EXM), snapshot, 'Review must not modify answers or option order');

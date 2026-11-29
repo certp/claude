@@ -116,6 +116,9 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;color:var(--muted);font-size:13px;font-weight:600}
 .qnum{background:var(--accent);color:#fff;border-radius:10px;padding:3px 12px;font-weight:800;font-size:13px}
 .tag{background:var(--warn-soft);color:var(--warn);padding:3px 10px;border-radius:99px}
+.quality-tag{display:inline-flex;align-items:center;max-width:100%;line-height:1.5;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.quality-tag.content{background:var(--warn-soft);color:var(--warn)}
+.quality-tag.answer{background:var(--bad-soft);color:var(--bad)}
 .qtext{font-size:17px;font-weight:500;line-height:1.65;margin-bottom:22px}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;transition:.14s}
@@ -716,7 +719,13 @@ function questionHTML(q, num, o){
   const resultTag = o.mode==='review' && o.status
     ? `<span class="tag review-result ${o.status}">${{correct:'✓ Chính xác',incorrect:'✗ Chưa đúng',unanswered:'Chưa trả lời'}[o.status]}</span>`
     : '';
-  return `<div class="qhead"><span class="qnum">Câu ${num}</span>${resultTag}${multi?`<span class="tag">Chọn ${q.m} đáp án</span>`:'<span>Chọn 1 đáp án</span>'}${peekBtn}</div>
+  // Editorial warnings are deliberately hidden during an active exam.
+  const qualityTags = (o.mode==='learn' || o.mode==='review') && Array.isArray(q.qualityFlags)
+    ? [
+        q.qualityFlags.includes('content') ? '<span class="quality-tag content" title="Câu hỏi hoặc lựa chọn có thể bị thiếu, sai chữ hoặc không đầy đủ.">Nội dung có thể bị lỗi</span>' : '',
+        q.qualityFlags.includes('answer') ? '<span class="quality-tag answer" title="Đáp án đang dùng để chấm điểm có thể chưa chính xác hoặc chưa được xác minh.">Đáp án có thể sai</span>' : ''
+      ].join('') : '';
+  return `<div class="qhead"><span class="qnum">Câu ${num}</span>${resultTag}${multi?`<span class="tag">Chọn ${q.m} đáp án</span>`:'<span>Chọn 1 đáp án</span>'}${qualityTags}${peekBtn}</div>
     <div class="qtext rich">${txt(q.q, q.v ? q.v.q : q.q)}</div>
     <div class="opts ${multi?'multi':''}">${opts}</div>`;
 }

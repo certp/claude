@@ -486,7 +486,7 @@
         },
         {
           "k": "A",
-          "h": "<p>\"The coordinator agent receives the web search agent's output and includes relevant findings in the prompt when invoking the document analysis agent.</p>"
+          "h": "<p>The coordinator agent receives the web search agent's output and includes relevant findings in the prompt when invoking the document analysis agent.</p>"
         },
         {
           "k": "D",
@@ -662,6 +662,9 @@
     },
     {
       "id": "164",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>Your MCP server implements a check_availability tool that queries an external calendar API. During testing, you encounter three error conditions: (1) the tool is called with a malformed request, missing the required user_email parameter (2) the calendar API returns a 404 because the specified user doesn't exist in the calendar system (3) the calendar API returns a 503 because the service is temporarily unavailable. How should each error be reported according to MCP's error handling design?</p>",
       "o": [
         {
@@ -845,6 +848,9 @@
     },
     {
       "id": "168",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>Your remove_team_member tool uses a dry_run: boolean parameter for previewing impacts before execution. Production monitoring shows the agent bypasses the preview step in 15% of calls by calling with dry_run=false directly. You need to ensure every removal is preceded by a preview that the user explicitly confirms. What is the most reliable approach?</p>",
       "o": [
         {
@@ -2016,6 +2022,9 @@
     },
     {
       "id": "196",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>Your home renovation planning assistant uses a system prompt defining an expert contractor persona with specific guidelines: always ask about budget, suggest alternatives at multiple price points, and confirm timeline requirements. During testing, responses follow these guidelines for turns 1-4, but by turn 7, the assistant gives generic advice without asking about budget or timeline. The conversation totals only 2,500 tokens. What is the most likely cause?</p>",
       "o": [
         {
@@ -3611,6 +3620,9 @@
     },
     {
       "id": "239",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>Documents arrive continuously throughout business hours and need structured data extracted. To reduce costs, you want to use the Message Batches API (50% discount, up-to-24-hour processing window). Your SLA specifies that extraction results must be available within 30 hours of document arrival with 99.9% reliability. Which batching strategy is most appropriate?</p>",
       "o": [
         {
@@ -5113,7 +5125,7 @@
     },
     {
       "id": "273",
-      "q": "<p>Your agent has called lookup_order multiple times while investigating a customer's return requests. Each response includes 40+ fields (items, shipping details, payment info, status history). Tool outputs now represent the majority of the conversation's context. The customer mentions two more orders they want to discuss. What's the effective approach before making additional lookups?97</p>",
+      "q": "<p>Your agent has called lookup_order multiple times while investigating a customer's return requests. Each response includes 40+ fields (items, shipping details, payment info, status history). Tool outputs now represent the majority of the conversation's context. The customer mentions two more orders they want to discuss. What's the effective approach before making additional lookups?</p>",
       "o": [
         {
           "k": "C",
@@ -6948,7 +6960,11 @@
     },
     {
       "id": "1232",
-      "q": "<p>You are integrating Claude Code into a Continuous Integration (Cl) pipeline to run automated security analysis. Which flag combination must be used to ensure the automated job runs without hanging and produces machine-parseable output?</p>",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
+      "q": "<p>You are integrating Claude Code into a Continuous Integration (CI) pipeline to run automated security analysis. Which flag combination must be used to ensure the automated job runs without hanging and produces machine-parseable output?</p>",
       "o": [
         {
           "k": "A",
@@ -6973,7 +6989,7 @@
       "e": "[Không thể xác minh đáp án] Nguồn chỉ hiển thị các nhãn Option A–D nên chưa thể xác nhận B. Về nguyên tắc, dùng print mode (-p) cùng --output-format json hoặc stream-json, tùy cách ứng dụng cần xử lý output.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang tích hợp Claude Code vào một pipeline Continuous Integration (Cl) để chạy phân tích bảo mật tự động. Tổ hợp cờ nào phải được dùng để đảm bảo job tự động chạy mà không bị treo và tạo ra output có thể được máy phân tích?</p>",
+        "q": "<p>Bạn đang tích hợp Claude Code vào một pipeline Continuous Integration (CI) để chạy phân tích bảo mật tự động. Tổ hợp cờ nào phải được dùng để đảm bảo job tự động chạy mà không bị treo và tạo ra output có thể được máy phân tích?</p>",
         "o": [
           "<p>Tùy chọn A</p>",
           "<p>Tùy chọn B</p>",
@@ -7047,7 +7063,7 @@
       "o": [
         {
           "k": "A",
-          "h": "<p>Document testing standards, valuable test criteria, and available fixtures in the project-level CLAUDE .md.</p>"
+          "h": "<p>Document testing standards, valuable test criteria, and available fixtures in the project-level CLAUDE.md.</p>"
         },
         {
           "k": "B",
@@ -7142,7 +7158,11 @@
     },
     {
       "id": "1236",
-      "q": "<p>An agent executing a workflow at quicktechie.com needs to inspect the contents of a config. json file to understand current project settings. Which approach represents an architectural anti-pattern?</p>",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
+      "q": "<p>An agent executing a workflow at quicktechie.com needs to inspect the contents of a config.json file to understand current project settings. Which approach represents an architectural anti-pattern?</p>",
       "o": [
         {
           "k": "D",
@@ -7192,15 +7212,15 @@
         },
         {
           "k": "B",
-          "h": "<p>/ compact</p>"
+          "h": "<p>/compact</p>"
         },
         {
           "k": "A",
-          "h": "<p>/ clear</p>"
+          "h": "<p>/clear</p>"
         },
         {
           "k": "C",
-          "h": "<p>/ init</p>"
+          "h": "<p>/init</p>"
         }
       ],
       "a": [
@@ -7212,9 +7232,9 @@
         "q": "<p>Trong một session khám phá codebase kéo dài, context window đầy lên với output khám phá dài dòng và kết quả tool, dẫn đến suy luận bị suy giảm. Lệnh tích hợp sẵn nào được thiết kế để giảm thiểu vấn đề này trong khi vẫn giữ lại các phát hiện chính của session?</p>",
         "o": [
           "<p>fork_session</p>",
-          "<p>/ compact</p>",
-          "<p>/ clear</p>",
-          "<p>/ init</p>"
+          "<p>/compact</p>",
+          "<p>/clear</p>",
+          "<p>/init</p>"
         ]
       },
       "topic": "d5",
@@ -7224,8 +7244,7 @@
         "cues": [
           {
             "key": "B",
-            "phrase": "/ compact",
-            "label": "/compact"
+            "phrase": "/compact"
           }
         ],
         "contrast": "#1240: thử hướng độc lập → fork session."
@@ -7280,6 +7299,10 @@
     },
     {
       "id": "1239",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
       "q": "<p>When using the Claude API, how must a system prompt be formatted to successfully utilize prompt caching?</p>",
       "o": [
         {
@@ -7296,7 +7319,7 @@
         },
         {
           "k": "B",
-          "h": "<p>Structure the system prompt as a dictionary with a text block and include a cache_control field set to {\"type\": \" ephemeral \" }</p>"
+          "h": "<p>Structure the system prompt as a dictionary with a text block and include a cache_control field set to {\"type\": \"ephemeral\" }</p>"
         }
       ],
       "a": [
@@ -7330,7 +7353,7 @@
         },
         {
           "k": "C",
-          "h": "<p>/ compact</p>"
+          "h": "<p>/compact</p>"
         },
         {
           "k": "A",
@@ -7338,7 +7361,7 @@
         },
         {
           "k": "D",
-          "h": "<p>/ clear</p>"
+          "h": "<p>/clear</p>"
         }
       ],
       "a": [
@@ -7350,9 +7373,9 @@
         "q": "<p>Bạn đang phân tích một codebase legacy khổng lồ và muốn khám phá một cách tiếp cận refactoring thay thế, có khả năng mang tính phá hủy, mà không làm ô nhiễm context window của session chính. Bạn nên dùng tính năng quản lý session nào?</p>",
         "o": [
           "<p>Fork session</p>",
-          "<p>/ compact</p>",
+          "<p>/compact</p>",
           "<ul>\n<li>Resume</li>\n</ul>",
-          "<p>/ clear</p>"
+          "<p>/clear</p>"
         ]
       },
       "topic": "d1",
@@ -7563,23 +7586,23 @@
     },
     {
       "id": "1385",
-      "q": "<p>You have testing conventions that must be uniformly applied, but your test files are distributed alongside source code files (e.g., Button. test. tsx next to Button. tsx). Why is creating a rule file in . claude/rules/ better than modifying the root CLAUDE. md?</p>",
+      "q": "<p>You have testing conventions that must be uniformly applied, but your test files are distributed alongside source code files (e.g., Button.test.tsx next to Button.tsx). Why is creating a rule file in .claude/rules/ better than modifying the root CLAUDE.md?</p>",
       "o": [
         {
           "k": "D",
-          "h": "<p>The root CLAUDE .md is strictly reserved for environment variable expansion.</p>"
+          "h": "<p>The root CLAUDE.md is strictly reserved for environment variable expansion.</p>"
         },
         {
           "k": "B",
-          "h": "<p>Consolidating all conventions in the root CLAUDE .md requires Claude to infer which sections apply to which files, making the application of rules probabilistic rather than deterministic.</p>"
+          "h": "<p>Consolidating all conventions in the root CLAUDE.md requires Claude to infer which sections apply to which files, making the application of rules probabilistic rather than deterministic.</p>"
         },
         {
           "k": "C",
-          "h": "<p>Rules in . claude/rules/ can natively execute shell commands prior to loading, unlike the root configuration.</p>"
+          "h": "<p>Rules in .claude/rules/ can natively execute shell commands prior to loading, unlike the root configuration.</p>"
         },
         {
           "k": "A",
-          "h": "<p>The root CLAUDE .md cannot process testing frameworks like Jest or Vitest.</p>"
+          "h": "<p>The root CLAUDE.md cannot process testing frameworks like Jest or Vitest.</p>"
         }
       ],
       "a": [
@@ -8085,6 +8108,9 @@
     },
     {
       "id": "1397",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>In a large organization, skill naming conflicts can occur. If a personal skill, a project-level skill, a plugin skill, and an enterprise managed skill all share the identical name, what is the correct priority order (from highest to lowest) that Claude Code uses to resolve the conflict?</p>",
       "o": [
         {
@@ -8315,37 +8341,41 @@
     },
     {
       "id": "1401",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
       "q": "<p>A developer asks the agent to 'read the project configuration file to determine the database connection string'. Which built-in tool represents the correct architectural choice for this task?</p>",
       "o": [
         {
           "k": "B",
-          "h": "<p>Bash(\"cat config. j son\")</p>"
+          "h": "<p>Bash(\"cat config.json\")</p>"
         },
         {
           "k": "C",
-          "h": "<p>Grep( Glob ( \" config. j son \" )</p>"
+          "h": "<p>Grep( Glob ( \" config.json \" )</p>"
         },
         {
           "k": "A",
-          "h": "<p>\"database\", \"config. j son</p>"
+          "h": "<p>\"database\", \"config.json\"</p>"
         },
         {
           "k": "D",
-          "h": "<p>Read (\" config. j son</p>"
+          "h": "<p>Read(\"config.json\")</p>"
         }
       ],
       "a": [
         "D"
       ],
-      "e": "[Cảnh báo nguồn bị hỏng] Một số lựa chọn bị cắt hoặc có ký tự OCR sai. D có vẻ muốn dùng Read để đọc file cấu hình thay vì Bash cat, nhưng cần khôi phục nguồn gốc trước khi xem câu hỏi là đầy đủ.",
+      "e": "[Cảnh báo nguồn bị hỏng] Đã sửa lỗi khoảng trắng và dấu quote có thể xác định; phương án A và C vẫn thiếu hoặc hỏng cú pháp. D dùng Read để đọc tệp cấu hình thay vì Bash cat; cần khôi phục nguồn trước khi coi câu hỏi hoàn chỉnh.",
       "m": 1,
       "v": {
         "q": "<p>Một developer yêu cầu agent đọc file cấu hình project để xác định database connection string. Built-in tool nào là lựa chọn phù hợp về mặt kiến trúc? (Một số lựa chọn trong nguồn tiếng Anh bị lỗi định dạng.)</p>",
         "o": [
-          "<p>Bash(\"cat config. j son\")</p>",
-          "<p>Grep( Glob ( \" config. j son \" )</p>",
-          "<p>\"database\", \"config. j son</p>",
-          "<p>Read (\" config. j son</p>"
+          "<p>Bash(\"cat config.json\")</p>",
+          "<p>Grep( Glob ( \" config.json \" )</p>",
+          "<p>\"database\", \"config.json\"</p>",
+          "<p>Read(\"config.json\")</p>"
         ]
       },
       "topic": "d2",
@@ -8360,47 +8390,51 @@
       "q": "<p>Which of the following patterns represent best practices for implementing handoffs and enforcement in multi-step workflows? Choose 2 correct answers.</p>",
       "o": [
         {
-          "k": "B",
-          "h": "<p>process _ refund.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Implementing programmatic prerequisites that explicitly block downstream tool calls until required verification steps are completed.</p>"
-        },
-        {
           "k": "A",
-          "h": "<p>Using prompt-based instructions to guarantee that a lookup_order tool is always called before</p>"
+          "h": "<p>Using prompt-based instructions to guarantee that a lookup_order tool is always called before process_refund.</p>"
         },
         {
-          "k": "E",
+          "k": "B",
           "h": "<p>Relying on the agent's self-reported confidence score to trigger mid-process escalation decisions.</p>"
         },
         {
           "k": "C",
           "h": "<p>Compiling structured handoff summaries containing root causes and recommended actions when escalating to human agents.</p>"
+        },
+        {
+          "k": "D",
+          "h": "<p>Implementing programmatic prerequisites that explicitly block downstream tool calls until required verification steps are completed.</p>"
         }
       ],
       "a": [
         "C",
         "D"
       ],
-      "e": "[Cảnh báo nguồn bị cắt] C và D là hai lựa chọn còn đầy đủ, phù hợp mục 1.4: chuyển handoff có cấu trúc cho người xử lý và dùng code chặn tool khi chưa xác minh điều kiện bắt buộc. A và B có dấu hiệu bị cắt nên chưa thể xác nhận nguyên văn; C và D là lựa chọn hợp lý nhất theo dữ liệu còn lại.",
+      "e": "Khi workflow có các bước xác minh bắt buộc, cần dùng code để chặn các tool call tiếp theo nếu chưa đáp ứng điều kiện. Khi escalation cho nhân viên hỗ trợ, cần cung cấp structured handoff summary chứa nguyên nhân gốc và hành động đề xuất. Chỉ dựa vào prompt hoặc confidence score do agent tự đánh giá không đủ để đảm bảo workflow hoạt động đáng tin cậy.",
       "m": 2,
       "v": {
-        "q": "<p>Những mẫu nào sau đây là best practice để triển khai handoff và enforcement trong các quy trình nhiều bước? Chọn 2 đáp án đúng.</p>",
+        "q": "<p>Những cách nào sau đây là best practice khi triển khai handoff và enforcement trong workflow nhiều bước? Chọn 2 đáp án đúng.</p>",
         "o": [
-          "<p>Process _ refund.</p>",
-          "<p>Triển khai các điều kiện tiên quyết lập trình được, chọn rõ ràng các tool call phía sau cho đến khi các bước xác minh bắt buộc hoàn tất.</p>",
-          "<p>Dùng các chỉ dẫn dựa trên prompt để đảm bảo rằng tool lookup_order luôn được gọi trước</p>",
-          "<p>Dựa vào điểm confidence do agent tự báo cáo để kích hoạt các quyết định escalation giữa quy trình.</p>",
-          "<p>Biên soạn các bản tóm tắt handoff có cấu trúc chứa nguyên nhân gốc và hành động đề xuất khi escalate cho nhân viên hỗ trợ.</p>"
+          "<p>Dùng chỉ dẫn trong prompt để đảm bảo tool lookup_order luôn được gọi trước process_refund.</p>",
+          "<p>Dựa vào confidence score do agent tự báo cáo để quyết định có cần escalation giữa workflow hay không.</p>",
+          "<p>Tạo structured handoff summary chứa nguyên nhân gốc và các hành động đề xuất khi escalation cho nhân viên hỗ trợ.</p>",
+          "<p>Dùng code để thiết lập các điều kiện tiên quyết, chặn các tool call tiếp theo cho đến khi hoàn tất các bước xác minh bắt buộc.</p>"
         ]
       },
       "topic": "d1",
       "tip": {
-        "kind": "caution",
-        "text": "Đề bị cắt: nhớ structured handoff và bắt buộc điều kiện bằng code.",
-        "cues": []
+        "kind": "cue",
+        "text": "Programmatic prerequisites + structured handoff summaries.",
+        "cues": [
+          {
+            "key": "C",
+            "phrase": "structured handoff summaries"
+          },
+          {
+            "key": "D",
+            "phrase": "programmatic prerequisites"
+          }
+        ]
       }
     },
     {
@@ -8551,7 +8585,10 @@
     },
     {
       "id": "1406",
-      "q": "<p>A engineer is creating a reusable custom Skill in . claude/skills/refactor/SKILL.md. The skill requires an isolated context window to avoid polluting the main session with exploration noise, and must be restricted to only reading files (no modifications). Which frontmatter configurations are required? Choose 2 correct answers.</p>",
+      "qualityFlags": [
+        "answer"
+      ],
+      "q": "<p>An engineer is creating a reusable custom Skill in .claude/skills/refactor/SKILL.md. The skill requires an isolated context window to avoid polluting the main session with exploration noise, and must be restricted to only reading files (no modifications). Which frontmatter configurations are required? Choose 2 correct answers.</p>",
       "o": [
         {
           "k": "A",
@@ -8739,7 +8776,7 @@
       "o": [
         {
           "k": "A",
-          "h": "<p>Utilizing / clear and increasing the temperature parameter to 1.0.</p>"
+          "h": "<p>Utilizing /clear and increasing the temperature parameter to 1.0.</p>"
         },
         {
           "k": "D",
@@ -8829,6 +8866,10 @@
     },
     {
       "id": "1412",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
       "q": "<p>An MCP server offers a templated resource to fetch specific documentation pages by ID. What is the correct URI syntax pattern utilized by the MCP Python SDK to represent this parameterized resource?</p>",
       "o": [
         {
@@ -9059,6 +9100,9 @@
     },
     {
       "id": "1417",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>You need to deterministically block any refund transaction that exceeds $500, escalating it to a human instead. What is the architecturally correct method to enforce this critical business rule using the Agent SDK?</p>",
       "o": [
         {
@@ -9208,11 +9252,11 @@
         },
         {
           "k": "A",
-          "h": "<p>A custom command in . claude/commands/.</p>"
+          "h": "<p>A custom command in .claude/commands/.</p>"
         },
         {
           "k": "B",
-          "h": "<p>A project-scoped CLAUDE .md configuration file.</p>"
+          "h": "<p>A project-scoped CLAUDE.md configuration file.</p>"
         }
       ],
       "a": [
@@ -9578,6 +9622,10 @@
     },
     {
       "id": "1428",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
       "q": "<p>A developer at quicktechie.com wants to configure Claude Code to always use their preferred Vim keybindings, without enforcing this standard on the rest of their team. Where must this configuration be placed?</p>",
       "o": [
         {
@@ -9667,7 +9715,7 @@
     },
     {
       "id": "1430",
-      "q": "<p>When building the raw tool-handling conversation loop with the API/SDK, Claude may return a ToollJse block. To properly continue the multi-turn agentic loop, what are the requirements for formatting and returning the result of the executed function to Claude? Choose 2 correct answers.</p>",
+      "q": "<p>When building the raw tool-handling conversation loop with the API/SDK, Claude may return a tool_use block. To properly continue the multi-turn agentic loop, what are the requirements for formatting and returning the result of the executed function to Claude? Choose 2 correct answers.</p>",
       "o": [
         {
           "k": "D",
@@ -9675,7 +9723,7 @@
         },
         {
           "k": "B",
-          "h": "<p>The tool result block must include a that matches the ID generated by Claude's initial tool request.</p>"
+          "h": "<p>The tool result block must include a tool_use_id that matches the ID generated by Claude's initial tool request.</p>"
         },
         {
           "k": "A",
@@ -9683,29 +9731,38 @@
         },
         {
           "k": "C",
-          "h": "<p>The result must be passed back inside an assistant role message with an is_error'. false flag.</p>"
+          "h": "<p>The result must be passed back inside an assistant role message with an is_error: false flag.</p>"
         }
       ],
       "a": [
         "A",
         "B"
       ],
-      "e": "[Cảnh báo nguồn thiếu nội dung] Phương án B bị thiếu tên field tool_use_id. Kết quả tool phải nằm trong user message, dưới dạng block tool_result có tool_use_id khớp với ID của tool_use tương ứng. A và B phù hợp với ý định của đáp án nguồn, nhưng cần khôi phục nội dung B để xác minh.",
+      "e": "Tool result phải nằm trong message có role user, dưới dạng block tool_result. Trường tool_use_id phải khớp với ID của block tool_use tương ứng để Claude biết kết quả thuộc về tool call nào. Không bắt buộc kết quả là JSON và không gửi tool_result trong message có role assistant.",
       "m": 2,
       "v": {
-        "q": "<p>Khi xây dựng vòng lặp hội thoại để trực tiếp xử lý tool call bằng API hoặc SDK, Claude có thể trả về block ToolUse (nguồn tiếng Anh ghi sai thành ToollJse). Để tiếp tục agentic loop qua nhiều lượt, cần định dạng và gửi kết quả của hàm đã thực thi cho Claude như thế nào? Chọn 2 đáp án đúng.</p>",
+        "q": "<p>Khi xây dựng vòng lặp hội thoại để trực tiếp xử lý tool call bằng API hoặc SDK, Claude có thể trả về block tool_use. Để tiếp tục agentic loop qua nhiều lượt, cần định dạng và gửi kết quả của hàm đã thực thi cho Claude như thế nào? Chọn 2 đáp án đúng.</p>",
         "o": [
           "<p>Kết quả của tool bắt buộc phải là một đối tượng JSON được tuần tự hóa; các chuỗi văn bản thô sẽ tự động kích hoạt việc kết thúc vòng lặp.</p>",
-          "<p>Block tool result phải chứa một giá trị khớp với ID được tạo trong tool call ban đầu của Claude (nguồn thiếu tên field).</p>",
+          "<p>Block tool_result phải chứa tool_use_id khớp với ID của tool_use ban đầu do Claude tạo ra.</p>",
           "<p>Thêm kết quả vào mảng messages dưới dạng user message chứa block tool_result.</p>",
           "<p>Trả kết quả trong assistant message với cờ is_error: false.</p>"
         ]
       },
       "topic": "d1",
       "tip": {
-        "kind": "caution",
-        "text": "Đề thiếu tên trường: tool_result dùng tool_use_id khớp trong user message.",
-        "cues": []
+        "kind": "cue",
+        "text": "tool_result trong user message + tool_use_id khớp.",
+        "cues": [
+          {
+            "key": "A",
+            "phrase": "user role message containing a tool_result block"
+          },
+          {
+            "key": "B",
+            "phrase": "tool_use_id that matches the ID"
+          }
+        ]
       }
     },
     {
@@ -9757,6 +9814,9 @@
     },
     {
       "id": "1432",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>A well-designed structured error response for an MCP tool should include which of the following standard fields? Choose 2 correct answers.</p>",
       "o": [
         {
@@ -10520,6 +10580,9 @@
     },
     {
       "id": "1448",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>A properly structured SKILL.md file relies on YAML frontmatter metadata to inform Claude of its capabilities. Which of the following are REQUIRED fields in the skill frontmatter? Choose 2 correct answers.</p>",
       "o": [
         {
@@ -11080,15 +11143,15 @@
     },
     {
       "id": "1460",
-      "q": "<p>Which of the following statements accurately describe the functionality and benefits of using the . claude/rules/ directory for configuration? Choose 2 correct answers.</p>",
+      "q": "<p>Which of the following statements accurately describe the functionality and benefits of using the .claude/rules/ directory for configuration? Choose 2 correct answers.</p>",
       "o": [
         {
           "k": "A",
-          "h": "<p>It allows for organizing topic-specific rule files as a modular alternative to a monolithic CLAUDE .md file.</p>"
+          "h": "<p>It allows for organizing topic-specific rule files as a modular alternative to a monolithic CLAUDE.md file.</p>"
         },
         {
           "k": "B",
-          "h": "<p>Rules placed here automatically override personal user-level N/. claude/CLAUDE .md configurations globally across all projects.</p>"
+          "h": "<p>Rules placed here automatically override personal user-level ~/.claude/CLAUDE.md configurations globally across all projects.</p>"
         },
         {
           "k": "D",
