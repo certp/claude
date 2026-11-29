@@ -647,16 +647,41 @@ const MEMORY_LABELS = Object.freeze({
   forgotten:'Hay quên', good:'Nhớ tốt', stale:'Đã lâu chưa ôn'
 });
 const memoryFilterValue = value => Object.hasOwn(MEMORY_LABELS,value) ? value : 'all';
+// The in-memory ledger remains an event list; only the persisted wire format is compact.
 const emptyMemoryLedger = () => ({schema:MEMORY_SCHEMA,version:1,events:[]});
+const invalidMemoryFormat = () => Error('File không đúng định dạng thống kê hoặc phiên bản chưa được hỗ trợ.');
+const invalidMemoryEvent = () => Error('File có lượt trả lời không hợp lệ.');
+const validMemoryQuestion = (cert,id) => ['ccaf','ccao','ccdf'].includes(cert) &&
+  typeof id==='string' && id.length>0 && id.length<=128;
+const validMemoryTime = at => Number.isSafeInteger(at) && at>0 && at<=8640000000000000;
+// V2: [certificate, question ID, base timestamp, [[event ID, offset, flags], ...]]
+// flags: bit 0 = correct, bit 1 = exam. Offsets are milliseconds from the group base.
+function* decodeMemoryEvents(value){
+  if(!value || value.schema!==MEMORY_SCHEMA)throw invalidMemoryFormat();
+  if(value.version===1 && Array.isArray(value.events)){yield* value.events;return;}
+  if(value.version!==2 || !Array.isArray(value.groups))throw invalidMemoryFormat();
+  for(const group of value.groups){
+    if(!Array.isArray(group) || group.length!==4)throw invalidMemoryEvent();
+    const [cert,questionId,base,rows]=group;
+    if(!validMemoryQuestion(cert,questionId) || !validMemoryTime(base) ||
+       !Array.isArray(rows) || !rows.length)throw invalidMemoryEvent();
+    for(const row of rows){
+      if(!Array.isArray(row) || row.length!==3)throw invalidMemoryEvent();
+      const [id,offset,flags]=row;
+      if(!Number.isSafeInteger(offset) || !Number.isInteger(flags) || flags<0 || flags>3)
+        throw invalidMemoryEvent();
+      const at=base+offset;
+      if(!validMemoryTime(at))throw invalidMemoryEvent();
+      yield {id,cert,questionId,at,correct:!!(flags&1),mode:flags&2?'exam':'learn'};
+    }
+  }
+}
 function validateMemoryLedger(value){
-  if(!value || value.schema!==MEMORY_SCHEMA || value.version!==1 || !Array.isArray(value.events))
-    throw Error('File không đúng định dạng thống kê hoặc phiên bản chưa được hỗ trợ.');
   const events = new Map();
-  for(const e of value.events){
+  for(const e of decodeMemoryEvents(value)){
     if(!e || typeof e.id!=='string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(e.id) ||
-       !['ccaf','ccao','ccdf'].includes(e.cert) || typeof e.questionId!=='string' ||
-       !e.questionId.length || e.questionId.length>128 || typeof e.correct!=='boolean' ||
-       !Number.isSafeInteger(e.at) || e.at<=0 || e.at>8640000000000000 ||
+       !validMemoryQuestion(e.cert,e.questionId) || typeof e.correct!=='boolean' ||
+       !validMemoryTime(e.at) ||
        !['learn','exam'].includes(e.mode))
       throw Error('File có lượt trả lời không hợp lệ.');
     const event = {id:e.id,cert:e.cert,questionId:e.questionId,correct:e.correct,at:e.at,mode:e.mode};
@@ -672,13 +697,31 @@ function mergeMemoryLedgers(local,incoming){
   const merged=validateMemoryLedger({...emptyMemoryLedger(),events:[...before.events,...validateMemoryLedger(incoming).events]});
   return {ledger:merged,added:merged.events.length-before.events.length};
 }
-function readMemoryLedger(storage=localStorage){
+function compactMemoryLedger(ledger){
+  const groups=new Map();
+  for(const e of validateMemoryLedger(ledger).events){
+    const key=e.cert+':'+e.questionId;
+    let group=groups.get(key);
+    if(!group){group=[e.cert,e.questionId,e.at,[]];groups.set(key,group);}
+    group[3].push([e.id,e.at-group[2],(e.correct?1:0)|(e.mode==='exam'?2:0)]);
+  }
+  return {schema:MEMORY_SCHEMA,version:2,groups:[...groups.values()]};
+}
+function readMemoryLedger(storage=localStorage,migrate=true){
   const raw=storage.getItem(MEMORY_KEY);
-  return raw===null ? emptyMemoryLedger() : validateMemoryLedger(JSON.parse(raw));
+  if(raw===null)return emptyMemoryLedger();
+  const value=JSON.parse(raw),ledger=validateMemoryLedger(value);
+  // Replace the existing key in one atomic setItem, never remove it first.
+  // If storage is full/unavailable, keep the valid V1 data readable and retry on a later access.
+  if(migrate && value.version===1){
+    try{storage.setItem(MEMORY_KEY,JSON.stringify(compactMemoryLedger(ledger)));}catch(error){}
+  }
+  return ledger;
 }
 function writeMemoryEvents(events,storage=localStorage){
-  const merged=mergeMemoryLedgers(readMemoryLedger(storage),{...emptyMemoryLedger(),events});
-  if(merged.added) storage.setItem(MEMORY_KEY,JSON.stringify(merged.ledger));
+  const merged=mergeMemoryLedgers(readMemoryLedger(storage,false),{...emptyMemoryLedger(),events});
+  if(merged.added)storage.setItem(MEMORY_KEY,JSON.stringify(compactMemoryLedger(merged.ledger)));
+  else readMemoryLedger(storage); // also migrate on a duplicate-only write
   return merged.added;
 }
 function memoryEvent(cert,questionId,correct,mode,at=Date.now(),id=memoryEventId()){
@@ -750,8 +793,8 @@ function currentMemoryIndex(){
   try{
     const raw=localStorage.getItem(MEMORY_KEY);
     if(raw!==cachedMemoryRaw || memoryReadError){
-      cachedMemoryIndex=buildMemoryIndex(raw===null?emptyMemoryLedger():validateMemoryLedger(JSON.parse(raw)));
-      cachedMemoryRaw=raw;
+      cachedMemoryIndex=buildMemoryIndex(readMemoryLedger());
+      cachedMemoryRaw=localStorage.getItem(MEMORY_KEY);
     }
     memoryReadError=false;
   }catch(error){memoryReadError=true;cachedMemoryIndex=new Map();}
@@ -801,7 +844,7 @@ function bindMemoryData(refresh){
         if(state?.memoryPending?.length)flushMemoryState(key,state);
       }
       const ledger=readMemoryLedger();
-      const url=URL.createObjectURL(new Blob([JSON.stringify(ledger,null,2)],{type:'application/json'}));
+      const url=URL.createObjectURL(new Blob([JSON.stringify(compactMemoryLedger(ledger))],{type:'application/json'}));
       const anchor=document.createElement('a');anchor.href=url;
       anchor.download='claude-memory-'+new Date().toISOString().slice(0,10)+'.json';
       document.body.append(anchor);anchor.click();anchor.remove();
