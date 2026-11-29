@@ -4,9 +4,9 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const source=html.match(/\/\* BEGIN MEMORY STATS \*\/([\s\S]*?)\/\* END MEMORY STATS \*\//)?.[1];
 assert.ok(source);
 const {MEMORY_KEY,MEMORY_DAY,emptyMemoryLedger,validateMemoryLedger,mergeMemoryLedgers,
-  readMemoryLedger,writeMemoryEvents,buildMemoryIndex,memoryStatus,memoryMatches,
+  readMemoryLedger,writeMemoryEvents,compactMemoryLedger,buildMemoryIndex,memoryStatus,memoryMatches,
   blankMemoryStats,examMemoryEvents,commitMemoryState,flushMemoryState}
-  =new Function(source+'\nreturn {MEMORY_KEY,MEMORY_DAY,emptyMemoryLedger,validateMemoryLedger,mergeMemoryLedgers,readMemoryLedger,writeMemoryEvents,buildMemoryIndex,memoryStatus,memoryMatches,blankMemoryStats,examMemoryEvents,commitMemoryState,flushMemoryState};')();
+  =new Function(source+'\nreturn {MEMORY_KEY,MEMORY_DAY,emptyMemoryLedger,validateMemoryLedger,mergeMemoryLedgers,readMemoryLedger,writeMemoryEvents,compactMemoryLedger,buildMemoryIndex,memoryStatus,memoryMatches,blankMemoryStats,examMemoryEvents,commitMemoryState,flushMemoryState};')();
 const T=1700000000000;
 const event=(id,correct,at=T,cert='ccaf',questionId='1',mode='learn')=>({id,correct,at,cert,questionId,mode});
 const ledger=events=>({...emptyMemoryLedger(),events});
@@ -38,7 +38,7 @@ const merge=mergeMemoryLedgers(ledger(good),ledger([...good,event('d',false,T+3)
 assert.equal(merge.added,1);
 assert.equal(mergeMemoryLedgers(merge.ledger,merge.ledger).added,0);
 assert.throws(()=>mergeMemoryLedgers(ledger(good),ledger([event('a',false)])),/trùng/);
-for(const bad of [null,{}, {...ledger([]),version:2},ledger([{...event('a',true),correct:'true'}]),ledger([event('a',true,T,'invalid')]),ledger([event('a',true,-1)])])
+for(const bad of [null,{}, {...ledger([]),version:3},ledger([{...event('a',true),correct:'true'}]),ledger([event('a',true,T,'invalid')]),ledger([event('a',true,-1)])])
   assert.throws(()=>validateMemoryLedger(bad));
 const questions={'1':{a:['a','c']},'2':{a:['b']},'3':{a:['a']},'4':{a:['a']}};
 let next=0;
@@ -49,11 +49,65 @@ class Storage {
   getItem(k){return this.map.get(k)??null;}
   setItem(k,v){if(this.fail&&k===MEMORY_KEY)throw Error('quota');this.map.set(k,v);}
 }
+
+// Compact wire format: preserve every event, including legacy IDs and same-time ordering.
+const history=[...recovered,event('old_custom-ID',false,T-100,'ccdf','__proto__','exam'),
+  event('tie_z',true,T+6,'ccaf','1','exam'),event('tie_a',false,T+6,'ccaf','1','learn'),
+  event('earlier',true,T-50,'ccaf','1','exam')];
+const packed=compactMemoryLedger(ledger(history));
+assert.equal(packed.version,2);
+assert.equal(packed.groups.length,2);
+assert.equal(Object.hasOwn(packed,'events'),false);
+assert.deepEqual(packed.groups[0][3][0],['a',0,1]);
+const sortedEvents=l=>validateMemoryLedger(l).events.sort((a,b)=>a.id.localeCompare(b.id));
+assert.deepEqual(sortedEvents(packed),sortedEvents(ledger(history)));
+assert.deepEqual(buildMemoryIndex(validateMemoryLedger(packed)),buildMemoryIndex(ledger(history)));
+assert.equal(mergeMemoryLedgers(packed,ledger(history)).added,0);
+assert.equal(mergeMemoryLedgers(ledger(history),packed).added,0);
+assert.equal(mergeMemoryLedgers(packed,compactMemoryLedger(ledger([...history,event('new-device',true,T+7)]))).added,1);
+assert.throws(()=>mergeMemoryLedgers(packed,compactMemoryLedger(ledger([event('a',false,T)]))),/trùng/);
+const malformed=rows=>({schema:packed.schema,version:2,groups:[['ccaf','1',T,rows]]});
+for(const bad of [malformed([]),malformed([['x',0,4]]),malformed([['x',0,'1']]),
+  malformed([['x',.5,1]]),malformed([['x',-T,0]]),malformed([['x',0,1,0]]),
+  malformed([['bad id',0,1]]),malformed([['x',0,1],['x',1,1]]),
+  {...packed,groups:[['invalid','1',T,[['x',0,1]]]]},
+  {...packed,groups:[['ccaf','1',Infinity,[['x',0,1]]]]}])
+  assert.throws(()=>validateMemoryLedger(bad));
+const legacyStorage=new Storage();
+const legacyRaw=JSON.stringify(ledger(history));
+legacyStorage.setItem(MEMORY_KEY,legacyRaw);
+legacyStorage.fail=true;
+assert.deepEqual(sortedEvents(readMemoryLedger(legacyStorage)),sortedEvents(ledger(history)));
+assert.equal(legacyStorage.getItem(MEMORY_KEY),legacyRaw,'failed migration must leave original V1 untouched');
+legacyStorage.fail=false;
+assert.deepEqual(sortedEvents(readMemoryLedger(legacyStorage)),sortedEvents(ledger(history)));
+assert.equal(JSON.parse(legacyStorage.getItem(MEMORY_KEY)).version,2);
+const migratedRaw=legacyStorage.getItem(MEMORY_KEY);
+readMemoryLedger(legacyStorage);
+assert.equal(legacyStorage.getItem(MEMORY_KEY),migratedRaw,'repeated migration is a no-op');
+assert.equal(writeMemoryEvents(history,legacyStorage),0);
+assert.equal(legacyStorage.getItem(MEMORY_KEY),migratedRaw,'reimport legacy must not duplicate');
+const pendingKey='legacy-pending';
+legacyStorage.setItem(pendingKey,JSON.stringify({memoryPending:[history[0],event('pending-new',false,T+9)]}));
+flushMemoryState(pendingKey,JSON.parse(legacyStorage.getItem(pendingKey)),legacyStorage);
+assert.equal(readMemoryLedger(legacyStorage).events.length,history.length+1);
+const invalidStorage=new Storage();
+invalidStorage.setItem(MEMORY_KEY,'{"schema":"claude-cert-practice-memory","version":99}');
+assert.throws(()=>readMemoryLedger(invalidStorage));
+assert.throws(()=>writeMemoryEvents([event('x',true)],invalidStorage));
+assert.equal(JSON.parse(invalidStorage.getItem(MEMORY_KEY)).version,99);
+const many=Array.from({length:10000},(_,i)=>event(i.toString(16).padStart(32,'0'),i%3!==0,
+  T+i*120000,'ccaf',String(i%200),i%5===0?'exam':'learn'));
+const oldSize=JSON.stringify(ledger(many)).length,newSize=JSON.stringify(compactMemoryLedger(ledger(many))).length;
+assert.ok(newSize<oldSize*.55,'compact storage must be at least 45% smaller on a representative sample');
+console.log('PASS: V1 migration, V2 roundtrip, exact merge and size: '+oldSize+' -> '+newSize+' characters');
+
 const storage=new Storage();
 const key='ccprac.v1.ccaf.learn';
 let result=commitMemoryState(key,{checked:{'1':true}},[event('learn1',true)],storage);
 assert.equal(result.pending,false);
 assert.equal(readMemoryLedger(storage).events.length,1);
+assert.equal(JSON.parse(storage.getItem(MEMORY_KEY)).version,2);
 assert.equal(writeMemoryEvents([event('learn1',true)],storage),0);
 storage.fail=true;
 result=commitMemoryState(key,{checked:{'1':true,'2':true}},[event('learn2',false,T,'ccaf','2')],storage);
@@ -101,7 +155,7 @@ assert.equal(runtime.events().length,2,'canceled submission must not record');
 runtime.exam(examState);await Promise.all([runtime.submit(),runtime.submit()]);
 assert.equal(runtime.getExam().phase,'result');
 assert.equal(runtime.events().length,4,'submit must record only answered items once');
-assert.deepEqual(runtime.events().slice(2).map(e=>[e.questionId,e.correct]),[['1',true],['3',false]]);
+assert.deepEqual(runtime.events().filter(e=>e.mode==='exam').map(e=>[e.questionId,e.correct]),[['1',true],['3',false]]);
 assert.equal(runtime.getExam().correct,1,'exam grading still includes blank as incorrect');
 await runtime.submit();assert.equal(runtime.events().length,4);
 console.log('PASS: actual learning and exam handlers, retries, reveal, canceled and duplicate submission');
