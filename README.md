@@ -51,3 +51,17 @@ Browser storage still uses the same keys and question IDs, so saved learning/exa
 - After submission, **Xem lại bài thi** opens a read-only answer review: navigate via previous/next or the question map, filter correct, incorrect, skipped, or all missed questions, and compare selected answers with the correct choices and explanations. This preserves shuffled option positions and also works with saved results.
 - Saved exams, domain-specific practice and retrying incorrect questions reuse the same raw scoring model. Retry rounds are explicitly marked as practice rather than a pass/fail prediction; legacy attempts containing questions flagged for scope review are still scored overall but identified separately from official-domain statistics.
 - The official Anthropic exam uses a **scaled score** and a pass mark of **720**. The conversion from raw percent correct is not public; the app **does not** manufacture a scaled score or claim to predict official pass/fail.
+
+## Long-term memory statistics
+
+Memory history is stored separately in `localStorage` under `ccprac.memory.v1`, shared across the three certificates but isolated by certificate and stable question ID. One immutable event is recorded per checked learning answer and per nonempty submitted exam answer (partial multi-answer selections count as incorrect). Revealing answers, navigation, review, reload, and blank submitted answers do not create events. Existing saved sessions are not retroactively counted because their complete attempt history is unavailable.
+
+- **Hay sai:** at least two incorrect answers and at least 50% incorrect overall.
+- **Nhớ tốt:** at least three consecutive correct answers and at least 80% correct overall.
+- **Hay quên:** previously mastered, then answered incorrectly; remains until mastery is regained.
+- **Đã lâu chưa ôn:** currently mastered, but no answer for at least seven days.
+- Other attempted questions are **Đang ghi nhớ**; unattempted questions are **Chưa luyện tập**.
+
+Use the memory filter in learning mode with domain and question count. A selected memory-filtered round remains stable even when its questions change status; changing the memory filter, choosing Lượt mới or resetting starts a fresh round, without deleting long-term statistics. Export/Import (home, learning, submitted exam results) uses versioned JSON with immutable event IDs; identical events are deduplicated, conflicting IDs or invalid files are rejected. No server synchronization or automatic cross-device transfer. A pending session journal makes reload recovery idempotent. Storage quota and import errors are surfaced. IDs no longer in the question bank are retained in the exported history but are not practice candidates.
+
+Run `node scripts/verify-memory.mjs` for memory rule, merging, storage recovery and integration regression checks.
