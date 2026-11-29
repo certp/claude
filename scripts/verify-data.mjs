@@ -10,7 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 283, english: 'dc011458', englishText: 'd11590d2', domains: 5 },
+  ccaf: { count: 283, english: 'a78eb9e1', englishText: 'b293cf4f', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -227,7 +227,7 @@ for (const [cert, expected] of Object.entries(banks)) {
   if (cert === 'ccaf') {
     const byId = new Map(bank.qs.map(q => [q.id, q]));
     // Explicit reviewed quality flags; never infer UI warnings from translated explanations.
-    const expectedContentFlags = ["165","271","1236","1239","1401","1428"];
+    const expectedContentFlags = ["165","271","1236","1239","1401"];
     const expectedAnswerFlags = ["164","168","186","196","204","239","1232","1236","1239","1397","1401","1405","1406","1412","1417","1428","1432","1443","1448"];
     for (const q of bank.qs) {
       const expectedFlags = [
@@ -241,7 +241,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
     // Pin the reviewed Vietnamese question, choices and explanations independently.
-    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), 'ebef6c21', 'ccaf: Vietnamese wording changed');
+    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '74080020', 'ccaf: Vietnamese wording changed');
     for (const q of bank.qs) {
       for (const stem of [q.q, q.v.q]) {
         assert.equal((stem.match(/<p(?: class="stem-paragraph")?>/g) || []).length, (stem.match(/<\/p>/g) || []).length, `ccaf:${q.id}: unbalanced stem paragraphs`);
@@ -319,7 +319,7 @@ for (const [cert, expected] of Object.entries(banks)) {
       const placeholders = q.o.filter(o => /^<p>Option [A-D]<\/p>$/.test(o.h));
       // Question 1412 intentionally uses Option A–D labels to select URI choices shown in the stem.
       // Its complete bilingual URI list is checked explicitly in the regression below.
-      if (placeholders.length && !['1412', '1232'].includes(q.id)) assert.ok(q.qualityFlags?.includes('content') && q.qualityFlags?.includes('answer'), 'ccaf:' + q.id + ': unflagged placeholder');
+      if (placeholders.length && !['1412', '1232', '1428'].includes(q.id)) assert.ok(q.qualityFlags?.includes('content') && q.qualityFlags?.includes('answer'), 'ccaf:' + q.id + ': unflagged placeholder');
       if (q.o.some(o => o.h.includes('[source truncated]')) || q.v.o.some(o => o.includes('(nguồn bị cắt)'))) {
         assert.ok(q.qualityFlags?.includes('content'), 'ccaf:' + q.id + ': unflagged truncated option');
       }
@@ -374,6 +374,27 @@ for (const [cert, expected] of Object.entries(banks)) {
       assert.ok(renderStem(question).endsWith('<div class="stem-group"><div class="stem-items">' + ciRows + '</div></div>'),
         'ccaf:1232 all four CLI choices must render in one visual group');
     }
+    // Regression: restore the Vim configuration choices from the screenshot, retaining the source key.
+    const vimQuestion = byId.get('1428');
+    const vimEnglish = ["In <code>.claude/CLAUDE.md</code> at the project root.","In a <code>.mcp.json</code> configuration file within the workspace.","In <code>~/.claude/CLAUDE.md</code> in the user's home directory.","In <code>src/CLAUDE.md</code> within the relevant module directory."];
+    const vimVietnamese = ["Trong <code>.claude/CLAUDE.md</code> tại thư mục gốc của project.","Trong file cấu hình <code>.mcp.json</code> thuộc workspace.","Trong <code>~/.claude/CLAUDE.md</code> tại thư mục home của người dùng.","Trong <code>src/CLAUDE.md</code> thuộc thư mục module liên quan."];
+    for (const [question, options] of [[vimQuestion.q, vimEnglish], [vimQuestion.v.q, vimVietnamese]]) {
+      const block = '<p class="stem-paragraph">' + options.map((option, i) =>
+        'ABCD'[i] + '. ' + option).join('<br class="stem-line">') + '</p>';
+      assert.ok(question.endsWith(block), 'ccaf:1428 missing or reordered Vim choices');
+      assert.ok(!question.includes('<img'), 'ccaf:1428 must use text, not an image');
+      const rows = options.map((option, i) =>
+        '<div class="stem-item"><strong class="stem-item-label">' + 'ABCD'[i] + '.</strong> ' + option + '</div>').join('');
+      assert.ok(renderStem(question).endsWith('<div class="stem-group"><div class="stem-items">' + rows + '</div></div>'),
+        'ccaf:1428 all choices must share one visual group');
+    }
+    assert.deepEqual(vimQuestion.o, [...'ABCD'].map(k => ({ k, h: '<p>Option ' + k + '</p>' })));
+    assert.deepEqual(vimQuestion.v.o, [...'ABCD'].map(k => '<p>Tùy chọn ' + k + '</p>'));
+    assert.deepEqual(vimQuestion.a, ['C']);
+    assert.equal(vimQuestion.m, 1);
+    assert.deepEqual(vimQuestion.qualityFlags, ['answer']);
+    assert.equal(vimQuestion.tip.kind, 'caution');
+    assert.ok(vimQuestion.e.includes('~/.claude/settings.json'));
     // Preserve introductory text for existing multi-line examples.
     const introSample = '<p>Conditions:<br class="stem-line">(1) First<br class="stem-line">(2) Second</p>';
     assert.equal(renderStem(introSample), '<div class="stem-group"><p>Conditions:</p><div class="stem-items"><div class="stem-item"><strong class="stem-item-label">(1)</strong> First</div><div class="stem-item"><strong class="stem-item-label">(2)</strong> Second</div></div></div>');

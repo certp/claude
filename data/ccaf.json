@@ -9621,19 +9621,10 @@
     {
       "id": "1428",
       "qualityFlags": [
-        "content",
         "answer"
       ],
-      "q": "<p>A developer at quicktechie.com wants to configure Claude Code to always use their preferred Vim keybindings, without enforcing this standard on the rest of their team. </p><p class=\"stem-paragraph\">Where must this configuration be placed?</p>",
+      "q": "<p>A developer at quicktechie.com wants to configure Claude Code to always use their preferred Vim keybindings, without enforcing this standard on the rest of their team. </p><p class=\"stem-paragraph\">Where must this configuration be placed?</p><p class=\"stem-paragraph\">A. In <code>.claude/CLAUDE.md</code> at the project root.<br class=\"stem-line\">B. In a <code>.mcp.json</code> configuration file within the workspace.<br class=\"stem-line\">C. In <code>~/.claude/CLAUDE.md</code> in the user's home directory.<br class=\"stem-line\">D. In <code>src/CLAUDE.md</code> within the relevant module directory.</p>",
       "o": [
-        {
-          "k": "D",
-          "h": "<p>Option D</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Option C</p>"
-        },
         {
           "k": "A",
           "h": "<p>Option A</p>"
@@ -9641,26 +9632,34 @@
         {
           "k": "B",
           "h": "<p>Option B</p>"
+        },
+        {
+          "k": "C",
+          "h": "<p>Option C</p>"
+        },
+        {
+          "k": "D",
+          "h": "<p>Option D</p>"
         }
       ],
       "a": [
         "C"
       ],
-      "e": "[Không thể xác minh đáp án] Nguồn chỉ có các nhãn Option A–D nên chưa thể xác nhận C. Về nguyên tắc, cấu hình cá nhân nên nằm trong user settings, ví dụ ~/.claude/settings.json, thay vì cấu hình dùng chung của project.",
+      "e": "[Cảnh báo] C là đáp án dự kiến của bộ đề vì đường dẫn ~/.claude/CLAUDE.md có phạm vi cá nhân, không áp dụng cho cả nhóm. Tuy nhiên, CLAUDE.md chứa hướng dẫn cho Claude, không phải nơi cấu hình Vim keybindings. Theo tài liệu Claude Code, hãy dùng /config để chọn editor mode hoặc cấu hình cá nhân trong ~/.claude/settings.json. Không có lựa chọn nào nêu đúng file settings thực tế.",
       "m": 1,
       "v": {
-        "q": "<p>Một lập trình viên tại quicktechie.com muốn Claude Code luôn dùng phím tắt Vim của mình mà không áp dụng cho các thành viên còn lại. </p><p class=\"stem-paragraph\">Nên lưu cấu hình ở đâu?</p>",
+        "q": "<p>Một lập trình viên tại quicktechie.com muốn Claude Code luôn dùng phím tắt Vim của mình mà không áp dụng cho các thành viên còn lại. </p><p class=\"stem-paragraph\">Nên lưu cấu hình ở đâu?</p><p class=\"stem-paragraph\">A. Trong <code>.claude/CLAUDE.md</code> tại thư mục gốc của project.<br class=\"stem-line\">B. Trong file cấu hình <code>.mcp.json</code> thuộc workspace.<br class=\"stem-line\">C. Trong <code>~/.claude/CLAUDE.md</code> tại thư mục home của người dùng.<br class=\"stem-line\">D. Trong <code>src/CLAUDE.md</code> thuộc thư mục module liên quan.</p>",
         "o": [
-          "<p>Tùy chọn D</p>",
-          "<p>Tùy chọn C</p>",
           "<p>Tùy chọn A</p>",
-          "<p>Tùy chọn B</p>"
+          "<p>Tùy chọn B</p>",
+          "<p>Tùy chọn C</p>",
+          "<p>Tùy chọn D</p>"
         ]
       },
       "topic": "d3",
       "tip": {
         "kind": "caution",
-        "text": "Đề thiếu lựa chọn: cấu hình Vim cá nhân đặt ở user settings.",
+        "text": "Đề dự kiến C vì phạm vi cá nhân; Vim editor mode thực tế thuộc user settings, không phải CLAUDE.md.",
         "cues": []
       }
     },
