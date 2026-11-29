@@ -215,7 +215,7 @@
       "e": "Coordinator chia 12 án lệ thành các nhóm và giao cho nhiều subagent phân tích song song, sau đó tập hợp kết quả. Nhờ đó, thời gian xử lý giảm mà coordinator vẫn kiểm soát được toàn bộ quá trình, thay vì để subagent tự tạo các tầng agent khó theo dõi.",
       "m": 1,
       "v": {
-        "q": "<p>Khi phân tích các vụ án phức tạp có trích dẫn nhiều án lệ, subagent phân tích tài liệu hiện đang xử lý từng án lệ một.</p><p>Một vụ án quan trọng có tính tiền lệ trích dẫn 12 án lệ, khiến quá trình phân tích mất hơn 3 phút.</p><p>Cách nào hiệu quả nhất để giảm thời gian xử lý mà vẫn vẫn giúp coordinator dễ giám sát và debug hệ thống?</p>",
+        "q": "<p>Khi phân tích các vụ án phức tạp có trích dẫn nhiều án lệ, subagent phân tích tài liệu hiện đang xử lý từng án lệ một.</p><p>Một vụ án quan trọng có tính tiền lệ trích dẫn 12 án lệ, khiến quá trình phân tích mất hơn 3 phút.</p><p>Cách nào hiệu quả nhất để giảm thời gian xử lý mà vẫn giúp coordinator dễ giám sát và debug hệ thống?</p>",
         "o": [
           "<p>Để coordinator tạo nhiều subagent phân tích tài liệu chạy song song, mỗi subagent phụ trách một nhóm án lệ. Sau đó, tập hợp kết quả trước khi chuyển sang bước tổng hợp cuối cùng.</p>",
           "<p>Cho phép subagent phân tích tài liệu tự tạo thêm các subagent chuyên biệt khi gặp vụ án có nhiều trích dẫn.</p>",
@@ -1667,7 +1667,7 @@
       "a": [
         "C"
       ],
-      "e": "Coordinator đã có kết quả phân tích trong context nên có thể tự tóm tắt. Chỉ cần tạo subagent cho công việc phân tích phức tạp, tránh chuyển lại toàn bộ 80K token không cần thiết.",
+      "e": "Coordinator đã có kết quả phân tích trong context nên có thể tự tóm tắt. Chỉ cần tạo subagent cho công việc phân tích phức tạp, tránh chuyển lại toàn bộ 80K token khi không cần thiết.",
       "m": 1,
       "v": {
         "q": "<p>Giám sát production cho thấy các truy vấn tiếp theo như \"summarize what we learned about market trends\" luôn mất hơn 40 giây.</p><p>Điều tra cho thấy coordinator tạo synthesis subagent cho mỗi yêu cầu tóm tắt, truyền 80K+ token kết quả đã thu thập.</p><p>Coordinator vốn đã có các phát hiện này trong context của nó từ việc điều phối nghiên cứu.</p><p>Cách hiệu quả nhất để cải thiện thời gian phản hồi cho các bản tóm tắt tiếp theo này là gì?</p>",
@@ -3407,7 +3407,7 @@
       "a": [
         "A"
       ],
-      "e": "Duy trì một state object lưu các lựa chọn hiện tại của người dùng của người dùng. Cập nhật khi họ đổi ý và gửi state trong mỗi request, thay vì trông chờ model tự tìm thông tin mới nhất trong lịch sử.",
+      "e": "Duy trì một state object lưu các lựa chọn hiện tại của người dùng. Cập nhật khi họ đổi ý và gửi state trong mỗi request, thay vì trông chờ model tự tìm thông tin mới nhất trong lịch sử.",
       "m": 1,
       "v": {
         "q": "<p>Người dùng thường thay đổi tiêu chí tìm kiếm giữa cuộc hội thoại. Khi họ nói \"Actually, let's raise the budget to $650K\" hoặc \"I'd prefer a condo now instead of a house\", assistant đôi khi vẫn dùng sở thích ban đầu dù lịch sử hội thoại có thông tin cập nhật. </p><p class=\"stem-paragraph\">Context hiện mới chiếm 35% dung lượng context window. Giải pháp nào bảo đảm model sử dụng sở thích mới nhất?</p>",
@@ -5249,7 +5249,7 @@
           "<p>Huấn luyện một classifier phân loại độ phức tạp của truy vấn trên dữ liệu lịch sử có gán nhãn để dự đoán các tổ hợp subagent tối ưu, huấn luyện lại định kỳ khi các mẫu truy vấn thay đổi.</p>",
           "<p>Triển khai routing dựa trên pattern phân loại truy vấn theo cấu trúc (single-fact so với comparative so với analytical) và ánh xạ mỗi danh mục tới một tổ hợp được định nghĩa trước.</p>",
           "<p>Để coordinator phân tích từng truy vấn và quyết định linh hoạt sẽ gọi những subagent nào dựa trên đánh giá của nó về yêu cầu của truy vấn.</p>",
-          "<p>Tạo một fast-path cho các câu hỏi thực tế bỏ qua hoàn toàn các subagent, chuyển mọi truy vấn khác qua toàn bộ pipeline để đảm bảo nghiên cứu được thực hiện đầy đủ.</p>"
+          "<p>Tạo một fast-path cho các câu hỏi tra cứu dữ kiện bỏ qua hoàn toàn các subagent, chuyển mọi truy vấn khác qua toàn bộ pipeline để đảm bảo nghiên cứu được thực hiện đầy đủ.</p>"
         ]
       },
       "topic": "d1",
@@ -5853,7 +5853,7 @@
       "a": [
         "B"
       ],
-      "e": "Few-shot examples có thể minh họa một nhánh điều kiện chưa được test và review comment chỉ ra test case còn thiếu. Model học được cách nhận diện khoảng trống ở mức nhánh, không chỉ kiểm tra xem cả hàm đã có test hay chưa.",
+      "e": "Yêu cầu Claude liệt kê từng nhánh điều kiện và luồng xử lý exception, rồi đối chiếu từng luồng với assertion tương ứng trong bộ test. Cách kiểm tra có hệ thống này giúp phát hiện nhánh chưa được test, ngay cả khi hàm đã có test.",
       "m": 1,
       "v": {
         "q": "<p>Prompt code review chứa cả thay đổi triển khai và file test tương ứng, nhưng các comment review không chỉ ra những luồng code chưa được kiểm thử. Model phát hiện đúng các hàm hoàn toàn không có test, nhưng bỏ sót nhánh điều kiện hoặc luồng xử lý lỗi chưa được kiểm thử bên trong những hàm đã có test. </p><p class=\"stem-paragraph\">Cách nào cải thiện khả năng phát hiện lỗ hổng ở mức nhánh mà không làm pipeline quá phức tạp?</p>",
@@ -6473,7 +6473,7 @@
           "<p>Tích hợp một Jira MCP server có sẵn cung cấp quyền truy cập ticket, bình luận và metadata thông qua các giao diện tool có thể khám phá.</p>",
           "<p>Xuất các ticket Jira thành các file Markdown trong repository mà agent truy cập bằng tool Read.</p>",
           "<p>Xây dựng một MCP server tùy chỉnh bao bọc API của Jira với các tool được thiết kế riêng cho quy trình code-review của nhóm này.</p>",
-          "<p>Dùng tool Bash với curl để gửi REST API của Jira, bao gồm các header xác thực và phân tích phản hồi JSON ngay trong dòng.</p>"
+          "<p>Dùng tool Bash với curl để gọi REST API của Jira, bao gồm các header xác thực và phân tích phản hồi JSON ngay trong dòng.</p>"
         ]
       },
       "topic": "d2",
@@ -10122,7 +10122,7 @@
       "a": [
         "C"
       ],
-      "e": "Explore subagent thực hiện việc tìm hiểu codebase trong context riêng và trả bản tóm tắt về hội thoại chính. Các output dài từ quá trình tìm kiếm không chiếm context của agent chính.",
+      "e": "Explore subagent tìm hiểu codebase trong context riêng và trả bản tóm tắt về hội thoại chính. Các output dài từ quá trình tìm kiếm không chiếm context của agent chính.",
       "m": 1,
       "v": {
         "q": "<p>Trong một tác vụ refactor nhiều giai đoạn, rất phức tạp, context window có nguy cơ cạn kiệt do output dài từ quá trình tìm hiểu codebase trước khi có bất kỳ code nào được sửa. </p><p class=\"stem-paragraph\">Cơ chế tích hợp sẵn nào được thiết kế để giảm thiểu vấn đề này trong giai đoạn lập kế hoạch?</p>",
