@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 283, english: '57de17ea', englishText: 'd99f8b1e', domains: 5 },
+  ccaf: { count: 283, english: '1c8bd43d', englishText: '172a631f', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -103,7 +103,7 @@ const architectTopics = {
   "1503": "d5",
   "1505": "d5"
 };
-const architectSourceWarnings = ["196","239","1232","1236","1239","1401","1406","1412","1417","1428","1432","1448","165","170","250","271","186","204","1405","1443","164"];
+const architectSourceWarnings = ["196","239","1232","1236","1239","1401","1406","1412","1417","1428","1432","1448","165","250","271","186","204","1405","1443","164"];
 
 const architectTipCautions = ["164","168","186","196","204","239","1232","1236","1239","1397","1401","1405","1406","1412","1417","1428","1432","1443","1448"];
 const normalizedOption = s => s.replace(/<[^>]*>/g, ' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -226,7 +226,7 @@ for (const [cert, expected] of Object.entries(banks)) {
   if (cert === 'ccaf') {
     const byId = new Map(bank.qs.map(q => [q.id, q]));
     // Explicit reviewed quality flags; never infer UI warnings from translated explanations.
-    const expectedContentFlags = ["165","170","250","271","1232","1236","1239","1401","1412","1428"];
+    const expectedContentFlags = ["165","250","271","1232","1236","1239","1401","1412","1428"];
     const expectedAnswerFlags = ["164","168","186","196","204","239","1232","1236","1239","1397","1401","1405","1406","1412","1417","1428","1432","1443","1448"];
     for (const q of bank.qs) {
       const expectedFlags = [
@@ -240,7 +240,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
     // Pin the reviewed Vietnamese question, choices and explanations independently.
-    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '2f0b83e5', 'ccaf: Vietnamese wording changed');
+    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '4845e115', 'ccaf: Vietnamese wording changed');
     for (const q of bank.qs) {
       for (const stem of [q.q, q.v.q]) {
         assert.equal((stem.match(/<p(?: class="stem-paragraph")?>/g) || []).length, (stem.match(/<\/p>/g) || []).length, `ccaf:${q.id}: unbalanced stem paragraphs`);
@@ -319,6 +319,22 @@ for (const [cert, expected] of Object.entries(banks)) {
       if (placeholders.length) assert.ok(q.qualityFlags?.includes('content') && q.qualityFlags?.includes('answer'), 'ccaf:' + q.id + ': unflagged placeholder');
       if (q.o.some(o => o.h.includes('[source truncated]')) || q.v.o.some(o => o.includes('(nguồn bị cắt)'))) {
         assert.ok(q.qualityFlags?.includes('content'), 'ccaf:' + q.id + ': unflagged truncated option');
+      }
+    }
+    // Regression: keep the restored order-operation scenario and answer mapping intact.
+    const orderTools = byId.get('170');
+    assert.deepEqual(orderTools.a, ['C']);
+    assert.equal(orderTools.m, 1);
+    assert.equal(orderTools.qualityFlags, undefined);
+    assert.match(orderTools.q, /requesting reshipments/);
+    assert.match(orderTools.q, /current unified tool design, the agent/);
+    for (const question of [orderTools.q, orderTools.v.q]) {
+      assert.ok(question.includes('<code>order_id</code>'));
+    }
+    const separateToolsIndex = orderTools.o.findIndex(o => o.k === 'C');
+    for (const option of [orderTools.o[separateToolsIndex].h, orderTools.v.o[separateToolsIndex]]) {
+      for (const name of ['issue_refund', 'cancel_order', 'request_reshipment']) {
+        assert.ok(option.includes('<code>' + name + '</code>'));
       }
     }
     // Regression: the user-supplied complete MCP configuration question must stay intact.
