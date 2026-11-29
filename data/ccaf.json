@@ -1450,54 +1450,6 @@
       }
     },
     {
-      "id": "183",
-      "q": "<p>The coordinator provides detailed step-by-step instructions to the web search subagent, specifying exact search queries, source quality criteria (coverage breadth, source diversity), and content type classifications. </p><p>The coordinator sometimes encounters challenges where instructions fail when the subagent encounters unexpected situations. </p><p>What's the most effective way to improve subagent adaptability?</p>",
-      "o": [
-        {
-          "k": "D",
-          "h": "<p>Remove procedural detail entirely, delegating with simple goals like \"research it thoroughly\" and relying on the subagent's general capabilities.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Add explicit fallback directives to the detailed instructions: \"if specified searches fail, attempt alternative queries before reporting failure.\"</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Implement a task classification step where the coordinator categorizes requests as \"analytical\" vs \"exploratory\" and uses different instruction sets for each category.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Specify research goals and quality criteria (coverage breadth, source diversity, content type) rather than procedural instructions, letting the subagent determine execution.</p>"
-        }
-      ],
-      "a": [
-        "B"
-      ],
-      "e": "Hãy giao cho subagent mục tiêu và tiêu chí chất lượng, thay vì quy định cứng từng bước. Subagent có thể tự chọn cách xử lý phù hợp khi gặp tình huống ngoài dự kiến.",
-      "m": 1,
-      "v": {
-        "q": "<p>Coordinator cung cấp các hướng dẫn từng bước chi tiết cho web search subagent, chỉ định chính xác các truy vấn tìm kiếm, tiêu chí chất lượng nguồn (độ bao phủ, sự đa dạng nguồn) và các loại nội dung.</p><p>Coordinator đôi khi gặp khó khăn khi các hướng dẫn thất bại lúc subagent gặp các tình huống bất ngờ.</p><p>Cách hiệu quả nhất để cải thiện khả năng thích ứng của subagent là gì?</p>",
-        "o": [
-          "<p>Loại bỏ hoàn toàn chi tiết thủ tục, ủy quyền bằng các mục tiêu đơn giản như \"research it thoroughly\" và dựa vào năng lực chung của subagent.</p>",
-          "<p>Thêm các chỉ thị dự phòng rõ ràng vào các hướng dẫn chi tiết: \"if specified searches fail, attempt alternative queries before reporting failure.\"</p>",
-          "<p>Triển khai một bước phân loại tác vụ trong đó coordinator phân loại các yêu cầu là \"analytical\" so với \"exploratory\" và dùng các bộ hướng dẫn khác nhau cho từng loại.</p>",
-          "<p>Chỉ định các mục tiêu nghiên cứu và tiêu chí chất lượng (độ bao phủ, sự đa dạng nguồn, loại nội dung) thay vì hướng dẫn từng bước, để subagent tự quyết định cách thực hiện.</p>"
-        ]
-      },
-      "topic": "d1",
-      "tip": {
-        "kind": "cue",
-        "text": "Subagent bị bó buộc → nêu mục tiêu và tiêu chí chất lượng.",
-        "cues": [
-          {
-            "key": "B",
-            "phrase": "quality criteria"
-          }
-        ],
-        "contrast": "#284/#291: chuẩn test lâu dài → CLAUDE.md."
-      }
-    },
-    {
       "id": "184",
       "q": "<p>Your pipeline uses a tool called extract_metadata with a JSON schema for paper details. You've also defined lookup_citations and verify_doi tools for enrichment. During testing, you notice that when users include requests like \"extract the metadata and tell me how cited it is,\" Claude sometimes calls lookup_citations first, which fails because it needs the DOI that extract_metadata would provide. What's the most effective way to ensure structured metadata extraction happens first?</p>",
       "o": [
@@ -2290,7 +2242,7 @@
             "phrase": "system prompt"
           }
         ],
-        "contrast": "#169: bắt buộc phê duyệt → backend, không chỉ prompt."
+        "contrast": "#292: bắt buộc phê duyệt → backend, không chỉ prompt."
       }
     },
     {
@@ -4310,7 +4262,7 @@
             "phrase": "Post ToolUse hook"
           }
         ],
-        "contrast": "#169/#292: bắt buộc phê duyệt → backend; #290: chặn trước → PreToolUse."
+        "contrast": "#292: bắt buộc phê duyệt → backend; #290: chặn trước → PreToolUse."
       }
     },
     {
@@ -6286,7 +6238,7 @@
             "phrase": "quality criteria"
           }
         ],
-        "contrast": "#284/#291: chuẩn test lâu dài → CLAUDE.md."
+        "contrast": "#284: chuẩn test lâu dài → CLAUDE.md."
       }
     },
     {
