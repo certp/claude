@@ -222,6 +222,20 @@ for (const [cert, expected] of Object.entries(banks)) {
   }
   if (cert === 'ccaf') {
     const byId = new Map(bank.qs.map(q => [q.id, q]));
+    // Explicit reviewed quality flags; never infer UI warnings from translated explanations.
+    const expectedContentFlags = ["1232","1236","1239","1401","1412","1428"];
+    const expectedAnswerFlags = ["164","168","196","239","1232","1236","1239","1397","1401","1406","1412","1417","1428","1432","1448"];
+    for (const q of bank.qs) {
+      const expectedFlags = [
+        ...(expectedContentFlags.includes(q.id) ? ['content'] : []),
+        ...(expectedAnswerFlags.includes(q.id) ? ['answer'] : [])
+      ];
+      if (expectedFlags.length) assert.deepEqual(q.qualityFlags, expectedFlags, `ccaf:${q.id} missing or incorrect quality flags`);
+      else assert.equal(q.qualityFlags, undefined, `ccaf:${q.id} unexpected quality flags`);
+      if (q.tip.kind === 'caution') assert.ok(expectedFlags.includes('answer'), `ccaf:${q.id} uncertain answer must be tagged`);
+    }
+    assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
+    assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
     const normalizedQuestions = bank.qs.map(q => q.q.replace(/<[^>]*>/g, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim());
     assert.equal(new Set(normalizedQuestions).size, bank.qs.length, 'ccaf: duplicate normalized question text');
     for (const [id, topic] of Object.entries(architectTopics)) {

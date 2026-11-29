@@ -662,6 +662,9 @@
     },
     {
       "id": "164",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>Your MCP server implements a check_availability tool that queries an external calendar API. During testing, you encounter three error conditions: (1) the tool is called with a malformed request, missing the required user_email parameter (2) the calendar API returns a 404 because the specified user doesn't exist in the calendar system (3) the calendar API returns a 503 because the service is temporarily unavailable. How should each error be reported according to MCP's error handling design?</p>",
       "o": [
         {
@@ -845,6 +848,9 @@
     },
     {
       "id": "168",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>Your remove_team_member tool uses a dry_run: boolean parameter for previewing impacts before execution. Production monitoring shows the agent bypasses the preview step in 15% of calls by calling with dry_run=false directly. You need to ensure every removal is preceded by a preview that the user explicitly confirms. What is the most reliable approach?</p>",
       "o": [
         {
@@ -2016,6 +2022,9 @@
     },
     {
       "id": "196",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>Your home renovation planning assistant uses a system prompt defining an expert contractor persona with specific guidelines: always ask about budget, suggest alternatives at multiple price points, and confirm timeline requirements. During testing, responses follow these guidelines for turns 1-4, but by turn 7, the assistant gives generic advice without asking about budget or timeline. The conversation totals only 2,500 tokens. What is the most likely cause?</p>",
       "o": [
         {
@@ -3611,6 +3620,9 @@
     },
     {
       "id": "239",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>Documents arrive continuously throughout business hours and need structured data extracted. To reduce costs, you want to use the Message Batches API (50% discount, up-to-24-hour processing window). Your SLA specifies that extraction results must be available within 30 hours of document arrival with 99.9% reliability. Which batching strategy is most appropriate?</p>",
       "o": [
         {
@@ -6948,6 +6960,10 @@
     },
     {
       "id": "1232",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
       "q": "<p>You are integrating Claude Code into a Continuous Integration (CI) pipeline to run automated security analysis. Which flag combination must be used to ensure the automated job runs without hanging and produces machine-parseable output?</p>",
       "o": [
         {
@@ -7142,6 +7158,10 @@
     },
     {
       "id": "1236",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
       "q": "<p>An agent executing a workflow at quicktechie.com needs to inspect the contents of a config.json file to understand current project settings. Which approach represents an architectural anti-pattern?</p>",
       "o": [
         {
@@ -7279,6 +7299,10 @@
     },
     {
       "id": "1239",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
       "q": "<p>When using the Claude API, how must a system prompt be formatted to successfully utilize prompt caching?</p>",
       "o": [
         {
@@ -8084,6 +8108,9 @@
     },
     {
       "id": "1397",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>In a large organization, skill naming conflicts can occur. If a personal skill, a project-level skill, a plugin skill, and an enterprise managed skill all share the identical name, what is the correct priority order (from highest to lowest) that Claude Code uses to resolve the conflict?</p>",
       "o": [
         {
@@ -8314,6 +8341,10 @@
     },
     {
       "id": "1401",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
       "q": "<p>A developer asks the agent to 'read the project configuration file to determine the database connection string'. Which built-in tool represents the correct architectural choice for this task?</p>",
       "o": [
         {
@@ -8554,6 +8585,9 @@
     },
     {
       "id": "1406",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>An engineer is creating a reusable custom Skill in .claude/skills/refactor/SKILL.md. The skill requires an isolated context window to avoid polluting the main session with exploration noise, and must be restricted to only reading files (no modifications). Which frontmatter configurations are required? Choose 2 correct answers.</p>",
       "o": [
         {
@@ -8832,6 +8866,10 @@
     },
     {
       "id": "1412",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
       "q": "<p>An MCP server offers a templated resource to fetch specific documentation pages by ID. What is the correct URI syntax pattern utilized by the MCP Python SDK to represent this parameterized resource?</p>",
       "o": [
         {
@@ -9062,6 +9100,9 @@
     },
     {
       "id": "1417",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>You need to deterministically block any refund transaction that exceeds $500, escalating it to a human instead. What is the architecturally correct method to enforce this critical business rule using the Agent SDK?</p>",
       "o": [
         {
@@ -9581,6 +9622,10 @@
     },
     {
       "id": "1428",
+      "qualityFlags": [
+        "content",
+        "answer"
+      ],
       "q": "<p>A developer at quicktechie.com wants to configure Claude Code to always use their preferred Vim keybindings, without enforcing this standard on the rest of their team. Where must this configuration be placed?</p>",
       "o": [
         {
@@ -9769,6 +9814,9 @@
     },
     {
       "id": "1432",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>A well-designed structured error response for an MCP tool should include which of the following standard fields? Choose 2 correct answers.</p>",
       "o": [
         {
@@ -10532,6 +10580,9 @@
     },
     {
       "id": "1448",
+      "qualityFlags": [
+        "answer"
+      ],
       "q": "<p>A properly structured SKILL.md file relies on YAML frontmatter metadata to inform Claude of its capabilities. Which of the following are REQUIRED fields in the skill frontmatter? Choose 2 correct answers.</p>",
       "o": [
         {
