@@ -321,7 +321,7 @@ const BANK_LOADING = new Map();
 // Load only the selected certification. Keep the original question IDs and order.
 async function loadQuestionBank(cert) {
   if (DATA[cert]) return;
-  if (!Object.hasOwn(QUESTION_COUNTS, cert)) throw new Error('Bộ câu hỏi không hợp lệ.');
+  if (!Object.prototype.hasOwnProperty.call(QUESTION_COUNTS, cert)) throw new Error('Bộ câu hỏi không hợp lệ.');
   if (BANK_LOADING.has(cert)) return BANK_LOADING.get(cert);
 
   const pending = (async () => {
@@ -646,7 +646,7 @@ const MEMORY_LABELS = Object.freeze({
   new:'Chưa luyện tập', learning:'Đang ghi nhớ', wrong:'Hay sai',
   forgotten:'Hay quên', good:'Nhớ tốt', stale:'Đã lâu chưa ôn'
 });
-const memoryFilterValue = value => Object.hasOwn(MEMORY_LABELS,value) ? value : 'all';
+const memoryFilterValue = value => Object.prototype.hasOwnProperty.call(MEMORY_LABELS,value) ? value : 'all';
 // The in-memory ledger remains an event list; only the persisted wire format is compact.
 const emptyMemoryLedger = () => ({schema:MEMORY_SCHEMA,version:1,events:[]});
 const invalidMemoryFormat = () => Error('File không đúng định dạng thống kê hoặc phiên bản chưa được hỗ trợ.');
@@ -654,11 +654,154 @@ const invalidMemoryEvent = () => Error('File có lượt trả lời không hợ
 const validMemoryQuestion = (cert,id) => ['ccaf','ccao','ccdf'].includes(cert) &&
   typeof id==='string' && id.length>0 && id.length<=128;
 const validMemoryTime = at => Number.isSafeInteger(at) && at>0 && at<=8640000000000000;
+/* BEGIN MEMORY CODEC */
+const MEMORY_CERTS = ['ccaf','ccao','ccdf'];
+const MEMORY_WRITER_ID = /^w([0-9a-f]{32})_([0-9a-z]{10})$/;
+const MEMORY_HEX_ID = /^[0-9a-f]{32}$/;
+const MEMORY_SEQUENCE_MAX = 36**10-1;
+function memoryHex(bytes){
+  return Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+}
+function memoryUnhex(hex){
+  return Uint8Array.from({length:hex.length/2},(_,i)=>parseInt(hex.slice(i*2,i*2+2),16));
+}
+function memoryBase64(bytes){
+  // Chunked conversion avoids argument-count limits on large histories.
+  const chunks=[];
+  for(let i=0;i<bytes.length;i+=8192)
+    chunks.push(String.fromCharCode.apply(null,bytes.slice(i,i+8192)));
+  return btoa(chunks.join(''));
+}
+function memoryUnbase64(text){
+  if(typeof text!=='string'||text.length%4||!/^[A-Za-z0-9+/]*={0,2}$/.test(text))
+    throw invalidMemoryEvent();
+  const raw=atob(text);
+  if(btoa(raw)!==text)throw invalidMemoryEvent();
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+// Base-128 unsigned varints use arithmetic, not 32-bit shifts, to preserve
+// exact millisecond timestamps over the entire safe integer range.
+function memoryPutInt(out,n){
+  if(!Number.isSafeInteger(n)||n<0)throw invalidMemoryEvent();
+  while(n>=128){out.push(n%128+128);n=Math.floor(n/128);}
+  out.push(n);
+}
+function memoryReader(bytes){
+  let i=0;
+  return {
+    done:()=>i===bytes.length,
+    int(){
+      let n=0,scale=1;
+      for(let count=0;count<8;count++){
+        if(i>=bytes.length)throw invalidMemoryEvent();
+        const b=bytes[i++];n+=(b%128)*scale;
+        if(!Number.isSafeInteger(n))throw invalidMemoryEvent();
+        if(b<128){
+          if(count&&b===0)throw invalidMemoryEvent();
+          return n;
+        }
+        scale*=128;
+      }
+      throw invalidMemoryEvent();
+    },
+    bytes(n){
+      if(!Number.isSafeInteger(n)||n<0||n>bytes.length-i)throw invalidMemoryEvent();
+      const part=bytes.subarray(i,i+n);i+=n;return part;
+    }
+  };
+}
+function memoryWriterParts(id){
+  const m=MEMORY_WRITER_ID.exec(id);
+  if(!m)return null;
+  const seq=parseInt(m[2],36);
+  return seq>0&&seq<=MEMORY_SEQUENCE_MAX&&seq.toString(36).padStart(10,'0')===m[2]?[m[1],seq]:null;
+}
+const memoryWriterEventId=(writer,seq)=>'w'+writer+'_'+seq.toString(36).padStart(10,'0');
+function memoryPutLegacyId(out,id){
+  if(MEMORY_HEX_ID.test(id)){memoryPutInt(out,0);for(const b of memoryUnhex(id))out.push(b);}
+  else {memoryPutInt(out,id.length);for(let i=0;i<id.length;i++)out.push(id.charCodeAt(i));}
+}
+function memoryReadLegacyId(reader){
+  const len=reader.int();
+  if(len===0)return memoryHex(reader.bytes(16));
+  if(len>128)throw invalidMemoryEvent();
+  return String.fromCharCode.apply(null,reader.bytes(len));
+}
+// V3: questions [[certIndex,id],...], streams [[writerBase64|null,base,packed],...].
+// Row: [sequenceDelta or legacy ID, questionIndex*8+sign*4+mode*2+correct, absTimeDelta].
+// Time deltas are relative to the previous event in the stream.
+function* decodePackedMemory(value){
+  if(!Array.isArray(value.questions)||!Array.isArray(value.streams))throw invalidMemoryFormat();
+  const questions=value.questions.map(q=>{
+    if(!Array.isArray(q)||q.length!==2||!Number.isInteger(q[0])||
+       !validMemoryQuestion(MEMORY_CERTS[q[0]],q[1]))throw invalidMemoryEvent();
+    return [MEMORY_CERTS[q[0]],q[1]];
+  });
+  if(new Set(questions.map(q=>q.join(':'))).size!==questions.length)throw invalidMemoryEvent();
+  for(const stream of value.streams){
+    if(!Array.isArray(stream)||stream.length!==3||!validMemoryTime(stream[1]))throw invalidMemoryEvent();
+    const [encodedWriter,base,packed]=stream;
+    let writer=null;
+    if(encodedWriter!==null){
+      const bytes=memoryUnbase64(encodedWriter);
+      if(bytes.length!==16)throw invalidMemoryEvent();
+      writer=memoryHex(bytes);
+    }
+    const bytes=memoryUnbase64(packed);
+    if(!bytes.length)throw invalidMemoryEvent();
+    const reader=memoryReader(bytes);
+    let seq=0,at=base;
+    while(!reader.done()){
+      let id;
+      if(writer!==null){
+        const delta=reader.int();seq+=delta;
+        if(!delta||!Number.isSafeInteger(seq)||seq>MEMORY_SEQUENCE_MAX)throw invalidMemoryEvent();
+        id=memoryWriterEventId(writer,seq);
+      }else id=memoryReadLegacyId(reader);
+      const header=reader.int(),q=questions[Math.floor(header/8)],flags=header%8;
+      if(!q)throw invalidMemoryEvent();
+      const delta=reader.int();at+=(flags&4)?-delta:delta;
+      if(!validMemoryTime(at))throw invalidMemoryEvent();
+      yield {id,cert:q[0],questionId:q[1],at,correct:!!(flags&1),mode:flags&2?'exam':'learn'};
+    }
+  }
+}
+function compactMemoryLedger(ledger){
+  const questions=[],questionIndices=new Map(),streams=new Map();
+  for(const e of validateMemoryLedger(ledger).events){
+    const key=e.cert+':'+e.questionId;
+    if(!questionIndices.has(key)){
+      questionIndices.set(key,questions.length);
+      questions.push([MEMORY_CERTS.indexOf(e.cert),e.questionId]);
+    }
+    const parts=memoryWriterParts(e.id),writer=parts?parts[0]:null;
+    if(!streams.has(writer))streams.set(writer,[]);
+    streams.get(writer).push({e,seq:parts?parts[1]:0,q:questionIndices.get(key)});
+  }
+  const packedStreams=[];
+  for(const [writer,rows] of streams){
+    if(writer!==null)rows.sort((a,b)=>a.seq-b.seq);
+    const base=rows[0].e.at,out=[];
+    let at=base,seq=0;
+    for(const row of rows){
+      const {e,q}=row;
+      if(writer===null)memoryPutLegacyId(out,e.id);
+      else {memoryPutInt(out,row.seq-seq);seq=row.seq;}
+      const delta=e.at-at;
+      memoryPutInt(out,q*8+(delta<0?4:0)+(e.mode==='exam'?2:0)+(e.correct?1:0));
+      memoryPutInt(out,Math.abs(delta));at=e.at;
+    }
+    packedStreams.push([writer===null?null:memoryBase64(memoryUnhex(writer)),base,memoryBase64(out)]);
+  }
+  return {schema:MEMORY_SCHEMA,version:3,questions,streams:packedStreams};
+}
+/* END MEMORY CODEC */
 // V2: [certificate, question ID, base timestamp, [[event ID, offset, flags], ...]]
 // flags: bit 0 = correct, bit 1 = exam. Offsets are milliseconds from the group base.
 function* decodeMemoryEvents(value){
   if(!value || value.schema!==MEMORY_SCHEMA)throw invalidMemoryFormat();
   if(value.version===1 && Array.isArray(value.events)){yield* value.events;return;}
+  if(value.version===3){yield* decodePackedMemory(value);return;}
   if(value.version!==2 || !Array.isArray(value.groups))throw invalidMemoryFormat();
   for(const group of value.groups){
     if(!Array.isArray(group) || group.length!==4)throw invalidMemoryEvent();
@@ -697,23 +840,14 @@ function mergeMemoryLedgers(local,incoming){
   const merged=validateMemoryLedger({...emptyMemoryLedger(),events:[...before.events,...validateMemoryLedger(incoming).events]});
   return {ledger:merged,added:merged.events.length-before.events.length};
 }
-function compactMemoryLedger(ledger){
-  const groups=new Map();
-  for(const e of validateMemoryLedger(ledger).events){
-    const key=e.cert+':'+e.questionId;
-    let group=groups.get(key);
-    if(!group){group=[e.cert,e.questionId,e.at,[]];groups.set(key,group);}
-    group[3].push([e.id,e.at-group[2],(e.correct?1:0)|(e.mode==='exam'?2:0)]);
-  }
-  return {schema:MEMORY_SCHEMA,version:2,groups:[...groups.values()]};
-}
+/* BEGIN MEMORY STORAGE */
 function readMemoryLedger(storage=localStorage,migrate=true){
   const raw=storage.getItem(MEMORY_KEY);
   if(raw===null)return emptyMemoryLedger();
   const value=JSON.parse(raw),ledger=validateMemoryLedger(value);
   // Replace the existing key in one atomic setItem, never remove it first.
-  // If storage is full/unavailable, keep the valid V1 data readable and retry on a later access.
-  if(migrate && value.version===1){
+  // If storage is full/unavailable, keep valid V1/V2 data readable and retry later.
+  if(migrate && value.version!==3){
     try{storage.setItem(MEMORY_KEY,JSON.stringify(compactMemoryLedger(ledger)));}catch(error){}
   }
   return ledger;
@@ -724,11 +858,19 @@ function writeMemoryEvents(events,storage=localStorage){
   else readMemoryLedger(storage); // also migrate on a duplicate-only write
   return merged.added;
 }
+/* END MEMORY STORAGE */
 function memoryEvent(cert,questionId,correct,mode,at=Date.now(),id=memoryEventId()){
   return {id,cert,questionId,correct,at,mode};
 }
+// Fresh writer per page runtime, never persist/reuse its sequence after reload.
+// Pending journal IDs remain unchanged during recovery.
+let memoryWriter=null,memorySequence=0;
 function memoryEventId(){
-  return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  if(memoryWriter===null||memorySequence===MEMORY_SEQUENCE_MAX){
+    memoryWriter=memoryHex(crypto.getRandomValues(new Uint8Array(16)));
+    memorySequence=0;
+  }
+  return memoryWriterEventId(memoryWriter,++memorySequence);
 }
 function examMemoryEvents(cert,ids,answers,questions,at=Date.now(),makeId=memoryEventId){
   return ids.flatMap(id=>{
@@ -738,6 +880,7 @@ function examMemoryEvents(cert,ids,answers,questions,at=Date.now(),makeId=memory
     return [memoryEvent(cert,id,correct,'exam',at,makeId())];
   });
 }
+/* BEGIN MEMORY STATISTICS */
 const blankMemoryStats = () => ({right:0,wrong:0,streak:0,lastAt:0,lastWrongAt:0,lapsed:false,everMastered:false});
 const memoryMastered = s => s.streak>=3 && s.right*5 >= (s.right+s.wrong)*4;
 function buildMemoryIndex(ledger){
@@ -770,6 +913,7 @@ function memoryMatches(s,filter,now=Date.now()){
   return filter==='all' || (filter==='weak' ? status==='wrong'||status==='forgotten'
     : filter==='ever-wrong' ? s.wrong>0 : filter===status);
 }
+/* END MEMORY STATISTICS */
 // Journal the finalized session before appending events. Recovering the same
 // immutable event IDs after interruption is idempotent, including imports.
 function flushMemoryState(key,state,storage=localStorage){
