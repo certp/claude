@@ -196,7 +196,10 @@ assert.match(html,/o\.mode==='exam'\?'':o\.memoryTag\|\|''/);
 assert.match(html,/memoryTag:memoryTagFor\(activeReviewId\)/);
 assert.match(html,/if\(!LRN\.order\.length\)/);
 assert.match(html,/function setMemoryFilter/);
-assert.match(html,/s\.memoryFilter!=='all'/);
+assert.match(html,/A learning round is a saved snapshot/);
+assert.doesNotMatch(html.slice(html.indexOf('async function startCourse('),html.indexOf('function renderHome(')),/ans:\{\}|checked:\{\}|LS\.set/);
+assert.match(html,/function memoryImportText\(text\)/);
+assert.match(html,/navigator\.clipboard\?\.writeText/);
 assert.match(html,/Lịch sử vẫn được giữ|lịch sử vẫn được giữ/);
 assert.doesNotThrow(()=>new Function(html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/)[1]));
 console.log('PASS: memory classification, cert isolation, exam omissions, idempotent merge, storage journal, filter and UI integration');
@@ -227,3 +230,45 @@ assert.deepEqual(runtime.events().filter(e=>e.mode==='exam').map(e=>[e.questionI
 assert.equal(runtime.getExam().correct,1,'exam grading still includes blank as incorrect');
 await runtime.submit();assert.equal(runtime.events().length,4);
 console.log('PASS: actual learning and exam handlers, retries, reveal, canceled and duplicate submission');
+
+
+const sessionSource=html.slice(html.indexOf('function optionOrders('),html.indexOf('const saveLearn'));
+const sessionBank={ccaf:Object.fromEntries(['1','2','3','4'].map(id=>[id,{o:[{},{}]}]))};
+const sessions=new Map();
+const sessionApi=new Function('sessions','BY_ID',String.raw`
+const KEY=(c,m)=>c+':'+m;
+const LS={get:k=>sessions.has(k)?JSON.parse(sessions.get(k)):null,set:(k,v)=>sessions.set(k,JSON.stringify(v))};
+const recoverMemorySession=(k,s)=>s;
+const validTopic=(c,t)=>t||'';
+const memoryFilterValue=v=>v||'all';
+const learnPool=c=>Object.keys(BY_ID[c]);
+const shuffle=a=>a.slice().reverse();
+const countFor=(size,n)=>size==='ALL'||!size?n:Math.min(Number(size),n);
+`+sessionSource+'\nreturn {loadLearn};')(sessions,sessionBank);
+const savedRound={topic:'',memoryFilter:'all',size:'ALL',shuffle:true,order:['3','1','2'],idx:1,
+  ans:{'3':['A'],'1':['B']},checked:{'3':true},optionOrders:{'3':[1,0],'1':[0,1],'2':[1,0]}};
+sessions.set('ccaf:learn',JSON.stringify(savedRound));
+assert.deepEqual(sessionApi.loadLearn('ccaf'),savedRound,'bank growth must not reset a round');
+assert.deepEqual(sessionApi.loadLearn('ccaf'),savedRound,'reopening retains order and selections');
+const retryRound={...savedRound,retry:true,order:['1'],fullOrder:['3','1','2'],idx:0};
+sessions.set('ccaf:learn',JSON.stringify(retryRound));
+assert.deepEqual(sessionApi.loadLearn('ccaf'),retryRound);
+delete sessionBank.ccaf['3'];
+const pruned=sessionApi.loadLearn('ccaf');
+assert.deepEqual(pruned.order,['1']);assert.deepEqual(pruned.fullOrder,['1','2']);
+assert.deepEqual(pruned.ans,{'1':['B']});
+const emptyRound={...savedRound,memoryFilter:'weak',order:[],idx:0,ans:{},checked:{}};
+sessions.set('ccaf:learn',JSON.stringify(emptyRound));
+assert.deepEqual(sessionApi.loadLearn('ccaf'),emptyRound,'empty filtered round stays empty');
+const transferSource=html.slice(html.indexOf('function memoryExportText('),html.indexOf('function memoryDataHTML('));
+const transferStorage=new Storage();
+const transfer=new Function('localStorage',source+'\nconst QUESTION_COUNTS={ccaf:1};const KEY=(c,m)=>c+":"+m;const LS={get:k=>JSON.parse(localStorage.getItem(k))};\n'+transferSource+'\nreturn {memoryImportText,memoryExportText};')(transferStorage);
+const text1=JSON.stringify(ledger(history)),text2=JSON.stringify(packV2(history));
+assert.deepEqual(transfer.memoryImportText(' \n'+text1+'\n '),{added:history.length,existing:0});
+assert.deepEqual(transfer.memoryImportText(text2),{added:0,existing:history.length});
+const exported=transfer.memoryExportText();
+assert.equal(exported.count,history.length);assert.equal(JSON.parse(exported.text).version,3);
+assert.deepEqual(transfer.memoryImportText(exported.text),{added:0,existing:history.length});
+for(const bad of ['','bad JSON','{}', ' '.repeat(10*1024*1024)+'{}'])assert.throws(()=>transfer.memoryImportText(bad));
+assert.equal(transfer.memoryExportText().text,exported.text);
+console.log('PASS: learning snapshot restore and clipboard/file JSON transfer');

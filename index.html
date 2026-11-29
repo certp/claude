@@ -125,6 +125,10 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .memory-practice .sub,.memory-data .sub,.memory-message{font-size:13px;color:var(--muted);margin:0}
 .memory-data h3{font-size:16px}.memory-message:empty{display:none}.memory-message.error{color:var(--bad)}
 .home>.memory-data{margin-top:24px}
+.memory-transfer{display:flex;flex-direction:column;gap:8px;min-width:0}
+.memory-transfer[hidden]{display:none}
+.memory-transfer textarea{display:block;width:100%;min-width:0;min-height:110px;max-height:45vh;resize:vertical;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.memory-transfer textarea:focus{outline:2px solid var(--accent,var(--primary));outline-offset:1px}
 @media(max-width:760px){.memory-practice,.memory-data{padding:12px}.memory-practice-head{align-items:stretch;flex-direction:column}.memory-practice select{min-height:44px}.memory-data .actions .btn{flex:1;white-space:normal}}
 .qnum{background:var(--accent);color:#fff;border-radius:10px;padding:3px 12px;font-weight:800;font-size:13px}
 .tag{background:var(--warn-soft);color:var(--warn);padding:3px 10px;border-radius:99px}
@@ -966,47 +970,115 @@ function memoryFilterOptions(cert,topic,filter){
     return '<option value="'+value+'"'+(value===memoryFilterValue(filter)?' selected':'')+'>'+label+' ('+count+')</option>';
   }).join('');
 }
+// File and clipboard transfers use the same versioned JSON and merge validation.
+function memoryExportText(){
+  for(const cert of Object.keys(QUESTION_COUNTS))for(const mode of ['learn','exam']){
+    const key=KEY(cert,mode),state=LS.get(key);
+    if(state?.memoryPending?.length)flushMemoryState(key,state);
+  }
+  const ledger=readMemoryLedger();
+  return {text:JSON.stringify(compactMemoryLedger(ledger)),count:ledger.events.length};
+}
+function memoryImportText(text){
+  if(typeof text!=='string'||!text.trim())throw Error('Hãy dán dữ liệu JSON.');
+  if(new Blob([text]).size>10*1024*1024)throw Error('Dữ liệu vượt quá 10 MB.');
+  const incoming=validateMemoryLedger(JSON.parse(text.trim()));
+  const added=writeMemoryEvents(incoming.events);
+  return {added,existing:incoming.events.length-added};
+}
 function memoryDataHTML(){
   const pending=Object.keys(QUESTION_COUNTS).some(cert=>['learn','exam'].some(mode=>LS.get(KEY(cert,mode))?.memoryPending?.length));
-  return '<section class="panel memory-data"><div><h3>Dữ liệu ghi nhớ</h3><p class="sub">Lưu trên thiết bị này. Export hoặc import để hợp nhất lịch sử giữa các thiết bị.</p></div>'+
-    '<div class="actions"><button type="button" class="btn" id="memory-export">Export thống kê</button>'+
-    '<button type="button" class="btn" id="memory-import">Import thống kê</button>'+
+  return '<section class="panel memory-data"><div><h3>Dữ liệu ghi nhớ</h3><p class="sub">Sao chép hoặc dán JSON để hợp nhất thống kê giữa các thiết bị. File vẫn được hỗ trợ.</p></div>'+
+    '<div class="actions"><button type="button" class="btn" id="memory-export" aria-expanded="false" aria-controls="memory-transfer">Export thống kê</button>'+
+    '<button type="button" class="btn" id="memory-import" aria-expanded="false" aria-controls="memory-transfer">Import thống kê</button></div>'+
+    '<div class="memory-transfer" id="memory-transfer" hidden>'+
+    '<label for="memory-text" id="memory-text-label"></label>'+
+    '<textarea id="memory-text" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>'+
+    '<div class="actions"><button type="button" class="btn primary" id="memory-transfer-action"></button>'+
+    '<button type="button" class="btn" id="memory-transfer-file"></button>'+
+    '<button type="button" class="btn" id="memory-transfer-close">Đóng</button></div>'+
     '<input type="file" id="memory-file" accept=".json,application/json" hidden></div>'+
     '<p class="memory-message'+(pending?' error':'')+'" id="memory-message" role="status">'+(pending?'Có thống kê chưa ghi được vào bộ nhớ. Hãy kiểm tra dung lượng rồi tải lại trang hoặc export để thử lưu lại.':'')+'</p></section>';
 }
 function bindMemoryData(refresh){
-  const exportButton=$('#memory-export'), importButton=$('#memory-import'), input=$('#memory-file');
-  if(!exportButton||!importButton||!input)return;
+  const exportButton=$('#memory-export'),importButton=$('#memory-import'),input=$('#memory-file');
+  const panel=$('#memory-transfer'),area=$('#memory-text'),label=$('#memory-text-label');
+  const action=$('#memory-transfer-action'),fileButton=$('#memory-transfer-file'),close=$('#memory-transfer-close');
+  if(!exportButton||!importButton||!input||!panel||!area||!label||!action||!fileButton||!close)return;
+  let mode=null;
   const message=(text,error=false)=>{
     const el=$('#memory-message');if(el){el.textContent=text;el.classList.toggle('error',error);}
   };
+  const open=(next,text='')=>{
+    mode=next;
+    panel.hidden=false;
+    exportButton.setAttribute('aria-expanded',String(mode==='export'));
+    importButton.setAttribute('aria-expanded',String(mode==='import'));
+    label.textContent=mode==='export'?'JSON thống kê — sao chép toàn bộ nội dung':'Dán JSON thống kê từ thiết bị khác';
+    area.readOnly=mode==='export';
+    area.placeholder=mode==='import'?'Dán dữ liệu JSON vào đây…':'';
+    area.value=text;
+    action.textContent=mode==='export'?'Sao chép':'Hợp nhất dữ liệu';
+    fileButton.textContent=mode==='export'?'Tải file JSON':'Chọn file JSON';
+    area.focus();if(mode==='export')area.select();
+  };
+  const hide=()=>{
+    mode=null;panel.hidden=true;area.value='';input.value='';
+    exportButton.setAttribute('aria-expanded','false');importButton.setAttribute('aria-expanded','false');
+  };
   exportButton.onclick=()=>{
     try{
-      // Recover pending events for both modes before exporting.
-      for(const cert of Object.keys(QUESTION_COUNTS))for(const mode of ['learn','exam']){
-        const key=KEY(cert,mode),state=LS.get(key);
-        if(state?.memoryPending?.length)flushMemoryState(key,state);
-      }
-      const ledger=readMemoryLedger();
-      const url=URL.createObjectURL(new Blob([JSON.stringify(compactMemoryLedger(ledger))],{type:'application/json'}));
+      const result=memoryExportText();
+      open('export',result.text);
+      message('Đã tạo JSON với '+result.count+' lượt trả lời.');
+    }catch(error){message('Không thể export: '+error.message,true);}
+  };
+  importButton.onclick=()=>{open('import');message('');};
+  close.onclick=()=>{const trigger=mode==='export'?exportButton:importButton;hide();trigger.focus();};
+  const importText=text=>{
+    try{
+      const result=memoryImportText(text);
+      hide();
+      refresh?.();
+      message('Đã hợp nhất '+result.added+' lượt mới; '+result.existing+' lượt đã tồn tại.'+(route.mode==='learn'?' Chọn Lượt mới để cập nhật danh sách luyện tập.':''));
+    }catch(error){message('Không thể import: '+error.message,true);}
+  };
+  action.onclick=async()=>{
+    if(mode==='import'){importText(area.value);return;}
+    if(mode!=='export')return;
+    const text=area.value;
+    area.focus();area.select();
+    // Clipboard API may be unavailable or denied on Safari/non-HTTPS hosts.
+    // Keep the selectable JSON visible and never claim success on failure.
+    let copied=false;
+    try{
+      if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);copied=true;}
+      else if(typeof document.execCommand==='function')copied=document.execCommand('copy');
+    }catch(error){}
+    if(!panel.isConnected||mode!=='export'||area.value!==text)return;
+    message(copied?'Đã sao chép JSON.':'Không thể tự động sao chép. Hãy dùng Cmd+C / Ctrl+C hoặc menu Sao chép trên thiết bị.',!copied);
+  };
+  fileButton.onclick=()=>{
+    if(mode==='import'){input.click();return;}
+    if(mode!=='export')return;
+    try{
+      const url=URL.createObjectURL(new Blob([area.value],{type:'application/json'}));
       const anchor=document.createElement('a');anchor.href=url;
       anchor.download='claude-memory-'+new Date().toISOString().slice(0,10)+'.json';
       document.body.append(anchor);anchor.click();anchor.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
-      message('Đã tạo file với '+ledger.events.length+' lượt trả lời.');
+      message('Đã tạo file JSON.');
     }catch(error){message('Không thể export: '+error.message,true);}
   };
-  importButton.onclick=()=>input.click();
   input.onchange=async()=>{
     const file=input.files?.[0];input.value='';
-    if(!file)return;
+    if(!file||mode!=='import')return;
     try{
       if(file.size>10*1024*1024)throw Error('File vượt quá 10 MB.');
-      const incoming=validateMemoryLedger(JSON.parse(await file.text()));
-      const added=writeMemoryEvents(incoming.events);
-      refresh?.();
-      message('Đã hợp nhất '+added+' lượt mới; '+(incoming.events.length-added)+' lượt đã tồn tại.'+(route.mode==='learn'?' Chọn Lượt mới để cập nhật danh sách luyện tập.':''));
-    }catch(error){message('Không thể import: '+error.message,true);}
+      const text=await file.text();
+      if(!panel.isConnected||mode!=='import')return;
+      area.value=text;importText(text);
+    }catch(error){if(panel.isConnected&&mode==='import')message('Không thể import: '+error.message,true);}
   };
 }
 function recoverMemorySession(key,state){
@@ -1056,34 +1128,50 @@ function displayedQuestion(q, state){
   return {...q, o:order.map(i => q.o[i]), v:q.v && {...q.v, o:order.map(i => q.v.o[i])}};
 }
 function loadLearn(c){
-  const s = recoverMemorySession(KEY(c,'learn'),LS.get(KEY(c,'learn')));
-  const previousTopic = s?.topic;
-  if(s) s.topic=validTopic(c,s.topic);
-  if(s) s.memoryFilter=memoryFilterValue(s.memoryFilter);
-  const ids = learnPool(c,s?.topic,s?.memoryFilter);
-  // Upgrade old topic filters without discarding previously selected answers/progress.
-  // Old categories (agent/prompt/etc.) no longer exist in the official domain taxonomy.
-  if(s && previousTopic && !s.topic && Array.isArray(s.order) && s.order.every(id=>BY_ID[c][id])){
-    const order = s.shuffle ? shuffle(ids) : ids;
-    const migrated = {...s, topic:'', retry:false, fullOrder:null,
-      order:order.slice(0,countFor(s.size,ids.length)), idx:0,
-      optionOrders:s.shuffle ? optionOrders(ids,c) : null};
-    LS.set(KEY(c,'learn'),migrated);
-    return migrated;
-  }
-  // Memory-filtered sessions are snapshots: answering a question may change
-  // its status, but must not remove it from the current learning round.
-  if (s && Array.isArray(s.order) && s.order.every(i => BY_ID[c][i]) &&
-      (s.retry ? (Array.isArray(s.fullOrder) && s.fullOrder.every(i=>BY_ID[c][i])) : true) &&
-      (s.memoryFilter!=='all' || (s.retry ? s.fullOrder.length===countFor(s.size, ids.length) : s.order.length===countFor(s.size, ids.length)))) {
-    s.idx=Math.max(0,Math.min(s.idx||0,s.order.length-1));
-    if (s.shuffle && !s.optionOrders) {
-      s.optionOrders = optionOrders(ids, c);
-      LS.set(KEY(c,'learn'), s);
+  const key=KEY(c,'learn');
+  const s=recoverMemorySession(key,LS.get(key));
+  const topic=validTopic(c,s?.topic),memoryFilter=memoryFilterValue(s?.memoryFilter);
+  // A learning round is a saved snapshot, even for the "all" filter. Do not
+  // regenerate it on navigation, bank growth, or a change in memory status.
+  if(s&&Array.isArray(s.order)){
+    const exists=id=>Object.prototype.hasOwnProperty.call(BY_ID[c],id);
+    const original=s.order,activeId=original[s.idx||0];
+    s.topic=topic;s.memoryFilter=memoryFilter;
+    s.order=original.filter(exists);
+    if(s.retry&&Array.isArray(s.fullOrder)){
+      s.fullOrder=s.fullOrder.filter(exists);
+      if(!s.order.length&&s.fullOrder.length){s.order=s.fullOrder.slice();s.retry=false;delete s.fullOrder;}
+    }else if(s.retry){s.retry=false;delete s.fullOrder;}
+    // If every saved question was removed, start from the current bank.
+    // An intentionally empty filtered round stays empty until "Lượt mới".
+    if(original.length&&!s.order.length){
+      const ids=learnPool(c,topic,memoryFilter);
+      s.order=(s.shuffle?shuffle(ids):ids).slice(0,countFor(s.size,ids.length));
+      s.retry=false;delete s.fullOrder;
     }
+    const retainedIndex=s.order.indexOf(activeId);
+    s.idx=retainedIndex>=0?retainedIndex:Math.max(0,Math.min(s.idx||0,s.order.length-1));
+    s.ans=s.ans||{};s.checked=s.checked||{};
+    for(const id of Object.keys(s.ans))if(!exists(id))delete s.ans[id];
+    for(const id of Object.keys(s.checked))if(!exists(id))delete s.checked[id];
+    if(s.shuffle){
+      const orders=s.optionOrders||{};
+      for(const id of new Set([...s.order,...(s.fullOrder||[])])){
+        const n=BY_ID[c][id].o.length,order=orders[id];
+        if(!Array.isArray(order)||order.length!==n||new Set(order).size!==n||!order.every(i=>Number.isInteger(i)&&i>=0&&i<n))
+          orders[id]=optionOrders([id],c)[id];
+      }
+      s.optionOrders=orders;
+    }
+    LS.set(key,s);
     return s;
   }
-  return {shuffle:false, memoryFilter:memoryFilterValue(s?.memoryFilter), topic:s?.topic, size:s?.size, order:ids.slice(0,countFor(s?.size,ids.length)), idx:0, ans:{}, checked:{}};
+  const ids=learnPool(c,topic,memoryFilter),random=!!s?.shuffle;
+  const order=(random?shuffle(ids):ids).slice(0,countFor(s?.size,ids.length));
+  const next={shuffle:random,memoryFilter,topic,size:s?.size,order,idx:0,ans:{},checked:{},
+    optionOrders:random?optionOrders(order,c):null};
+  LS.set(key,next);
+  return next;
 }
 const saveLearn = () => LS.set(KEY(route.cert,'learn'), LRN);
 function loadExam(c){
@@ -1134,15 +1222,7 @@ async function startCourse(cert){
   }
   // Ignore an outdated click if the user navigated away during loading.
   if (location.hash !== startingHash) return;
-  const previous = ensureMemorySession(KEY(cert,'learn'),loadLearn(cert));
-  if(!previous){renderHome();return;}
-  const {topic, size, shuffle:random, memoryFilter} = previous;
-  const pool = learnPool(cert, topic, memoryFilter);
-  const order = (random ? shuffle(pool) : pool).slice(0, countFor(size, pool.length));
-  LS.set(KEY(cert,'learn'), {
-    topic, size, memoryFilter, shuffle:random, order, idx:0, ans:{}, checked:{},
-    optionOrders:random ? optionOrders(order,cert) : null
-  });
+  // The route restores its existing learning session; opening a course is not a reset.
   go(`#/${cert}/learn`);
 }
 function renderHome(){
@@ -1161,7 +1241,7 @@ function renderHome(){
         <div><h2>${c.name}</h2></div><div class="sub">${c.sub}</div>
         <div class="desc">${c.desc}</div>
         <div><div class="bar"><i style="width:${pct}%"></i></div></div>
-        <div class="meta"><span><b>${n}</b> câu hỏi${done?` • Đã học <b>${done}</b>`:''}</span><span class="go">Bắt đầu ${ic('arrowR')}</span></div>
+        <div class="meta"><span><b>${n}</b> câu hỏi${done?` • Đã học <b>${done}</b>`:''}</span><span class="go">${ls?.order?.length?'Tiếp tục':'Bắt đầu'} ${ic('arrowR')}</span></div>
       </button>`;}).join('')}</div>${memoryDataHTML()}</div>`;
   $('#app').querySelectorAll('[data-cert]').forEach(b => b.onclick = () => startCourse(b.dataset.cert));
   bindMemoryData(renderHome);
