@@ -39,7 +39,7 @@ node scripts/verify-scoring.mjs
 node scripts/verify-exam-review.mjs
 ```
 
-Practice exams offer 10, 20, 30 and official-length (60/60/53) question sets. When all domains are selected, these modes sample questions according to the **November 2026 Anthropic exam weights** (valid before December 7, 2026). `ALL` uses every in-scope item and therefore cannot enforce weights. For official sources, exact quotas, and scope-review flags, see [Exam blueprints](docs/exam-blueprints.md).
+Practice exams offer 10, 20, 30 and official-length (60/60/53) question sets. When all domains are selected, these modes sample questions according to the **November 2026 Anthropic exam weights** (valid before December 7, 2026). Select one or more domains using the checkboxes; the default is all domains. Single-domain exams draw only from that domain. Custom mixed exams normalize the selected domains' blueprint weights and include at least one question per selected domain when the size permits. The preview shows actual question quotas, and requested sizes are capped by the selected pool. `ALL` uses every item in the selected domains and therefore cannot enforce weights. Clearing all domains disables the start button. Domain selection persists across reloads and retakes; legacy single-domain settings migrate automatically. For official sources, exact quotas, and scope-review flags, see [Exam blueprints](docs/exam-blueprints.md).
 
 Browser storage still uses the same keys and question IDs, so saved learning/exam data remains compatible.
 

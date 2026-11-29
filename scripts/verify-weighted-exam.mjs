@@ -22,8 +22,8 @@ const shuffle = xs => {
   }
   return out;
 };
-const { weightedExamQuotas, weightedExamIds } = new Function(
-  'BLUEPRINTS', 'DATA', 'shuffle', snippet[1] + '\nreturn {weightedExamQuotas, weightedExamIds};'
+const { weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, examDomainPicker } = new Function(
+  'BLUEPRINTS', 'DATA', 'shuffle', snippet[1] + '\nreturn {weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, examDomainPicker};'
 )(BLUEPRINTS, DATA, shuffle);
 
 const official = {
@@ -64,3 +64,43 @@ const quotas=weightedExamQuotas('ccaf',20,synthetic);
 assert.equal(quotas.d1,1);
 assert.equal(Object.values(quotas).reduce((sum,n)=>sum+n,0),20);
 console.log('PASS: capacity-aware redistribution');
+
+for(const [cert, blueprint] of Object.entries(BLUEPRINTS)){
+  const all = normalizeExamDomains(cert);
+  const bank = DATA[cert].qs;
+  const byId = new Map(bank.map(q=>[q.id,q]));
+  assert.deepEqual(normalizeExamDomains(cert,undefined,all[0]),[all[0]],'legacy single-domain migration');
+  assert.deepEqual(normalizeExamDomains(cert,undefined,''),all,'legacy all-domain migration');
+  assert.deepEqual(normalizeExamDomains(cert,[]),[],'explicit empty selection');
+  assert.deepEqual(normalizeExamDomains(cert,['invalid']),all,'stale domain migration');
+  assert.deepEqual(normalizeExamDomains(cert,[all[1],all[0],all[1],'invalid']),all.slice(0,2));
+  const empty = examSelection(cert,[]);
+  assert.equal(empty.total,0);
+  assert.deepEqual(scopedExamIds(cert,10,empty),[]);
+  assert.doesNotMatch(examDomainPicker(cert,empty),/\bchecked\b/);
+  for(let mask=1;mask<(1<<all.length);mask++){
+    const selected=all.filter((_,i)=>mask & (1<<i));
+    const scope=examSelection(cert,selected);
+    const markup=examDomainPicker(cert,scope);
+    assert.equal((markup.match(/\bchecked\b/g)||[]).length,selected.length);
+    for(const requested of [10,20,30,blueprint.items,scope.total]){
+      const n=Math.min(requested,scope.total);
+      const expected=examDomainQuotas(cert,n,scope);
+      const ids=scopedExamIds(cert,n,scope);
+      assert.equal(ids.length,n);
+      assert.equal(new Set(ids).size,n);
+      assert.ok(ids.every(id=>selected.includes(byId.get(id).topic)));
+      for(const d of blueprint.domains){
+        assert.equal(ids.filter(id=>byId.get(id).topic===d.id).length,expected[d.id]);
+      }
+      if(!scope.all && n>=selected.length)assert.ok(selected.every(id=>expected[id]>0));
+      if(n===scope.total)assert.deepEqual(new Set(ids),new Set(bank.filter(q=>selected.includes(q.topic)).map(q=>q.id)));
+      if(scope.all)assert.deepEqual(expected,weightedExamQuotas(cert,n,scope.pools));
+    }
+  }
+  console.log('PASS '+cert+': all nonempty domain combinations, coverage, size, legacy settings and exclusion');
+}
+assert.match(html,/if\(!count\) return;/);
+assert.match(html,/id="btn-start" \$\{n\?'':'disabled'\}/);
+assert.match(html,/EXM = \{phase:'intro', domains:EXM\.domains/);
+assert.match(html,/EXM = \{domains:EXM\.domains, size:EXM\.size/);

@@ -23,16 +23,23 @@ const DATA = Object.fromEntries(Object.entries(banks).map(([cert, qs]) => [cert,
 const topicStart = html.indexOf('const domainLabel = ', blueprintEnd);
 const topicEnd = html.indexOf('function selectExamSize(', topicStart);
 assert.ok(topicStart === blueprintEnd && topicEnd > topicStart, 'Missing domain filtering helpers');
-const { validTopic, topicIds, examTopicIds, selectTopic } = new Function(
+const { validTopic, topicIds, selectTopic } = new Function(
   'BLUEPRINTS', 'DATA',
-  html.slice(topicStart, topicEnd) + '\nreturn { validTopic, topicIds, examTopicIds, selectTopic };'
+  html.slice(topicStart, topicEnd) + '\nreturn { validTopic, topicIds, selectTopic };'
 )(BLUEPRINTS, DATA);
 assert.equal(validTopic('ccao', 'review'), '', 'Old review filter should migrate to all domains');
 assert.equal(validTopic('ccao', 'd4'), 'd4', 'Valid domain filter must remain intact');
 assert.equal(validTopic('ccao', 'missing'), '', 'Invalid topic must reset');
 assert.equal(topicIds('ccao').length, 193, 'Learning mode must retain all Associate questions');
-assert.equal(examTopicIds('ccao').length, 193, 'Exam mode must include every Associate question');
-assert.ok(!selectTopic('ccao', '', false).includes('value="review"'),
+const examStart = html.indexOf('/* BEGIN WEIGHTED EXAM */');
+const examEnd = html.indexOf('/* END WEIGHTED EXAM */',examStart);
+assert.ok(examStart > 0 && examEnd > examStart);
+const { examSelection } = new Function('BLUEPRINTS','DATA',
+  html.slice(examStart,examEnd) + '\nreturn {examSelection};'
+)(BLUEPRINTS,DATA);
+assert.equal(examSelection('ccao').total,193,'Exam mode must include every Associate question');
+assert.equal(examSelection('ccao',undefined,'review').total,193,'Legacy exam review scope must migrate to all domains');
+assert.ok(!selectTopic('ccao', '').includes('value="review"'),
   'Learning UI must not offer an empty review filter');
 console.log('PASS: all Associate questions eligible and stale review topic migrated');
 const BY_ID = Object.fromEntries(Object.entries(banks).map(([cert, qs]) => [
