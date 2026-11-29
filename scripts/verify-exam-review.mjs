@@ -223,8 +223,13 @@ assert.match(html, /#map-slot \[data-go\]/);
 assert.match(html, /openReview\('all', EXM.ids\[Number\(button.dataset.go\)\]\)/);
 assert.match(html, /id="btn-review-all"/);
 assert.match(html, /id="btn-retrywrong"/);
-assert.match(html, /phase = 'result'/);
+assert.match(html, /phase:'result'/);
 assert.doesNotThrow(() => new Function(
   html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/)[1]
 ), 'App JavaScript syntax must stay valid');
 console.log('PASS: exam submission review, filters, randomized options, legacy states and read-only display');
+
+const memoryTag='<span class="memory-tag">Hay sai · Sai 2 · Đúng 0</span>';
+assert.match(questionHTML(questions[0],1,{mode:'learn',memoryTag}),/Hay sai · Sai 2 · Đúng 0/);
+assert.doesNotMatch(questionHTML(questions[0],1,{mode:'exam',memoryTag}),/memory-tag/);
+assert.match(questionHTML(questions[0],1,{mode:'review',memoryTag}),/Hay sai · Sai 2 · Đúng 0/);

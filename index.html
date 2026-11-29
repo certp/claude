@@ -780,11 +780,12 @@ function memoryFilterOptions(cert,topic,filter){
   }).join('');
 }
 function memoryDataHTML(){
+  const pending=Object.keys(QUESTION_COUNTS).some(cert=>['learn','exam'].some(mode=>LS.get(KEY(cert,mode))?.memoryPending?.length));
   return '<section class="panel memory-data"><div><h3>Dữ liệu ghi nhớ</h3><p class="sub">Lưu trên thiết bị này. Export hoặc import để hợp nhất lịch sử giữa các thiết bị.</p></div>'+
     '<div class="actions"><button type="button" class="btn" id="memory-export">Export thống kê</button>'+
     '<button type="button" class="btn" id="memory-import">Import thống kê</button>'+
     '<input type="file" id="memory-file" accept=".json,application/json" hidden></div>'+
-    '<p class="memory-message" id="memory-message" role="status"></p></section>';
+    '<p class="memory-message'+(pending?' error':'')+'" id="memory-message" role="status">'+(pending?'Có thống kê chưa ghi được vào bộ nhớ. Hãy kiểm tra dung lượng rồi tải lại trang hoặc export để thử lưu lại.':'')+'</p></section>';
 }
 function bindMemoryData(refresh){
   const exportButton=$('#memory-export'), importButton=$('#memory-import'), input=$('#memory-file');
@@ -817,7 +818,7 @@ function bindMemoryData(refresh){
       const incoming=validateMemoryLedger(JSON.parse(await file.text()));
       const added=writeMemoryEvents(incoming.events);
       refresh?.();
-      message('Đã hợp nhất '+added+' lượt mới; '+(incoming.events.length-added)+' lượt đã tồn tại.');
+      message('Đã hợp nhất '+added+' lượt mới; '+(incoming.events.length-added)+' lượt đã tồn tại.'+(route.mode==='learn'?' Chọn Lượt mới để cập nhật danh sách luyện tập.':''));
     }catch(error){message('Không thể import: '+error.message,true);}
   };
 }
@@ -965,16 +966,15 @@ function renderHome(){
     <h1>Luyện thi <span>Claude Certification</span></h1>
     <p class="lead">Chọn một chứng chỉ để bắt đầu. Học từng câu với giải thích chi tiết, hoặc chọn số câu để thi thử.</p>
     <div class="cards">${CERTS.map(c => {
-      const n = QUESTION_COUNTS[c.id];
-      const index=currentMemoryIndex();
-      const done=[...index.keys()].filter(key=>key.startsWith(c.id+':')).length;
-      const pct = Math.min(100,Math.round(done/n*100));
+      const n = QUESTION_COUNTS[c.id], ls = LS.get(KEY(c.id,'learn'));
+      const done = ls && ls.checked ? Object.keys(ls.checked).length : 0;
+      const pct = Math.round(done/n*100);
       return `<button class="cert-card" style="--accent:${c.accent}" data-cert="${c.id}">
         <div class="badge">${c.code}</div>
         <div><h2>${c.name}</h2></div><div class="sub">${c.sub}</div>
         <div class="desc">${c.desc}</div>
         <div><div class="bar"><i style="width:${pct}%"></i></div></div>
-        <div class="meta"><span><b>${n}</b> câu hỏi${done?` • Đã luyện <b>${done}</b>`:''}</span><span class="go">Bắt đầu ${ic('arrowR')}</span></div>
+        <div class="meta"><span><b>${n}</b> câu hỏi${done?` • Đã học <b>${done}</b>`:''}</span><span class="go">Bắt đầu ${ic('arrowR')}</span></div>
       </button>`;}).join('')}</div>${memoryDataHTML()}</div>`;
   $('#app').querySelectorAll('[data-cert]').forEach(b => b.onclick = () => startCourse(b.dataset.cert));
   bindMemoryData(renderHome);
@@ -1170,8 +1170,8 @@ function renderLearn(){
     <main class="main">
       <section class="panel memory-practice">
         <div class="memory-practice-head"><label for="memory-filter"><b>Luyện theo mức độ ghi nhớ</b></label>
-          <select id="memory-filter">${memoryFilterOptions(c.id,LRN.topic,LRN.memoryFilter)}</select></div>
-        <p class="sub">Kết hợp với Domain và Số câu. Đổi bộ lọc ghi nhớ bắt đầu lượt học mới; lịch sử vẫn được giữ.</p>
+          <select id="memory-filter">${memoryFilterOptions(c.id,LRN.topic,LRN.memoryFilter)}</select><button type="button" class="btn" id="memory-new-round">Lượt mới</button></div>
+        <p class="sub">Kết hợp với Domain và Số câu. Đổi bộ lọc hoặc chọn Lượt mới để cập nhật danh sách; lịch sử vẫn được giữ.</p>
       </section>
       <div class="main" id="main-slot"></div>
       ${memoryDataHTML()}
@@ -1179,6 +1179,7 @@ function renderLearn(){
   bindTop();
   bindMemoryData(()=>paintLearn());
   $('#memory-filter').onchange = e => setMemoryFilter(e.target.value);
+  $('#memory-new-round').onclick = () => setMemoryFilter(LRN.memoryFilter);
   $('#topic-filter').onchange = e => {
     LRN.topic = e.target.value;
     setOrder(LRN.shuffle,true);

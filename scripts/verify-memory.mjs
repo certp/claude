@@ -81,3 +81,27 @@ assert.match(html,/s\.memoryFilter!=='all'/);
 assert.match(html,/Lịch sử vẫn được giữ|lịch sử vẫn được giữ/);
 assert.doesNotThrow(()=>new Function(html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/)[1]));
 console.log('PASS: memory classification, cert isolation, exam omissions, idempotent merge, storage journal, filter and UI integration');
+
+// Execute real learning and exam handlers with isolated storage and UI stubs.
+const handlers=html.slice(html.indexOf('function learnCheck(){'),html.indexOf('function setOrder('))+'\n'+html.slice(html.indexOf('async function submitExam(){'),html.indexOf('function renderExamIntro('));
+const makeRuntime=new Function('storage',source+'\n'+"\nlet sequence=0;\nconst crypto={getRandomValues(bytes){bytes[bytes.length-1]=++sequence;return bytes;}};\nconst route={cert:'ccaf',mode:'learn'};\nconst KEY=(cert,mode)=>'ccprac.v1.'+cert+'.'+mode;\nconst BY_ID={ccaf:{'1':{m:1,a:['a']},'2':{m:1,a:['b']},'3':{m:2,a:['a','c']}}};\nconst same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));\nconst localStorage=storage;\nlet LRN={order:['1','2','3'],idx:0,ans:{'1':['a']},checked:{}},EXM,REVEAL=false,reviewFilter,reviewId;\nlet confirm=true;\nconst confirmBox=async()=>confirm;\nconst exSel=id=>EXM.ans[id]||[];\nconst exAnswered=()=>EXM.ids.filter(id=>exSel(id).length).length;\nconst ensureMemorySession=(key,state)=>flushMemoryState(key,state,storage);\nconst saveMemoryTransition=(key,next,events)=>commitMemoryState(key,next,events,storage).state;\nconst paintLearn=()=>{},renderExam=()=>{},window={scrollTo(){}};\n"+'\n'+handlers+"\nreturn {\n  check:learnCheck, submit:submitExam,\n  learn:(state,reveal=false)=>{route.mode='learn';LRN=state;REVEAL=reveal;},\n  exam:(state,accepted=true)=>{route.mode='exam';EXM=state;confirm=accepted;},\n  getLearn:()=>LRN,getExam:()=>EXM,\n  events:()=>readMemoryLedger(storage).events\n};\n");
+const runtime=makeRuntime(new Storage());
+runtime.check();runtime.check();
+assert.equal(runtime.events().length,1,'double click must count only once');
+assert.equal(runtime.getLearn().checked['1'],true);
+runtime.learn(runtime.getLearn());runtime.check();
+assert.equal(runtime.events().length,1,'restoring checked learning state must not count again');
+runtime.learn({order:['1'],idx:0,ans:{'1':['a']},checked:{}},true);runtime.check();
+assert.equal(runtime.events().length,1,'reveal must not record');
+runtime.learn({order:['1'],idx:0,ans:{'1':['b']},checked:{}});runtime.check();
+assert.equal(runtime.events().length,2,'new retry may count again');
+const examState={phase:'run',ids:['1','2','3'],ans:{'1':['a'],'3':['a']},start:T};
+runtime.exam(examState,false);await runtime.submit();
+assert.equal(runtime.events().length,2,'canceled submission must not record');
+runtime.exam(examState);await Promise.all([runtime.submit(),runtime.submit()]);
+assert.equal(runtime.getExam().phase,'result');
+assert.equal(runtime.events().length,4,'submit must record only answered items once');
+assert.deepEqual(runtime.events().slice(2).map(e=>[e.questionId,e.correct]),[['1',true],['3',false]]);
+assert.equal(runtime.getExam().correct,1,'exam grading still includes blank as incorrect');
+await runtime.submit();assert.equal(runtime.events().length,4);
+console.log('PASS: actual learning and exam handlers, retries, reveal, canceled and duplicate submission');
