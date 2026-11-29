@@ -4135,37 +4135,37 @@
     },
     {
       "id": "250",
-      "q": "<p>old_string parameter cannot find unique text to match — the file has repetitive docstrings, variable names, and structural patterns. </p><p class=\"stem-paragraph\">What is a reliable way to complete this insertion?</p>",
+      "q": "<p>Your agent needs to insert a new helper function into the middle of a 150-line utility module, between two existing functions. The Edit tool fails because its <code>old_string</code> parameter cannot find unique text to match — the file has repetitive docstrings, variable names, and structural patterns.</p><p class=\"stem-paragraph\">What's the most reliable way to complete this insertion?</p>",
       "o": [
         {
-          "k": "B",
-          "h": "<p>Use Read to load the file, add the function at the appropriate location, then Write the updated file</p>"
+          "k": "A",
+          "h": "<p>Use Edit with an extremely long <code>old_string</code> capturing 30+ lines of context to guarantee uniqueness</p>"
         },
         {
-          "k": "A",
-          "h": "<p>Use Edit with an extremely long old_string capturing 30+ lines of context to guarantee uniqueness</p>"
+          "k": "B",
+          "h": "<p>Use Edit's <code>replace_all</code> parameter to target a common pattern and embed the new function in the replacement text</p>"
         },
         {
           "k": "C",
-          "h": "<p>Use Edit's replace_all parameter to target a common pattern and embed the new function in the replacement text</p>"
+          "h": "<p>Use Bash to append the function definition to the end of the file using heredoc syntax</p>"
         },
         {
           "k": "D",
-          "h": "<p>Use Bash to append the function definition to the end of the file using heredoc syntax</p>"
+          "h": "<p>Use Read to load the file, add the function at the appropriate location, then Write the updated file</p>"
         }
       ],
       "a": [
-        "B"
+        "D"
       ],
-      "e": "[Cảnh báo nguồn bị cắt] Câu hỏi thiếu ngữ cảnh thao tác chèn hàm. Nếu Edit không tìm được chuỗi duy nhất, có thể dùng Read để đọc file, xác định vị trí cần chèn hàm rồi dùng Write để cập nhật file. Cách này tránh phải đoán một old_string quá dài hoặc thay thế hàng loạt bằng replace_all.",
+      "e": "File chỉ dài 150 dòng, nhưng có nhiều đoạn văn bản lặp lại khiến Edit không xác định được vị trí chèn duy nhất. Dùng Read để đọc toàn bộ file, chèn helper function vào giữa hai hàm đã xác định rồi dùng Write để ghi lại toàn bộ nội dung đã cập nhật, giữ nguyên phần còn lại. Một old_string dài hơn không đảm bảo chỉ khớp một lần; replace_all có thể chèn hàm ở nhiều vị trí ngoài ý muốn. Dùng Bash để nối vào cuối file lại không đáp ứng yêu cầu chèn vào giữa hai hàm.",
       "m": 1,
       "v": {
-        "q": "<p>Tham số old_string không thể tìm được văn bản duy nhất để khớp — file có các docstring, tên biến và mẫu cấu trúc lặp đi lặp lại. </p><p class=\"stem-paragraph\">Cách đáng tin cậy để hoàn thành việc chèn này là gì?</p>",
+        "q": "<p>Agent của bạn cần chèn một helper function mới vào giữa hai hàm hiện có trong một utility module dài 150 dòng. Tool Edit không thực hiện được vì tham số <code>old_string</code> không xác định được một đoạn văn bản khớp duy nhất — file có nhiều docstring, tên biến và mẫu cấu trúc lặp lại.</p><p class=\"stem-paragraph\">Cách nào đáng tin cậy nhất để hoàn thành việc chèn hàm?</p>",
         "o": [
-          "<p>Dùng Read để đọc file, thêm hàm vào đúng vị trí rồi dùng Write để ghi lại file đã cập nhật.</p>",
-          "<p>Dùng Edit với old_string cực dài chứa 30+ dòng context để đảm bảo tính duy nhất</p>",
-          "<p>Dùng tham số replace_all của Edit để nhắm vào một pattern phổ biến và nhúng hàm mới vào văn bản thay thế</p>",
-          "<p>Dùng Bash để nối định nghĩa hàm vào cuối file bằng cú pháp heredoc</p>"
+          "<p>Dùng Edit với <code>old_string</code> rất dài, chứa từ 30 dòng context trở lên để đảm bảo chỉ có một đoạn khớp.</p>",
+          "<p>Dùng tham số <code>replace_all</code> của Edit để chọn một mẫu lặp lại và chèn hàm mới vào nội dung thay thế.</p>",
+          "<p>Dùng Bash với cú pháp heredoc để thêm định nghĩa hàm vào cuối file.</p>",
+          "<p>Dùng Read để đọc file, chèn hàm vào đúng vị trí rồi dùng Write để ghi lại file đã cập nhật.</p>"
         ]
       },
       "topic": "d2",
@@ -4174,14 +4174,11 @@
         "text": "Edit không tìm được đoạn duy nhất → Read toàn file rồi Write đúng vị trí.",
         "cues": [
           {
-            "key": "B",
+            "key": "D",
             "phrase": "add the function at the appropriate location, then Write"
           }
         ]
-      },
-      "qualityFlags": [
-        "content"
-      ]
+      }
     },
     {
       "id": "251",
