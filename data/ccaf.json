@@ -189,53 +189,6 @@
       }
     },
     {
-      "id": "152",
-      "q": "<p>Your agent has spent 25 minutes exploring a game engine's rendering subsystem–reading shader code, buffer management, and frame synchronization logic. An engineer now asks it to understand how the physics engine integrates with rendering for collision debug overlays. You notice recent responses reference \"typical rendering patterns\" rather than the specific VulkanPipeline and FrameGraph classes it discovered earlier.</p>\n<p>What's the most effective approach?</p>",
-      "o": [
-        {
-          "k": "B",
-          "h": "<p>Spawn a sub-agent to explore physics independently, then manually synthesize its findings with the rendering knowledge accumulated in the main conversation.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Continue in the current context with more targeted prompts referencing the specific classes by name.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Use /clear to reset context completely, then start fresh with physics exploration using file paths from the project's CLAUDE.md.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Summarize key rendering findings, then spawn a sub-agent for physics exploration with that summary in its initial context.</p>"
-        }
-      ],
-      "a": [
-        "D"
-      ],
-      "e": "Agent bắt đầu trả lời chung chung, không còn nhắc đúng VulkanPipeline và FrameGraph, cho thấy context đã bị suy giảm. Hãy tóm tắt các phát hiện về rendering rồi giao phần physics cho một subagent mới, kèm bản tóm tắt đó.",
-      "m": 1,
-      "v": {
-        "q": "<p>Agent đã dành 25 phút tìm hiểu hệ thống rendering của một game engine, bao gồm code shader, cách quản lý buffer và logic đồng bộ frame. Một kỹ sư muốn agent tìm hiểu cách physics engine tích hợp với rendering để hiển thị collision debug overlay. Bạn nhận thấy những phản hồi gần đây chỉ nói đến \"typical rendering patterns\" (các pattern rendering phổ biến), thay vì các class cụ thể như VulkanPipeline và FrameGraph mà agent đã tìm thấy trước đó.</p>\n<p>Cách tiếp cận nào hiệu quả nhất?</p>",
-        "o": [
-          "<p>Tạo subagent tìm hiểu physics độc lập, sau đó tự tổng hợp kết quả với kiến thức về rendering đã tích lũy trong cuộc hội thoại chính.</p>",
-          "<p>Tiếp tục trong context hiện tại bằng các prompt cụ thể hơn, nêu tên từng class cần tìm hiểu.</p>",
-          "<p>Dùng /clear để xóa toàn bộ context, sau đó bắt đầu tìm hiểu physics bằng các đường dẫn file trong CLAUDE.md của project.</p>",
-          "<p>Tóm tắt những kết quả quan trọng về rendering rồi tạo subagent tìm hiểu physics, dùng bản tóm tắt làm context ban đầu.</p>"
-        ]
-      },
-      "topic": "d5",
-      "tip": {
-        "kind": "cue",
-        "text": "Context quá dài, chuyển chủ đề → agent mới nhận bản tóm tắt.",
-        "cues": [
-          {
-            "key": "D",
-            "phrase": "with that summary in its initial context"
-          }
-        ]
-      }
-    },
-    {
       "id": "153",
       "q": "<p>When analyzing complex legal cases that cite multiple precedents, the document analysis subagent processes each sequentially. A landmark case citing 12 precedents takes over 3 minutes to analyze completely. What's the most effective way to reduce this latency while preserving the coordinator's ability to monitor and debug the system?</p>",
       "o": [
@@ -373,53 +326,6 @@
           {
             "key": "C",
             "phrase": "preferable to text manipulation"
-          }
-        ]
-      }
-    },
-    {
-      "id": "156",
-      "q": "<p>An engineer asks the agent to investigate error handling in a legacy payment processing module spanning 15 files. After reading the first 8 files, the agent's responses are becoming noticeably less accurate—it's forgetting previously discovered code patterns and hasn't yet located all test files or traced the complete data flow.</p>\n<p>What's the most effective approach to complete this investigation?</p>",
-      "o": [
-        {
-          "k": "B",
-          "h": "<p>Close the current context with /clear and start fresh, re-reading only the most critical files.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Use Grep to search for specific function names across remaining files, reducing the content loaded into context.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Document a summary of findings so far in a file, then start fresh with a new context using that summary as reference.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Spawn a subagent to explore the remaining files, providing a summary of discovered patterns as its initial context.</p>"
-        }
-      ],
-      "a": [
-        "D"
-      ],
-      "e": "Khi context của agent chính đã quá tải, hãy giao các file còn lại cho subagent và gửi kèm bản tóm tắt những mẫu đã phát hiện. Subagent có context mới để phân tích mà agent chính không phải giữ toàn bộ chi tiết.",
-      "m": 1,
-      "v": {
-        "q": "<p>Một kỹ sư yêu cầu agent phân tích cách xử lý lỗi của module thanh toán legacy gồm 15 file. Sau khi đọc 8 file đầu tiên, agent trả lời kém chính xác rõ rệt: quên những pattern code đã tìm thấy, chưa xác định hết file test và chưa lần theo toàn bộ luồng dữ liệu. Cách nào hiệu quả nhất để hoàn thành việc phân tích?</p>",
-        "o": [
-          "<p>Dùng /clear để xóa context hiện tại, bắt đầu lại và chỉ đọc những file quan trọng nhất.</p>",
-          "<p>Dùng Grep để tìm kiếm các tên hàm cụ thể trong các file còn lại, giảm lượng nội dung được nạp vào context.</p>",
-          "<p>Ghi lại bản tóm tắt các phát hiện cho đến nay vào một file, rồi bắt đầu lại với context mới và dùng bản tóm tắt đó làm tham chiếu.</p>",
-          "<p>Tạo một subagent để khám phá các file còn lại, cung cấp bản tóm tắt các pattern đã phát hiện làm context ban đầu của nó.</p>"
-        ]
-      },
-      "topic": "d1",
-      "tip": {
-        "kind": "cue",
-        "text": "Còn file chưa khám phá → subagent mới nhận bản tóm tắt kết quả.",
-        "cues": [
-          {
-            "key": "D",
-            "phrase": "summary of discovered patterns"
           }
         ]
       }
@@ -980,53 +886,6 @@
       }
     },
     {
-      "id": "169",
-      "q": "<p>Your expense reimbursement agent processes employee requests using a process reimbursement tool. Company policy requires that reimbursements above $500 must be approved before funds are disbursed. The agent handles hundreds of requests daily, and you need the threshold enforcement to be tamper-proof regardless of how the agent is prompted ensures the $500 approval threshold cannot be bypassed?</p>",
-      "o": [
-        {
-          "k": "A",
-          "h": "<p>The process reimbursement tool accepts an approved by manager parameter. The system prompt instructs the agent to only set this to true after confirming that a manager approved the request. A nightly audit script reviews all reimbursements where approved by manager was set to true.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Provide two tools: auto reimburse (hard-coded limit of $500) and manager approval. Include detailed system prompt instructions telling the agent to check the amount and use the appropriate tool. Add a Post ToolUse hook that logs which tool was called for auditing.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Implement the threshold check in a PreToolUse hook that inspects the amount parameter before process reimbursement executes. If the amount exceeds $500, the hook modifies the context to add a requires approval: true flag, which the tool checks before disbursing.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>The process reimbursement tool accepts amount and details, and internally enforces the threshold; amounts $500 are auto-disbursed and the tool returns a success confirmation. Amounts &gt;$500 cause the tool to create a pending approval request and return a status indicating manager review is pending.</p>"
-        }
-      ],
-      "a": [
-        "C"
-      ],
-      "e": "Backend phải tự kiểm tra ngưỡng bằng code: khoản hoàn trả chi phí cho nhân viên từ 500 USD trở xuống có thể được giải ngân tự động, còn trên 500 USD phải tạo yêu cầu phê duyệt. Prompt hoặc cờ do model tự đặt không thể thay thế cơ chế kiểm soát này.",
-      "m": 1,
-      "v": {
-        "q": "<p>Agent hoàn trả chi phí dùng tool process reimbursement để xử lý yêu cầu của nhân viên. Theo chính sách công ty, khoản hoàn trả trên $500 phải được phê duyệt trước khi giải ngân. Agent xử lý hàng trăm yêu cầu mỗi ngày và quy định về ngưỡng phải không thể bị lách, bất kể prompt gửi cho agent là gì. Cách nào bảo đảm không thể bỏ qua bước phê duyệt đối với khoản trên $500?</p>",
-        "o": [
-          "<p>Tool process reimbursement nhận một tham số approved by manager. System prompt hướng dẫn agent chỉ đặt tham số này thành true sau khi xác nhận rằng một manager đã phê duyệt yêu cầu. Một script kiểm toán hằng đêm rà soát tất cả các khoản hoàn trả có approved by manager được đặt là true.</p>",
-          "<p>Cung cấp hai tool: auto reimburse (giới hạn cố định $500) và manager approval. Đưa vào system prompt các hướng dẫn chi tiết yêu cầu agent kiểm tra số tiền và dùng tool phù hợp. Thêm một hook Post ToolUse ghi log tool nào đã được gọi để phục vụ kiểm toán.</p>",
-          "<p>Triển khai việc kiểm tra ngưỡng trong một hook PreToolUse kiểm tra tham số amount trước khi process reimbursement thực thi. Nếu amount vượt quá $500, hook sửa đổi context để thêm cờ requires approval: true, mà tool sẽ kiểm tra trước khi giải ngân.</p>",
-          "<p>Tool process reimbursement nhận amount và details, tự thực thi ngưỡng: khoản từ $500 trở xuống được giải ngân tự động và trả xác nhận thành công; khoản trên $500 tạo yêu cầu phê duyệt đang chờ người quản lý xem xét.</p>"
-        ]
-      },
-      "topic": "d2",
-      "tip": {
-        "kind": "cue",
-        "text": "Hoàn tiền vượt ngưỡng → backend bắt buộc phê duyệt.",
-        "cues": [
-          {
-            "key": "C",
-            "phrase": "internally enforces the threshold"
-          }
-        ]
-      }
-    },
-    {
       "id": "170",
       "q": "<p>Your order management system requires tools for three distinct operations: issuing refunds (requires amount and reason), canceling orders (requires reason), and res (requires shipping address). Each operation shares an order id parameter but has different additional requirements. You notice during testing that with your current frequently omits required parameters or includes irrelevant ones. What design change will most effectively improve parameter accuracy?</p>",
       "o": [
@@ -1351,53 +1210,6 @@
           {
             "key": "C",
             "phrase": "few-shot examples demonstrating extractions"
-          }
-        ]
-      }
-    },
-    {
-      "id": "177",
-      "q": "<p>Your extraction system processes two document types: standard monthly reports (archived after processing) and urgent exception reports (must trigger business alerts within 30 minutes of receipt). </p><p>Both use the same JSON schema. </p><p>You want to minimize API costs while meeting latency requirements. </p><p>How should you architect the processing pipeline?</p>",
-      "o": [
-        {
-          "k": "B",
-          "h": "<p>Submit all documents to the real-time Messages API to ensure consistent processing latency across document types.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Queue all documents and submit hourly batches, flagging urgent documents for expedited handling when batch results return.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Submit all documents to the Batch API with custom_ids for tracking. When results arrive, immediately process urgent documents and trigger delayed alerts for exceptions.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Route standard reports to the Batch API for 50% cost savings, and route urgent exception reports to the real-time Messages API.</p>"
-        }
-      ],
-      "a": [
-        "D"
-      ],
-      "e": "Dùng Batch API cho báo cáo thông thường vì không cần kết quả ngay và có thể giảm 50% chi phí. Báo cáo khẩn phải hoàn thành trong 30 phút nên dùng Messages API theo thời gian thực.",
-      "m": 1,
-      "v": {
-        "q": "<p>Hệ thống trích xuất của bạn xử lý hai loại tài liệu: báo cáo hằng tháng tiêu chuẩn (được lưu trữ sau khi xử lý) và báo cáo ngoại lệ khẩn cấp (phải kích hoạt cảnh báo kinh doanh trong vòng 30 phút kể từ khi nhận).</p><p>Cả hai dùng cùng một JSON schema.</p><p>Bạn muốn giảm thiểu chi phí API trong khi vẫn đáp ứng các yêu cầu về độ trễ.</p><p>Bạn nên thiết kế kiến trúc pipeline xử lý như thế nào?</p>",
-        "o": [
-          "<p>Gọi tất cả tài liệu đến Messages API thời gian thực để đảm bảo độ trễ xử lý nhất quán giữa các loại tài liệu.</p>",
-          "<p>Xếp hàng tất cả tài liệu và gửi theo các batch mỗi giờ, đánh dấu các tài liệu khẩn cấp để xử lý nhanh khi kết quả batch trả về.</p>",
-          "<p>Gọi tất cả tài liệu đến Batch API với custom_id để theo dõi. Khi kết quả đến, xử lý ngay các tài liệu khẩn cấp và kích hoạt các cảnh báo cho các ngoại lệ.</p>",
-          "<p>Routing các báo cáo tiêu chuẩn đến Batch API để tiết kiệm 50% chi phí, và routing các báo cáo ngoại lệ khẩn cấp đến Messages API thời gian thực.</p>"
-        ]
-      },
-      "topic": "d4",
-      "tip": {
-        "kind": "cue",
-        "text": "Báo cáo thường → Batch; báo cáo gấp → Messages API.",
-        "cues": [
-          {
-            "key": "D",
-            "phrase": "standard reports to the Batch API"
           }
         ]
       }
@@ -2340,53 +2152,6 @@
       }
     },
     {
-      "id": "198",
-      "q": "<p>Your agent is handling a billing dispute. After calling get_customer and lookup_order, it identifies that the dispute involves a promotional pricing error requiring manager approval–beyond the agent's authorization level. </p><p>How should the workflow handle this mid-process escalation?</p>",
-      "o": [
-        {
-          "k": "C",
-          "h": "<p>Attempt the refund with process_refund anyway, escalating only if the system rejects the transaction.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Call escalate_to_human passing only the customer's original message.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Compile a structured handoff with customer details, order info, and the identified issue before calling escalate_to_human.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Persist the complete conversation and tool response history to a database, then call escalate_to_human with a reference ID.</p>"
-        }
-      ],
-      "a": [
-        "B"
-      ],
-      "e": "Khi phải escalation giữa chừng, hãy tạo bản handoff có cấu trúc gồm thông tin khách hàng, đơn hàng và vấn đề đã xác định trước khi gọi escalate_to_human.",
-      "m": 1,
-      "v": {
-        "q": "<p>Agent của bạn đang xử lý một tranh chấp thanh toán. Sau khi gọi get_customer và lookup_order, nó xác định rằng tranh chấp liên quan đến một lỗi giá khuyến mãi cần manager phê duyệt–vượt quá mức ủy quyền của agent.</p><p>Workflow nên xử lý việc escalation giữa chừng này như thế nào?</p>",
-        "o": [
-          "<p>Vẫn thử hoàn tiền bằng process_refund, chỉ escalate nếu hệ thống từ chối giao dịch.</p>",
-          "<p>Gọi escalate_to_human chỉ truyền tin nhắn ban đầu của khách hàng.</p>",
-          "<p>Soạn một handoff có cấu trúc với thông tin khách hàng, thông tin đơn hàng và vấn đề đã xác định trước khi gọi escalate_to_human.</p>",
-          "<p>Lưu toàn bộ lịch sử hội thoại và tool response vào cơ sở dữ liệu, rồi gọi escalate_to_human với một reference ID.</p>"
-        ]
-      },
-      "topic": "d1",
-      "tip": {
-        "kind": "cue",
-        "text": "Đã rõ lỗi giá, cần quản lý duyệt → structured handoff.",
-        "cues": [
-          {
-            "key": "B",
-            "phrase": "structured handoff"
-          }
-        ]
-      }
-    },
-    {
       "id": "199",
       "q": "<p>During QA testing, you notice that Claude follows your system prompt guidelines consistently in the first 10-15 turns, but by turn 25-30, responses begin deviating—using informal tone when formality was specified, occasionally skipping required formatting, or providing information types the guidelines restrict. Conversation length is well within context limits (typically 30,000 tokens out of 200,000 available). What's the most effective approach to maintain consistent behavior throughout extended conversations?</p>",
       "o": [
@@ -2671,53 +2436,6 @@
       }
     },
     {
-      "id": "205",
-      "q": "<p>The agent verifies customer identity through a multi-step process before resetting passwords. </p><p>During testing, you notice that after the customer answers the third verification question, the agent asks them to provide their name again, as if the earlier exchange never happened. </p><p>What's the most likely cause of this behavior?</p>",
-      "o": [
-        {
-          "k": "A",
-          "h": "<p>The prompt lacks instructions telling Claude to remember information across multiple exchanges.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>The verification tool is clearing the agent's internal state after each successful validation step.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>The conversation history isn't being passed in subsequent API requests.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Claude's memory retention is limited to two conversational turns by default, requiring explicit configuration to extend it.</p>"
-        }
-      ],
-      "a": [
-        "B"
-      ],
-      "e": "Agent hỏi lại tên vì không nhận được thông tin đã trao đổi. Ứng dụng phải gửi lịch sử hội thoại trong các request tiếp theo để agent có đủ context.",
-      "m": 1,
-      "v": {
-        "q": "<p>Agent xác minh danh tính khách hàng qua nhiều bước trước khi đặt lại mật khẩu. Khi kiểm thử, sau khi khách trả lời câu hỏi xác minh thứ ba, agent lại yêu cầu cung cấp tên như thể cuộc trao đổi trước đó chưa từng xảy ra. Nguyên nhân có khả năng cao nhất là gì?</p>",
-        "o": [
-          "<p>Prompt thiếu chỉ dẫn yêu cầu Claude ghi nhớ thông tin qua nhiều lượt trao đổi.</p>",
-          "<p>Tool xác minh đang xóa trạng thái nội bộ của agent sau mỗi bước xác thực thành công.</p>",
-          "<p>Lịch sử hội thoại không được truyền trong các API request tiếp theo.</p>",
-          "<p>Khả năng ghi nhớ của Claude mặc định bị giới hạn ở hai lượt hội thoại, cần cấu hình rõ ràng để mở rộng.</p>"
-        ]
-      },
-      "topic": "d5",
-      "tip": {
-        "kind": "cue",
-        "text": "Hỏi lại tên đã xác minh → thiếu lịch sử hội thoại.",
-        "cues": [
-          {
-            "key": "B",
-            "phrase": "conversation history isn't being passed"
-          }
-        ]
-      }
-    },
-    {
       "id": "206",
       "q": "<p>Your process_refund tool returns two types of errors: technical errors (\"503 Service Unavailable\", \"Connection timeout\") that are transient (5% of calls), and business errors (\"Order exceeds 30-day return window\", \"Item already refunded\") that are permanent (12% of calls). </p><p>Monitoring shows the agent wastes 3-4 turns retrying business errors that can never succeed. </p><p>Currently, both error types return only a plain text message to Claude. </p><p>What's the most effective way to reduce wasted retries while improving customer-facing response quality?</p>",
       "o": [
@@ -2762,48 +2480,6 @@
             "phrase": "false for business errors"
           }
         ]
-      }
-    },
-    {
-      "id": "207",
-      "q": "<p>A customer returns 4 hours after their initial session about the same billing dispute. The previous 32-turn session contains context: lookup_status_result messages containing \"Status: Pending Refund\" and significant tokens from prior lookup results. The agent needs to be prepared to answer the customer fully. What approach most reliably handles returning customers?</p>",
-      "o": [
-        {
-          "k": "B",
-          "h": "<p>Create a new session with a structured summary of the previous interaction (issue type, resolution steps, current status), then make fresh tool calls as needed.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Resume with state and configure the agent to automatically re-call all previous tool_results messages to ensure data freshness.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Start a new session, inject a structured summary of the previous interaction (issue type, resolution steps, current status), then make fresh tool calls as needed.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Resume with the full conversation and add a system prompt instruction that instructs the agent to prioritize resolving the pending refund.</p>"
-        }
-      ],
-      "a": [
-        "C"
-      ],
-      "e": "Tool result cũ ghi trạng thái \"pending\" có thể không còn chính xác. Tạo session mới với bản tóm tắt có cấu trúc của lần trước, sau đó gọi tool để lấy trạng thái hiện tại. Hai lựa chọn trong câu hỏi gần như giống nhau; điểm chính là session mới, bản tóm tắt và tool call mới.",
-      "m": 1,
-      "v": {
-        "q": "<p>Một khách hàng quay lại sau 4 giờ kể từ phiên đầu tiên về cùng một tranh chấp thanh toán. Phiên trước đó gồm 32 lượt chứa context: các tin nhắn lookup_status_result có chứa \"Status: Pending Refund\" và một lượng token đáng kể từ các kết quả tra cứu trước đó. Agent cần được chuẩn bị để trả lời khách hàng một cách đầy đủ. Cách tiếp cận nào xử lý khách hàng quay lại đáng tin cậy nhất?</p>",
-        "o": [
-          "<p>Tạo một session mới với bản tóm tắt có cấu trúc của tương tác trước (loại vấn đề, các bước giải quyết, trạng thái hiện tại), sau đó thực hiện các tool call mới khi cần.</p>",
-          "<p>Resume cùng với state và cấu hình agent tự động gửi lại tất cả các tin nhắn tool_results trước đó để đảm bảo dữ liệu mới.</p>",
-          "<p>Bắt đầu một session mới, chèn một bản tóm tắt có cấu trúc của tương tác trước (loại vấn đề, các bước giải quyết, trạng thái hiện tại), sau đó thực hiện các tool call mới khi cần.</p>",
-          "<p>Resume cùng với toàn bộ cuộc hội thoại và thêm chỉ dẫn vào system prompt yêu cầu agent ưu tiên giải quyết khoản hoàn tiền đang chờ xử lý.</p>"
-        ]
-      },
-      "topic": "d1",
-      "tip": {
-        "kind": "caution",
-        "text": "Hai lựa chọn tương đương về kỹ thuật; không có keyword phân biệt.",
-        "cues": []
       }
     },
     {
@@ -3559,53 +3235,6 @@
       }
     },
     {
-      "id": "234",
-      "q": "<p>Production monitoring shows that follow-up queries like \"summarize what we learned about market trends\" consistently take 40+ seconds. Investigation reveals the coordinator spawns the synthesis subagent for each summarization request, passing 80K+ tokens of accumulated findings. The coordinator already has these findings in its context from orchestrating the research. What's the most effective way to improve response time for these follow-up summaries?</p>",
-      "o": [
-        {
-          "k": "C",
-          "h": "<p>Spawn the synthesis subagent with reduced context and have it request specific findings from the coordinator on-demand.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Enable prompt caching on the synthesis subagent to reduce the overhead of repeatedly transferring the same research findings.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Pre-generate and cache summaries at multiple granularities whenever new findings accumulate.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Have the coordinator handle straightforward summarization requests directly using its existing context, reserving subagent spawning for complex analysis tasks.</p>"
-        }
-      ],
-      "a": [
-        "B"
-      ],
-      "e": "Coordinator đã có các kết quả phân tích nên có thể tự tóm tắt ngay. Chỉ tạo subagent khi cần thực hiện thêm phân tích phức tạp.",
-      "m": 1,
-      "v": {
-        "q": "<p>Giám sát production cho thấy các truy vấn tiếp nối như \"summarize what we learned about market trends\" luôn mặt hơn 40 giây. Điều tra cho thấy coordinator tạo synthesis subagent cho mỗi yêu cầu tóm tắt, truyền hạn 80K token các phát hiện tích lũy. Coordinator vốn đã có các phát hiện này trong context của nó từ việc điều phối nghiên cứu. Cách hiệu quả nhất để cải thiện thời gian phản hồi cho các bản tóm tắt tiếp nối này là gì?</p>",
-        "o": [
-          "<p>Tạo synthesis subagent với context được rút gọn và để nó yêu cầu các phát hiện cụ thể từ coordinator theo nhu cầu.</p>",
-          "<p>Bật prompt caching trên synthesis subagent để giảm chi phí chuyển đi chuyển lại cùng các phát hiện nghiên cứu.</p>",
-          "<p>Tạo sẵn và cache các bản tóm tắt ở nhiều mức độ chi tiết mỗi khi có phát hiện mới tích lũy.</p>",
-          "<p>Để coordinator tự xử lý trực tiếp các yêu cầu tóm tắt đơn giản bằng context hiện có của nó, dành việc tạo subagent cho các tác vụ phân tích phức tạp.</p>"
-        ]
-      },
-      "topic": "d1",
-      "tip": {
-        "kind": "cue",
-        "text": "Agent điều phối đã có kết quả → tự tóm tắt, không gọi thêm agent.",
-        "cues": [
-          {
-            "key": "B",
-            "phrase": "directly using its existing context"
-          }
-        ]
-      }
-    },
-    {
       "id": "218",
       "q": "<p>Your conversation history includes two types of content: persistent story elements (character backgrounds, plot structure, world rules) that must remain consistent throughout, and extensive brainstorming discussion that's mostly ephemeral. After 40+ turns, you're hitting context limits and users report the assistant \"forgets\" established character traits, breaking narrative consistency. Which approach best ensures persistent story elements remain available to the model while reclaiming context space?</p>",
       "o": [
@@ -4353,53 +3982,6 @@
       }
     },
     {
-      "id": "226",
-      "q": "<p>Users report that during extended conversations, the AI loses track of specific topics, examples, and preferences they mentioned earlier in the session. </p><p>Your current implementation uses a sliding window that keeps only the most recent 25 message pairs to stay within context limits. </p><p>What's the most effective approach to maintain awareness of earlier conversation content while managing context size?</p>",
-      "o": [
-        {
-          "k": "A",
-          "h": "<p>Replace the sliding window with a hybrid approach: summarize older messages while keeping recent messages verbatim.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Implement vector similarity search over the full conversation history, retrieving relevant past messages for each user query.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Increase the window size to 50 message pairs to retain more conversation history before truncation.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Add a separate API call each turn to summarize messages being dropped, prepending this running summary to the conversation.</p>"
-        }
-      ],
-      "a": [
-        "A"
-      ],
-      "e": "Tóm tắt phần hội thoại cũ và giữ nguyên phần gần nhất. Khác với sliding window thuần túy, cách này không loại bỏ hoàn toàn thông tin quan trọng từ các lượt trước.",
-      "m": 1,
-      "v": {
-        "q": "<p>Người dùng cho biết trong các cuộc hội thoại dài, AI không còn nhớ các chủ đề, ví dụ và sở thích cụ thể đã được đề cập trước đó trong session. Ứng dụng hiện dùng sliding window chỉ giữ 25 cặp message gần nhất để không vượt giới hạn context. Cách nào giữ được thông tin từ các lượt trước mà vẫn quản lý tốt kích thước context?</p>",
-        "o": [
-          "<p>Thay sliding window bằng cách tiếp cận kết hợp: tóm tắt các tin nhắn cũ hơn trong khi giữ nguyên văn các tin nhắn gần đây.</p>",
-          "<p>Triển khai vector similarity search trên toàn bộ lịch sử hội thoại, truy xuất các tin nhắn có khả năng liên quan cho mỗi truy vấn của người dùng.</p>",
-          "<p>Tăng kích thước window lên 50 cặp tin nhắn để giữ lại nhiều lịch sử hội thoại hơn trước khi bị cắt bớt.</p>",
-          "<p>Thêm một API call riêng mỗi lượt để tóm tắt các tin nhắn sắp bị loại bỏ, thêm bản tóm tắt liên tục này vào đầu cuộc hội thoại.</p>"
-        ]
-      },
-      "topic": "d5",
-      "tip": {
-        "kind": "cue",
-        "text": "Cần giữ cả nội dung cũ lẫn lượt mới → hybrid summarization.",
-        "cues": [
-          {
-            "key": "A",
-            "phrase": "hybrid approach"
-          }
-        ]
-      }
-    },
-    {
       "id": "243",
       "q": "<p>Your fitness coaching assistant uses a system prompt with detailed conditional logic: \"If the user mentions being a beginner, provide step-by-step form instructions. If they use terms like 'progressive overload' or 'superset', respond concisely. If they ask about injury history, always recommend consulting a physician.\" During evaluation, you find the assistant correctly adapts to explicit expertise declarations but struggles when users don't clearly state their level—often defaulting to overly detailed responses regardless of contextual cues like technical terminology. Which change to the system prompt would most directly address this failure to pick up on implicit expertise signals?</p>",
       "o": [
@@ -4494,53 +4076,6 @@
       }
     },
     {
-      "id": "228",
-      "q": "<p>During a conversation about order tracking, your external system receives a webhook indicating the user's package has shipped. </p><p>The user is actively chatting and will likely send a follow-up message soon. </p><p>You want the assistant to naturally incorporate this status change in its next response. </p><p>What's the most effective approach?</p>",
-      "o": [
-        {
-          "k": "B",
-          "h": "<p>Append the status update as a prefix to the next user message before calling the API.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Add the current shipping status to the system prompt before the next API call.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Configure the assistant to call a get_order_status tool at the start of every response.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Immediately send an API request with the update as a synthetic user message, generating an unsolicited assistant response.</p>"
-        }
-      ],
-      "a": [
-        "D"
-      ],
-      "e": "Thêm trạng thái vận chuyển hiện tại vào system prompt trước lần gọi API tiếp theo để assistant có thông tin mới nhất khi trả lời. Đây là cách trực tiếp nhất trong các lựa chọn của câu hỏi.",
-      "m": 1,
-      "v": {
-        "q": "<p>Trong một cuộc hội thoại về theo dõi đơn hàng, hệ thống bên ngoài của bạn nhận được một webhook cho biết gói hàng của người dùng đã được gửi đi.</p><p>Người dùng đang trò chuyện và nhiều khả năng sẽ sớm gửi tin nhắn tiếp theo.</p><p>Bạn muốn trợ lý lồng ghép một cách tự nhiên thay đổi trạng thái này vào phản hồi kế tiếp.</p><p>Cách tiếp cận hiệu quả nhất là gì?</p>",
-        "o": [
-          "<p>Thêm bản cập nhật trạng thái làm tiền tố cho user message kế tiếp trước khi gửi API.</p>",
-          "<p>Thêm trạng thái vận chuyển hiện tại vào system prompt trước lần gọi API kế tiếp.</p>",
-          "<p>Cấu hình trợ lý gọi tool get_order_status ở đầu mỗi phản hồi.</p>",
-          "<p>Ngay lập tức gửi một API request với bản cập nhật dưới dạng user message giả lập, tạo ra một phản hồi assistant không được yêu cầu.</p>"
-        ]
-      },
-      "topic": "d4",
-      "tip": {
-        "kind": "cue",
-        "text": "Webhook đổi trạng thái → đưa trạng thái mới vào request kế tiếp.",
-        "cues": [
-          {
-            "key": "D",
-            "phrase": "shipping status to the system prompt"
-          }
-        ]
-      }
-    },
-    {
       "id": "245",
       "q": "<p>agent has identified that caching logic spans 15 files including decorators, middleware, and service classes (~8,000 lines total). What's next step for building understanding while managing context constraints?</p>",
       "o": [
@@ -4585,48 +4120,6 @@
             "phrase": "imports and class hierarchies"
           }
         ]
-      }
-    },
-    {
-      "id": "246",
-      "q": "<p>Today she wants to continue that specific investigation. She's worked on three other codebases since then and knows the session was dive\". How should she resume?</p>",
-      "o": [
-        {
-          "k": "B",
-          "h": "<p>Use --resume auth-deep-dive to load that specific session by name</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Use --session-id with the UUID from yesterday's session transcript file</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Use --continue to pick up where the most recent conversation left off</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Start fresh and re-read the same files</p>"
-        }
-      ],
-      "a": [
-        "B"
-      ],
-      "e": "[Cảnh báo nguồn bị cắt] Đáp án theo nguồn là B: dùng --resume auth-deep-dive để mở session theo tên. Câu 150 có nội dung đầy đủ hơn về cùng tình huống.",
-      "m": 1,
-      "v": {
-        "q": "<p>Hôm nay cô ấy muốn tiếp tục cuộc điều tra đó. Kể từ đó, cô đã làm việc trên ba codebase khác và biết tên phiên (nguồn tiếng Anh bị cắt thành “dive”). Cô nên tiếp tục phiên như thế nào?</p>",
-        "o": [
-          "<p>Dùng --resume auth-deep-dive để mở session cụ thể đó theo tên</p>",
-          "<p>Dùng --session-id với UUID từ file transcript của session hôm qua</p>",
-          "<p>Dùng --continue để tiếp tục từ nơi cuộc hội thoại gần nhất dừng lại</p>",
-          "<p>Bắt đầu mới và đọc lại cùng các file đó</p>"
-        ]
-      },
-      "topic": "d1",
-      "tip": {
-        "kind": "caution",
-        "text": "Đề bị cắt: mở phiên có tên bằng --resume, không phải --continue.",
-        "cues": []
       }
     },
     {
@@ -4675,54 +4168,6 @@
           }
         ],
         "contrast": "#251/#259: sửa nhỏ, rõ lỗi → Direct Execution."
-      }
-    },
-    {
-      "id": "249",
-      "q": "<p>During testing, you observe that in extended exploration sessions (30+ minutes), the agent starts giving inconsistent answers about context discussed earlier. Engineers report having to repeat context about modules they've already explored. What's the most effective approach to address this?</p>",
-      "o": [
-        {
-          "k": "C",
-          "h": "<p>Implement automatic context clearing every 15 minutes to ensure the agent starts with fresh, uncontaminated context.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Switch to a higher-capacity model tier to provide more context window space for accumulated exploration data.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Create summaries of all source files before exploration begins, loading only these compressed representations into context.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Have the agent maintain a scratchpad file that records key findings, referencing it for subsequent questions.</p>"
-        }
-      ],
-      "a": [
-        "D"
-      ],
-      "e": "Ghi các phát hiện chính vào scratchpad file để agent có thể đọc lại khi trả lời câu hỏi tiếp theo. Thông tin không còn phụ thuộc hoàn toàn vào context đang bị suy giảm.",
-      "m": 1,
-      "v": {
-        "q": "<p>Trong quá trình kiểm thử, bạn quan sát thấy rằng trong các session khám phá kéo dài (30+ phút), agent bắt đầu đưa ra các câu trả lời không nhất quán về context đã thảo luận trước đó. Các kỹ sư báo cáo phải lặp lại context về các module mà họ đã khám phá. Cách tiếp cận hiệu quả nhất để giải quyết vấn đề này là gì?</p>",
-        "o": [
-          "<p>Triển khai việc tự động xóa context mỗi 15 phút để đảm bảo agent bắt đầu với context mới, không bị nhiễu.</p>",
-          "<p>Chuyển sang model tier có dung lượng cao hơn để cung cấp thêm không gian context window cho dữ liệu khám phá tích lũy.</p>",
-          "<p>Tạo các bản tóm tắt của tất cả các file nguồn trước khi bắt đầu khám phá, chỉ nạp các bản tóm tắt này vào context.</p>",
-          "<p>Để agent duy trì một file scratchpad ghi lại các phát hiện chính, tham chiếu nó cho các câu hỏi tiếp theo.</p>"
-        ]
-      },
-      "topic": "d5",
-      "tip": {
-        "kind": "cue",
-        "text": "Cần nhớ phát hiện để hỏi tiếp → lưu vào scratchpad.",
-        "cues": [
-          {
-            "key": "D",
-            "phrase": "scratchpad file"
-          }
-        ],
-        "contrast": "#1225: còn nhiều nhánh chưa khám phá → subagent."
       }
     },
     {
@@ -5052,53 +4497,6 @@
           {
             "key": "A",
             "phrase": ".mcp.json and playlist server to ~/.claude.json"
-          }
-        ]
-      }
-    },
-    {
-      "id": "257",
-      "q": "<p>Your infrastructure-as-code repository includes Terraform modules (/terraform/), Kubernetes manifests (/kubernetes/), and CI/CD pipeline scripts (/pipelines/). Each requires different conventions, but your single root CLAUDE.md has grown to 500+ lines. When developers work on Kubernetes files, Terraform-specific rules load into context unnecessarily, consuming tokens. What is the best approach to reorganize so only relevant guidance loads when editing specific file types?</p>",
-      "o": [
-        {
-          "k": "D",
-          "h": "<p>Create files in .claude/rules/ with YAML frontmatter path-scoping (e.g., paths: [\"terraform/*<em>/</em>\"]), loading rules only when editing matching files.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Restructure the root CLAUDE.md into clearly labeled sections with headers (e.g., \"## Terraform Conventions\"), improving organization and readability.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Split content into subdirectory CLAUDE.md files (/terraform/CLAUDE.md, /kubernetes/CLAUDE.md), so Claude loads directory-specific guidance.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Keep the root CLAUDE.md and use @path/to/import syntax to modularly include tool-specific guidance files from separate documents.</p>"
-        }
-      ],
-      "a": [
-        "D"
-      ],
-      "e": "Dùng frontmatter paths với glob trong .claude/rules/ để chỉ nạp quy tắc khi làm việc với file phù hợp. Ví dụ, quy tắc Terraform không chiếm context khi Claude đang sửa Kubernetes.",
-      "m": 1,
-      "v": {
-        "q": "<p>Repository infrastructure-as-code của bạn gồm các module Terraform (/terraform/), manifest Kubernetes (/kubernetes/) và các script pipeline CI/CD (/pipelines/). Mỗi phần yêu cầu quy ước khác nhau, những CLAUDE.md gốc duy nhất của bạn đã phình lên hơn 500 dòng. Khi lập trình viên làm việc với các file Kubernetes, các quy tắc riêng của Terraform bị nạp vào context một cách không cần thiết, tiêu tốn token. Cách tái tổ chức tốt nhất để chỉ nạp hướng dẫn liên quan khi chỉnh sửa các loại file cụ thể là gì?</p>",
-        "o": [
-          "<p>Tạo các file trong .claude/rules/ với YAML frontmatter giới hạn theo đường dẫn (ví dụ: paths: [\"terraform/*<em>/</em>\"]), chỉ nạp các quy tắc khi chỉnh sửa các file khớp.</p>",
-          "<p>Tổ chức lại CLAUDE.md gốc thành các phần có nhãn rõ ràng với tiêu đề (ví dụ: \"## Terraform Conventions\"), cải thiện tính từ chức và khả năng đọc.</p>",
-          "<p>Tách nội dung thành các file CLAUDE.md trong thư mục con (/terraform/CLAUDE.md, /kubernetes/CLAUDE.md), để Claude nộp hướng dẫn riêng cho từng thư mục.</p>",
-          "<p>Giữ CLAUDE.md gốc và dùng cú pháp @path/to/import để đưa các tập hướng dẫn riêng cho từng công cụ từ các tài liệu riêng biệt vào theo kiểu mô-đun.</p>"
-        ]
-      },
-      "topic": "d3",
-      "tip": {
-        "kind": "cue",
-        "text": "Rule chỉ áp dụng file Terraform → .claude/rules với paths.",
-        "cues": [
-          {
-            "key": "D",
-            "phrase": "YAML frontmatter path-scoping"
           }
         ]
       }
@@ -5477,54 +4875,6 @@
             "phrase": "only the 300 failed documents"
           }
         ]
-      }
-    },
-    {
-      "id": "247",
-      "q": "<p>A new user's first message is \"Set up my focus music,\" This could mean configure preferences, create a playlist, or play music immediately. </p><p>Your system supports all three actions. </p><p>What's the effective approach?</p>",
-      "o": [
-        {
-          "k": "B",
-          "h": "<p>Ask one clarifying question about action type: play now or configure for later</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Start preference configuration by asking about genres, temps, and artists they prefer for focus.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Create a new \"Focus\" playlist with curated tracks and notify the user it's ready.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Play popular focus tracks Immediately and let the user redirect if needed</p>"
-        }
-      ],
-      "a": [
-        "B"
-      ],
-      "e": "Nếu người dùng có thể đang yêu cầu nhiều loại hành động khác nhau, hãy hỏi một câu ngắn để xác định họ thực sự muốn làm gì trước khi thực hiện.",
-      "m": 1,
-      "v": {
-        "q": "<p>Tin nhắn đầu tiên của một người dùng mới là \"Set up my focus music,\" điều này có thể có nghĩa là cấu hình tùy chọn, tạo playlist hoặc phát nhạc ngay lập tức.</p><p>Hệ thống của bạn hỗ trợ cả ba hành động.</p><p>Cách tiếp cận hiệu quả là gì?</p>",
-        "o": [
-          "<p>Đặt một câu hỏi làm rõ về loại hành động: phát ngay hay cấu hình để dùng sau</p>",
-          "<p>Bắt đầu cấu hình tùy chọn bằng cách hỏi về thể loại, nhịp độ và nghệ sĩ mà họ ưa thích cho việc tập trung.</p>",
-          "<p>Tạo một playlist \"Focus\" mới với các bài hát được tuyển chọn và thông báo cho người dùng rằng nó đã sẵn sàng.</p>",
-          "<p>Phát ngay các bài hát tập trung phổ biến và để người dùng chuyển hướng nếu cần</p>"
-        ]
-      },
-      "topic": "d5",
-      "tip": {
-        "kind": "cue",
-        "text": "Chưa rõ muốn phát nhạc hay tạo playlist → hỏi một câu làm rõ.",
-        "cues": [
-          {
-            "key": "B",
-            "phrase": "one clarifying question"
-          }
-        ],
-        "contrast": "#219: có thể làm tiếp với giả định dễ sửa → nêu giả định."
       }
     },
     {
@@ -6092,54 +5442,6 @@
       }
     },
     {
-      "id": "280",
-      "q": "<p>An engineer used the agent yesterday to analyze a legacy authentication module, identifying two distinct refactoring approaches: extracting a microservice versus refactoring in-place. Today, they want to explore both approaches in depth—having the agent propose specific code changes for each—before deciding which to implement. What's the most effective way to structure this exploration?</p>",
-      "o": [
-        {
-          "k": "D",
-          "h": "<p>Start two fresh sessions, manually providing a summary of yesterday's analysis findings to establish context.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Resume yesterday's session and explore both approaches sequentially within the same conversation thread.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Resume yesterday's session to explore the first approach, then start a new session for the second, manually recreating the original context.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Use fork_session to create two branches from yesterday's analysis, exploring one approach in each fork.</p>"
-        }
-      ],
-      "a": [
-        "A"
-      ],
-      "e": "Dùng fork_session để thử hai hướng độc lập từ cùng một kết quả phân tích. Thay đổi trong một nhánh không làm ảnh hưởng đến nhánh còn lại.",
-      "m": 1,
-      "v": {
-        "q": "<p>Một kỹ sư đã dùng agent hôm qua để phân tích một module xác thực legacy, xác định hai cách tiếp cận refactor riêng biệt: tách thành một microservice so với refactor tại chỗ. Hôm nay, họ muốn khám phá sâu cả hai cách tiếp cận — để agent đề xuất các thay đổi mã cụ thể cho từng cách — trước khi quyết định triển khai cách nào. Cách hiệu quả nhất để cấu trúc việc khám phá này là gì?</p>",
-        "o": [
-          "<p>Bắt đầu hai phiên mới, cung cấp thủ công một bản tóm tắt các phát hiện phân tích của hôm qua để thiết lập context.</p>",
-          "<p>Tiếp tục phiên của hôm qua và khám phá cả hai cách tiếp cận tuần tự trong cùng một luồng hội thoại.</p>",
-          "<p>Tiếp tục phiên của hôm qua để khám phá cách tiếp cận thứ nhất, sau đó bắt đầu một phiên mới cho cách thứ hai, tái tạo thủ công context ban đầu.</p>",
-          "<p>Dùng fork_session để tạo hai nhánh từ phân tích của hôm qua, khám phá một cách tiếp cận trong mỗi fork.</p>"
-        ]
-      },
-      "topic": "d1",
-      "tip": {
-        "kind": "cue",
-        "text": "Thử hai hướng refactor từ cùng phiên → fork_session.",
-        "cues": [
-          {
-            "key": "A",
-            "phrase": "fork_session"
-          }
-        ],
-        "contrast": "#1237: nén context → /compact; #1480: rollback file → checkpoint."
-      }
-    },
-    {
       "id": "281",
       "q": "<p>An engineer asks your agent to add comprehensive tests to a legacy codebase with 200 files and minimal existing test coverage. The engineer hasn't spent much time on the codebase, so they ask for help identifying which modules to prioritize. How should the agent decompose this open-ended task?</p>",
       "o": [
@@ -6658,48 +5960,6 @@
       }
     },
     {
-      "id": "272",
-      "q": "<p>Your MCP server implements a check_availability tool that queries an external calendar API. </p><p>During testing, you encounter three error conditions: </p><p>(1) the tool is called with a malformed request, missing the required user_email parameter </p><p>(2) the calendar API returns a 404 because the specified user doesn't exist in the calendar system </p><p>(3) the calendar API returns a 503 because the service is temporarily unavailable. </p><p>How should each error be reported according to MCP's error handling design?</p>",
-      "o": [
-        {
-          "k": "D",
-          "h": "<p>Report all three as JSON-RPC protocol errors.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Report errors 1 and 2 as JSON-RPC protocol errors, report error 3 as a tool result with isError: true</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Report error 1 as a JSON-RPC protocol error, report errors 2 and 3 as tool results with isError: true</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Report all three as tool results with isError: true</p>"
-        }
-      ],
-      "a": [
-        "C"
-      ],
-      "e": "Theo cách phân loại trong đề, thiếu tham số bắt buộc là lỗi giao thức JSON-RPC. Nếu API bên ngoài trả 404 hoặc 503 khi tool đang thực thi, trả tool result với isError: true.",
-      "m": 1,
-      "v": {
-        "q": "<p>MCP server của bạn triển khai một tool check_availability truy vấn một API lịch bên ngoài.</p><p>Trong quá trình kiểm thử, bạn gặp ba tình huống lỗi:</p><p>(1) tool được gọi với một yêu cầu bị lỗi định dạng, thiếu tham số bắt buộc user_email</p><p>(2) API lịch trả về 404 vì người dùng được chỉ định không tồn tại trong hệ thống lịch</p><p>(3) API lịch trả về 503 vì dịch vụ tạm thời không khả dụng.</p><p>Mỗi lỗi nên được báo cáo như thế nào theo thiết kế xử lý lỗi của MCP?</p>",
-        "o": [
-          "<p>Báo cáo cả ba dưới dạng lỗi giao thức JSON-RPC.</p>",
-          "<p>Báo cáo lỗi 1 và 2 dưới dạng lỗi giao thức JSON-RPC, báo cáo lỗi 3 dưới dạng tool result với isError: true</p>",
-          "<p>Báo cáo lỗi 1 dưới dạng lỗi giao thức JSON-RPC, báo cáo lỗi 2 và 3 dưới dạng tool result với isError: true</p>",
-          "<p>Báo cáo cả ba dưới dạng tool result với isError: true</p>"
-        ]
-      },
-      "topic": "d2",
-      "tip": {
-        "kind": "caution",
-        "text": "Thiếu tham số tool không luôn là lỗi JSON-RPC; có thể là isError: true.",
-        "cues": []
-      }
-    },
-    {
       "id": "297",
       "q": "<p>You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers. An engineer submits two requests: Request A: “Rename the getUserData function to fetchUserProfile everywhere it’s used.” Request B: “Improve error handling throughout the data processing module—add try/catch blocks, meaningful error messages, and ensure failures don’t silently corrupt data.” For which request does specifying an explicit multi-phase workflow (such as analyze ? propose ? implement with review) most improve outcome quality?</p>",
       "o": [
@@ -6836,53 +6096,6 @@
           {
             "key": "B",
             "phrase": "standard reports to the Message Batches API"
-          }
-        ]
-      }
-    },
-    {
-      "id": "275",
-      "q": "<p>Your automated reviewer uses a single prompt covering security issues, API design, and business logic correctness. </p><p>Your evaluation suite shows strong recall findings (82%) but poor recall for business logic edge cases in quiz scoring (34%). </p><p>When you add few-shot examples of logic bugs to the prompt, logic recall is 41% but API design recall drops to 68%. </p><p>How should you address this trade-off to improve detection across both categories?</p>",
-      "o": [
-        {
-          "k": "B",
-          "h": "<p>Upgrade to a more capable model tier, since its stronger reasoning will handle both concern types in a single prompt and eliminate the recall trade-off.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Replace the few-shot examples with a detailed checklist of specific logic edge cases to verify, such as division-by-zero in score calculation or grading thresholds.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Split the review into separate focused prompts - one for security and API design, another for business logic - each with dedicated examples, then combine findings before posting.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Provide the full repository as context instead of just the changed files and surrounding code, giving the model deeper visibility into business logic.</p>"
-        }
-      ],
-      "a": [
-        "A"
-      ],
-      "e": "Chia prompt review theo từng nhóm vấn đề, cung cấp ví dụ phù hợp cho mỗi nhóm rồi hợp nhất các findings. Như vậy model không phải đồng thời cân đối quá nhiều tiêu chí khác nhau.",
-      "m": 1,
-      "v": {
-        "q": "<p>Trình review tự động của bạn dùng một prompt duy nhất bao quát các vấn đề bảo mật, thiết kế API và tính đúng đắn của logic nghiệp vụ.</p><p>Bộ đánh giá của bạn cho thấy recall cao ở các phát hiện (82%) những recall kém với các edge case của logic nghiệp vụ trong tính điểm bài quiz (34%).</p><p>Khi bạn thêm few-shot examples về lỗi logic vào prompt, recall logic là 41% nhưng recall thiết kế API giảm xuống 68%.</p><p>Bạn nên xử lý sự đánh đổi này như thế nào để cải thiện khả năng phát hiện ở cả hai danh mục?</p>",
-        "o": [
-          "<p>Nâng cấp lên một model tier mạnh hơn, vì khả năng suy luận mạnh hơn của nó sẽ xử lý cả hai loại mối quan tâm trong một prompt duy nhất và loại bỏ sẽ đánh đổi recall.</p>",
-          "<p>Thay few-shot examples bằng một checklist chi tiết về các edge case của logic cần kiểm tra, chẳng hạn chia cho 0 trong tính điểm hoặc các ngưỡng chấm điểm.</p>",
-          "<p>Tách review thành các prompt riêng tập trung - một cho bảo mật và thiết kế API, một cho logic nghiệp vụ - mỗi prompt có các ví dụ riêng, sau đó kết hợp các phát hiện trước khi hợp nhất.</p>",
-          "<p>Cung cấp toàn bộ repository làm context thay vì chỉ các tập đã thay đổi và mã xung quanh, giúp model nhìn sâu hơn vào logic nghiệp vụ.</p>"
-        ]
-      },
-      "topic": "d4",
-      "tip": {
-        "kind": "cue",
-        "text": "Tăng recall nhóm này làm giảm nhóm khác → tách prompt theo loại lỗi.",
-        "cues": [
-          {
-            "key": "A",
-            "phrase": "separate focused prompts"
           }
         ]
       }
@@ -7453,100 +6666,6 @@
       }
     },
     {
-      "id": "286",
-      "q": "<p>After expanding the agent's MCP tools with delivery-specific capabilities (check_delivery_status, contact_driver, issue_credit, apply_promo_code, update_delivery_address, reschedule_delivery), the total tool count has grown from 4 to 10. </p><p>Your evaluation suite shows tool selection accuracy has dropped to 71%. </p><p>Log analysis reveals the majority of errors involve the agent selecting between semantically overlapping tools- calling issue_credit when process_refund is correct, and calling check_delivery_status when lookup_order already returns the needed data. </p><p>Which approach structurally eliminates the semantic overlaps that are being logged as the error source?</p>",
-      "o": [
-        {
-          "k": "C",
-          "h": "<p>Consolidate semantically overlapping tools-merge issue_credit and process_refund into a single resolve_compensation tool with an optional include_tracking flag.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Add few-shot examples to the system prompt demonstrating correct selection for each ambiguous tool pair, such as showing when issue_credit or process_refund is appropriate.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Enable the tool search tool with defer_loading on the six new tools, keeping the original four always loaded, so the agent dynamically calls it when needed.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Split the tools across two sub-agents - a \"financial resolution\" agent with process_refund, issue_credit, and apply_promo_code, and a \"delivery\" agent with the remaining delivery tools - with a coordinator routing between them.</p>"
-        }
-      ],
-      "a": [
-        "C"
-      ],
-      "e": "Khi nhiều tool có mục đích gần giống nhau, agent khó biết nên chọn tool nào. Gộp các thao tác trùng nhau thành một tool để loại bỏ sự mơ hồ từ thiết kế.",
-      "m": 1,
-      "v": {
-        "q": "<p>Sau khi mở rộng các MCP tool của agent với các khả năng dành riêng cho giao hàng (check_delivery_status, contact_driver, issue_credit, apply_promo_code, update_delivery_address, reschedule_delivery), tổng số tool đã tăng từ 4 lên 10.</p><p>Bộ đánh giá của bạn cho thấy độ chính xác khi chọn tool đã giảm xuống 71%.</p><p>Phân tích log cho thấy phần lớn lỗi liên quan đến việc agent chọn giữa các tool trùng lặp về ngữ nghĩa - gọi issue_credit khi process_refund mới là tool đúng, và gọi check_delivery_status khi lookup_order đã trả về dữ liệu cần thiết.</p><p>Cách tiếp cận nào loại bỏ về một cấu trúc các điểm trùng lặp ngữ nghĩa đang được ghi nhận là nguồn gây lỗi?</p>",
-        "o": [
-          "<p>Hợp nhất các tool trùng lặp về ngữ nghĩa - gộp issue_credit và process_refund thành một tool resolve_compensation duy nhất với cờ tùy chọn include_tracking.</p>",
-          "<p>Thêm few-shot examples vào system prompt minh họa cách chọn đúng cho từng cấp tool mơ hồ, chứng hơn cho thấy khi nào nên dùng issue_credit hoặc process_refund.</p>",
-          "<p>Bắt tool search tool với defer_loading cho sáu tool mới, giữ bạn tool ban đầu luôn được nạp, để agent gửi nó một cách động khi cần.</p>",
-          "<p>Chia các tool cho hai subagent - một agent \"financial resolution\" với process_refund, issue_credit và apply_promo_code, và một agent \"delivery\" với các tool giao hàng còn lại - cùng một coordinator điều phối giữa chúng.</p>"
-        ]
-      },
-      "topic": "d2",
-      "tip": {
-        "kind": "cue",
-        "text": "Tool trùng chức năng → gộp; khác chức năng thì tách.",
-        "cues": [
-          {
-            "key": "C",
-            "phrase": "merge issue_credit and process_refund"
-          }
-        ]
-      }
-    },
-    {
-      "id": "1222",
-      "q": "<p>You are building a customer support resolution agent using the Claude Agent SDK. The agent handles high- ambiguity requests like returns, billing disputes, and account issues. It has access to your backend systems through custom Model Context Protocol (MCP) tools ( get_customer , lookup_order , process_refund , escalate_to_human ). Your target is 80%+ first-contact resolution while knowing when to escalate. Your process_refund tool returns two types of errors: technical errors (“503 Service Unavailable”, “Connection timeout”) that are transient (~5% of calls), and business errors (“Order exceeds 30-day return window”, “Item already refunded”) that are permanent (~12% of calls). Monitoring shows the agent wastes 3–4 turns retrying business errors that can never succeed. Currently, both error types return only a plain text message to Claude. What’s the most effective way to reduce wasted retries while improving customer-facing response quality?</p>",
-      "o": [
-        {
-          "k": "D",
-          "h": "<p>Return structured error responses with \" retriable \" : false for business errors and a customer-friendly explanation for Claude to use.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Add a check_refund_eligibility tool that must be called before process_refund to prevent business rule violations.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Implement automatic retry logic at the tool layer for technical errors only, passing business errors to Claude without retries.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Add few-shot examples showing how to distinguish retriable from non-retriable errors by parsing error message text.</p>"
-        }
-      ],
-      "a": [
-        "D"
-      ],
-      "e": "Trả lỗi nghiệp vụ dưới dạng có cấu trúc, đặt retriable: false và kèm thông báo dễ hiểu. Agent biết không cần retry và có thể giải thích đúng tình huống cho người dùng.",
-      "m": 1,
-      "v": {
-        "q": "<p>Bạn đang xây dựng một customer support resolution agent bằng Claude Agent SDK. Agent xử lý các yêu cầu có độ mơ hồ cao như đổi trả, tranh chấp thanh toán và các vấn đề tài khoản. Nó truy cập các hệ thống backend của bạn thông qua các Model Context Protocol (MCP) tool tùy chỉnh ( get_customer , lookup_order , process_refund , escalate_to_human ). Mục tiêu của bạn là giải quyết ngay lần liên hệ đầu tiên đặt trên 80% đồng thời biết khi nào cần escalate. Tool process_refund của bạn trả về hai loại lỗi: lỗi kỹ thuật (“503 Service Unavailable”, “Connection timeout”) mang tính tạm thời (~5% số lần gọi), và lỗi nghiệp vụ (“Order exceeds 30-day return window”, “Item already refunded”) mang tính vĩnh viễn (~12% số lần gọi). Giám sát cho thấy agent lãng phí 3–4 lượt để thử lại các lỗi nghiệp vụ vẫn không bao giờ có thể thành công. Hiện tại, cả hai loại lỗi chỉ trả về một thông điệp văn bản thuần cho Claude. Cách hiệu quả nhất để giảm các lần retry lãng phí đồng thời cải thiện chất lượng phản hồi hướng tới khách hàng là gì?</p>",
-        "o": [
-          "<p>Trả về các phản hồi lỗi có cấu trúc với \" retriable \" : false cho lỗi nghiệp vụ và một lời giải thích thân thiện với khách hàng để Claude sử dụng.</p>",
-          "<p>Thêm một tool check_refund_eligibility bắt buộc phải được gọi trước process_refund để ngăn các vi phạm quy tắc nghiệp vụ.</p>",
-          "<p>Triển khai logic tự động retry ở tầng tool chỉ cho lỗi kỹ thuật, chuyển các lỗi nghiệp vị cho Claude mà không thử lại.</p>",
-          "<p>Thêm few-shot examples cho thấy cách phân biệt lỗi có thể retry và không thể retry bằng cách phân tích văn bản thông báo lỗi.</p>"
-        ]
-      },
-      "topic": "d2",
-      "tip": {
-        "kind": "cue",
-        "text": "Lỗi nghiệp vụ vĩnh viễn → không retry, giải thích rõ.",
-        "cues": [
-          {
-            "key": "D",
-            "phrase": "false for business errors"
-          }
-        ]
-      }
-    },
-    {
       "id": "1223",
       "q": "<p>You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives. During initial testing of the automated review pipeline, you notice that reviews on large pull requests containing more than 50 changed files sometimes take over 20 minutes and cost $8–$12 per run because of extensive agentic loops. Claude reads files, runs analysis tools, and iterates many times. Your team needs each invocation to abort once it reaches both a fixed iteration count and a fixed dollar amount, enforced by Claude Code itself rather than by the surrounding job runner. Which configuration change directly enforces both per-invocation caps?</p>",
       "o": [
@@ -7735,100 +6854,6 @@
       }
     },
     {
-      "id": "291",
-      "q": "<p>Your test generation produces unit tests for new code, but reviews show 55% are low-value: trivial assertions that only verify functions don't throw exceptions, tests duplicating existing coverage, or tests ignoring your team's fixture conventions.</p>\n<p>How do you reduce the rate of low-value tests being generated in the first place?</p>",
-      "o": [
-        {
-          "k": "D",
-          "h": "<p>Implement a two-phase generation where a second Claude call scores each test against quality criteria, filtering out low-scoring tests before presenting results to developers.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Restrict test generation to directories where historical quality metrics show higher acceptance rates, disabling it for areas where generated tests consistently require heavy editing.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Document testing standards in CLAUDE.md including valuable test criteria, available fixtures with intended use cases, and examples distinguishing meaningful behavioral tests from trivial assertions.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>Add post-generation coverage analysis that automatically filters out any generated test that doesn't increase line coverage beyond what existing tests provide.</p>"
-        }
-      ],
-      "a": [
-        "C"
-      ],
-      "e": "Đưa tiêu chuẩn viết test, fixture sẵn có và ví dụ test tốt hoặc test không có ích vào CLAUDE.md. Claude sẽ biết team mong đợi điều gì trước khi tạo test, thay vì đợi review mới sửa.",
-      "m": 1,
-      "v": {
-        "q": "<p>Quá trình tạo test của bạn sinh ra các unit test cho code mới, nhưng các review cho thấy 55% là test giá trị thấp: các assertion tầm thường chỉ xác minh hàm không ném exception, các test trùng lặp độ bao phủ hiện có, hoặc các test bỏ qua quy ước fixture của nhóm bạn.</p>\n<p>Làm thế nào để giảm tỷ lệ các test giá trị thấp được tạo ra ngay từ đầu?</p>",
-        "o": [
-          "<p>Triển khai việc tạo test hai pha, trong đó một lệnh gọi Claude thứ hai chấm điểm từng test theo các tiêu chí chất lượng, lọc bỏ các test điểm thấp trước khi trình bày kết quả cho developer.</p>",
-          "<p>Giới hạn việc tạo test ở các thư mục mà sẽ liệu chất lượng lịch sử cho thấy tỷ lệ chấp nhận cao hơn, vô hiệu hóa nó ở những khu vực mà các test được tạo luôn căn chỉnh sửa nhiều.</p>",
-          "<p>Ghi lại các tiêu chuẩn kiểm thử trong CLAUDE.md, bao gồm tiêu chí của test có giá trị, các fixture khả dụng cùng các trường hợp sử dụng dự kiến, và các ví dụ phân biệt test hành vi có ý nghĩa với các assertion tầm thường.</p>",
-          "<p>Thêm bước phân tích coverage sau khi tạo test để tự động loại các test không làm tăng line coverage so với bộ test hiện có.</p>"
-        ]
-      },
-      "topic": "d3",
-      "tip": {
-        "kind": "cue",
-        "text": "Test lặp hoặc quá đơn giản → ghi chuẩn test trong CLAUDE.md.",
-        "cues": [
-          {
-            "key": "C",
-            "phrase": "testing standards in CLAUDE"
-          }
-        ]
-      }
-    },
-    {
-      "id": "1228",
-      "q": "<p>An engineer's exploration subagent spent 30 minutes analyzing a legacy payment system, reading 47 files and documenting data flows. The session was interrupted when the engineer's connection dropped. While away, a teammate merged a PR that renamed two utility functions. The engineer wants to continue the same exploration. What is the most effective approach to handle this situation?</p>",
-      "o": [
-        {
-          "k": "A",
-          "h": "<p>Launch a fresh subagent and include the prior transcript in the initial prompt for context.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Launch a fresh subagent with a summary of prior findings.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Resume the subagent from its previous transcript without mentioning the changes—the architecture understanding remains valid.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Resume the subagent from its previous transcript and inform it about the renamed functions.</p>"
-        }
-      ],
-      "a": [
-        "D"
-      ],
-      "e": "Resume để tiếp tục từ kết quả phân tích trước đó. Báo cho agent biết những hàm nào đã đổi tên để nó kiểm tra và cập nhật các tham chiếu liên quan.",
-      "m": 1,
-      "v": {
-        "q": "<p>Một exploration subagent của một kỹ sư đã dành 30 phút phân tích một hệ thống thanh toán legacy, đọc 47 file và ghi lại các luồng dữ liệu. Session bị gián đoạn khi kết nối của kỹ sư bị ngắt. Trong thời gian gián đoạn, một đồng nghiệp đã merge một PR đổi tên hai hàm tiện ích. Kỹ sư muốn tiếp tục cuộc khám phá đó. Cách hiệu quả nhất để xử lý tình huống này là gì?</p>",
-        "o": [
-          "<p>Khởi chạy một subagent mới và đưa transcript trước đó vào prompt ban đầu để làm context.</p>",
-          "<p>Khởi chạy một subagent mới cùng với bản tóm tắt các phát hiện trước đó.</p>",
-          "<p>Resume subagent từ transcript trước đó mà không đề cập đến các thay đổi—hiểu biết về kiến trúc vẫn còn hợp lệ.</p>",
-          "<p>Resume subagent từ transcript trước đó và thông báo cho nó về các hàm đã được đổi tên.</p>"
-        ]
-      },
-      "topic": "d1",
-      "tip": {
-        "kind": "cue",
-        "text": "Tiếp tục phiên sau khi đổi tên hàm → báo tên hàm đã đổi.",
-        "cues": [
-          {
-            "key": "D",
-            "phrase": "renamed functions"
-          }
-        ]
-      }
-    },
-    {
       "id": "292",
       "q": "<p>Your expense reimbursement agent processes employee requests using a process reimbursement tool. </p><p>Company policy requires that <strong>reimbursements above $500</strong> must be approved before funds are disbursed. </p><p>The agent handles hundreds of requests daily, and you need the threshold enforcement to be tamper-proof regardless of how the agent is prompted ensures the <strong>$500 approval threshold</strong> cannot be bypassed?</p>",
       "o": [
@@ -7918,53 +6943,6 @@
           {
             "key": "A",
             "phrase": "compound phrase handling"
-          }
-        ]
-      }
-    },
-    {
-      "id": "293",
-      "q": "<p>Your portfolio value tool returns the total value of a user's investment portfolio. </p><p>You're deciding between returning a structured JSON object with explicit fields versus returning information as a formatted text string. </p><p>What is the primary advantage of using structured output with defined fields?</p>",
-      "o": [
-        {
-          "k": "A",
-          "h": "<p>Structured JSON consumes significantly fewer tokens than natural language, substantially reducing API costs.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>JSON schemas automatically validate that the underlying API returned correct data before the agent processes it.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>The agent can reliably extract specific values without parsing free form text, reducing errors in subsequent operations.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Structured JSON is processed deterministically by the model, significantly improving accuracy when extracting values.</p>"
-        }
-      ],
-      "a": [
-        "B"
-      ],
-      "e": "Structured output cho phép agent đọc giá trị trực tiếp theo field, thay vì phải tự phân tích văn bản tự do. Điều này giảm lỗi khi sử dụng kết quả ở bước tiếp theo.",
-      "m": 1,
-      "v": {
-        "q": "<p>Tool portfolio value của bạn trả về tổng giá trị danh mục đầu tư của người dùng.</p><p>Bạn đang cân nhắc giữa việc trả về một đối tượng JSON có cấu trúc với các trường rõ ràng và việc trả về thông tin dưới dạng một chuỗi văn bản đã định dạng.</p><p>Ưu điểm chính của việc dùng output có cấu trúc với các trường được định nghĩa là gì?</p>",
-        "o": [
-          "<p>JSON có cấu trúc tiêu tốn ít token hơn đáng kể so với ngôn ngữ tự nhiên, giảm đáng kể chi phí API.</p>",
-          "<p>Các JSON schema tự động xác thực rằng API bên dưới đã trả về dữ liệu đúng trước khi agent xử lý.</p>",
-          "<p>Agent có thể trích xuất đáng tin cậy các giá trị cụ thể mà không cần phân tích văn bản tự do, giảm lỗi trong các thao tác tiếp theo.</p>",
-          "<p>JSON có cấu trúc được model xử lý một cách tất định (deterministic), cải thiện đáng kể độ chính xác khi trích xuất giá trị.</p>"
-        ]
-      },
-      "topic": "d2",
-      "tip": {
-        "kind": "cue",
-        "text": "Muốn đọc từng trường dễ dàng → dùng structured output.",
-        "cues": [
-          {
-            "key": "B",
-            "phrase": "without parsing free form text"
           }
         ]
       }
@@ -8206,53 +7184,6 @@
           {
             "key": "C",
             "phrase": "2 to 4 examples"
-          }
-        ]
-      }
-    },
-    {
-      "id": "299",
-      "q": "<p>You've configured your Claude agent with three MCP servers: </p><ul><li>one for git operations, </li><li>one for Jira ticket management, </li><li>and one for documentation search. </li></ul><p>When a user asks the agent to \"create a branch for JIRA- 123 and add documentation links to the ticket,\" </p><p>how does the agent access tools across these servers?</p>",
-      "o": [
-        {
-          "k": "C",
-          "h": "<p>You must specify which MCP server to use for each turn, and the agent can only access one server's tools at a time.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>The agent automatically selects the most relevant server based on the request and loads only that server's tools.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Tools from all configured MCP servers are discovered at connection time and available simultaneously to the agent.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>The agent queries each server sequentially to determine which handles each tool, routing calls based on tool name prefixes.</p>"
-        }
-      ],
-      "a": [
-        "B"
-      ],
-      "e": "Các tool từ mỗi MCP server được phát hiện khi kết nối và có thể sử dụng cùng nhau. Agent không phải chọn duy nhất một server cho cả quá trình xử lý.",
-      "m": 1,
-      "v": {
-        "q": "<p>Bạn đã cấu hình Claude agent của mình với ba MCP server:</p><ul><li>Một cho các thao tác git, </li><li>Một cho quản lý ticket Jira, </li><li>Và mặt cho tìm kiếm tài liệu. </li></ul><p>Khi người dùng yêu cầu agent \"create a branch for JIRA- 123 and add documentation links to the ticket,\"</p><p>Agent truy cập các tool trên các server này như thế nào?</p>",
-        "o": [
-          "<p>Bạn phải chỉ định server MCP nào sẽ dùng cho mỗi lượt, và agent chỉ có thể truy cập các tool của một server tới một thời điểm.</p>",
-          "<p>Agent tự động chọn server liên quan nhất dựa trên yêu cầu và chỉ nạp các tool của server đó.</p>",
-          "<p>Các tool từ tất cả MCP server đã cấu hình được phát hiện tại thời điểm kết nối và khả dụng đồng thời cho agent.</p>",
-          "<p>Agent truy vấn tuần tự từng server để xác định server nào xử lý mỗi tool, routing các lệnh gọi dựa trên tiền tố tên tool.</p>"
-        ]
-      },
-      "topic": "d2",
-      "tip": {
-        "kind": "cue",
-        "text": "Nhiều MCP server đã kết nối → có thể dùng tool từ nhiều server.",
-        "cues": [
-          {
-            "key": "B",
-            "phrase": "discovered at connection time"
           }
         ]
       }
@@ -8726,53 +7657,6 @@
       }
     },
     {
-      "id": "1386",
-      "q": "<p>After investigating a billing dispute over 25+ turns, you've identified that duplicate charges occurred due to a payment gateway timeout triggering retry logic. The required refund ($847) exceeds your $500 authorization limit You need to call escalate_to_human, and the human agent won't have access to your conversation transcript. What context should you pass to enable effective resolution?</p>",
-      "o": [
-        {
-          "k": "D",
-          "h": "<p>The complete conversation transcript with all tool results.</p>"
-        },
-        {
-          "k": "A",
-          "h": "<p>A structured summary: customer ID, root cause, refund amount, and recommended action.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>The customer's original complaint verbatim plus the tool result excerpts showing duplicate transactions.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Your diagnosis and the refund amount only.</p>"
-        }
-      ],
-      "a": [
-        "A"
-      ],
-      "e": "Handoff cần có bản tóm tắt có cấu trúc gồm customer ID, nguyên nhân gốc, số tiền hoàn và hành động đề xuất. Người tiếp nhận có thể tiếp tục xử lý mà không cần tìm lại các dữ kiện.",
-      "m": 1,
-      "v": {
-        "q": "<p>Sau khi điều tra một tranh chấp thanh toán qua hơn 25 lượt, bạn đã xác định rằng các khoản tính phí trùng lặp xảy ra do mất payment gateway timeout kích hoạt logic retry. Khoản hoàn tiền cần thiết ($847) vượt quá hạn mức ủy quyền $500 của bạn. Bạn cần gọi escalate_to_human, và nhân viên hỗ trợ sẽ không có quyền truy cập transcript cuộc hội thoại của bạn. Bạn nên truyền context nào để giải quyết hiệu quả?</p>",
-        "o": [
-          "<p>Toàn bộ transcript cuộc hội thoại cùng tất cả kết quả tool.</p>",
-          "<p>Một bản tóm tắt có cấu trúc: customer ID, nguyên nhân gốc, số tiền hoàn và hành động đề xuất.</p>",
-          "<p>Khiếu nại ban đầu của khách hàng nguyên văn cùng các đoạn trích kết quả tool cho thấy các giao dịch trùng lặp.</p>",
-          "<p>Chỉ chẩn đoán của bạn và số tiền hoàn.</p>"
-        ]
-      },
-      "topic": "d1",
-      "tip": {
-        "kind": "cue",
-        "text": "Chuyển ca đã chẩn đoán → kèm ID, nguyên nhân, số tiền, hướng xử lý.",
-        "cues": [
-          {
-            "key": "A",
-            "phrase": "customer ID, root cause, refund amount"
-          }
-        ]
-      }
-    },
-    {
       "id": "1387",
       "q": "<p>When using Claude Code for test generation and feature implementation, what is the recommended Test-Driven Development (TDD) iterative refinement pattern?</p>",
       "o": [
@@ -9149,53 +8033,6 @@
           {
             "key": "B",
             "phrase": "correct extraction from documents with varied formats"
-          }
-        ]
-      }
-    },
-    {
-      "id": "1227",
-      "q": "<p>You are integrating Claude Code into your Continuous Integration/Continuous Deployment (CI/CD) pipeline. </p><p>The system runs automated code reviews, generates test cases, and provides feedback on pull requests. </p><p>You need to design prompts that provide actionable feedback and minimize false positives. </p><p>Your pipeline includes a release-notes generation step that classifies and summarizes approximately 200 commits at the end of each weekly release cycle. </p><p>Each commit is currently sent as a separate Messages API request using a Sonnet-tier Claude model. </p><p>The release notes are not needed until the following morning, providing approximately 12 hours of acceptable latency.</p><p>Your team must reduce the per-token API cost while retaining the same model, prompts, and output quality.</p><p>Which approach satisfies all these constraints?</p>",
-      "o": [
-        {
-          "k": "A",
-          "h": "<p>Issue the 200 Messages API requests concurrently because parallel execution reduces the per-token price.</p>"
-        },
-        {
-          "k": "B",
-          "h": "<p>Submit the 200 requests through the Message Batches API with unique custom_id values and retrieve the results after the batch finishes.</p>"
-        },
-        {
-          "k": "C",
-          "h": "<p>Concatenate all 200 commit messages into one Messages API request because reducing the number of requests always reduces token costs.</p>"
-        },
-        {
-          "k": "D",
-          "h": "<p>Replace the Sonnet-tier model with a Haiku-tier model to obtain a lower per-token price.</p>"
-        }
-      ],
-      "a": [
-        "B"
-      ],
-      "e": "Batch API giảm 50% chi phí trong khi vẫn dùng cùng model và prompt, không phải đánh đổi chất lượng chỉ vì xử lý theo batch. Thời hạn 12 giờ là yêu cầu riêng của tình huống, không phải cam kết xử lý của API.",
-      "m": 1,
-      "v": {
-        "q": "<p>Bạn tích hợp Claude Code vào CI/CD để tự động code review, tạo test case và phản hồi về PR. Prompt cần cung cấp feedback có thể áp dụng và giảm false positive. Pipeline có bước tạo release notes bằng cách phân loại và tóm tắt khoảng 200 commit vào cuối mỗi chu kỳ phát hành hằng tuần. Hiện mỗi commit được gửi trong một Messages API request riêng, dùng Claude dòng Sonnet. Release notes chỉ cần có vào sáng hôm sau nên có thể chờ khoảng 12 giờ. Team phải giảm chi phí API trên mỗi token nhưng giữ nguyên model, prompt và chất lượng output. Cách nào đáp ứng tất cả ràng buộc?</p>",
-        "o": [
-          "<p>Gọi 200 Messages API request đồng thời vì thực thi song song làm giảm giá trên mỗi token.</p>",
-          "<p>Gọi 200 request qua Message Batches API với các giá trị custom_id duy nhất và truy xuất kết quả sau khi batch hoàn tất.</p>",
-          "<p>Nội tất cả 200 commit message vào một Messages API request duy nhất vì giảm số lượng request luôn làm giảm chi phí token.</p>",
-          "<p>Thay model dòng Sonnet bằng một model hỏng Haiku để có giá trên mỗi token thấp hơn.</p>"
-        ]
-      },
-      "topic": "d4",
-      "tip": {
-        "kind": "cue",
-        "text": "Nhiều request, không cần kết quả ngay → Batch và custom_id.",
-        "cues": [
-          {
-            "key": "B",
-            "phrase": "Message Batches API with unique custom_id"
           }
         ]
       }
