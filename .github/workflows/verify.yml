@@ -29,7 +29,8 @@ jobs:
 
   browser-memory:
     name: Memory codec (${{ matrix.browser }})
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 supports Ubuntu 24.04, not the rolling ubuntu-latest image.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
