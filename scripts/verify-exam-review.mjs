@@ -129,6 +129,16 @@ const contentOnly = {...questions[0], qualityFlags:['content']};
 assert.match(questionHTML(contentOnly, 1, {mode:'learn'}), /Nội dung có thể bị lỗi/);
 assert.doesNotMatch(questionHTML(contentOnly, 1, {mode:'learn'}), /Đáp án có thể sai/);
 assert.doesNotMatch(questionHTML(questions[1], 1, {mode:'learn'}), /class="quality-tag/);
+// Question HTML must preserve layout markers across learning, exam and review.
+const formatted = {...questions[0], q:'<p>Context: <br class="stem-line">(1) first <br class="stem-line">(2) second. </p><p class="stem-paragraph">What next?</p>', v:{q:'<p>Context: <br class="stem-line">(1) một </p><p class="stem-paragraph">Tiếp theo?</p>',o:['Alpha','Beta','Gamma']}};
+for (const mode of ['learn','exam','review']) {
+  const rendered = questionHTML(formatted, 1, {mode});
+  assert.match(rendered, /<br class="stem-line">\(1\) first/);
+  assert.match(rendered, /<p class="stem-paragraph">What next\?<\/p>/);
+}
+const viRenderer = new Function('LANG', 'peekId', 'L', 'ic', 'esc', 'same', 'REVEAL', html.slice(questionStart, feedbackEnd) + String.fromCharCode(10) + 'return questionHTML;')('vi', null, L, () => '[check]', esc, same, false);
+assert.match(viRenderer(formatted, 1, {mode:'learn'}), /<br class="stem-line">\(1\) một/);
+assert.match(viRenderer(formatted, 1, {mode:'learn'}), /<p class="stem-paragraph">Tiếp theo\?<\/p>/);
 const preSubmit = questionHTML(questions[0], 1, {selected:['a'], mode:'exam'});
 assert.doesNotMatch(preSubmit, /quality-tag|Nội dung có thể bị lỗi|Đáp án có thể sai/,
   'Active exams must not expose editorial warnings');
