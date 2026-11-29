@@ -6,7 +6,6 @@ import { recoverMemorySession } from '../memory/session-journal.js';
 import { KEY, LS } from '../core/storage.js';
 import { shuffle } from '../core/utils.js';
 import { optionOrders } from '../core/question-session.js';
-import { appState } from '../core/app-state.js';
 
 function loadLearn(c){
   const key=KEY(c,'learn');
@@ -54,11 +53,8 @@ function loadLearn(c){
   LS.set(key,next);
   return next;
 }
-const saveLearn = () => LS.set(KEY(appState.route.cert,'learn'), appState.learn);
-
-function learnOrder(rnd){
-  const ids = learnPool(appState.route.cert, appState.learn.topic, appState.learn.memoryFilter);
-  return (rnd ? shuffle(ids) : ids).slice(0, countFor(appState.learn.size, ids.length));
+function learnOrder(cert,session,rnd=session.shuffle){
+  const ids=learnPool(cert,session.topic,session.memoryFilter);
+  return (rnd?shuffle(ids):ids).slice(0,countFor(session.size,ids.length));
 }
-
-export { loadLearn, saveLearn, learnOrder };
+export { loadLearn, learnOrder };

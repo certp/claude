@@ -1,14 +1,17 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ExamIntro } from '../src/exam/ExamIntro.jsx';
+import { certById } from '../src/catalog/certificates.js';
+import { startExam, retakeExam } from '../src/exam/exam-actions.js';
 import { DATA } from '../src/catalog/question-bank.js';
 import { BLUEPRINTS } from '../src/catalog/certificates.js';
-import { weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, examDomainPicker, balancedExamOrder, retryExamIds } from '../src/exam/sampling.js';
-import { readAppSource } from './app-source.mjs';
+import { weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, balancedExamOrder, retryExamIds } from '../src/exam/sampling.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readAppSource();
 Object.assign(DATA,Object.fromEntries(Object.keys(BLUEPRINTS).map(cert =>
   [cert, JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8'))]
 )));
@@ -84,12 +87,17 @@ for(const [cert, blueprint] of Object.entries(BLUEPRINTS)){
   const empty = examSelection(cert,[]);
   assert.equal(empty.total,0);
   assert.deepEqual(scopedExamIds(cert,10,empty),[]);
-  assert.doesNotMatch(examDomainPicker(cert,empty),/\bchecked\b/);
+  const renderIntro=domains=>renderToStaticMarkup(React.createElement(ExamIntro,{cert:certById(cert),session:{phase:'intro',domains}}));
+  const emptyMarkup=renderIntro([]);
+  assert.doesNotMatch(emptyMarkup,/\bchecked="/);
+  assert.match(emptyMarkup,/id="btn-start" disabled=""/);
+  assert.equal(startExam(cert,{phase:'intro',domains:[]}),null);
+  assert.deepEqual(retakeExam(cert,{phase:'result',domains:[all[0]],size:'10'}),{phase:'intro',domains:[all[0]],size:'10'});
   for(let mask=1;mask<(1<<all.length);mask++){
     const selected=all.filter((_,i)=>mask & (1<<i));
     const scope=examSelection(cert,selected);
-    const markup=examDomainPicker(cert,scope);
-    assert.equal((markup.match(/\bchecked\b/g)||[]).length,selected.length);
+    const markup=renderIntro(scope.domains);
+    assert.equal((markup.match(/\bchecked=""/g)||[]).length,selected.length);
     for(const requested of [10,20,30,blueprint.items,scope.total]){
       const n=Math.min(requested,scope.total);
       const expected=examDomainQuotas(cert,n,scope);
@@ -112,11 +120,6 @@ for(const [cert, blueprint] of Object.entries(BLUEPRINTS)){
   }
   console.log('PASS '+cert+': all nonempty domain combinations, coverage, size, legacy settings and exclusion');
 }
-assert.match(html,/if\(!count\) return;/);
-assert.match(html,/id="btn-start" \$\{n\?'':'disabled'\}/);
-assert.match(html,/EXM = \{phase:'intro', domains:EXM\.domains/);
-assert.match(html,/EXM = \{domains:EXM\.domains, size:EXM\.size/);
-
 // Exhaustively cover small synthetic distributions (including empty groups,
 // ties, single domains, and heavily skewed mixes). Check exact membership,
 // optimal adjacency/run length, and that caller-owned arrays are not mutated.
@@ -141,5 +144,4 @@ const reverse=makeInterleave(xs=>xs.slice().reverse())(groups);
 assert.notDeepEqual(forward,reverse);
 assertBalanced(forward.map(id=>id[0]),'forward random choices');
 assertBalanced(reverse.map(id=>id[0]),'reverse random choices');
-assert.match(html,/ids: retryExamIds\(route.cert,EXM.wrong\)/);
 console.log('PASS: balanced shuffle, optimal domain spacing, randomized choices and retries');

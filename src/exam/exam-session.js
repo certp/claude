@@ -3,7 +3,6 @@ import { KEY, LS } from '../core/storage.js';
 import { recoverMemorySession } from '../memory/session-journal.js';
 import { normalizeExamDomains } from './sampling.js';
 import { optionOrders } from '../core/question-session.js';
-import { appState } from '../core/app-state.js';
 
 function loadExam(c){
   const s = recoverMemorySession(KEY(c,'exam'),LS.get(KEY(c,'exam')));
@@ -20,9 +19,7 @@ function loadExam(c){
   }
   return {phase:'intro'};
 }
-const saveExam = () => LS.set(KEY(appState.route.cert,'exam'), appState.exam);
+const exSel = (session,id) => session.ans?.[id] || [];
+const exAnswered = session => session.ids.filter(id=>exSel(session,id).length>0).length;
 
-const exSel = id => (appState.exam.ans[id] || []);
-const exAnswered = () => appState.exam.ids.filter(id => exSel(id).length > 0).length;
-
-export { loadExam, saveExam, exSel, exAnswered };
+export { loadExam, exSel, exAnswered };

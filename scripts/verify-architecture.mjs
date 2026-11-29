@@ -28,6 +28,11 @@ function visit(path,ancestors=[]){
 }
 for(const path of modules)visit(path);
 for(const path of modules)await import(pathToFileURL(path));
+for(const path of walk(join(root,'src')).filter(path=>/\.(?:js|jsx|tsx)$/.test(path)&&!path.endsWith('routeTree.gen.ts'))){
+  const source=readFileSync(path,'utf8');
+  assert.doesNotMatch(source,/\.innerHTML\s*=|\.onclick\s*=|\.onchange\s*=|document\.querySelector(?:All)?\(/,'Imperative application UI: '+relative(root,path));
+}
+for(const path of ['src/app.js','src/learn/learn-controller.js','src/exam/exam-controller.js'])assert.ok(!walk(join(root,'src')).includes(join(root,path)),'Legacy DOM adapter must be removed: '+path);
 const config=readFileSync(join(root,'vite.config.ts'),'utf8');
 const rootRoute=readFileSync(join(root,'src/routes/__root.tsx'),'utf8');
 const styles=readFileSync(join(root,'styles/app.css'),'utf8');

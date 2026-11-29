@@ -1,16 +1,19 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ExamResult } from '../src/exam/ExamResult.jsx';
+import { certById } from '../src/catalog/certificates.js';
+import { KEY } from '../src/core/storage.js';
 import { DATA, BY_ID } from '../src/catalog/question-bank.js';
 import { BLUEPRINTS } from '../src/catalog/certificates.js';
-import { validTopic, topicIds, selectTopic } from '../src/catalog/selectors.js';
+import { validTopic, topicIds, topicOptions } from '../src/catalog/selectors.js';
 import { examSelection } from '../src/exam/sampling.js';
 import { scoreExam, weakestDomains, displayScorePercent, passMark } from '../src/exam/scoring.js';
-import { readAppSource } from './app-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readAppSource();
 const banks = Object.fromEntries(Object.keys(BLUEPRINTS).map(cert => [
   cert, JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8')).qs
 ]));
@@ -23,7 +26,7 @@ assert.equal(validTopic('ccao', 'missing'), '', 'Invalid topic must reset');
 assert.equal(topicIds('ccao').length, 193, 'Learning mode must retain all Associate questions');
 assert.equal(examSelection('ccao').total,193,'Exam mode must include every Associate question');
 assert.equal(examSelection('ccao',undefined,'review').total,193,'Legacy exam review scope must migrate to all domains');
-assert.ok(!selectTopic('ccao', '').includes('value="review"'),
+assert.ok(!topicOptions('ccao').some(option=>option.value==='review'),
   'Learning UI must not offer an empty review filter');
 console.log('PASS: all Associate questions eligible and stale review topic migrated');
 Object.assign(BY_ID,Object.fromEntries(Object.entries(banks).map(([cert, qs]) =>
@@ -97,15 +100,16 @@ for (const [cert, questions] of Object.entries(banks)) {
 assert.equal(displayScorePercent(80), '80');
 assert.equal(displayScorePercent(100/3), '33.3');
 assert.equal(displayScorePercent(0), '0');
-assert.match(html, /Kết quả theo từng domain/);
-assert.match(html, /Ưu tiên ôn thêm/);
-assert.match(html, /Đạt mục tiêu luyện tập/);
-assert.match(html, /Chưa đạt mục tiêu luyện tập/);
-assert.match(html, /không phải chuẩn đạt kỳ thi Claude/);
-assert.match(html, /role="progressbar"/);
-assert.match(html, /size:EXM.size \|\| 'OFFICIAL'/);
-assert.ok(!html.includes("(passed?'Passed':'Failed')"),
-  'Raw accuracy must never present itself as an official pass/fail outcome');
-assert.ok(html.includes('ccprac.v1.${c}.${m}'), 'Keep saved history keys compatible');
-
-console.log('PASS: score UI terminology and legacy storage');
+const cert=certById('ccaf'),question=banks.ccaf[0];
+const session={phase:'result',ids:[question.id],ans:{},idx:0,start:1700000000000,end:1700000001000};
+const html=renderToStaticMarkup(React.createElement(ExamResult,{cert,session}));
+assert.match(html,/Kết quả theo từng domain/);
+assert.match(html,/Ưu tiên ôn thêm/);
+assert.match(html,/Chưa đạt mục tiêu luyện tập/);
+assert.match(html,/không phải chuẩn đạt kỳ thi Claude/);
+assert.match(html,/role="progressbar"/);
+const passed=renderToStaticMarkup(React.createElement(ExamResult,{cert,session:{...session,ans:{[question.id]:question.a}}}));
+assert.match(passed,/Đạt mục tiêu luyện tập/);
+assert.doesNotMatch(html,/\b(?:Passed|Failed)\b/);
+assert.equal(KEY('ccaf','learn'),'ccprac.v1.ccaf.learn');
+console.log('PASS: actual React score UI terminology and legacy storage');

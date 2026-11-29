@@ -7,13 +7,4 @@ function parseHash(hash=''){
   return {cert:null, mode:null};
 }
 
-let navigate;
-function bindNavigator(handler){
-  navigate=handler;
-  return ()=>{ if(navigate===handler) navigate=undefined; };
-}
-function go(hash){
-  return navigate?.(parseHash(hash));
-}
-
-export { parseHash, bindNavigator, go };
+export { parseHash };

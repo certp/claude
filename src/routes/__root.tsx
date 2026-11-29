@@ -26,7 +26,6 @@ function RootDocument() {
       <head><HeadContent /></head>
       <body className="min-h-screen">
         <Outlet />
-        <div id="modal-root" />
         <Scripts />
       </body>
     </html>

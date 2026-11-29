@@ -6,8 +6,9 @@ TanStack Start / React practice app with Tailwind CSS v4 and three client-side c
 
 - `src/routes/`: TanStack Start file routes, metadata and HTML document.
 - `src/router.tsx`: typed TanStack Router configuration.
-- `src/app.js`: route-scoped client adapter for the existing practice controllers.
+- `src/ui/PracticePage.tsx`: client-only question-bank loading and React page composition.
 - `src/home/HomePage.tsx`, `src/backup/BackupPanel.tsx`: React home and full backup components.
+- `src/learn/LearnPage.jsx`, `src/exam/ExamPage.jsx`: React practice pages, domain transitions, and session hooks.
 - `vite.config.ts`: TanStack Start, Vite and Tailwind v4 integration.
 - `src/core/`: app state, hash routing, storage, timer, keyboard and question-session helpers.
 - `src/catalog/`: certificate blueprints, question-bank loading and selection controls.
@@ -46,9 +47,9 @@ Run:
 
 ```sh
 node scripts/verify-data.mjs
-node scripts/verify-weighted-exam.mjs
-node scripts/verify-scoring.mjs
-node scripts/verify-exam-review.mjs
+npx tsx scripts/verify-weighted-exam.mjs
+npx tsx scripts/verify-scoring.mjs
+npx tsx scripts/verify-exam-review.mjs
 ```
 
 Practice exams offer 10, 20, 30 and official-length (60/60/53) question sets. When all domains are selected, these modes sample questions according to the **November 2026 Anthropic exam weights** (valid before December 7, 2026). Select one or more domains using the checkboxes; the default is all domains. Single-domain exams draw only from that domain. Custom mixed exams normalize the selected domains' blueprint weights and include at least one question per selected domain when the size permits. The preview shows actual question quotas, and requested sizes are capped by the selected pool. `ALL` uses every item in the selected domains and therefore cannot enforce weights. Clearing all domains disables the start button. Domain selection persists across reloads and retakes; legacy single-domain settings migrate automatically. New exams and wrong-answer retries use balanced domain shuffling: no consecutive questions from the same domain when the sampled counts permit it; otherwise unavoidable repeats are spread evenly. Question selection and option ordering remain randomized, and existing saved attempts retain their original order. For official sources, exact quotas, and scope-review flags, see [Exam blueprints](docs/exam-blueprints.md).
@@ -82,6 +83,6 @@ Run `node scripts/verify-memory.mjs` for memory rule, merging, storage recovery 
 
 ## Architecture and development
 
-TanStack Start owns routing, HTML and prerendering; React owns Home and Backup. The existing learning and exam renderers run inside a route-scoped client adapter, with event/timer cleanup on navigation. A subsequent JSX port can replace the adapter without changing domain logic. The question banks, algorithms, persistence, and wire formats remain unchanged. Tailwind v4 uses CSS-first configuration and Vite's official plugin; Preflight is omitted intentionally to preserve rich text and native control styling. Existing specialized CSS is retained where utility conversion would risk UI regressions. Tailwind v4 targets Safari 16.4+, Chrome 111+ and Firefox 128+; older Safari 15 is not supported.
+TanStack Start owns routing, HTML and prerendering; React owns every screen including Home, Backup, Learn, Exam setup/run/results/review, and confirmation dialogs. State is scoped to page hooks; timers and keyboard listeners use effect cleanup. Domain transitions, scoring and storage are independent of React. No imperative HTML screen rendering remains; only curated question-bank rich text is rendered as HTML. The question banks, algorithms, persistence, and wire formats remain unchanged. Tailwind v4 uses CSS-first configuration and Vite's official plugin; Preflight is omitted intentionally to preserve rich text and native control styling. Existing specialized CSS is retained where utility conversion would risk UI regressions. Tailwind v4 targets Safari 16.4+, Chrome 111+ and Firefox 128+; older Safari 15 is not supported.
 
 Run `npm test` for domain and architecture checks. Run `npm run build`, then `npx playwright install chromium` and `npm run test:browser -- chromium` to test the actual static build. CI builds with the project subpath and tests all three browser engines.

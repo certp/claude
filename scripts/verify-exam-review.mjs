@@ -1,27 +1,22 @@
-import { readAppSource } from './app-source.mjs';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { QuestionCard, Feedback, AnswerTip } from '../src/ui/QuestionCard.jsx';
+import { ExamReview } from '../src/exam/ExamReview.jsx';
+import { examReviewStatus, examReviewIds, answerLetters } from '../src/exam/review.js';
+import { BY_ID } from '../src/catalog/question-bank.js';
+import { displayedQuestion } from '../src/core/question-session.js';
+import { formatQuestionStem } from '../src/ui/question-card.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readAppSource();
-const start = html.indexOf('/* BEGIN EXAM REVIEW */');
-const end = html.indexOf('/* END EXAM REVIEW */', start);
-assert.ok(start > 0 && end > start, 'Missing exam review helpers');
-
-const questionStart = html.indexOf('function questionHTML(');
-const questionEnd = html.indexOf('function feedbackHTML(', questionStart);
-assert.ok(questionStart > 0 && questionEnd > questionStart);
-
-const L = i => String.fromCharCode(65 + i);
-const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const feedbackEnd = html.indexOf('function mapHTML(', questionEnd);
-assert.ok(feedbackEnd > questionEnd, 'Missing learning feedback helper');
-const { questionHTML, answerTipHTML, feedbackHTML } = new Function('LANG', 'peekId', 'L', 'ic', 'esc', 'same', 'REVEAL',
-  html.slice(questionStart, feedbackEnd) + '\nreturn {questionHTML, answerTipHTML, feedbackHTML};'
-)('en', null, L, () => '[check]', esc, same, false);
+const html=['base','practice','responsive'].map(name=>readFileSync(join(root,'styles',name+'.css'),'utf8')).join('\n');
+const render=(component,props)=>renderToStaticMarkup(React.createElement(component,props));
+const questionHTML=(q,number,options)=>render(QuestionCard,{question:q,number,...options});
+const answerTipHTML=q=>render(AnswerTip,{question:q});
+const feedbackHTML=(q,selected)=>render(Feedback,{question:q,selected});
 
 const questions = [
   { id:'multi', m:2, q:'Multiple answer', a:['a','c'],
@@ -32,25 +27,17 @@ const questions = [
   { id:'blank', m:1, q:'Unanswered', a:['f'],
     o:[{k:'f',h:'Foxtrot'}], qualityFlags:['answer'], tip:{kind:'caution',text:'Uncertain source answer',cues:[]} }
 ];
-const BY_ID = { mock: Object.fromEntries(questions.map(q => [q.id, q])) };
+BY_ID.mock = Object.fromEntries(questions.map(q => [q.id, q]));
 const EXM = {
   ids: questions.map(q => q.id),
   ans: { multi:['a'], single:['d'] },
   optionOrders: { multi:[2,1,0] }
 };
 const snapshot = JSON.stringify(EXM);
-const displayedQuestion = (q, state) => {
-  const order = state.optionOrders?.[q.id];
-  return order ? {...q, o: order.map(i => q.o[i])} : q;
-};
-const exSel = id => EXM.ans[id] || [];
-const factory = new Function('BY_ID', 'same', 'L', 'EXM', 'reviewFilter',
-  'displayedQuestion', 'exSel', 'questionHTML', 'ic', 'answerTipHTML',
-  html.slice(start, end) +
-  '\nreturn {examReviewStatus, examReviewIds, answerLetters, examReviewHTML};');
-const makeReview = filter => factory(
-  BY_ID, same, L, EXM, filter, displayedQuestion, exSel, questionHTML, () => '[check]', answerTipHTML
-);
+const makeReview=filter=>({
+  examReviewStatus,examReviewIds,answerLetters,
+  examReviewHTML:(cert,n,correct,un,ids,activeId)=>render(ExamReview,{cert,session:EXM,report:{total:n,correct,unanswered:un},filter,activeId,memoryTagFor:()=>null})
+});
 const review = makeReview('all');
 
 assert.equal(review.examReviewStatus(questions[0], ['a']), 'incorrect',
@@ -77,9 +64,9 @@ const markup = review.examReviewHTML({id:'mock'}, 3, 1, 1, EXM.ids, 'multi');
 assert.match(markup, /data-status="incorrect"/);
 assert.match(markup, /Bạn chọn:<\/b> C/);
 assert.match(markup, /Đáp án đúng:<\/b> A, C/);
-assert.match(markup, /class="opt right" data-opt="a" disabled aria-pressed="true"/,
+assert.match(markup, /class="opt right" data-opt="a" disabled="" aria-pressed="true"/,
   'A selected correct option must remain visibly selected');
-assert.match(markup, /class="opt right" data-opt="c" disabled aria-pressed="false"/,
+assert.match(markup, /class="opt right" data-opt="c" disabled="" aria-pressed="false"/,
   'An unselected correct option must not appear selected');
 assert.match(markup, /class="choice-flag chosen">Bạn đã chọn/);
 assert.match(markup, /class="choice-flag correct">Đáp án đúng/);
@@ -111,7 +98,7 @@ assert.doesNotMatch(correct, /answer-tip/, 'Questions without tips must not show
 const blank = makeReview('unanswered').examReviewHTML({id:'mock'}, 3, 1, 1, ['blank'], 'blank');
 assert.match(blank, /data-status="unanswered"/);
 assert.match(blank, /Bạn chọn:<\/b> Không chọn/);
-assert.match(blank, /disabled aria-pressed="false"/);
+assert.match(blank, /disabled="" aria-pressed="false"/);
 assert.match(blank, /Lưu ý khi làm câu này/);
 assert.match(blank, /Uncertain source answer/);
 assert.doesNotMatch(blank, /tip-keywords|Mẹo nhận diện đáp án|tip-contrast/, 'Caution must not recommend a keyword');
@@ -132,7 +119,7 @@ assert.doesNotMatch(questionHTML(contentOnly, 1, {mode:'learn'}), /Đáp án có
 assert.doesNotMatch(questionHTML(questions[1], 1, {mode:'learn'}), /class="quality-tag/);
 // Render the semantic reading layout without changing any source text.
 const formatted = {...questions[0], q:'<p>Context: <br class="stem-line">(1) first <br class="stem-line">(2) second. </p><p class="stem-paragraph">What next?</p>', v:{q:'<p>Context: <br class="stem-line">(1) một </p><p class="stem-paragraph">Tiếp theo?</p>',o:['Alpha','Beta','Gamma']}};
-const makeRenderer = lang => new Function('LANG', 'peekId', 'L', 'ic', 'esc', 'same', 'REVEAL', html.slice(questionStart, feedbackEnd) + '\nreturn {questionHTML, formatQuestionStem};')(lang, null, L, () => '[check]', esc, same, false);
+const makeRenderer=language=>({questionHTML:(q,number,options)=>render(QuestionCard,{question:q,number,language,...options})});
 for (const mode of ['learn','exam','review']) {
   const rendered = questionHTML(formatted, 1, {mode});
   assert.match(rendered, /class="stem-items"/);
@@ -146,7 +133,6 @@ const bilingual = makeRenderer('both').questionHTML(formatted, 1, {mode:'learn'}
 assert.match(bilingual, /Tiếp theo\?/);
 assert.match(bilingual, /What next\?/);
 
-const {formatQuestionStem} = makeRenderer('en');
 const ccaf = JSON.parse(readFileSync(join(root,'data','ccaf.json'),'utf8')).qs;
 const example = ccaf.find(q=>q.id==='297');
 const stripMarkup = value => value.replace(/<[^>]*>/g,'');
@@ -220,14 +206,9 @@ assert.doesNotMatch(preSubmit, /Bạn đã chọn|Đáp án đúng|answer-tip|M�
   'The exam must never reveal selected/correct review labels before submission');
 assert.equal(JSON.stringify(EXM), snapshot, 'Review must not modify answers or option order');
 
-assert.match(html, /#map-slot \[data-go\]/);
-assert.match(html, /openReview\('all', EXM.ids\[Number\(button.dataset.go\)\]\)/);
-assert.match(html, /id="btn-review-all"/);
-assert.match(html, /id="btn-retrywrong"/);
-assert.match(html, /phase:'result'/);
 console.log('PASS: exam submission review, filters, randomized options, legacy states and read-only display');
 
-const memoryTag='<span class="memory-tag">Hay sai · Sai 2 · Đúng 0</span>';
+const memoryTag=React.createElement('span',{className:'memory-tag'},'Hay sai · Sai 2 · Đúng 0');
 assert.match(questionHTML(questions[0],1,{mode:'learn',memoryTag}),/Hay sai · Sai 2 · Đúng 0/);
 assert.doesNotMatch(questionHTML(questions[0],1,{mode:'exam',memoryTag}),/memory-tag/);
 assert.match(questionHTML(questions[0],1,{mode:'review',memoryTag}),/Hay sai · Sai 2 · Đúng 0/);

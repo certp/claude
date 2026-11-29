@@ -25,7 +25,7 @@ export function HomePage() {
           const saved = progress[cert.id]
           const done = Object.keys(saved?.checked || {}).length
           return (
-            <Link key={cert.id} to="/$cert/$mode" params={{ cert: cert.id, mode: 'learn' }}
+            <Link key={cert.id} to="/$cert/$mode/" params={{ cert: cert.id, mode: 'learn' }}
               data-cert={cert.id} className="cert-card no-underline text-ink" style={{ '--accent': cert.accent } as CSSProperties}>
               <div className="badge">{cert.code}</div>
               <div><h2>{cert.name}</h2></div>

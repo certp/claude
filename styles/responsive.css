@@ -17,7 +17,7 @@
 @media(max-width:760px){
   .home{padding:24px 14px}.home p.lead{margin-bottom:22px}.cards{grid-template-columns:minmax(0,1fr);gap:12px}.cert-card{padding:18px;gap:8px}.cert-card .badge{align-self:start;height:38px}
   .topbar{position:static;background:var(--surface)}.topbar-in{gap:6px;padding:8px 10px}.topbar-in>.spacer,.brand>div:last-child{display:none}
-  .back,.peek{min-height:44px;min-width:44px}.topbar-in>.seg{margin-left:auto}.seg button{min-height:44px;padding:5px 11px}
+  .back,.peek{min-height:44px;min-width:44px}.topbar-in>.seg{margin-left:auto}.seg :is(button,a){min-height:44px;padding:5px 11px}
   .mobile-toggle{display:inline-flex}.mobile-toggle[aria-expanded=false]+.actions{display:none}
   .mobile-toggle+.actions{width:100%;padding:10px 0 2px;border-top:1px solid var(--line)}.actions:empty{display:none}
   .btn{min-height:44px}.btn select{font:inherit;font-size:16px;min-height:40px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px}
@@ -34,7 +34,7 @@
        (min-width:761px) and (max-width:1440px) and (any-pointer:coarse){
   .topbar-in{position:relative;flex-wrap:nowrap;gap:8px;padding:3px 14px}
   .topbar-in>.seg{margin:0;padding:0 2px}
-  .topbar-in>.seg button,.topbar-in>.back,.topbar-in>.mobile-toggle{min-height:44px}
+  .topbar-in>.seg :is(button,a),.topbar-in>.back,.topbar-in>.mobile-toggle{min-height:44px}
   .topbar-in>.back{width:44px}.topbar-in>.brand small{display:none}
   .topbar-in>.mobile-toggle{display:inline-flex}
   .mobile-toggle[aria-expanded=false]+.actions{display:none}

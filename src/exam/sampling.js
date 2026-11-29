@@ -88,18 +88,6 @@ function retryExamIds(cert, ids){
   }
   return balancedExamOrder([...groups.values()].map(shuffle));
 }
-function examDomainPicker(cert, scope){
-  const pools = examPools(cert);
-  return `<fieldset class="exam-domains">
-    <legend>Domain thi</legend>
-    <div class="exam-domain-toolbar"><span>${scope.domains.length} domain đã chọn · ${scope.total} câu</span>
-      <button type="button" class="btn" id="exam-select-all">Chọn tất cả</button>
-      <button type="button" class="btn" id="exam-clear-all">Bỏ chọn hết</button></div>
-    <div class="exam-domain-grid">${BLUEPRINTS[cert].domains.map(d=>`
-      <label class="exam-domain-option"><input type="checkbox" data-exam-domain="${d.id}" ${scope.domains.includes(d.id)?'checked':''} ${pools[d.id].length?'':'disabled'}>
-        <span><b>D${d.id.slice(1)} · ${d.vi}</b><small>${pools[d.id].length} câu · ${d.weight}% blueprint</small></span></label>`).join('')}</div>
-  </fieldset>`;
-}
 // Allocate the official proportions with Hamilton/largest remainder rounding.
 // A domain exhausted by the bank is capped; remaining slots are redistributed.
 function weightedExamQuotas(cert, number, pools){
@@ -125,4 +113,4 @@ function weightedExamIds(cert, number){
 }
 /* END WEIGHTED EXAM */
 
-export { examPools, normalizeExamDomains, examSelection, examDomainQuotas, balancedExamOrder, scopedExamIds, retryExamIds, examDomainPicker, weightedExamQuotas, weightedExamIds };
+export { examPools, normalizeExamDomains, examSelection, examDomainQuotas, balancedExamOrder, scopedExamIds, retryExamIds, weightedExamQuotas, weightedExamIds };
