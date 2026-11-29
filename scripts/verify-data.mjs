@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 309, english: 'c1475475', englishText: '86a599d8', domains: 5 },
+  ccaf: { count: 283, english: 'ad5f1c96', englishText: 'a0539484', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -34,9 +34,7 @@ const architectTopics = {
   "186": "d5",
   "189": "d4",
   "194": "d1",
-  "198": "d1",
   "203": "d5",
-  "207": "d1",
   "209": "d1",
   "210": "d2",
   "213": "d2",
@@ -48,8 +46,6 @@ const architectTopics = {
   "236": "d5",
   "244": "d2",
   "245": "d5",
-  "246": "d1",
-  "247": "d5",
   "250": "d2",
   "259": "d3",
   "260": "d3",
@@ -58,7 +54,6 @@ const architectTopics = {
   "270": "d4",
   "274": "d1",
   "278": "d1",
-  "280": "d1",
   "281": "d1",
   "287": "d1",
   "288": "d2",
@@ -68,12 +63,10 @@ const architectTopics = {
   "307": "d2",
   "1221": "d1",
   "1224": "d1",
-  "1227": "d4",
   "1231": "d1",
   "1238": "d5",
   "1240": "d1",
   "1242": "d3",
-  "1386": "d1",
   "1390": "d2",
   "1392": "d4",
   "1400": "d1",
@@ -107,9 +100,9 @@ const architectTopics = {
   "1503": "d5",
   "1505": "d5"
 };
-const architectSourceWarnings = ["196","239","246","1232","1236","1239","1401","1402","1406","1412","1417","1428","1430","1432","1448"];
+const architectSourceWarnings = ["196","239","1232","1236","1239","1401","1402","1406","1412","1417","1428","1430","1432","1448"];
 
-const architectTipCautions = [...architectSourceWarnings, '1397', '207', '164', '272', '168'];
+const architectTipCautions = [...architectSourceWarnings, '1397', '164', '168'];
 const normalizedOption = s => s.replace(/<[^>]*>/g, ' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().toLowerCase();
 // A source phrase is not a universal shortcut: the same words can appear in a
 // distractor elsewhere. Require an explicit contextual distinction in such cases.
@@ -217,6 +210,8 @@ for (const [cert, expected] of Object.entries(banks)) {
   }
   if (cert === 'ccaf') {
     const byId = new Map(bank.qs.map(q => [q.id, q]));
+    const normalizedQuestions = bank.qs.map(q => q.q.replace(/<[^>]*>/g, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim());
+    assert.equal(new Set(normalizedQuestions).size, bank.qs.length, 'ccaf: duplicate normalized question text');
     for (const [id, topic] of Object.entries(architectTopics)) {
       assert.equal(byId.get(id)?.topic, topic, `ccaf:${id} reviewed domain drifted`);
     }
