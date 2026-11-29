@@ -1140,7 +1140,7 @@ function memoryDataHTML(){
     '<input type="file" id="memory-file" accept=".json,application/json" hidden></div>'+
     '<p class="memory-message'+(pending?' error':'')+'" id="memory-message" role="status">'+(pending?'Có thống kê chưa ghi được vào bộ nhớ. Hãy kiểm tra dung lượng rồi tải lại trang hoặc export để thử lưu lại.':'')+'</p></section>';
 }
-function bindMemoryData(refresh){
+function bindMemoryData(){
   const exportButton=$('#memory-export'),importButton=$('#memory-import'),input=$('#memory-file');
   const panel=$('#memory-transfer'),area=$('#memory-text'),label=$('#memory-text-label');
   const action=$('#memory-transfer-action'),fileButton=$('#memory-transfer-file'),close=$('#memory-transfer-close');
@@ -1183,11 +1183,10 @@ function bindMemoryData(refresh){
       hide();
       if(result.full){
         LANG=LS.get(BACKUP_LANG_KEY)||'en';
-        await render(); // reload active session from restored storage, not stale LRN/EXM
-      }else refresh?.();
+        await render(); // refresh home progress and clear cached sessions after restoring
+      }else renderHome();
       message('Đã hợp nhất '+result.added+' lượt mới; '+result.existing+' lượt đã tồn tại.'+
-        (result.full?' Khôi phục '+result.restored+' mục; giữ '+result.kept+' mục trên thiết bị này.':'')+
-        (route.mode==='learn'?' Chọn Lượt mới để cập nhật danh sách luyện tập.':''));
+        (result.full?' Khôi phục '+result.restored+' mục; giữ '+result.kept+' mục trên thiết bị này.':''));
     }catch(error){message('Không thể import: '+error.message,true);}
   };
   action.onclick=async()=>{
@@ -1400,7 +1399,7 @@ function renderHome(){
         <div class="meta"><span><b>${n}</b> câu hỏi${done?` • Đã học <b>${done}</b>`:''}</span><span class="go">${ls?.order?.length?'Tiếp tục':'Bắt đầu'} ${ic('arrowR')}</span></div>
       </button>`;}).join('')}</div>${memoryDataHTML()}</div>`;
   $('#app').querySelectorAll('[data-cert]').forEach(b => b.onclick = () => startCourse(b.dataset.cert));
-  bindMemoryData(renderHome);
+  bindMemoryData();
 }
 
 /* ---------- Shared pieces ---------- */
@@ -1597,10 +1596,8 @@ function renderLearn(){
         <p class="sub">Kết hợp với Domain và Số câu. Đổi bộ lọc hoặc chọn Lượt mới để cập nhật danh sách; lịch sử vẫn được giữ.</p>
       </section>
       <div class="main" id="main-slot"></div>
-      ${memoryDataHTML()}
     </main></div>`;
   bindTop();
-  bindMemoryData(()=>paintLearn());
   $('#memory-filter').onchange = e => setMemoryFilter(e.target.value);
   $('#memory-new-round').onclick = () => setMemoryFilter(LRN.memoryFilter);
   $('#topic-filter').onchange = e => {
@@ -1806,8 +1803,8 @@ function renderExam(){
       <div id="map-slot"></div>
       <div class="legend"><span><i style="background:var(--ok)"></i>Đã chọn</span><span><i style="background:var(--gray)"></i>Chưa làm</span><span><i style="background:var(--warn);width:12px;height:12px;border-radius:99px"></i>Nhiều đáp án</span></div>
     </aside>
-    <main class="main"><div class="main" id="main-slot"></div>${memoryDataHTML()}</main></div>`;
-  bindTop();bindMemoryData(()=>paintExam());
+    <main class="main"><div class="main" id="main-slot"></div></main></div>`;
+  bindTop();
   $('#btn-submit').onclick = submitExam;
   const tick = () => { const t = $('#timer'); if (t) t.textContent = fmtTime((Date.now()-EXM.start)/1000); };
   tick(); timerHandle = setInterval(tick, 1000);
@@ -1907,8 +1904,7 @@ function renderExamIntro(c){
         <div class="rule" style="--accent:${c.accent}"><b>80%</b><span>Mục tiêu luyện tập (không phải điểm chuẩn Anthropic)</span></div>
       </div>
       <button class="btn primary lg" id="btn-start" ${n?'':'disabled'} style="background:${c.accent};border-color:${c.accent}">${ic('play')}Bắt đầu thi</button>
-    </section>${memoryDataHTML()}</main></div>`;
-  bindMemoryData(()=>renderExamIntro(c));
+    </section></main></div>`;
   const setDomains = (ids, focus) => {
     EXM.domains = ids;
     delete EXM.topic;
@@ -2008,10 +2004,8 @@ function renderExamResult(c){
       </section>
       ${domainBreakdown}
       ${reviewHTML}
-      ${memoryDataHTML()}
     </main></div>`;
   bindTop();
-  bindMemoryData(()=>renderExamResult(c));
   const openReview = (filter, id) => {
     reviewFilter = filter;
     const ids = examReviewIds(c.id, EXM.ids, EXM.ans, filter);

@@ -67,13 +67,25 @@ try{
   // retries, pasted legacy exports and clipboard denial fallback.
   await page.evaluate(()=>localStorage.clear());
   await page.goto('http://127.0.0.1:'+server.address().port+'/app');
+  const assertNoBackup=async()=>{
+    assert.equal(await page.locator('.memory-data, #memory-export, #memory-import').count(),0);
+  };
+  const assertHomeBackup=async()=>{
+    await page.locator('.home > .memory-data').waitFor();
+    assert.equal(await page.locator('.memory-data').count(),1);
+    await page.locator('#memory-export').waitFor();
+    await page.locator('#memory-import').waitFor();
+  };
+  await assertHomeBackup();
   const enter=async cert=>{
     await page.locator('[data-cert="'+cert+'"]').click();
     await page.locator('#main-slot .qcard').waitFor();
+    await assertNoBackup();
   };
   const home=async()=>{
     await page.locator('#btn-home').click();
     await page.locator('[data-cert="ccaf"]').waitFor();
+    await assertHomeBackup();
   };
   const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')));
   await enter('ccaf');
@@ -97,7 +109,9 @@ try{
   assert.equal(await page.locator('#main-slot [data-opt="'+next.o[0].k+'"]').getAttribute('aria-pressed'),'true');
   await page.reload();await page.locator('#main-slot .qcard').waitFor();
   assert.deepEqual(await stored(),snapshot);
-  // Copy/paste stays available without Clipboard API permission.
+  await assertNoBackup();
+  await home();
+  // Copy/paste stays available without Clipboard API permission, on Home only.
   await page.locator('#memory-export').click();
   const exportText=await page.locator('#memory-text').inputValue();
   assert.equal(JSON.parse(exportText).schema,'claude-cert-practice-backup');
@@ -124,12 +138,12 @@ try{
   await page.locator('#memory-transfer-action').click();
   await page.locator('#memory-message').filter({hasText:'4 lượt mới'}).waitFor();
   assert.deepEqual(await stored(),snapshot);
-  await home();
   await page.locator('#memory-export').click();
   const homeText=await page.locator('#memory-text').inputValue();
   assert.equal(api.validateMemoryLedger(JSON.parse(homeText).memory).events.length,5);
   await enter('ccaf');
   assert.deepEqual(await stored(),snapshot);
+  await home();
   // Restore a full backup from a different device, with a conflicting active round
   // and an unfinished exam. Verify that the UI reloads imported state immediately.
   const full=JSON.parse(homeText);
@@ -149,14 +163,26 @@ try{
   await page.locator('#memory-transfer-action').click();
   await page.locator('#memory-message').filter({hasText:'Khôi phục 1 mục'}).waitFor();
   assert.equal((await stored()).idx,0);
+  await enter('ccaf');
   assert.equal(await page.locator('[data-lang="vi"]').getAttribute('class'),'on');
+  await page.goto('http://127.0.0.1:'+server.address().port+'/app#/ccao/exam');
+  await page.locator('#btn-start').waitFor();
+  await assertNoBackup();
   await page.goto('http://127.0.0.1:'+server.address().port+'/app#/ccaf/exam');
   await page.locator('#main-slot .qcard').waitFor();
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('ccprac.v1.ccaf.exam'))),full.sessions.ccaf.exam);
+  await assertNoBackup();
+  await home();
   await page.locator('#memory-export').click();
   const examBackup=JSON.parse(await page.locator('#memory-text').inputValue());
   assert.deepEqual(examBackup.sessions.ccaf.exam,full.sessions.ccaf.exam);
   assert.equal(api.validateMemoryLedger(examBackup.memory).events.length,5);
+  await page.goto('http://127.0.0.1:'+server.address().port+'/app#/ccaf/exam');
+  await page.locator('#btn-submit').click();
+  await page.locator('#modal-root [data-x="1"]').click();
+  await page.locator('#btn-retake').waitFor();
+  await assertNoBackup();
+  await home();
   await context.close();
   console.log('PASS '+engine+': actual course resume, reload, paste import, clipboard fallback and round preservation');
   console.log('PASS '+engine+': V1/V2 migration, wire fixture, writer IDs, persistence and export roundtrip');
