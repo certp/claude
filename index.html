@@ -119,7 +119,17 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .quality-tag{display:inline-flex;align-items:center;max-width:100%;line-height:1.5;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
 .quality-tag.content{background:var(--warn-soft);color:var(--warn)}
 .quality-tag.answer{background:var(--bad-soft);color:var(--bad)}
-.qtext{font-size:17px;font-weight:500;line-height:1.65;margin-bottom:22px}
+.qtext{font-size:17px;font-weight:400;line-height:1.7;margin-bottom:22px;max-inline-size:90ch;overflow-wrap:anywhere}
+.qtext p{margin:0 0 .9em}
+.qtext p:last-child{margin-bottom:0}
+.qtext .stem-group{margin:0 0 1em}
+.qtext .stem-items{margin:.65em 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden}
+.qtext .stem-item{padding:10px 14px;line-height:1.6}
+.qtext .stem-item+.stem-item{border-top:1px solid var(--line)}
+.qtext .stem-item-label{font-weight:650}
+.qtext .stem-request-label{display:block;margin-bottom:3px}
+.qtext .stem-ask{font-weight:650;margin:1em 0 0;padding-top:.9em;border-top:1px solid var(--line)}
+@media(max-width:760px){.qtext .stem-item{padding:9px 12px}.qtext .stem-ask{padding-top:.7em}}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;transition:.14s}
 .opt:hover:not([disabled]){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
@@ -726,8 +736,31 @@ function questionHTML(q, num, o){
         q.qualityFlags.includes('answer') ? '<span class="quality-tag answer" title="Đáp án đang dùng để chấm điểm có thể chưa chính xác hoặc chưa được xác minh.">Đáp án có thể sai</span>' : ''
       ].join('') : '';
   return `<div class="qhead"><span class="qnum">Câu ${num}</span>${resultTag}${multi?`<span class="tag">Chọn ${q.m} đáp án</span>`:'<span>Chọn 1 đáp án</span>'}${qualityTags}${peekBtn}</div>
-    <div class="qtext rich">${txt(q.q, q.v ? q.v.q : q.q)}</div>
+    <div class="qtext rich">${txt(formatQuestionStem(q.q), formatQuestionStem(q.v ? q.v.q : q.q))}</div>
     <div class="opts ${multi?'multi':''}">${opts}</div>`;
+}
+// Present only existing stem layout markers; the question bank remains unchanged.
+function formatQuestionStem(stem){
+  const blocks = [...stem.matchAll(/<p(?: class="stem-paragraph")?>[\s\S]*?<\/p>/g)];
+  const last = blocks[blocks.length-1];
+  if (blocks.length>1 && last && !last[0].includes('stem-line') &&
+      /\?(?:\s*(?:\(?Choose|Select|Pick|Chọn)[^<]*)?\s*<\/p>$/iu.test(last[0])) {
+    stem = stem.slice(0,last.index) + last[0].replace(/^<p(?: class="stem-paragraph")?>/, '<p class="stem-ask">') + stem.slice(last.index+last[0].length);
+  }
+  const item = value => {
+    const labeled = value.replace(/^(\s*)((?:(?:Request|Yêu cầu|Step)\s+[A-Z0-9]+:)|(?:\(\d+\)|\d+[.)]))(?=\s)/u, (_,space,label) =>
+      space + '<strong class="stem-item-label' + (/^(?:Request|Yêu cầu)\b/u.test(label)?' stem-request-label':'') + '">' + label + '</strong>');
+    return '<div class="stem-item">' + labeled + '</div>';
+  };
+  // Group explicitly marked lines into distinct rows, without inserting any visible wording.
+  stem = stem.replace(/<p(?: class="stem-paragraph")?>([\s\S]*?)<\/p>/g, (original,content) => {
+    if (!content.includes('<br class="stem-line">')) return original;
+    const [intro,...items] = content.split('<br class="stem-line">');
+    return '<div class="stem-group"><p>' + intro + '</p><div class="stem-items">' + items.map(item).join('') + '</div></div>';
+  });
+  // Some source translations already have separate numbered paragraphs.
+  return stem.replace(/(?:<p>[1-9]\. [^<]*<\/p>\s*){2,}/g, run =>
+    '<div class="stem-group"><div class="stem-items">' + run.replace(/<p>([1-9]\. [^<]*)<\/p>/g, (_,content) => item(content)) + '</div></div>');
 }
 function answerTipHTML(q){
   const tip = q.tip;

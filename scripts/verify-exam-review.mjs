@@ -129,16 +129,42 @@ const contentOnly = {...questions[0], qualityFlags:['content']};
 assert.match(questionHTML(contentOnly, 1, {mode:'learn'}), /Nội dung có thể bị lỗi/);
 assert.doesNotMatch(questionHTML(contentOnly, 1, {mode:'learn'}), /Đáp án có thể sai/);
 assert.doesNotMatch(questionHTML(questions[1], 1, {mode:'learn'}), /class="quality-tag/);
-// Question HTML must preserve layout markers across learning, exam and review.
+// Render the semantic reading layout without changing any source text.
 const formatted = {...questions[0], q:'<p>Context: <br class="stem-line">(1) first <br class="stem-line">(2) second. </p><p class="stem-paragraph">What next?</p>', v:{q:'<p>Context: <br class="stem-line">(1) một </p><p class="stem-paragraph">Tiếp theo?</p>',o:['Alpha','Beta','Gamma']}};
+const makeRenderer = lang => new Function('LANG', 'peekId', 'L', 'ic', 'esc', 'same', 'REVEAL', html.slice(questionStart, feedbackEnd) + '\nreturn {questionHTML, formatQuestionStem};')(lang, null, L, () => '[check]', esc, same, false);
 for (const mode of ['learn','exam','review']) {
   const rendered = questionHTML(formatted, 1, {mode});
-  assert.match(rendered, /<br class="stem-line">\(1\) first/);
-  assert.match(rendered, /<p class="stem-paragraph">What next\?<\/p>/);
+  assert.match(rendered, /class="stem-items"/);
+  assert.equal((rendered.match(/class="stem-item"/g)||[]).length, 2);
+  assert.match(rendered, /<p class="stem-ask">What next\?<\/p>/);
 }
-const viRenderer = new Function('LANG', 'peekId', 'L', 'ic', 'esc', 'same', 'REVEAL', html.slice(questionStart, feedbackEnd) + String.fromCharCode(10) + 'return questionHTML;')('vi', null, L, () => '[check]', esc, same, false);
-assert.match(viRenderer(formatted, 1, {mode:'learn'}), /<br class="stem-line">\(1\) một/);
-assert.match(viRenderer(formatted, 1, {mode:'learn'}), /<p class="stem-paragraph">Tiếp theo\?<\/p>/);
+const viRenderer = makeRenderer('vi').questionHTML;
+assert.match(viRenderer(formatted, 1, {mode:'learn'}), /class="stem-item-label">\(1\)<\/strong> một/);
+assert.match(viRenderer(formatted, 1, {mode:'learn'}), /<p class="stem-ask">Tiếp theo\?<\/p>/);
+const bilingual = makeRenderer('both').questionHTML(formatted, 1, {mode:'learn'});
+assert.match(bilingual, /Tiếp theo\?/);
+assert.match(bilingual, /What next\?/);
+
+const {formatQuestionStem} = makeRenderer('en');
+const ccaf = JSON.parse(readFileSync(join(root,'data','ccaf.json'),'utf8')).qs;
+const example = ccaf.find(q=>q.id==='297');
+const stripMarkup = value => value.replace(/<[^>]*>/g,'');
+for (const q of ccaf) {
+  for (const stem of [q.q,q.v.q]) {
+    assert.equal(stripMarkup(formatQuestionStem(stem)), stripMarkup(stem), 'Rendered text changed: '+q.id);
+  }
+}
+for (const stem of [example.q,example.v.q]) {
+  const rendered = formatQuestionStem(stem);
+  assert.equal((rendered.match(/class="stem-item"/g)||[]).length,2);
+  assert.equal((rendered.match(/stem-request-label/g)||[]).length,2);
+  assert.match(rendered, /class="stem-ask"/);
+}
+const requirements = ccaf.find(q=>q.id==='1443');
+assert.equal((formatQuestionStem(requirements.v.q).match(/class="stem-item"/g)||[]).length,3);
+assert.equal(formatQuestionStem('<p>What is next?</p>'), '<p>What is next?</p>');
+assert.match(html, /\.qtext \.stem-item\+\.stem-item\{border-top:/);
+assert.match(html, /\.qtext \.stem-request-label\{display:block/);
 const preSubmit = questionHTML(questions[0], 1, {selected:['a'], mode:'exam'});
 assert.doesNotMatch(preSubmit, /quality-tag|Nội dung có thể bị lỗi|Đáp án có thể sai/,
   'Active exams must not expose editorial warnings');
