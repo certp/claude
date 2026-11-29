@@ -119,17 +119,18 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .quality-tag{display:inline-flex;align-items:center;max-width:100%;line-height:1.5;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
 .quality-tag.content{background:var(--warn-soft);color:var(--warn)}
 .quality-tag.answer{background:var(--bad-soft);color:var(--bad)}
-.qtext{font-size:17px;font-weight:400;line-height:1.7;margin-bottom:22px;overflow-wrap:anywhere}
+.qtext{font-size:17px;font-weight:700;line-height:1.7;margin-bottom:22px;overflow-wrap:anywhere}
 .qtext p{margin:0 0 .9em}
 .qtext p:last-child{margin-bottom:0}
 .qtext .stem-group{margin:0 0 1em}
 .qtext .stem-items{margin:.65em 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden}
 .qtext .stem-item{padding:10px 14px;line-height:1.6}
 .qtext .stem-item+.stem-item{border-top:1px solid var(--line)}
-.qtext .stem-item-label{font-weight:650}
+.qtext .stem-item-label{font-weight:700}
 .qtext .stem-request-label{display:block;margin-bottom:3px}
-.qtext .stem-ask{font-weight:650;margin:1em 0 0;padding-top:.9em;border-top:1px solid var(--line)}
-@media(max-width:760px){.qtext .stem-item{padding:9px 12px}.qtext .stem-ask{padding-top:.7em}}
+.qtext .stem-ask{font-weight:700;margin:1em 0 0}
+.qtext .en{font-weight:inherit;border-top:0;padding-top:0}
+@media(max-width:760px){.qtext .stem-item{padding:9px 12px}}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;transition:.14s}
 .opt:hover:not([disabled]){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
@@ -755,8 +756,22 @@ function formatQuestionStem(stem){
   // Group explicitly marked lines into distinct rows, without inserting any visible wording.
   stem = stem.replace(/<p(?: class="stem-paragraph")?>([\s\S]*?)<\/p>/g, (original,content) => {
     if (!content.includes('<br class="stem-line">')) return original;
-    const [intro,...items] = content.split('<br class="stem-line">');
-    return '<div class="stem-group"><p>' + intro + '</p><div class="stem-items">' + items.map(item).join('') + '</div></div>';
+    let [intro,...items] = content.split('<br class="stem-line">');
+    let lead = '';
+    // The visual block already delimits a quoted multi-line example.
+    // Remove only its matched outer quotes; leave inline quotes and item quotes intact.
+    const opening = intro.match(/(:\s*)(["“])([^"“”]*)$/u);
+    const closing = items[items.length-1].match(/(["”])(\s*)$/u);
+    if (opening && closing && (opening[2]==='"' ? closing[1]==='"' : closing[1]==='”')) {
+      // Do not mistake a quote belonging to an individual item for a block delimiter.
+      const inner = opening[3] + items.slice(0,-1).join('') + items[items.length-1].slice(0,closing.index);
+      if (!/["“”]/u.test(inner)) {
+        intro = intro.slice(0,opening.index) + opening[1];
+        if (opening[3]) lead = item(opening[3]);
+        items[items.length-1] = items[items.length-1].slice(0,closing.index) + closing[2];
+      }
+    }
+    return '<div class="stem-group"><p>' + intro + '</p><div class="stem-items">' + lead + items.map(item).join('') + '</div></div>';
   });
   // Some source translations already have separate numbered paragraphs.
   return stem.replace(/(?:<p>[1-9]\. [^<]*<\/p>\s*){2,}/g, run =>
