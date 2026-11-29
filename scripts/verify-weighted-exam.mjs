@@ -1,31 +1,17 @@
+import { DATA } from '../src/catalog/question-bank.js';
+import { BLUEPRINTS } from '../src/catalog/certificates.js';
+import { weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, examDomainPicker, balancedExamOrder, retryExamIds } from '../src/exam/sampling.js';
+import { readAppSource } from './app-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(root, 'index.html'), 'utf8');
-const first = html.indexOf('const BLUEPRINTS = ');
-const last = html.indexOf('const domainLabel = ', first);
-assert.ok(first >= 0 && last > first, 'Missing official blueprint configuration');
-const BLUEPRINTS = new Function(html.slice(first, last) + '\nreturn BLUEPRINTS;')();
-const snippet = html.match(/\/\* BEGIN WEIGHTED EXAM \*\/([\s\S]*?)\/\* END WEIGHTED EXAM \*\//);
-assert.ok(snippet, 'Missing weighted exam implementation');
-const DATA = Object.fromEntries(Object.keys(BLUEPRINTS).map(cert =>
+const html = readAppSource();
+Object.assign(DATA,Object.fromEntries(Object.keys(BLUEPRINTS).map(cert =>
   [cert, JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8'))]
-));
-const shuffle = xs => {
-  const out = [...xs];
-  for(let i=out.length-1; i>0; i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [out[i],out[j]]=[out[j],out[i]];
-  }
-  return out;
-};
-const { weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, examDomainPicker, balancedExamOrder, retryExamIds } = new Function(
-  'BLUEPRINTS', 'DATA', 'shuffle', snippet[1] + '\nreturn {weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, examDomainPicker, balancedExamOrder, retryExamIds};'
-)(BLUEPRINTS, DATA, shuffle);
-
+)));
 
 // For counts c_i, the minimum number of equal adjacent pairs is
 // max(0, 2*max(c_i)-n-1). An evenly spread dominant domain also
@@ -148,8 +134,7 @@ for(let mask=0;mask<6**4;mask++){
 }
 // Deterministically exercise different random choices, avoiding flaky
 // probabilistic assertions while proving the order is not fixed.
-const makeInterleave = randomize => new Function('BLUEPRINTS','DATA','shuffle',
-  snippet[1]+'\nreturn balancedExamOrder;')(BLUEPRINTS,DATA,randomize);
+const makeInterleave = randomize => groups => balancedExamOrder(groups,randomize);
 const groups=[['a1','a2'],['b1','b2'],['c1','c2']];
 const forward=makeInterleave(xs=>xs.slice())(groups);
 const reverse=makeInterleave(xs=>xs.slice().reverse())(groups);

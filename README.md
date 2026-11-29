@@ -4,7 +4,15 @@ Static, client-side practice app with three certification question banks.
 
 ## Repository structure
 
-- `index.html`: UI, learning/exam logic, routing, and on-demand JSON loader.
+- `index.html`: HTML entry shell; no inline JavaScript or CSS.
+- `src/app.js`: application composition, route dispatch and startup.
+- `src/core/`: app state, hash routing, storage, timer, keyboard and question-session helpers.
+- `src/catalog/`: certificate blueprints, question-bank loading and selection controls.
+- `src/learn/`, `src/exam/`: session persistence and controllers; exam sampling, scoring and review.
+- `src/memory/`, `src/backup/`: learning ledger, statistics, journal recovery and full backup.
+- `src/home/`, `src/ui/`: home and reusable rendering components.
+- `styles/`: base, practice and responsive CSS in the original cascade order.
+- `scripts/verify-architecture.mjs`: module syntax, dependency graph and HTML shell checks.
 - `data/ccaf.json`: 309 Claude Certified Architect questions.
 - `data/ccao.json`: 193 Claude Certified Associate questions.
 - `data/ccdf.json`: 155 Claude Certified Developer questions.
@@ -28,7 +36,7 @@ Open http://localhost:8000/ and choose a certification. The homepage uses lightw
 
 Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Every question's `topic` is now its exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.
 
-If question counts change, also update `QUESTION_COUNTS` in `index.html` and the expectations in `scripts/verify-data.mjs`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
+If question counts change, also update `QUESTION_COUNTS` in `src/catalog/question-bank.js` and the expectations in `scripts/verify-data.mjs`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
 
 Run:
 
@@ -67,3 +75,7 @@ A learning round is saved per certificate and resumed when returning from Home, 
 Use the memory filter in learning mode with domain and question count. A selected memory-filtered round remains stable even when its questions change status; changing the memory filter, choosing Lượt mới or resetting starts a fresh round, without deleting long-term statistics. Export/Import (Home only) exposes a text area for copying or pasting a full backup; file download/upload remains optional. The version-1 `claude-cert-practice-backup` envelope contains `memory` (unchanged compact V3 ledger), `sessions` keyed by certificate and mode, and `settings` (language). It excludes question banks and unrelated storage keys. Import also accepts standalone V1/V2/V3 memory files, which only merge history. Full import always merges history and offers a default keep-local or explicit restore-backup policy for conflicting sessions/settings; absent source sessions never delete local ones. Pending journal events are included in history before replacing a session; exported pending events are deduplicated without mutating storage. All backup sections are validated before writes, with best-effort rollback for synchronous storage failures. Multi-key localStorage writes are not transactional or serialized across tabs. Exam timestamps are preserved, so elapsed time includes time away; an exam whose question IDs are no longer present falls back to the intro as before. Copy uses the Clipboard API when available and offers selected text for manual copying if denied. Both transfer paths use the same validator and merge logic with immutable event IDs; identical events are deduplicated, conflicting IDs or invalid files are rejected. V1 object-based, V2 grouped-tuple and V3 binary exports are accepted. Existing local V1/V2 data migrates automatically on read using a single atomic replacement; if that fails, the original data remains readable and migration can be retried. Full exports use minified JSON with a V3 memory payload. V3 uses a question dictionary and Base64 binary writer streams with unsigned varints, timestamp deltas and packed flags. New event IDs combine a random 128-bit writer per page runtime and a sequence; legacy IDs are retained exactly. See [Memory wire format](docs/memory-format.md). Storage still grows linearly with attempts, but with substantially less repetition; no history is discarded. The codec uses standard browser APIs available in Safari 15 and requires no runtime dependencies. Browser regression checks cover Chromium, Firefox and WebKit; current WebKit is not a substitute for an actual Safari 15 device test. No server synchronization or automatic cross-device transfer. A pending session journal makes reload recovery idempotent. Storage quota and import errors are surfaced. IDs no longer in the question bank are retained in the exported history but are not practice candidates.
 
 Run `node scripts/verify-memory.mjs` for memory rule, merging, storage recovery and integration regression checks.
+
+## Architecture and development
+
+Native ES modules; no framework, transpiler or production build step. Serve the repository over HTTP(S). The entry point composes route controllers; domain algorithms and storage modules do not depend on controllers. `AppState` owns transient state and language; `ExamTimer` owns the timer lifecycle. Storage keys, question-bank format and backup wire format are unchanged. Prefer importing domain functions directly in new tests; the legacy source-shape adapter exists only to preserve older isolated regression fixtures. Run `npm test` for all Node checks. Browser CI serves the actual HTML, CSS, and modules.

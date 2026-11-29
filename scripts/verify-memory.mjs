@@ -1,12 +1,12 @@
+import { MEMORY_KEY, MEMORY_DAY, emptyMemoryLedger, validateMemoryLedger, mergeMemoryLedgers, compactMemoryLedger } from '../src/memory/ledger.js';
+import { readMemoryLedger, writeMemoryEvents, examMemoryEvents, commitMemoryState, flushMemoryState } from '../src/memory/history.js';
+import { buildMemoryIndex, memoryStatus, memoryMatches, blankMemoryStats } from '../src/memory/statistics.js';
+import { readAppSource } from './app-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const html = readAppSource();
 const source=html.match(/\/\* BEGIN MEMORY STATS \*\/([\s\S]*?)\/\* END MEMORY STATS \*\//)?.[1];
 assert.ok(source);
-const {MEMORY_KEY,MEMORY_DAY,emptyMemoryLedger,validateMemoryLedger,mergeMemoryLedgers,
-  readMemoryLedger,writeMemoryEvents,compactMemoryLedger,buildMemoryIndex,memoryStatus,memoryMatches,
-  blankMemoryStats,examMemoryEvents,commitMemoryState,flushMemoryState}
-  =new Function(source+'\nreturn {MEMORY_KEY,MEMORY_DAY,emptyMemoryLedger,validateMemoryLedger,mergeMemoryLedgers,readMemoryLedger,writeMemoryEvents,compactMemoryLedger,buildMemoryIndex,memoryStatus,memoryMatches,blankMemoryStats,examMemoryEvents,commitMemoryState,flushMemoryState};')();
 const T=1700000000000;
 const event=(id,correct,at=T,cert='ccaf',questionId='1',mode='learn')=>({id,correct,at,cert,questionId,mode});
 const ledger=events=>({...emptyMemoryLedger(),events});
@@ -201,7 +201,6 @@ assert.doesNotMatch(html.slice(html.indexOf('async function startCourse('),html.
 assert.match(html,/function memoryImportText\(text,policy=/);
 assert.match(html,/navigator\.clipboard\?\.writeText/);
 assert.match(html,/Lịch sử vẫn được giữ|lịch sử vẫn được giữ/);
-assert.doesNotThrow(()=>new Function(html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/)[1]));
 console.log('PASS: memory classification, cert isolation, exam omissions, idempotent merge, storage journal, filter and UI integration');
 
 // Execute real learning and exam handlers with isolated storage and UI stubs.

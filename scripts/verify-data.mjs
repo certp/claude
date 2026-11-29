@@ -1,8 +1,9 @@
+import { readAppSource } from './app-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runInNewContext } from 'node:vm';
+import { formatQuestionStem } from '../src/ui/question-card.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -176,7 +177,7 @@ const associateTopics = {
   '1274':'d4', '1289':'d7'
 };
 
-const html = readFileSync(join(root, 'index.html'), 'utf8');
+const html = readAppSource();
 assert.ok(!html.includes('const DATA = {"ccaf"'), 'Question banks must not be embedded in HTML');
 assert.ok(html.includes('loadQuestionBank'), 'Lazy loader is missing');
 assert.ok(html.includes('answerTipHTML(q)') && html.includes('answerTipHTML(question)'), 'Answer tips missing from learning or review');
@@ -356,9 +357,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     assert.deepEqual(resourceTemplate.o, [...'ABCD'].map(k => ({ k, h: '<p>Option ' + k + '</p>' })));
     assert.deepEqual(resourceTemplate.v.o, [...'ABCD'].map(k => '<p>Tùy chọn ' + k + '</p>'));
     // Exercise the actual browser renderer, not just the stored stem markup.
-    const rendererSource = html.match(/function formatQuestionStem\(stem\)\{[\s\S]*?\n\}(?=\nfunction answerTipHTML)/u);
-    assert.ok(rendererSource, 'question stem renderer not found');
-    const renderStem = runInNewContext('(' + rendererSource[0] + ')');
+    const renderStem = formatQuestionStem;
     const expectedResourceRows = templateOptions.map((uri, i) =>
       '<div class="stem-item"><strong class="stem-item-label">' + 'ABCD'[i] + '.</strong> <code>' + uri + '</code></div>'
     ).join('');

@@ -1,0 +1,8 @@
+{
+  "name": "claude-cert-practice",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/verify-architecture.mjs && node scripts/verify-data.mjs && node scripts/verify-weighted-exam.mjs && node scripts/verify-scoring.mjs && node scripts/verify-exam-review.mjs && node scripts/verify-memory.mjs"
+  }
+}

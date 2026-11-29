@@ -1,57 +1,34 @@
+import { DATA, BY_ID } from '../src/catalog/question-bank.js';
+import { BLUEPRINTS } from '../src/catalog/certificates.js';
+import { validTopic, topicIds, selectTopic } from '../src/catalog/selectors.js';
+import { examSelection } from '../src/exam/sampling.js';
+import { scoreExam, weakestDomains, displayScorePercent, passMark } from '../src/exam/scoring.js';
+import { readAppSource } from './app-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(root, 'index.html'), 'utf8');
-const blueprintStart = html.indexOf('const BLUEPRINTS = ');
-const blueprintEnd = html.indexOf('const domainLabel = ', blueprintStart);
-assert.ok(blueprintStart > 0 && blueprintEnd > blueprintStart, 'Missing official exam blueprint');
-const BLUEPRINTS = new Function(html.slice(blueprintStart, blueprintEnd) + '\nreturn BLUEPRINTS;')();
-const scoreStart = html.indexOf('const passMark = ');
-const scoreEnd = html.indexOf('const certById = ', scoreStart);
-assert.ok(scoreStart > 0 && scoreEnd > scoreStart, 'Missing domain scoring helper');
-assert.ok(html.includes('/* BEGIN SCORING */') && html.includes('/* END SCORING */'));
-
+const html = readAppSource();
 const banks = Object.fromEntries(Object.keys(BLUEPRINTS).map(cert => [
   cert, JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8')).qs
 ]));
 // Regression: an old persisted `review` filter must migrate to all domains now
 // that all 193 Associate questions have been assigned a primary domain.
-const DATA = Object.fromEntries(Object.entries(banks).map(([cert, qs]) => [cert, { qs }]));
-const topicStart = html.indexOf('const domainLabel = ', blueprintEnd);
-const topicEnd = html.indexOf('function selectExamSize(', topicStart);
-assert.ok(topicStart === blueprintEnd && topicEnd > topicStart, 'Missing domain filtering helpers');
-const { validTopic, topicIds, selectTopic } = new Function(
-  'BLUEPRINTS', 'DATA',
-  html.slice(topicStart, topicEnd) + '\nreturn { validTopic, topicIds, selectTopic };'
-)(BLUEPRINTS, DATA);
+Object.assign(DATA,Object.fromEntries(Object.entries(banks).map(([cert, qs]) => [cert, { qs }])));
 assert.equal(validTopic('ccao', 'review'), '', 'Old review filter should migrate to all domains');
 assert.equal(validTopic('ccao', 'd4'), 'd4', 'Valid domain filter must remain intact');
 assert.equal(validTopic('ccao', 'missing'), '', 'Invalid topic must reset');
 assert.equal(topicIds('ccao').length, 193, 'Learning mode must retain all Associate questions');
-const examStart = html.indexOf('/* BEGIN WEIGHTED EXAM */');
-const examEnd = html.indexOf('/* END WEIGHTED EXAM */',examStart);
-assert.ok(examStart > 0 && examEnd > examStart);
-const { examSelection } = new Function('BLUEPRINTS','DATA',
-  html.slice(examStart,examEnd) + '\nreturn {examSelection};'
-)(BLUEPRINTS,DATA);
 assert.equal(examSelection('ccao').total,193,'Exam mode must include every Associate question');
 assert.equal(examSelection('ccao',undefined,'review').total,193,'Legacy exam review scope must migrate to all domains');
 assert.ok(!selectTopic('ccao', '').includes('value="review"'),
   'Learning UI must not offer an empty review filter');
 console.log('PASS: all Associate questions eligible and stale review topic migrated');
-const BY_ID = Object.fromEntries(Object.entries(banks).map(([cert, qs]) => [
-  cert, Object.fromEntries(qs.map(q => [q.id, q]))
-]));
-const same = (selected, answers) =>
-  selected.length === answers.length && selected.every(key => answers.includes(key));
-const { scoreExam, weakestDomains, displayScorePercent, passMark } = new Function(
-  'BLUEPRINTS', 'BY_ID', 'same',
-  html.slice(scoreStart, scoreEnd) +
-  '\nreturn {scoreExam, weakestDomains, displayScorePercent, passMark};'
-)(BLUEPRINTS, BY_ID, same);
+Object.assign(BY_ID,Object.fromEntries(Object.entries(banks).map(([cert, qs]) =>
+  [cert, Object.fromEntries(qs.map(q => [q.id, q]))]
+)));
 
 for (const [cert, questions] of Object.entries(banks)) {
   const valid = questions.filter(q => q.topic !== 'review');
@@ -131,7 +108,4 @@ assert.ok(!html.includes("(passed?'Passed':'Failed')"),
   'Raw accuracy must never present itself as an official pass/fail outcome');
 assert.ok(html.includes('ccprac.v1.${c}.${m}'), 'Keep saved history keys compatible');
 
-const script = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/)?.[1];
-assert.ok(script, 'Missing inline script');
-assert.doesNotThrow(() => new Function(script), 'App JavaScript syntax must stay valid');
-console.log('PASS: score UI terminology, legacy storage and JS syntax');
+console.log('PASS: score UI terminology and legacy storage');

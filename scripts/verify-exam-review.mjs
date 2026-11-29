@@ -1,10 +1,11 @@
+import { readAppSource } from './app-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(root, 'index.html'), 'utf8');
+const html = readAppSource();
 const start = html.indexOf('/* BEGIN EXAM REVIEW */');
 const end = html.indexOf('/* END EXAM REVIEW */', start);
 assert.ok(start > 0 && end > start, 'Missing exam review helpers');
@@ -224,9 +225,6 @@ assert.match(html, /openReview\('all', EXM.ids\[Number\(button.dataset.go\)\]\)/
 assert.match(html, /id="btn-review-all"/);
 assert.match(html, /id="btn-retrywrong"/);
 assert.match(html, /phase:'result'/);
-assert.doesNotThrow(() => new Function(
-  html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/)[1]
-), 'App JavaScript syntax must stay valid');
 console.log('PASS: exam submission review, filters, randomized options, legacy states and read-only display');
 
 const memoryTag='<span class="memory-tag">Hay sai · Sai 2 · Đúng 0</span>';

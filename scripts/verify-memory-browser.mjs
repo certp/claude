@@ -1,12 +1,10 @@
+import * as ledger from '../src/memory/ledger.js';
+const api=ledger;
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {chromium,firefox,webkit} from 'playwright';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const source=html.match(/\/\* BEGIN MEMORY STATS \*\/([\s\S]*?)\/\* END MEMORY STATS \*\//)[1];
-const names='MEMORY_KEY,emptyMemoryLedger,validateMemoryLedger,compactMemoryLedger,mergeMemoryLedgers,readMemoryLedger,writeMemoryEvents,memoryEvent,buildMemoryIndex,commitMemoryState';
-const program=source+'\nreturn {'+names+'};';
-const api=new Function(program)();
 const T=1700000000000;
 const events=[
   {id:'0123456789abcdef0123456789abcdef',cert:'ccaf',questionId:'1232',correct:true,at:T,mode:'learn'},
@@ -23,6 +21,12 @@ assert.ok(['chromium','firefox','webkit'].includes(engine));
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   if(path==='/app'){res.setHeader('Content-Type','text/html');res.end(html);return;}
+  if(/^\/src\/[a-z0-9/-]+\.js$/.test(path)){
+    res.setHeader('Content-Type','application/javascript');res.end(readFileSync(new URL('..'+path,import.meta.url)));return;
+  }
+  if(/^\/styles\/[a-z-]+\.css$/.test(path)){
+    res.setHeader('Content-Type','text/css');res.end(readFileSync(new URL('..'+path,import.meta.url)));return;
+  }
   if(/^\/data\/(?:ccaf|ccao|ccdf)\.json$/.test(path)){
     res.setHeader('Content-Type','application/json');
     res.end(readFileSync(new URL('..'+path,import.meta.url)));return;
@@ -34,9 +38,11 @@ let browser;
 try{
   browser=await ({chromium,firefox,webkit}[engine]).launch();
   const context=await browser.newContext(),page=await context.newPage();
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
   await page.goto('http://127.0.0.1:'+server.address().port);
-  const result=await page.evaluate(({program,v1,v2,v3})=>{
-    const api=new Function(program)();
+  const result=await page.evaluate(async ({v1,v2,v3})=>{
+    const api={...await import('/src/memory/ledger.js'),...await import('/src/memory/history.js')};
     const imported=api.validateMemoryLedger(v3).events;
     const migrations=[v1,v2].map(old=>{
       localStorage.setItem(api.MEMORY_KEY,JSON.stringify(old));
@@ -49,7 +55,7 @@ try{
     api.commitMemoryState('learn',{checked:true},[a]);
     api.commitMemoryState('exam',{phase:'result'},[b]);
     return {imported,migrations,a,b,exported:JSON.parse(localStorage.getItem(api.MEMORY_KEY))};
-  },{program,v1,v2,v3});
+  },{v1,v2,v3});
   const byId=events=>events.slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   assert.deepEqual(byId(result.imported),byId(expected));
   for(const m of result.migrations){
@@ -61,7 +67,7 @@ try{
   assert.equal(result.a.id.slice(0,33),result.b.id.slice(0,33));
   assert.deepEqual(byId(api.validateMemoryLedger(result.exported).events),byId([...expected,result.a,result.b]));
   await page.reload();
-  const after=await page.evaluate(({program})=>new Function(program)().readMemoryLedger().events.length,{program});
+  const after=await page.evaluate(async ()=>(await import('/src/memory/history.js')).readMemoryLedger().events.length);
   assert.equal(after,expected.length+2);
   // Actual UI: verify course navigation, selected/checked answers, shuffled order,
   // retries, pasted legacy exports and clipboard denial fallback.
@@ -183,6 +189,7 @@ try{
   await page.locator('#btn-retake').waitFor();
   await assertNoBackup();
   await home();
+  assert.deepEqual(pageErrors,[],'No uncaught application errors');
   await context.close();
   console.log('PASS '+engine+': actual course resume, reload, paste import, clipboard fallback and round preservation');
   console.log('PASS '+engine+': V1/V2 migration, wire fixture, writer IDs, persistence and export roundtrip');
