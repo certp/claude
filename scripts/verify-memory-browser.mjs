@@ -20,7 +20,15 @@ const v3=api.compactMemoryLedger(v1);
 const expected=api.validateMemoryLedger(v3).events;
 const engine=process.argv[2];
 assert.ok(['chromium','firefox','webkit'].includes(engine));
-const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Memory codec test</title>');});
+const server=createServer((req,res)=>{
+  const path=new URL(req.url,'http://localhost').pathname;
+  if(path==='/app'){res.setHeader('Content-Type','text/html');res.end(html);return;}
+  if(/^\/data\/(?:ccaf|ccao|ccdf)\.json$/.test(path)){
+    res.setHeader('Content-Type','application/json');
+    res.end(readFileSync(new URL('..'+path,import.meta.url)));return;
+  }
+  res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Memory codec test</title>');
+});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try{
@@ -55,7 +63,102 @@ try{
   await page.reload();
   const after=await page.evaluate(({program})=>new Function(program)().readMemoryLedger().events.length,{program});
   assert.equal(after,expected.length+2);
+  // Actual UI: verify course navigation, selected/checked answers, shuffled order,
+  // retries, pasted legacy exports and clipboard denial fallback.
+  await page.evaluate(()=>localStorage.clear());
+  await page.goto('http://127.0.0.1:'+server.address().port+'/app');
+  const enter=async cert=>{
+    await page.locator('[data-cert="'+cert+'"]').click();
+    await page.locator('#main-slot .qcard').waitFor();
+  };
+  const home=async()=>{
+    await page.locator('#btn-home').click();
+    await page.locator('[data-cert="ccaf"]').waitFor();
+  };
+  const stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')));
+  await enter('ccaf');
+  await page.locator('#question-count').selectOption('10');
+  await page.locator('[data-order="rnd"]').click();
+  const questions=JSON.parse(readFileSync(new URL('../data/ccaf.json',import.meta.url),'utf8')).qs;
+  const byQuestion=new Map(questions.map(q=>[q.id,q]));
+  const initial=await stored();
+  const first=byQuestion.get(initial.order[0]);
+  for(const k of first.a)await page.locator('#main-slot [data-opt="'+k+'"]').click();
+  await page.locator('#btn-check').click();
+  await page.locator('#btn-next').click();
+  const next=byQuestion.get(initial.order[1]);
+  await page.locator('#main-slot [data-opt="'+next.o[0].k+'"]').click();
+  const snapshot=await stored();
+  assert.equal(snapshot.checked[first.id],true);
+  assert.equal(snapshot.idx,1);
+  assert.deepEqual(snapshot.ans[next.id],[next.o[0].k]);
+  await home();await enter('ccao');await home();await enter('ccaf');
+  assert.deepEqual(await stored(),snapshot);
+  assert.equal(await page.locator('#main-slot [data-opt="'+next.o[0].k+'"]').getAttribute('aria-pressed'),'true');
+  await page.reload();await page.locator('#main-slot .qcard').waitFor();
+  assert.deepEqual(await stored(),snapshot);
+  // Copy/paste stays available without Clipboard API permission.
+  await page.locator('#memory-export').click();
+  const exportText=await page.locator('#memory-text').inputValue();
+  assert.equal(JSON.parse(exportText).schema,'claude-cert-practice-backup');
+  assert.equal(JSON.parse(exportText).memory.version,3);
+  assert.equal(await page.locator('#memory-text').getAttribute('readonly'),'');
+  assert.equal(api.validateMemoryLedger(JSON.parse(exportText).memory).events.length,1);
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('denied'))}});
+  });
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({hasText:'Không thể tự động sao chép'}).waitFor();
+  assert.equal(await page.locator('#memory-text').inputValue(),exportText);
+  await page.locator('#memory-import').click();
+  await page.locator('#memory-text').fill('bad JSON');
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({hasText:'Không thể import'}).waitFor();
+  assert.equal(await page.locator('#memory-text').inputValue(),'bad JSON');
+  await page.locator('#memory-text').fill(exportText);
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({hasText:'0 lượt mới; 1 lượt đã tồn tại'}).waitFor();
+  assert.deepEqual(await stored(),snapshot,'import must not reset active round');
+  await page.locator('#memory-import').click();
+  await page.locator('#memory-text').fill(JSON.stringify(v1));
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({hasText:'4 lượt mới'}).waitFor();
+  assert.deepEqual(await stored(),snapshot);
+  await home();
+  await page.locator('#memory-export').click();
+  const homeText=await page.locator('#memory-text').inputValue();
+  assert.equal(api.validateMemoryLedger(JSON.parse(homeText).memory).events.length,5);
+  await enter('ccaf');
+  assert.deepEqual(await stored(),snapshot);
+  // Restore a full backup from a different device, with a conflicting active round
+  // and an unfinished exam. Verify that the UI reloads imported state immediately.
+  const full=JSON.parse(homeText);
+  full.sessions.ccaf.learn={...snapshot,idx:0};
+  full.sessions.ccaf.exam={phase:'run',domains:['d1'],size:'10',ids:snapshot.order,idx:1,
+    ans:{[snapshot.order[0]]:[first.a[0]]},start:T,optionOrders:snapshot.optionOrders};
+  full.settings={lang:'vi'};
+  await page.locator('#memory-import').click();
+  await page.locator('#memory-text').fill(JSON.stringify(full));
+  await page.locator('#backup-policy').selectOption('keep');
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({hasText:'giữ 1 mục'}).waitFor();
+  assert.deepEqual(await stored(),snapshot);
+  await page.locator('#memory-import').click();
+  await page.locator('#memory-text').fill(JSON.stringify(full));
+  await page.locator('#backup-policy').selectOption('restore');
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({hasText:'Khôi phục 1 mục'}).waitFor();
+  assert.equal((await stored()).idx,0);
+  assert.equal(await page.locator('[data-lang="vi"]').getAttribute('class'),'on');
+  await page.goto('http://127.0.0.1:'+server.address().port+'/app#/ccaf/exam');
+  await page.locator('#main-slot .qcard').waitFor();
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('ccprac.v1.ccaf.exam'))),full.sessions.ccaf.exam);
+  await page.locator('#memory-export').click();
+  const examBackup=JSON.parse(await page.locator('#memory-text').inputValue());
+  assert.deepEqual(examBackup.sessions.ccaf.exam,full.sessions.ccaf.exam);
+  assert.equal(api.validateMemoryLedger(examBackup.memory).events.length,5);
   await context.close();
+  console.log('PASS '+engine+': actual course resume, reload, paste import, clipboard fallback and round preservation');
   console.log('PASS '+engine+': V1/V2 migration, wire fixture, writer IDs, persistence and export roundtrip');
 }finally{
   if(browser)await browser.close();
