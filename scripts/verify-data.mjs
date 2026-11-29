@@ -23,8 +23,11 @@ function fnv1a(source) {
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
 
-const englishFingerprint = qs => fnv1a(JSON.stringify(qs.map(q => [q.id, q.q, q.o, q.a, q.m])));
-const englishTextFingerprint = qs => fnv1a(JSON.stringify(qs.map(q => [q.id, q.q, q.o])));
+// Strip only the two approved, inserted presentation markers. All original
+// whitespace, characters, HTML, choices and answer keys remain fingerprinted.
+const originalStem = s => s.replaceAll('</p><p class="stem-paragraph">', '').replaceAll('<br class="stem-line">', '');
+const englishFingerprint = qs => fnv1a(JSON.stringify(qs.map(q => [q.id, originalStem(q.q), q.o, q.a, q.m])));
+const englishTextFingerprint = qs => fnv1a(JSON.stringify(qs.map(q => [q.id, originalStem(q.q), q.o])));
 
 const architectTopics = {
   "149": "d5",
@@ -236,6 +239,18 @@ for (const [cert, expected] of Object.entries(banks)) {
     }
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
+    // Pin the original Vietnamese question, choices and explanations independently.
+    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '071e93b9', 'ccaf: Vietnamese wording changed');
+    for (const q of bank.qs) {
+      for (const stem of [q.q, q.v.q]) {
+        assert.equal((stem.match(/<p(?: class="stem-paragraph")?>/g) || []).length, (stem.match(/<\/p>/g) || []).length, `ccaf:${q.id}: unbalanced stem paragraphs`);
+      }
+    }
+    const numbered = byId.get('164');
+    for (const stem of [numbered.q, numbered.v.q]) {
+      assert.equal((stem.match(/<br class="stem-line">/g) || []).length, 3, 'ccaf: numbered conditions must remain separate');
+      assert.match(stem, /<p class="stem-paragraph">/);
+    }
     const normalizedQuestions = bank.qs.map(q => q.q.replace(/<[^>]*>/g, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim());
     assert.equal(new Set(normalizedQuestions).size, bank.qs.length, 'ccaf: duplicate normalized question text');
     for (const [id, topic] of Object.entries(architectTopics)) {
