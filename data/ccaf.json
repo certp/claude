@@ -1003,7 +1003,7 @@
       "a": [
         "C"
       ],
-      "e": "Backend phải kiểm tra ngưỡng bằng code: khoản hoàn tiền từ 500 USD trở xuống có thể xử lý tự động, còn trên 500 USD phải tạo yêu cầu phê duyệt. Không giao việc thực thi quy tắc bắt buộc này cho prompt hoặc cờ do model tự đặt.",
+      "e": "Backend phải tự kiểm tra ngưỡng bằng code: khoản hoàn trả chi phí cho nhân viên từ 500 USD trở xuống có thể được giải ngân tự động, còn trên 500 USD phải tạo yêu cầu phê duyệt. Prompt hoặc cờ do model tự đặt không thể thay thế cơ chế kiểm soát này.",
       "m": 1,
       "v": {
         "q": "<p>Agent hoàn trả chi phí của bạn xử lý các yêu cầu của nhân viên bằng một tool process reimbursement. Chính sách công ty yêu cầu các khoản hoàn trả trên $500 phải được phê duyệt trước khi giải ngân. Agent xử lý hàng trăm yêu cầu mỗi ngày, và bạn cần việc thực thi ngưỡng này không thể bị can thiệp, bất kỳ agent được prompt như thế nào. Cách nào đảm bảo ngưỡng phê duyệt $500 không thể bị vượt qua?</p>",
@@ -2924,7 +2924,7 @@
       "a": [
         "A"
       ],
-      "e": "Bổ sung metadata như errorCategory (transient, validation hoặc permission), isRetryable và nguyên nhân lỗi. Agent dựa vào đó để quyết định nên retry, hỏi thêm người dùng hay escalation.",
+      "e": "Bổ sung metadata như errorCategory (transient, validation hoặc permission), isRetryable và nguyên nhân lỗi. Agent dựa vào đó để quyết định nên retry, hỏi thêm người dùng hay thực hiện escalation.",
       "m": 1,
       "v": {
         "q": "<p>Log production cho thấy việc xử lý lỗi không nhất quán: khi lookup_order thất bại, agent đôi khi thử lại 5+ lần (lãng phí khi order ID không tồn tại), đôi khi escalate ngay lập tức (quá sớm đối với sự cố mạng tạm thời), và đôi khi hỏi người dùng để làm rõ (không phù hợp khi vấn đề là lỗi quyền truy cập ở backend). điều tra cho thấy MCP tool của bạn trả về các phản hồi lỗi đồng nhất: \"isError\": true, \"content\": [ \"type\": \"text\", \"text\": \"Operation failed\" ] . Agent không thể phân biệt các loại lỗi. Cải tiến hiệu quả nhất là gì?</p>",
@@ -5880,7 +5880,7 @@
       "a": [
         "A"
       ],
-      "e": "Khi agentic loop kết thúc, code ở tầng orchestration phải kiểm tra vấn đề đã được giải quyết hay escalation chưa. Nếu chưa, tự gọi escalate_to_human kèm context. Chỉ nhắc model trong prompt không bảo đảm bước này luôn xảy ra.",
+      "e": "Khi agentic loop kết thúc, code ở tầng orchestration phải kiểm tra vấn đề đã được giải quyết hoặc đã chuyển cho nhân viên hay chưa. Nếu cả hai đều chưa xảy ra, tự gọi escalate_to_human kèm context. Chỉ nhắc model trong prompt không bảo đảm bước này luôn xảy ra.",
       "m": 1,
       "v": {
         "q": "<p>Log production cho thấy khi agent xử lý các tranh chấp thanh toán phức tạp đòi hỏi 6+ lệnh gọi tool, đôi khi nó cần giới hạn max_turns sau khi thu thập dữ liệu và trước khi hoàn tất việc giải quyết hoặc chuyển lên cấp cao hơn. Mục tiêu của nhóm là đảm bảo mọi tương tác với khách hàng đều kết thúc bằng một giải quyết hoàn tất hoặc một lần chuyển lên người xử lý (human escalation), bất kỳ agent loop kết thúc theo cách nào. Cách tiếp cận nào đạt được sự bảo đảm này?</p>",
@@ -6493,7 +6493,7 @@
       "a": [
         "B"
       ],
-      "e": "Dùng hook để chặn tool call hoàn tiền vượt 500 USD trước khi thực thi, sau đó chuyển sang escalation. Quy tắc được kiểm soát bằng code nên không phụ thuộc vào việc model có tuân thủ prompt hay không.",
+      "e": "Dùng hook để chặn tool call hoàn tiền vượt 500 USD trước khi thực thi, sau đó thực hiện escalation. Quy tắc được kiểm soát bằng code nên không phụ thuộc vào việc model có tuân thủ prompt hay không.",
       "m": 1,
       "v": {
         "q": "<p>Quy định tuân thủ yêu cầu các khoản hoàn tiền vượt quá $500 phải tự động được chuyển lên một nhân viên con người - quy tắc này không thể để cho model tự quyết định. Mặc dù có các chỉ dẫn system prompt rõ ràng, log production cho thấy agent đôi khi xử lý trực tiếp các khoản hoàn tiền giá trị cao (tỷ lệ thất bại 3%). Bạn nên làm thế nào để đạt được sự tuân thủ được đảm bảo?</p>",
@@ -7335,7 +7335,7 @@
       "a": [
         "C"
       ],
-      "e": "Chọn định dạng phù hợp với từng loại thông tin: số liệu tài chính dùng bảng, tin tức dùng đoạn văn và lịch trình dùng danh sách. Ép tất cả nội dung vào một định dạng có thể khiến thông tin khó đọc hoặc mất ý nghĩa.",
+      "e": "Chọn định dạng phù hợp với từng loại thông tin: số liệu tài chính dùng bảng, tin tức dùng đoạn văn và các lĩnh vực công nghệ dùng danh sách có cấu trúc. Ép tất cả nội dung vào danh sách gạch đầu dòng sẽ làm mất ưu điểm của từng loại dữ liệu.",
       "m": 1,
       "v": {
         "q": "<p>Một người dùng mở rộng hệ thống nghiên cứu vượt ra ngoài web-search agent ban đầu bằng cách bổ sung các nguồn dữ liệu chuyên biệt. Một financial API agent trả về JSON có cấu trúc chưa doanh thu, biên lợi nhuận và tốc để tổng trường. Một news-monitoring agent trả về các bản tóm tắt dạng văn xuôi về những diện biến gần đây. Một patent-analysis agent trả về các danh sách có cấu trúc về các lệnh vực công nghị. Synthesis agent kết hợp các kết quả này thành các bản briefing dành cho lãnh đảo. Hiện tại, nó chuyển mỗi thể thành các gạch đầu dòng, khiến các so sánh tài chính mất đi số rõ ràng dụng bảng và các bản tóm tắt tin tức mất đi mạch kỳ. Thay đổi nào sẽ cải thiện chất lượng briefing nhiều nhất?</p>",
@@ -7852,7 +7852,7 @@
       "a": [
         "C"
       ],
-      "e": "Backend phải tự kiểm tra ngưỡng hoàn tiền: từ 500 USD trở xuống có thể xử lý tự động, trên 500 USD phải tạo yêu cầu phê duyệt. Không dùng prompt hoặc cờ do model tự đặt làm cơ chế kiểm soát bắt buộc.",
+      "e": "Backend phải tự kiểm tra ngưỡng hoàn trả chi phí cho nhân viên: từ 500 USD trở xuống có thể giải ngân tự động, còn trên 500 USD phải tạo yêu cầu phê duyệt. Quy tắc được thực thi bằng code, không phụ thuộc vào prompt hoặc cờ do model tự đặt.",
       "m": 1,
       "v": {
         "q": "<p>Expense reimbursement agent của bạn xử lý các yêu cầu của nhân viên bằng một tool process reimbursement. </p><p>Chính sách công ty yêu cầu <strong>các khoản hoàn ứng trên $500</strong> phải được phê duyệt trước khi giải ngân. </p><p>Agent xử lý hàng trăm yêu cầu mỗi ngày, và bạn cần việc thực thi ngưỡng này không thể bị can thiệp bất kỳ agent được prompt như thế nào. Phương án nào đảm bảo <strong>ngưỡng phê duyệt $500</strong> không thể bị vượt qua?</p>",
