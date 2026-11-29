@@ -24,7 +24,7 @@
       "a": [
         "D"
       ],
-      "e": "Mỗi subagent có ngữ cảnh riêng. Agent điều phối phải chuyển kết quả của hai bước trước cho agent tổng hợp qua lời nhắc.",
+      "e": "Mỗi subagent có context riêng, không tự nhận được kết quả từ subagent khác. Coordinator phải đưa kết quả của hai agent trước vào prompt khi gọi agent tổng hợp.",
       "m": 1,
       "v": {
         "q": "<p>Sau khi agent tìm kiếm trên web và agent phân tích tài liệu hoàn tất công việc, agent điều phối gọi agent tổng hợp. Agent tổng hợp báo rằng nó chưa nhận được kết quả nghiên cứu nên không thể hoàn thành nhiệm vụ. Nguyên nhân nào có khả năng cao nhất?</p>",
@@ -71,7 +71,7 @@
       "a": [
         "A"
       ],
-      "e": "Số liệu thuộc các thời điểm khác nhau có thể thể hiện xu hướng tăng trưởng chứ không phải mâu thuẫn. Cần giữ metadata về thời điểm thu thập hoặc công bố dữ liệu để agent tổng hợp diễn giải đúng.",
+      "e": "Tỷ lệ tăng từ 18% năm 2022 lên 35% năm 2024 có thể phản ánh xu hướng tăng trưởng, không phải mâu thuẫn. Hãy giữ ngày công bố hoặc ngày thu thập trong metadata để agent tổng hợp so sánh đúng thời điểm.",
       "m": 1,
       "v": {
         "q": "<p>Khi nghiên cứu về mức độ ứng dụng năng lượng tái tạo, agent tìm kiếm trên web trả về số liệu gần đây (2024: 35%), còn agent phân tích tài liệu trích xuất số liệu từ báo cáo nội bộ (2022: 18%). Agent tổng hợp nhầm lẫn rằng hai nguồn mâu thuẫn, thay vì nhận ra mức độ ứng dụng đã tăng theo thời gian. Thay đổi nào giúp agent tổng hợp diễn giải đúng sự khác biệt về thời điểm?</p>",
@@ -118,7 +118,7 @@
       "a": [
         "C"
       ],
-      "e": "Dùng --resume auth-deep-dive để tiếp tục phiên đã đặt tên. --continue tiếp tục phiên gần nhất, không nhất thiết là phiên cần tìm.",
+      "e": "Dùng --resume auth-deep-dive để mở lại đúng session đã đặt tên. --continue chỉ tiếp tục session gần nhất, có thể không phải session đang cần.",
       "m": 1,
       "v": {
         "q": "<p>Hôm qua, một kỹ sư đã dùng Claude Code để điều tra các luồng xác thực (authentication flows) trong một hệ thống nguyên khối cũ, tích lũy lượng context đáng kể qua một phiên làm việc kéo dài 2 giờ. </p><p>Hôm nay cô ấy muốn tiếp tục chính cuộc điều tra đó. </p><p>Kể từ đó cô ấy đã làm việc trên ba codebase khác và biết rằng phiên làm việc được đặt tên là \"auth-deep-dive\". </p><p>Cô ấy nên tiếp tục (resume) như thế nào?</p>",
@@ -165,7 +165,7 @@
       "a": [
         "C"
       ],
-      "e": "Phần lớn phân tích vẫn còn giá trị, nên resume để giữ context. Báo cho agent biết hai hàm đã đổi tên để nó không dựa vào thông tin cũ.",
+      "e": "Phần lớn kết quả phân tích trước đó vẫn còn hữu ích. Dùng resume để giữ context, đồng thời báo rõ hai hàm đã đổi tên để agent cập nhật thông tin cũ.",
       "m": 1,
       "v": {
         "q": "<p>Một exploration subagent của kỹ sư đã dành 30 phút phân tích một hệ thống thanh toán cũ, đọc 47 file và ghi lại các luồng dữ liệu. </p><p>Phiên làm việc bị gián đoạn khi kết nối của kỹ sư bị mất. </p><p>Trong thời gian gián đoạn, một đồng nghiệp đã merge một PR đổi tên hai hàm tiện ích. </p><p>Kỹ sư muốn tiếp tục cuộc khám phá đó. </p><p>Cách tiếp cận hiệu quả nhất là gì?</p>",
@@ -212,7 +212,7 @@
       "a": [
         "D"
       ],
-      "e": "Context đã loãng (trả lời chung chung thay vì nhắc đúng VulkanPipeline, FrameGraph). Tóm tắt các phát hiện quan trọng về rendering, rồi spawn subagent khám phá physics với bản tóm tắt đó làm context ban đầu.",
+      "e": "Agent bắt đầu trả lời chung chung, không còn nhắc đúng VulkanPipeline và FrameGraph, cho thấy context đã bị suy giảm. Hãy tóm tắt các phát hiện về rendering rồi giao phần physics cho một subagent mới, kèm bản tóm tắt đó.",
       "m": 1,
       "v": {
         "q": "<p>Agent của bạn đã dành 25 phút khám phá hệ thống con rendering của một game engine–đọc code shader, quản lý buffer và logic đồng bộ frame. Giờ một kỹ sư yêu cầu nó tìm hiểu cách physics engine tích hợp với rendering cho các collision debug overlay. Bạn nhận thấy các phản hồi gần đây tham chiếu đến \"typical rendering patterns\" thay vì các class VulkanPipeline và FrameGraph cụ thể mà nó đã phát hiện trước đó.</p>\n<p>Cách tiếp cận hiệu quả nhất là gì?</p>",
@@ -259,7 +259,7 @@
       "a": [
         "D"
       ],
-      "e": "Agent điều phối nên tạo nhiều subagent chạy song song, mỗi subagent phụ trách một nhóm án lệ. Sau đó, agent điều phối tập hợp các kết quả trước khi chuyển sang bước tổng hợp cuối cùng. Cách này vừa giảm thời gian xử lý, vừa duy trì khả năng giám sát và debug tập trung.",
+      "e": "Coordinator nên chia các án lệ thành nhiều nhóm và giao cho các subagent xử lý song song. Sau đó, coordinator tập hợp kết quả để tổng hợp. Cách này giảm thời gian xử lý mà vẫn dễ giám sát và tìm lỗi.",
       "m": 1,
       "v": {
         "q": "<p>Khi phân tích các vụ án phức tạp có trích dẫn nhiều án lệ, subagent phân tích tài liệu hiện đang xử lý từng án lệ một.</p><p>Một vụ án mang tính bước ngoặt trích dẫn 12 án lệ, khiến quá trình phân tích mất hơn 3 phút.</p><p>Cách nào hiệu quả nhất để giảm thời gian xử lý mà vẫn đảm bảo agent điều phối có thể giám sát và debug hệ thống?</p>",
@@ -306,7 +306,7 @@
       "a": [
         "D"
       ],
-      "e": "Dùng scratchpad file để ghi lại các phát hiện chính và tham chiếu tệp đó khi có câu hỏi tiếp theo. Đây là bộ nhớ ngoài bền vững, không phụ thuộc vào context đang bị loãng.",
+      "e": "Ghi các phát hiện quan trọng vào scratchpad file và yêu cầu agent đọc lại khi cần. Thông tin được lưu bên ngoài context nên không phụ thuộc hoàn toàn vào lịch sử hội thoại.",
       "m": 1,
       "v": {
         "q": "<p>Trong quá trình kiểm thử, bạn quan sát thấy rằng trong các phiên khám phá kéo dài (30+ phút), agent bắt đầu đưa ra các câu trả lời không nhất quán về cấu trúc code mà nó đã thảo luận trước đó. </p><p>Các kỹ sư báo cáo phải lặp lại context về những module họ đã khám phá. </p><p>Cách tiếp cận hiệu quả nhất để giải quyết vấn đề này là gì?</p>",
@@ -354,7 +354,7 @@
       "a": [
         "C"
       ],
-      "e": "Agent không dùng MCP tool vì description quá sơ sài. Viết rõ khi nào tool này tốt hơn sửa text thủ công, cùng input và output mong đợi.",
+      "e": "MCP tool có description quá sơ sài nên agent không biết lúc nào nên dùng. Cần mô tả rõ trường hợp tool phù hợp hơn việc sửa văn bản thủ công, cùng input và output mong đợi.",
       "m": 1,
       "v": {
         "q": "<p>Sau khi thêm MCP server với các tool refactoring chuyên biệt (extract_function, rename_variable, inline_function), bạn thấy agent vẫn thao tác văn bản cơ bản qua Write và lệnh Bash sed. MCP server đã kết nối và hoạt động. Khi kiểm tra cấu hình, bạn thấy mỗi MCP tool có mô tả rất ngắn như \"extract_function: extracts a function from code.\" Cách nào hiệu quả nhất để tăng mức độ sử dụng các MCP tool refactoring?</p>",
@@ -401,7 +401,7 @@
       "a": [
         "D"
       ],
-      "e": "Khi context bị suy giảm, giao phần tệp còn lại cho subagent và cung cấp bản tóm tắt các pattern đã phát hiện. Context của agent chính được giữ gọn, còn subagent có context mới để làm việc.",
+      "e": "Khi context của agent chính đã quá tải, hãy giao các file còn lại cho subagent và gửi kèm bản tóm tắt những mẫu đã phát hiện. Subagent có context mới để phân tích mà agent chính không phải giữ toàn bộ chi tiết.",
       "m": 1,
       "v": {
         "q": "<p>Một kỹ sư yêu cầu agent điều tra việc xử lý lỗi trong một mô-đun xử lý thanh toán cũ gồm 15 file. Sau khi đọc 8 file đầu tiên, các phản hồi của agent trở nên kém chính xác rõ rệt—nó quên các pattern code đã phát hiện trước đó và chưa xác định được tất cả các file test hay lần theo toàn bộ luồng dữ liệu.</p>\n<p>Cách tiếp cận hiệu quả nhất để hoàn thành cuộc điều tra này là gì?</p>",
@@ -448,7 +448,7 @@
       "a": [
         "B"
       ],
-      "e": "Dùng `fork_session` để tạo hai nhánh từ cùng một phiên phân tích ban đầu; mỗi nhánh khám phá một hướng độc lập.",
+      "e": "Dùng fork_session để tạo hai nhánh từ cùng một session phân tích ban đầu. Mỗi nhánh có thể thử một hướng riêng mà không làm ảnh hưởng hướng còn lại.",
       "m": 1,
       "v": {
         "q": "<p>Hôm qua, một kỹ sư đã dùng agent để phân tích một module xác thực cũ, xác định được hai hướng refactoring riêng biệt: tách thành microservice so với refactor tại chỗ (in-place). </p><p>Hôm nay, họ muốn khám phá sâu cả hai hướng–để agent đề xuất các thay đổi code cụ thể cho từng hướng–trước khi quyết định triển khai hướng nào. </p><p>Cách hiệu quả nhất để cấu trúc việc khám phá này là gì?</p>",
@@ -496,7 +496,7 @@
       "a": [
         "D"
       ],
-      "e": "Yêu cầu mỗi subagent trả về ánh xạ có cấu trúc giữa nhận định và nguồn. Agent tổng hợp phải giữ nguyên và hợp nhất các ánh xạ đó để bảo toàn nguồn trích dẫn xuyên suốt pipeline.",
+      "e": "Yêu cầu mỗi subagent trả về dữ liệu có cấu trúc, trong đó mỗi nhận định gắn với nguồn tương ứng. Agent tổng hợp cần giữ các liên kết này khi hợp nhất kết quả để không làm mất thông tin trích dẫn.",
       "m": 1,
       "v": {
         "q": "<p>Trong môi trường production, các báo cáo cuối cùng thường chứa các nhận định không có nguồn trích dẫn phù hợp. điều tra cho thấy rằng trong khi agent tìm kiếm trên web và agent phân tích tài liệu gắn citation đúng vào output của chúng, agent tổng hợp lại mất dấu nguồn nào hỗ trợ kết luận nào khi kết hợp các phát hiện. Thay đổi kiến trúc hiệu quả nhất là gì?</p>",
@@ -543,7 +543,7 @@
       "a": [
         "B"
       ],
-      "e": "Theo mục 1.3 của Exam Guide, mỗi subagent có ngữ cảnh riêng. Agent điều phối phải truyền đầy đủ các findings cần thiết từ hai subagent vào prompt của agent tổng hợp. Shared memory là một thiết kế bổ sung, không phải cơ chế mặc định.",
+      "e": "Theo mục 1.3 của Exam Guide, mỗi subagent có context riêng. Coordinator phải đưa các kết quả cần thiết từ hai subagent vào prompt của agent tổng hợp. Shared memory chỉ có khi hệ thống được thiết kế thêm cơ chế này.",
       "m": 1,
       "v": {
         "q": "<p>Sau khi các subagent tìm kiếm trên web và phân tích tài liệu hoàn tất nhiệm vụ, agent điều phối cần gọi subagent tổng hợp các kết quả. Cách nào đúng để cung cấp cho subagent tổng hợp những thông tin cần thiết?</p>",
@@ -590,7 +590,7 @@
       "a": [
         "A"
       ],
-      "e": "Theo mô hình hub-and-spoke, coordinator nhận output từ agent tìm kiếm trên web rồi đưa phần liên quan vào prompt khi gọi agent phân tích tài liệu. Các agent không giao tiếp trực tiếp với nhau.",
+      "e": "Trong mô hình hub-and-spoke, coordinator nhận kết quả từ agent tìm kiếm trên web rồi chuyển phần liên quan vào prompt của agent phân tích tài liệu. Các agent không trực tiếp trao đổi với nhau.",
       "m": 1,
       "v": {
         "q": "<p>Agent tìm kiếm trên web đã thu thập một số nguồn liên quan đến chủ đề nghiên cứu. Giờ agent phân tích tài liệu cần xem xét các nguồn này. Thông tin được truyền giữa hai subagent chuyên biệt như thế nào?</p>",
@@ -637,7 +637,7 @@
       "a": [
         "C"
       ],
-      "e": "Truyền bản nháp của agent tổng hợp cùng một chỉ mục nguồn có cấu trúc (ánh xạ nhận định với URL và đoạn trích). Cách này giữ context gọn mà vẫn đủ thông tin để trích dẫn chính xác.",
+      "e": "Gửi bản nháp của agent tổng hợp cùng danh sách nguồn có cấu trúc, trong đó mỗi nhận định gắn với URL và đoạn trích tương ứng. Cách này tiết kiệm context mà vẫn giúp agent trích dẫn chính xác.",
       "m": 1,
       "v": {
         "q": "<p>Sau khi agent tìm kiếm trên web tìm được 25 nguồn (120K token nội dung thô), agent phân tích tài liệu trích xuất các insight chính (15K token), và agent tổng hợp tạo ra một bản nháp trình bày mạch lạc (3K token), coordinator phải truyền context cho report generation agent để tạo output cuối cùng kèm trích dẫn nguồn đúng chuẩn. Chiến lược truyền context nào cung cấp sự cân bằng tốt nhất giữa tính đầy đủ và hiệu quả?</p>",
@@ -684,7 +684,7 @@
       "a": [
         "D"
       ],
-      "e": "Phân trang bằng cursor: trả trang đầu kèm tổng số kết quả và cursor để lấy thêm. Agent quyết định có cần xem tiếp không, thay vì tốn 15–20 giây để lấy toàn bộ kết quả.",
+      "e": "Dùng cursor-based pagination: trả về trang đầu tiên, tổng số kết quả và cursor để lấy trang tiếp theo. Agent chỉ tải thêm khi cần, thay vì luôn mất 15–20 giây để lấy toàn bộ dữ liệu.",
       "m": 1,
       "v": {
         "q": "<p>Tool search products của bạn truy vấn một API catalog bên ngoài trả về kết quả phân trang (50 mục mỗi request). Log production cho thấy các truy vấn thường khớp 200+ sản phẩm, và thiết kế tự động lấy tất cả các trang gây ra độ trễ 15-20 giây. Bạn nên thiết kế lại việc xử lý phân trang như thế nào?</p>",
@@ -731,7 +731,7 @@
       "a": [
         "D"
       ],
-      "e": "503 là lỗi tạm thời. Xử lý trong tool bằng retry với exponential backoff rồi trả kết quả cho agent. Nếu thử lại thành công, agent không cần xử lý lỗi tạm thời đó.",
+      "e": "HTTP 503 thường là lỗi tạm thời. Tool nên tự retry bằng exponential backoff. Nếu lần thử lại thành công, agent chỉ cần nhận kết quả cuối cùng, không phải tự xử lý lỗi đã được khắc phục.",
       "m": 1,
       "v": {
         "q": "<p>Tool search Flights của bạn gọi một API hãng hàng không bên ngoài, thỉnh thoảng trả về lỗi 503 Service Unavailable. Cách hiệu quả nhất để xử lý lỗi này trong phần triển khai tool của bạn là gì?</p>",
@@ -778,7 +778,7 @@
       "a": [
         "C"
       ],
-      "e": "Request sai định dạng do thiếu tham số bắt buộc là lỗi giao thức JSON-RPC theo cách phân loại của câu hỏi. Lỗi 404 và 503 từ API bên ngoài là lỗi thực thi tool, được trả về dưới dạng tool result với `isError: true`.",
+      "e": "Theo cách phân loại của câu hỏi, request thiếu tham số bắt buộc là lỗi giao thức JSON-RPC. Nếu API bên ngoài trả về 404 hoặc 503 trong lúc thực thi tool, hãy trả tool result có isError: true để agent biết thao tác thất bại.",
       "m": 1,
       "v": {
         "q": "<p>MCP server triển khai tool check_availability truy vấn API lịch bên ngoài. Khi kiểm thử, bạn gặp ba tình huống lỗi: (1) request sai định dạng, thiếu tham số bắt buộc user_email; (2) API lịch trả 404 vì người dùng được chỉ định không tồn tại; (3) API lịch trả 503 vì dịch vụ tạm thời không khả dụng. Theo thiết kế xử lý lỗi của MCP, mỗi lỗi nên được báo cáo như thế nào?</p>",
@@ -820,7 +820,7 @@
       "a": [
         "B"
       ],
-      "e": "Muốn agent dùng kết quả cho các bước tiếp theo thì phải trả dữ liệu có cấu trúc kèm document ID và metadata. Chỉ có tên tài liệu dạng text thì không thao tác tiếp được.",
+      "e": "Tool nên trả dữ liệu có cấu trúc, kèm document ID và metadata. Nếu chỉ trả tên tài liệu dưới dạng văn bản, agent có thể không đủ thông tin để thực hiện các thao tác tiếp theo.",
       "m": 1,
       "v": {
         "q": "<p>Tool documents (query) trả kết quả dạng văn bản \"Found 3 documents: Q2 Budget Proposal, Q2 Budget Forecast, Annual Review\". Bạn muốn agent thực hiện các thao tác tiếp theo trên tài liệu (phần mô tả thao tác trong nguồn tiếng Anh bị hỏng). Định dạng trả về nào hỗ trợ tốt nhất workflow nhiều bước?</p>",
@@ -867,7 +867,7 @@
       "a": [
         "D"
       ],
-      "e": "Dùng dynamic tool loading: connector mặc định chưa khả dụng; search_connectors thêm các connector phù hợp vào danh sách tool. Agent phải tìm kiếm trước khi gọi connector và chỉ thấy những connector liên quan.",
+      "e": "Dynamic tool loading giúp agent chỉ nhìn thấy các connector liên quan. Ban đầu các connector chưa được nạp; agent gọi search_connectors để tìm và bổ sung connector phù hợp trước khi sử dụng.",
       "m": 1,
       "v": {
         "q": "<p>Agent của bạn có quyền truy cập 50+ API connector chuyên biệt cho các dịch vụ bên ngoài khác nhau. Khi thư viện connector lớn dần, độ chính xác chọn tool giảm xuống 58%. Bạn thiết kế một tool search_connectors(description) tìm các connector phù hợp, nhưng khi kiểm thử, các agent thường bỏ qua việc tìm kiếm và gọi connector trực tiếp (thường sai), hoặc chọn sai connector từ kết quả đã lọc. Bạn nên thiết kế mẫu kết hợp tool (tool composition pattern) như thế nào để giải quyết cả hai vấn đề?</p>",
@@ -914,7 +914,7 @@
       "a": [
         "B"
       ],
-      "e": "Tool tự retry lỗi tạm thời như timeout và 503. Lỗi không tạm thời như 403 và 422 được trả cho agent kèm mô tả rõ để agent điều chỉnh. Không lãng phí lượt retry vào lỗi không thể tự khắc phục.",
+      "e": "Tool tự retry các lỗi tạm thời như timeout và HTTP 503. Với lỗi 403 hoặc 422, hãy trả nguyên nhân rõ ràng để agent điều chỉnh yêu cầu hoặc quyền truy cập, thay vì lặp lại request không thay đổi.",
       "m": 1,
       "v": {
         "q": "<p>Tool publish article của bạn gọi một API CMS bên ngoài, thỉnh thoảng trả về các lỗi tạm thời (transient: network timeout, 503) và các lỗi không tạm thời (non-transient: 403 permission denied, 422 validation failure). Hiện tại, mỗi lỗi đều được trả trực tiếp cho agent, dẫn đến việc agent thử lại các lỗi không tạm thời và lãng phí các lượt (turn) vào những thất bại sẽ không bao giờ thành công. Bạn nên phân chia trách nhiệm xử lý lỗi giữa phần triển khai tool và agent như thế nào?</p>",
@@ -961,7 +961,7 @@
       "a": [
         "B"
       ],
-      "e": "Tách preview và execute, liên kết hành động với token dùng một lần, giúp bảo đảm bước xem trước. Token thực thi chỉ nên được cấp/kích hoạt sau khi người dùng xác nhận rõ ràng; chỉ nhận token từ preview chưa đủ để chứng minh người dùng đã xác nhận.",
+      "e": "Tách preview và execute để người dùng có cơ hội kiểm tra trước khi thực hiện. Token dùng một lần phải gắn với hành động đã được xác nhận và chỉ được cấp hoặc kích hoạt sau khi người dùng đồng ý; nhận token từ preview không đồng nghĩa với đã xác nhận.",
       "m": 1,
       "v": {
         "q": "<p>Tool remove_team_member của bạn dùng một tham số boolean dry_run để xem trước tác động trước khi thực thi. Giám sát production cho thấy agent bỏ qua bước xem trước trong 15% số lần gọi bằng cách gọi trực tiếp với dry_run=false. Bạn cần đảm bảo mỗi lần xóa đều được đi trước bởi một bản xem trước mà người dùng xác nhận rõ ràng. Cách tiếp cận đáng tin cậy nhất là gì?</p>",
@@ -1003,7 +1003,7 @@
       "a": [
         "C"
       ],
-      "e": "Backend thực thi ngưỡng một cách tất định: từ $500 trở xuống có thể tự động giải ngân; trên $500 phải tạo yêu cầu phê duyệt. Không dựa vào prompt hoặc cờ do model tự khai báo.",
+      "e": "Backend phải kiểm tra ngưỡng bằng code: khoản hoàn tiền từ 500 USD trở xuống có thể xử lý tự động, còn trên 500 USD phải tạo yêu cầu phê duyệt. Không giao việc thực thi quy tắc bắt buộc này cho prompt hoặc cờ do model tự đặt.",
       "m": 1,
       "v": {
         "q": "<p>Agent hoàn trả chi phí của bạn xử lý các yêu cầu của nhân viên bằng một tool process reimbursement. Chính sách công ty yêu cầu các khoản hoàn trả trên $500 phải được phê duyệt trước khi giải ngân. Agent xử lý hàng trăm yêu cầu mỗi ngày, và bạn cần việc thực thi ngưỡng này không thể bị can thiệp, bất kỳ agent được prompt như thế nào. Cách nào đảm bảo ngưỡng phê duyệt $500 không thể bị vượt qua?</p>",
@@ -1050,7 +1050,7 @@
       "a": [
         "A"
       ],
-      "e": "Tách thành ba tool riêng, mỗi tool chỉ chứa các tham số cần thiết cho thao tác tương ứng. Schema rõ ràng giúp model ít bỏ sót hoặc truyền thừa tham số.",
+      "e": "Tách thành ba tool theo từng thao tác. Mỗi tool chỉ cần schema chứa các tham số liên quan, nhờ đó model ít truyền thiếu hoặc thừa tham số.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống quản lý đơn hàng cần các tool cho ba thao tác riêng: hoàn tiền (cần amount và reason), hủy đơn hàng (cần reason) và một thao tác yêu cầu shipping address (tên thao tác trong nguồn bị cắt thành \"res\"). Các thao tác dùng chung order id nhưng cần tham số bổ sung khác nhau. Khi kiểm thử, agent thường bỏ sót tham số bắt buộc hoặc đưa vào tham số không liên quan. Thay đổi thiết kế nào cải thiện độ chính xác của tham số hiệu quả nhất?</p>",
@@ -1097,7 +1097,7 @@
       "a": [
         "B"
       ],
-      "e": "Lợi ích chính của đầu ra có cấu trúc: agent lấy đúng giá trị mà không phải parse văn bản tự do, giảm lỗi ở các bước sau.",
+      "e": "Structured output giúp agent lấy đúng giá trị theo field mà không cần phân tích văn bản tự do. Các bước xử lý sau vì thế ít gặp lỗi hơn.",
       "m": 1,
       "v": {
         "q": "<p>Tool portfolio value của bạn trả về tổng giá trị danh mục đầu tư của người dùng. Bạn đang cân nhắc giữa việc trả về một đối tượng JSON có cấu trúc với các trường rõ ràng so với việc trả về thông tin dưới dạng chuỗi văn bản được định dạng. ưu điểm chính của việc dùng đầu ra có cấu trúc với các trường được định nghĩa là gì?</p>",
@@ -1144,7 +1144,7 @@
       "a": [
         "D"
       ],
-      "e": "Race condition giữa bước check và bước book thì gộp thành một thao tác atomic (find_and_book), trả về booking đã xác nhận hoặc các slot thay thế. Giống transaction trong database.",
+      "e": "Nếu kiểm tra chỗ trống và đặt chỗ là hai thao tác riêng, người khác có thể đặt mất chỗ trong khoảng thời gian giữa hai bước. Gộp chúng thành thao tác atomic như find_and_book để trả về booking đã xác nhận hoặc các khung giờ thay thế.",
       "m": 1,
       "v": {
         "q": "<p>Agent lập lịch của bạn dùng get_available_slots(date, provider_id) để lấy các khung giờ hẹn còn trống, sau đó book_appointment(provider_id, slot_time, patient_id) để đặt một khung giờ. Các ticket cho thấy 15% lần đặt lịch thất bại với lỗi \"slot no longer available\" vì một người dùng khác đã đặt khung giờ đó giữa lúc kiểm tra tình trạng trống và lúc gọi đặt lịch. Bạn nên thiết kế lại các tool này như thế nào?</p>",
@@ -1191,7 +1191,7 @@
       "a": [
         "D"
       ],
-      "e": "Hai nhóm bài tập có đơn vị đo khác nhau. Tách thành hai tool, mỗi tool chỉ có tham số hợp lệ cho nhóm tương ứng, để giảm tổ hợp tham số sai.",
+      "e": "Hai nhóm bài tập sử dụng đơn vị đo khác nhau. Tách thành hai tool với các tham số phù hợp cho từng nhóm để tránh truyền những tổ hợp dữ liệu không hợp lệ.",
       "m": 1,
       "v": {
         "q": "<p>Agent của bạn có một tool log_workout nhận exercise_type (string), value (number) và measurement (string). Giám sát production cho thấy agent thường truyền các tổ hợp không khớp-dùng measurement: \"reps\" cho các bài cardio như chạy bộ, hoặc measurement: \"miles\" cho các bài strength như bench press. Các bài tập của bạn tự nhiên chia thành hai nhóm: cardio (đo bằng thời gian hoặc quãng đường) và strength (đo bằng reps và sets). 23% lệnh gọi tool có tổ hợp không hợp lệ. Cách tiếp cận nào sẽ giảm các lỗi này hiệu quả nhất?</p>",
@@ -1238,7 +1238,7 @@
       "a": [
         "C"
       ],
-      "e": "Agent chọn nhầm tool vì description quá ngắn. Viết rõ use case của từng tool và thêm hướng dẫn như “không dùng cho file backup” vào delete_file.",
+      "e": "Agent chọn nhầm tool vì description chưa phân biệt rõ mục đích sử dụng. Hãy mô tả khi nào nên gọi từng tool và nêu rõ delete_file không dùng cho file backup.",
       "m": 1,
       "v": {
         "q": "<p>MCP server của bạn có các tool archive_file(file_id) và delete_file(file_id). Log production cho thấy agent gọi delete_file khi người dùng yêu cầu \"remove old backups\", trong khi chính sách yêu cầu lưu trữ (archive) các file backup. Cả hai tool hiện đều có mô tả tối thiểu: \"Archives a file\" và \"Deletes a file.\" Thay đổi nào cải thiện trực tiếp nhất việc chọn tool?</p>",
@@ -1285,7 +1285,7 @@
       "a": [
         "A"
       ],
-      "e": "Hiển thị các bản ghi phù hợp kèm trường dữ liệu giúp phân biệt chúng. Người dùng xác nhận đúng đối tượng bằng một lần nhấp, giảm nguy cơ xóa nhầm mà vẫn nhanh.",
+      "e": "Hiển thị các bản ghi tìm được cùng thông tin giúp người dùng phân biệt chúng. Người dùng chỉ cần xác nhận đúng bản ghi trước khi xóa, vừa nhanh vừa giảm nguy cơ xóa nhầm.",
       "m": 1,
       "v": {
         "q": "<p>Tool delete_contact của agent CRM xử lý các yêu cầu như \"delete the duplicate entry for Acme Corp.\" Cơ sở dữ liệu chứa các bản ghi có tên tương tự (ví dụ: \"Acme Corp,\" \"Acme Corporation,\" \"ACME Corp Inc.\"), và phân tích cho thấy 8% lượt xóa bỏ hoàn tác trong vòng 24 giờ do xác định nhầm bản ghi. Người dùng cổng phàn nàn rằng luồng xác nhận nhiều bước hiện tại gây quá nhiều trở ngại cho các tác vụ dọn dẹp thường ngày. Cách tiếp cận nào giảm tỷ lệ lỗi hiệu quả nhất trong khi vẫn duy trì hiệu quả quy trình?</p>",
@@ -1332,7 +1332,7 @@
       "a": [
         "C"
       ],
-      "e": "Schema chặt chẽ bảo đảm cấu trúc nhưng không tự giúp model tìm thông tin ở nhiều định dạng khác nhau. Few-shot examples minh họa cách nhận diện citation và methodology trong các dạng tài liệu khác nhau.",
+      "e": "Schema chặt chẽ giúp output đúng cấu trúc, nhưng không dạy model cách tìm thông tin trong nhiều dạng tài liệu. Few-shot examples nên minh họa cách nhận diện citation và methodology ở từng dạng.",
       "m": 1,
       "v": {
         "q": "<p>Sau khi triển khai tool use với các định nghĩa schema nghiêm ngặt, lỗi cú pháp JSON đã được loại bỏ, nhưng 5% lượt trích xuất văn có JSON hợp lệ với các mảng rỗng hoặc giá trị null cho các trường bắt buộc như citations và methodology. Kiểm tra mẫu cho thấy các tài liệu nguồn có chứa thông tin này, nhưng ở các định dạng đa dạng—trích dẫn trong dòng (inline) so với danh mục tài liệu tham khảo, các phần methodology so với chi tiết nằm lẫn trong phần Introduction. Cách hiệu quả nhất để xử lý các thất bại này là gì?</p>",
@@ -1379,7 +1379,7 @@
       "a": [
         "D"
       ],
-      "e": "Báo cáo thường không khẩn cấp có thể dùng Batch API (giảm 50% chi phí). Báo cáo khẩn cần xử lý trong 30 phút nên dùng Messages API theo thời gian thực.",
+      "e": "Dùng Batch API cho báo cáo thông thường vì không cần kết quả ngay và có thể giảm 50% chi phí. Báo cáo khẩn phải hoàn thành trong 30 phút nên dùng Messages API theo thời gian thực.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống trích xuất của bạn xử lý hai loại tài liệu: báo cáo hằng tháng tiêu chuẩn (được lưu trữ sau khi xử lý) và báo cáo ngoại lệ khẩn cấp (phải kích hoạt cảnh báo kinh doanh trong vòng 30 phút kể từ khi nhận). </p><p>Cả hai dùng cùng một JSON schema. </p><p>Bạn muốn giảm thiểu chi phí API trong khi vẫn đáp ứng các yêu cầu về độ trễ. </p><p>Bạn nên thiết kế kiến trúc pipeline xử lý như thế nào?</p>",
@@ -1426,7 +1426,7 @@
       "a": [
         "A"
       ],
-      "e": "Retry kèm phản hồi lỗi chỉ hữu ích khi thông tin cần thiết có trong input. Nếu danh sách đầy đủ đồng tác giả chỉ có trong tài liệu bên ngoài, retry không bổ sung được dữ liệu thiếu.",
+      "e": "Retry kèm lỗi chỉ có ích nếu model đã có dữ liệu cần thiết trong input. Nếu tên đầy đủ của các đồng tác giả chỉ nằm trong một tài liệu khác, gửi lại cùng request sẽ không bổ sung được thông tin còn thiếu.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống trích xuất của bạn triển khai tự động thử lại khi kiểm tra hợp lệ thất bại. ở mỗi lần thử lại, lỗi kiểm tra cụ thể được nối thêm vào prompt. Cách tiếp cận retry-with-error-feedback này giải quyết hầu hết các thất bại trong 2-3 lần thử. Với mẫu thất bại nào thì việc thử lại thêm sẽ ÍT hiệu quả nhất?</p>",
@@ -1473,7 +1473,7 @@
       "a": [
         "C"
       ],
-      "e": "Validation fail thì gửi lại kèm tài liệu gốc, kết quả trích xuất và lỗi validation cụ thể để model tự sửa. Retry kèm phản hồi hiệu quả hơn retry mù.",
+      "e": "Khi validation thất bại, gửi lại tài liệu gốc, kết quả trích xuất và lỗi cụ thể để model biết cần sửa gì. Cách này hiệu quả hơn việc lặp lại request mà không cung cấp thông tin mới.",
       "m": 1,
       "v": {
         "q": "<p>Việc trích xuất hóa đơn của bạn dùng tool use với các JSON schema nghiêm ngặt. Lỗi cú pháp JSON không bao giờ xảy ra, nhưng 12% lượt trích xuất thất bại trong kiểm tra ngữ nghĩa--ví dụ, các số tiền line item không khớp với tổng đã trích xuất, hoặc vendor ID không khớp các định dạng hợp lệ. Các thất bại này hiện được chuyển đến xem xét thủ công. Cách hiệu quả nhất để giảm khối lượng xem xét thủ công trong khi vẫn duy trì độ chính xác là gì?</p>",
@@ -1520,7 +1520,7 @@
       "a": [
         "B"
       ],
-      "e": "Gửi toàn bộ 50.000 tài liệu qua Batch API, sau đó chỉ gửi lại những tài liệu trích xuất thất bại trong các batch tiếp theo. Tinh chỉnh prompt theo lỗi cụ thể và dành đủ thời gian cho các vòng retry.",
+      "e": "Gửi 50.000 tài liệu qua Batch API, sau đó chỉ xử lý lại những tài liệu trích xuất thất bại. Điều chỉnh prompt dựa trên lỗi thực tế và dành đủ thời gian cho các batch retry.",
       "m": 1,
       "v": {
         "q": "<p>Nhóm của bạn đang trích xuất dữ liệu có cấu trúc từ 50.000 hợp đồng pháp lý cả với thời hạn hai tuần. Thứ nghiệm ban đầu với 500 tài liệu mẫu cho thấy 82% vượt qua JSON schema ngay lần thử đầu, trong khi 18% còn lại thất bại do nhiều vấn đề đa dạng—thiếu các trường bắt buộc, ngày sai định dạng và xác định sai các bên liên quan. Các tài liệu thất bại thường cần tinh chỉnh nhắm vào các kiểu thất bại cụ thể của chúng trước khi trích xuất thành công. Chiến lược batch processing nào tiết kiệm chi phí nhất trong khi vẫn đáp ứng thời hạn?</p>",
@@ -1567,7 +1567,7 @@
       "a": [
         "C"
       ],
-      "e": "Thiết kế schema để các trường bị sửa đổi có thể lưu nhiều giá trị, mỗi giá trị kèm vị trí nguồn và ngày hiệu lực. Downstream có thể xác định giá trị nào áp dụng mà không làm mất dữ liệu.",
+      "e": "Schema cần cho phép lưu nhiều giá trị của một field đã được sửa đổi, kèm vị trí trong nguồn và ngày có hiệu lực của từng giá trị. Hệ thống xử lý phía sau có thể chọn giá trị phù hợp mà không làm mất lịch sử.",
       "m": 1,
       "v": {
         "q": "<p>Pipeline trích xuất của bạn xử lý các hợp đồng thường có kèm các phụ lục sửa đổi (amendment). Khi một hợp đồng chứa cả các điều khoản gốc và các sửa đổi sau đó (ví dụ: điều khoản gốc quy định \"30-day payment terms\" trong khi Amendment 1 đổi thành \"45 days\"), model trích xuất không nhất quán giá trị này hoặc giá trị kia mà không cho biết giá trị nào được áp dụng. Cách hiệu quả nhất để cải thiện độ chính xác trích xuất cho các tài liệu có phụ lục sửa đổi là gì?</p>",
@@ -1614,7 +1614,7 @@
       "a": [
         "A"
       ],
-      "e": "Tool use với input schema là cách tin cậy nhất để output tuân thủ schema. Prefill hay dẫn bằng prompt đều không đảm bảo.",
+      "e": "Tool use với input schema giúp model trả dữ liệu theo cấu trúc yêu cầu đáng tin cậy hơn prefill hoặc chỉ hướng dẫn bằng prompt. Vẫn cần kiểm tra dữ liệu sau khi nhận được.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống của bạn phải trích xuất chi tiết sự kiện từ các thư mời lịch và xuất JSON tuân thủ nghiêm ngặt một schema với các trường title, date, time, location và attendees. Các hệ thống downstream từ chối bất kỳ JSON sai định dạng hoặc không tuân thủ schema. Cách tiếp cận nào cung cấp sự tuân thủ schema đáng tin cậy nhất?</p>",
@@ -1661,7 +1661,7 @@
       "a": [
         "B"
       ],
-      "e": "Giao mục tiêu và tiêu chí chất lượng thay vì hướng dẫn từng bước, để subagent tự chọn cách làm và thích ứng khi gặp tình huống bất ngờ.",
+      "e": "Hãy giao cho subagent mục tiêu và tiêu chí chất lượng, thay vì quy định cứng từng bước. Subagent có thể tự chọn cách xử lý phù hợp khi gặp tình huống ngoài dự kiến.",
       "m": 1,
       "v": {
         "q": "<p>Coordinator cung cấp các hướng dẫn từng bước chi tiết cho web search subagent, chỉ định chính xác các truy vấn tìm kiếm, tiêu chí chất lượng nguồn (độ rộng phạm vi bao phủ, sự đa dạng nguồn) và các phân loại loại nội dung. </p><p>Coordinator đôi khi gặp khó khăn khi các hướng dẫn thất bại lúc subagent gặp các tình huống bất ngờ. </p><p>Cách hiệu quả nhất để cải thiện khả năng thích ứng của subagent là gì?</p>",
@@ -1709,7 +1709,7 @@
       "a": [
         "A"
       ],
-      "e": "Ép `tool_choice` vào extract_metadata ở lượt đầu, sau đó xử lý enrichment ở các lượt tiếp theo khi đã có DOI. Không ép extract_metadata ở mọi lượt vì sẽ cản trở các tool enrichment.",
+      "e": "Dùng tool_choice để buộc model gọi extract_metadata ở lượt đầu. Khi đã có DOI, cho phép model gọi các tool enrichment ở lượt sau. Nếu luôn buộc gọi extract_metadata, các tool còn lại sẽ không được sử dụng.",
       "m": 1,
       "v": {
         "q": "<p>Pipeline của bạn dùng một tool tên extract_metadata với JSON schema cho thông tin bài báo. Bạn cũng đã định nghĩa các tool lookup_citations và verify_doi để bổ sung dữ liệu. Trong quá trình kiểm thử, bạn nhận thấy khi người dùng đưa vào các yêu cầu như \"extract the metadata and tell me how cited it is,\" Claude đôi khi gọi lookup_citations trước, và việc này thất bại vì nó cần DOI mà extract_metadata số cung cấp. Cách hiệu quả nhất để đảm bảo việc trích xuất metadata có cấu trúc diễn ra trước là gì?</p>",
@@ -1756,7 +1756,7 @@
       "a": [
         "B"
       ],
-      "e": "Độ chính xác tổng thể 97% có thể che giấu các nhóm có kết quả kém. Phân tích độ chính xác theo loại tài liệu và từng field trước khi tự động hóa.",
+      "e": "Độ chính xác chung 97% không có nghĩa mọi loại tài liệu đều đạt 97%. Trước khi tự động hóa, cần đo riêng độ chính xác theo loại tài liệu và theo từng field để phát hiện nhóm có kết quả kém.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống của bạn đã vận hành với 100% xem xét thủ công bởi con người trong 3 tháng. Phân tích cho thấy các lượt trích xuất có model confidence &gt;90% có độ chính xác tổng thể 97%. để giảm khối lượng công việc của người xem xét, bạn dự định tự động hóa các lượt trích xuất có độ tin cậy cao. Trước khi triển khai, bước kiểm chứng nào là quan trọng nhất?</p>",
@@ -1803,7 +1803,7 @@
       "a": [
         "A"
       ],
-      "e": "Định nghĩa tool, system prompt và tài liệu đều chiếm input token. Tổng lượng token tiến sát giới hạn context 200K nên có thể ảnh hưởng đến việc xử lý phần cuối tài liệu.",
+      "e": "Định nghĩa tool, system prompt và nội dung tài liệu đều tiêu tốn input token. Khi tổng số token gần giới hạn context 200K của tình huống, model có thể không xử lý đầy đủ phần cuối tài liệu.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống trích xuất của bạn dùng tool_use với một JSON schema chứa 12 trường và các mô tả chi tiết, tổng cộng khoảng 2,500 token cho toàn bộ định nghĩa tool. Xử lý các tài liệu dưới 150K token cho độ chính xác 98%. Với các tài liệu từ 175-190K token, độ chính xác giảm xuống 71%, với thông tin ở một phần ba cuối liên tục bị bỏ sót. Cửa sổ ngữ cảnh của model là 200K token. Nguyên nhân có khả năng cao nhất là gì?</p>",
@@ -1850,7 +1850,7 @@
       "a": [
         "A"
       ],
-      "e": "Cho model trả cả `calculated_total` (tổng các dòng) và `stated_total` (tổng ghi trên hóa đơn). Nếu hai giá trị không khớp, chuyển cho người review thay vì tự sửa số liệu để che giấu lỗi.",
+      "e": "Yêu cầu model trả cả calculated_total (tổng các dòng hàng) và stated_total (tổng ghi trên hóa đơn). Nếu hai số khác nhau, chuyển cho người kiểm tra thay vì tự sửa một giá trị để làm chúng khớp nhau.",
       "m": 1,
       "v": {
         "q": "<p>Pipeline trích xuất của bạn xử lý các hóa đơn và trích xuất line item, subtotal, tiền thuế và grand total. Trong quá trình đánh giá, bạn phát hiện rằng ở 18% lượt trích xuất, tổng các số tiền line item đã trích xuất không khớp với grand total đã trích xuất—đôi khi do lỗi OCR trong tài liệu nguồn, đôi khi do lỗi trích xuất của model. Các hệ thống kế toán downstream từ chối các bản ghi có tổng không khớp. Cách hiệu quả nhất để cải thiện độ tin cậy của việc trích xuất là gì?</p>",
@@ -1897,7 +1897,7 @@
       "a": [
         "C"
       ],
-      "e": "Coordinator đã có sẵn findings trong context nên tự tóm tắt luôn. Chỉ spawn subagent cho phân tích phức tạp, tránh chuyển lại 80K token.",
+      "e": "Coordinator đã có kết quả phân tích trong context nên có thể tự tóm tắt. Chỉ cần tạo subagent cho công việc phân tích phức tạp, tránh chuyển lại toàn bộ 80K token một cách không cần thiết.",
       "m": 1,
       "v": {
         "q": "<p>Giám sát production cho thấy các truy vấn tiếp theo như \"summarize what we learned about market trends\" luôn mất hơn 40 giây. </p><p>Điều tra cho thấy coordinator tạo synthesis subagent cho mỗi yêu cầu tóm tắt, truyền 80K+ token các phát hiện tích lũy. </p><p>Coordinator vốn đã có các phát hiện này trong context của nó từ việc điều phối nghiên cứu. </p><p>Cách hiệu quả nhất để cải thiện thời gian phản hồi cho các bản tóm tắt tiếp theo này là gì?</p>",
@@ -1944,7 +1944,7 @@
       "a": [
         "C"
       ],
-      "e": "Dùng `tool_choice: \"any\"` với tất cả các extraction tool để buộc model gọi một tool, đồng thời cho phép model chọn tool phù hợp với loại tài liệu.",
+      "e": "Dùng tool_choice: \"any\" với danh sách các extraction tool. Model bắt buộc phải gọi một tool nhưng vẫn được chọn tool phù hợp với từng loại tài liệu.",
       "m": 1,
       "v": {
         "q": "<p>Pipeline trích xuất nhận các tài liệu thuộc nhiều loại khác nhau—một số là hóa đơn, một số là hợp động và một số là biên lai. Bạn đã định nghĩa các tool trích xuất riêng biệt, mỗi tool có schema riêng phù hợp với loại tài liệu. Trong quá trình kiểm thử, bạn quan sát thấy với tool_choice: \"auto\", Claude đôi khi trả về văn bản hội thoại thay vì gọi một tool trích xuất, gây ra lỗi phân tích downstream. Bạn cần đầu ra có cấu trúc được đảm bảo mà không biết trước loại tài liệu. Cách tiếp cận hiệu quả nhất là gì?</p>",
@@ -1991,7 +1991,7 @@
       "a": [
         "B"
       ],
-      "e": "Giá trị “2 to 3” không phải float. Retry nguyên request có thể tiếp tục thất bại; gửi lại kèm lỗi validation cụ thể để model sửa.",
+      "e": "Giá trị \"2 to 3\" là một khoảng, không phải số float. Hãy gửi lại lỗi validation cụ thể để model điều chỉnh, thay vì retry nguyên request và có thể gặp lại cùng lỗi.",
       "m": 1,
       "v": {
         "q": "<p>Giám sát cho thấy 12% lượt trích xuất thất bại trong kiểm tra Pydantic validation với các lỗi cụ thể như \"expected float for quantity, got '2 to 3\". Thử lại các request này mà không sửa đổi vẫn thất bại. Cách tiếp cận hiệu quả nhất để khắc phục các thất bại kiểm tra này là gì?</p>",
@@ -2038,7 +2038,7 @@
       "a": [
         "D"
       ],
-      "e": "Progressive summarization thay phần lịch sử cũ bằng bản tóm tắt nêu rõ kết luận, quyết định và chủ đề, đồng thời giữ nguyên văn phần gần đây.",
+      "e": "Progressive summarization thay phần lịch sử cũ bằng bản tóm tắt giữ lại kết luận, quyết định và chủ đề chính. Các lượt trao đổi gần đây vẫn được giữ nguyên văn.",
       "m": 1,
       "v": {
         "q": "<p>Sau ba tháng các phiên hằng tuần, lịch sử hội thoại của bạn đã tăng lên 85,000 token. Khi người dùng hỏi \"What did we conclude about the theme of isolation?\", trợ lý đưa ra phân tích văn học chung chung thay vì tham chiếu đến các hiểu biết cụ thể của nhóm từ các phiên trước. Các buổi thảo luận thường xây dựng dựa trên kết luận của các buổi họp trước, nên việc duy trì ngữ cảnh tường thuật là quan trọng. Cách tiếp cận hiệu quả nhất là gì?</p>",
@@ -2086,7 +2086,7 @@
       "a": [
         "D"
       ],
-      "e": "Tách dữ liệu quan trọng (dị ứng, số khẩu phần, định nghĩa riêng của người dùng) vào một phần tham chiếu gọn. Tóm tắt thảo luận chung và giữ nguyên văn các lượt gần đây để không mất thông tin an toàn.",
+      "e": "Tách thông tin quan trọng như dị ứng, số khẩu phần và định nghĩa riêng của người dùng vào một phần tham chiếu riêng. Chỉ tóm tắt nội dung trao đổi chung và giữ nguyên các lượt gần đây để tránh mất dữ liệu liên quan đến an toàn.",
       "m": 1,
       "v": {
         "q": "<p>Sau phiên 40 phút lên kế hoạch cho một bữa tiệc tối, cuộc hội thoại đã tăng lên 78.000 token. Lịch sử gồm: (1) người dùng nhắc một vị khách bị dị ứng nặng với động vật có vỏ; (2) số đo để điều chỉnh công thức cho tám khẩu phần; (3) người dùng giải thích \"room temperature butter\" nghĩa là 68°F trong bếp của họ; (4) thảo luận chung về giờ ăn và cách trình bày. Bạn cần quản lý context trước khi chạm giới hạn cửa sổ ngữ cảnh. Phương pháp nào cân bằng tốt nhất giữa bảo toàn thông tin và giảm token?</p>",
@@ -2133,7 +2133,7 @@
       "a": [
         "D"
       ],
-      "e": "Messages API là stateless. Claude không nhớ vì ứng dụng không gửi lại các message trước đó trong mảng `messages`.",
+      "e": "Messages API là stateless, nghĩa là API không tự lưu lịch sử hội thoại giữa các request. Ứng dụng phải gửi lại những message trước đó trong mảng messages để Claude có đủ context.",
       "m": 1,
       "v": {
         "q": "<p>Bạn đang triển khai một tính năng trong đó người dùng tinh chỉnh sở thích playlist của họ qua nhiều lượt hội thoại. Sau khi triển khai, bạn nhận thấy các phản hồi của Claude không phản ánh những gì người dùng đã nói trước đó trong cùng cuộc hội thoại—ví dụ, một người dùng nói họ yêu thích jazz, nhưng hai tin nhắn sau Claude lại hỏi họ thích thể loại nào. Nguyên nhân có khả năng cao nhất là gì?</p>",
@@ -2180,7 +2180,7 @@
       "a": [
         "A"
       ],
-      "e": "Nhân viên tiếp nhận escalation không có transcript, nên cần bản tóm tắt có cấu trúc gồm customer ID, nguyên nhân gốc, số tiền hoàn và hành động đề xuất để có thể xử lý ngay.",
+      "e": "Nhân viên tiếp nhận escalation không có transcript của cuộc hội thoại. Vì vậy, hãy chuyển một bản tóm tắt có cấu trúc gồm customer ID, nguyên nhân gốc, số tiền hoàn và hành động đề xuất để họ có thể xử lý ngay.",
       "m": 1,
       "v": {
         "q": "<p>Sau khi điều tra một tranh chấp thanh toán qua 25+ lượt, bạn đã xác định rằng các khoản tính phí trùng lặp xảy ra do một timeout của payment gateway kích hoạt logic thử lại. Khoản hoàn tiền cần thiết ($847) vượt quá hạn mức ủy quyền $500 của bạn. Bạn cần gọi escalate_to_human, và nhân viên con người sẽ không có quyền truy cập vào transcript hội thoại của bạn.</p>\n<p>Bạn nên truyền context nào để cho phép giải quyết hiệu quả?</p>",
@@ -2227,7 +2227,7 @@
       "a": [
         "B"
       ],
-      "e": "API stateless: phải gửi lại lịch sử hội thoại trong mỗi request. Không có session ID hay bộ nhớ tự động.",
+      "e": "Messages API không tự nhớ các request trước đó. Ứng dụng cần gửi lại lịch sử hội thoại trong mỗi request; không thể chỉ gửi session ID rồi kỳ vọng API tự khôi phục context.",
       "m": 1,
       "v": {
         "q": "<p>Trong quá trình kiểm thử ban đầu, bạn thấy Claude dường như không nhớ từ vựng đã trao đổi trước đó. Khi học sinh hỏi \"Can you quiz me on those words?\", Claude phản hồi như thể chưa từng thảo luận về từ nào. Nguyên nhân có khả năng cao nhất là gì?</p>",
@@ -2274,7 +2274,7 @@
       "a": [
         "C"
       ],
-      "e": "[Cảnh báo thiếu dữ kiện] Khóa nguồn C: các phản hồi tích lũy có thể làm loãng ảnh hưởng của system prompt. Tuy nhiên nếu ứng dụng không gửi lại system prompt trong mỗi request stateless, B cũng giải thích được hiện tượng. Cần kiểm tra nội dung request thực tế trước khi kết luận.",
+      "e": "[Cảnh báo thiếu dữ kiện] Đáp án theo nguồn là C: các phản hồi tích lũy có thể làm giảm ảnh hưởng của system prompt. Tuy nhiên, nếu ứng dụng quên gửi system prompt trong mỗi request stateless thì B cũng giải thích được hiện tượng. Cần kiểm tra request thực tế trước khi kết luận.",
       "m": 1,
       "v": {
         "q": "<p>Trợ lý lập kế hoạch cải tạo nhà của bạn dùng một system prompt định nghĩa persona nhà thầu chuyên nghiệp với các hướng dẫn cụ thể: luôn hỏi về ngân sách, đề xuất các phương án thay thế ở nhiều mức giá, và xác nhận các yêu cầu về thời gian biểu. Trong quá trình kiểm thử, các phản hồi tuân theo những hướng dẫn này ở các lượt 1-4, nhưng đến lượt 7, trợ lý đưa ra lời khuyên chung chung mà không hỏi về ngân sách hay thời gian biểu. Cuộc hội thoại chỉ có tổng cộng 2,500 token. Nguyên nhân có khả năng cao nhất là gì?</p>",
@@ -2316,7 +2316,7 @@
       "a": [
         "A"
       ],
-      "e": "Thay sliding window bằng phương pháp kết hợp: tóm tắt phần cũ và giữ nguyên văn phần gần đây. Như vậy vẫn giữ được thông tin quan trọng trong context gọn hơn.",
+      "e": "Thay vì dùng sliding window và loại bỏ hoàn toàn các lượt cũ, hãy tóm tắt phần lịch sử trước đó rồi giữ nguyên các lượt gần nhất. Cách này tiết kiệm context mà vẫn giữ được thông tin quan trọng.",
       "m": 1,
       "v": {
         "q": "<p>Người dùng báo cáo rằng trong các cuộc hội thoại kéo dài, AI mất dấu các chủ đề, ví dụ và sở thích cụ thể được đề cập trước đó. Hiện ứng dụng dùng sliding window chỉ giữ 25 cặp tin nhắn gần nhất để nằm trong giới hạn context. Cách nào duy trì thông tin từ phần hội thoại trước đó hiệu quả nhất trong khi quản lý kích thước context?</p>",
@@ -2363,7 +2363,7 @@
       "a": [
         "B"
       ],
-      "e": "Khi cần escalation giữa chừng, soạn handoff có cấu trúc gồm khách hàng, đơn hàng và vấn đề đã xác định trước khi gọi escalate_to_human.",
+      "e": "Khi phải escalation giữa chừng, hãy tạo bản handoff có cấu trúc gồm thông tin khách hàng, đơn hàng và vấn đề đã xác định trước khi gọi escalate_to_human.",
       "m": 1,
       "v": {
         "q": "<p>Agent của bạn đang xử lý một tranh chấp thanh toán. Sau khi gọi get_customer và lookup_order, nó xác định rằng tranh chấp liên quan đến một lỗi giá khuyến mãi cần manager phê duyệt–vượt quá mức ủy quyền của agent. </p><p>Workflow nên xử lý việc escalation giữa chừng này như thế nào?</p>",
@@ -2410,7 +2410,7 @@
       "a": [
         "A"
       ],
-      "e": "Nếu context còn đủ mà model vẫn lệch khỏi guideline ở các lượt sau, hãy nhắc lại các guideline quan trọng dưới dạng user message ở những điểm chuyển tự nhiên, nhất là trước các yêu cầu phức tạp.",
+      "e": "Nếu context vẫn còn đủ nhưng model dần không tuân thủ hướng dẫn, hãy nhắc lại các quy tắc quan trọng trong user message tại thời điểm phù hợp, nhất là trước yêu cầu phức tạp.",
       "m": 1,
       "v": {
         "q": "<p>Trong quá trình kiểm thử QA, bạn nhận thấy Claude tuân theo các hướng dẫn system prompt của bạn một cách nhất quán trong 10-15 lượt đầu, nhưng đến lượt 25-30, các phản hồi bắt đầu lệch hướng—dùng giọng điệu thân mật trong khi yêu cầu là trang trọng, thỉnh thoảng bỏ qua định dạng bắt buộc, hoặc cung cấp các loại thông tin mà hướng dẫn hạn chế. độ dài cuộc hội thoại nằm trong giới hạn context (thường là 30,000 token trên 200,000 khả dụng). Cách tiếp cận hiệu quả nhất để duy trì hành vi nhất quán xuyên suốt các cuộc hội thoại kéo dài là gì?</p>",
@@ -2457,7 +2457,7 @@
       "a": [
         "B"
       ],
-      "e": "Các kết quả RAG tích lũy chiếm chỗ của lịch sử hội thoại. Chỉ giữ RAG của hai đến ba truy vấn gần nhất, còn lịch sử hội thoại giữ nguyên.",
+      "e": "Các kết quả truy xuất từ RAG tích lũy có thể chiếm mất chỗ của lịch sử hội thoại. Chỉ giữ kết quả RAG của hai đến ba truy vấn gần nhất và giữ lại lịch sử trao đổi cần thiết.",
       "m": 1,
       "v": {
         "q": "<p>Phân tích hiệu năng cho thấy context của bạn được tạo thành từ các kết quả RAG tích lũy từ tất cả các truy vấn trước đó, khiến lịch sử hội thoại bị chèn ép và làm giảm tính mạch lạc sau hơn 15 lượt. Cách tiếp cận nào giải quyết vấn đề này tốt nhất?</p>",
@@ -2504,7 +2504,7 @@
       "a": [
         "C"
       ],
-      "e": "Hành vi cần duy trì nhất quán trong mọi tương tác nên được đặt trong system prompt.",
+      "e": "Hành vi cần áp dụng nhất quán trong mọi lần tương tác nên được quy định trong system prompt, thay vì phải nhắc lại ở từng user message.",
       "m": 1,
       "v": {
         "q": "<p>Trợ lý khám phá âm nhạc của bạn cần luôn duy trì giọng điệu nhiệt tình, giải thích lý do cho từng đề xuất và đặt câu hỏi làm rõ để hiểu rõ hơn sở thích của người dùng. Bạn muốn hành vi này được duy trì ổn định trong mỗi tương tác của người dùng. Bạn nên định nghĩa các hướng dẫn hành vi này ở đâu?</p>",
@@ -2552,7 +2552,7 @@
       "a": [
         "D"
       ],
-      "e": "Thêm trạng thái vận chuyển hiện tại vào system prompt trước lần gọi API tiếp theo. Assistant có dữ liệu đã xác minh để lồng ghép tự nhiên khi người dùng nhắn tin; dữ liệu sự kiện nên được đánh dấu rõ là dữ liệu ứng dụng.",
+      "e": "Trước lần gọi API tiếp theo, bổ sung trạng thái vận chuyển đã xác minh vào system prompt và đánh dấu rõ đây là dữ liệu do ứng dụng cung cấp. Assistant có thể dùng thông tin mới nhất khi trả lời người dùng.",
       "m": 1,
       "v": {
         "q": "<p>Trong một cuộc hội thoại về theo dõi đơn hàng, hệ thống bên ngoài của bạn nhận được một webhook cho biết gói hàng của người dùng đã được gửi đi. Người dùng đang trò chuyện và nhiều khả năng sẽ sớm gửi tin nhắn tiếp theo. Bạn muốn trợ lý lồng ghép một cách tự nhiên thay đổi trạng thái này vào phản hồi kế tiếp. Cách tiếp cận hiệu quả nhất là gì?</p>",
@@ -2599,7 +2599,7 @@
       "a": [
         "B"
       ],
-      "e": "Yêu cầu có nhiều cách hiểu khác nhau thì hỏi một câu làm rõ: phát nhạc ngay hay cấu hình để dùng sau. Cách này giảm nguy cơ thực hiện sai hành động.",
+      "e": "Yêu cầu có hai cách hiểu: phát nhạc ngay hoặc cấu hình để dùng sau. Hỏi một câu ngắn để xác định ý định của người dùng trước khi hành động.",
       "m": 1,
       "v": {
         "q": "<p>Tin nhắn đầu tiên của một người dùng mới là \"Set up my focus music,\" điều này có thể có nghĩa là cấu hình tùy chọn, tạo playlist, hoặc phát nhạc ngay lập tức. Hệ thống của bạn hỗ trợ cả ba hành động. Cách tiếp cận hiệu quả là gì?</p>",
@@ -2647,7 +2647,7 @@
       "a": [
         "D"
       ],
-      "e": "Thêm một assistant message dở dang (prefill) có phần mở đầu đi thẳng vào câu trả lời để model viết tiếp, tránh lời chào lặp lại. Chỉ dùng với model hỗ trợ prefill.",
+      "e": "Với model hỗ trợ prefill, thêm một assistant message chưa hoàn chỉnh có phần mở đầu đi thẳng vào nội dung. Model sẽ viết tiếp từ đó, tránh lặp lại lời chào.",
       "m": 1,
       "v": {
         "q": "<p>Người dùng phản ánh rằng các phản hồi có cảm giác lặp lại qua các lượt—mỗi tin nhắn đều mở đầu bằng những cụm từ như \"Certainly!\" hoặc \"I'd be happy to help!\" ngay cả khi cuộc hội thoại đã diễn ra khá lâu. Bạn muốn các phản hồi tự nhiên hơn, không có những câu mở đầu lặp lại này. Cách tiếp cận hiệu quả nhất là gì?</p>",
@@ -2694,7 +2694,7 @@
       "a": [
         "B"
       ],
-      "e": "Agent hỏi lại tên như thể chưa từng nghe vì ứng dụng không gửi lịch sử hội thoại trong các request tiếp theo.",
+      "e": "Agent hỏi lại tên vì không nhận được thông tin đã trao đổi. Ứng dụng phải gửi lịch sử hội thoại trong các request tiếp theo để agent có đủ context.",
       "m": 1,
       "v": {
         "q": "<p>Agent xác minh danh tính khách hàng qua nhiều bước trước khi đặt lại mật khẩu. Khi kiểm thử, sau khi khách trả lời câu hỏi xác minh thứ ba, agent lại yêu cầu cung cấp tên như thể cuộc trao đổi trước đó chưa từng xảy ra. Nguyên nhân có khả năng cao nhất là gì?</p>",
@@ -2741,7 +2741,7 @@
       "a": [
         "C"
       ],
-      "e": "Trả lỗi có cấu trúc: lỗi nghiệp vụ gắn `retryable: false` và thông báo dễ hiểu cho khách hàng. Agent tránh retry vô ích và cung cấp phản hồi phù hợp hơn.",
+      "e": "Trả lỗi nghiệp vụ dưới dạng dữ liệu có cấu trúc, đặt retryable: false và kèm thông báo dễ hiểu. Agent biết không nên retry và có thể giải thích tình huống phù hợp cho khách hàng.",
       "m": 1,
       "v": {
         "q": "<p>Tool process_refund của bạn trả về hai loại lỗi: lỗi kỹ thuật (\"503 Service Unavailable\", \"Connection timeout\") mang tính tạm thời (5% số lần gọi), và lỗi nghiệp vụ (\"Order exceeds 30-day return window\", \"Item already refunded\") mang tính vĩnh viễn (12% số lần gọi). </p><p>Giám sát cho thấy agent lãng phí 3-4 lượt để thử lại các lỗi nghiệp vụ vẫn không bao giờ có thể thành công. </p><p>Hiện tại, cả hai loại lỗi chỉ trả về một thông báo văn bản thuần cho Claude. </p><p>Cách hiệu quả nhất để giảm các lần thử lại lãng phí đồng thời cải thiện chất lượng phản hồi hướng tới khách hàng là gì?</p>",
@@ -2788,7 +2788,7 @@
       "a": [
         "C"
       ],
-      "e": "Tool result cố (trạng thái \"pending\") có thể đã lỗi thời. Tạo phiên mới với bản tóm tắt có cấu trúc của lần trước (loại vấn đề, các bước đã làm, trạng thái), rồi gọi tool mới để lấy dữ liệu hiện tại. (Hai phương án gần giống hệt nhau; điểm cốt lõi là phiên mới + tóm tắt + gọi tool mới.)",
+      "e": "Tool result cũ ghi trạng thái \"pending\" có thể không còn chính xác. Tạo session mới với bản tóm tắt có cấu trúc của lần trước, sau đó gọi tool để lấy trạng thái hiện tại. Hai lựa chọn trong câu hỏi gần như giống nhau; điểm chính là session mới, bản tóm tắt và tool call mới.",
       "m": 1,
       "v": {
         "q": "<p>Một khách hàng quay lại sau 4 giờ kể từ phiên đầu tiên về cùng một tranh chấp thanh toán. Phiên trước đó gồm 32 lượt chứa ngữ cảnh: các tin nhắn lookup_status_result có chứa \"Status: Pending Refund\" và một lượng token đáng kể từ các kết quả tra cứu trước đó. Agent cần được chuẩn bị để trả lời khách hàng một cách đầy đủ. Cách tiếp cận nào xử lý khách hàng quay lại một cách đáng tin cậy nhất?</p>",
@@ -2830,7 +2830,7 @@
       "a": [
         "B"
       ],
-      "e": "Vẫn giải quyết được phần lớn vấn đề: giải thích khoản phí, xác minh điều kiện hoàn tiền, nói rõ sự cố hệ thống rồi đề nghị escalation hoặc thử lại sau. Không hứa sai và không bỏ dở việc hỗ trợ.",
+      "e": "Dù hệ thống hoàn tiền đang gặp sự cố, agent vẫn có thể giải thích khoản phí và xác minh điều kiện hoàn tiền. Sau đó, thông báo rõ giới hạn hiện tại và đề nghị escalation hoặc thử lại sau, không hứa rằng giao dịch đã hoàn tất.",
       "m": 1,
       "v": {
         "q": "<p>Trong quá trình giải quyết một tranh chấp thanh toán, agent của bạn truy xuất thành công thông tin khách hàng qua get_customer và chi tiết đơn hàng qua lookup_order, nhưng khi cố gắng gọi process_refund, tool trả về lỗi timeout. Agent có đủ thông tin để giải thích các khoản phí và xác minh điều kiện hoàn tiền, nhưng không thể thực sự xử lý hoàn tiền do lỗi backend. Cách tiếp cận nào cân bằng tốt nhất giữa giải quyết ngay trong lần liên hệ đầu tiên và xử lý lỗi phù hợp?</p>",
@@ -2877,7 +2877,7 @@
       "a": [
         "D"
       ],
-      "e": "Soạn handoff có cấu trúc gồm khách hàng, đơn hàng và vấn đề trước khi gọi escalate_to_human. Người tiếp nhận không cần đọc lại toàn bộ cuộc hội thoại.",
+      "e": "Trước khi gọi escalate_to_human, chuẩn bị handoff gồm thông tin khách hàng, đơn hàng và vấn đề đang gặp. Nhân viên tiếp nhận có thể xử lý mà không phải đọc lại toàn bộ hội thoại.",
       "m": 1,
       "v": {
         "q": "<p>Agent của bạn đang xử lý một tranh chấp thanh toán. Sau khi gọi get_customer và lookup_order, nó xác định rằng tranh chấp liên quan đến lỗi giá khuyến mãi cần quản lý phê duyệt—vượt quá cấp thẩm quyền của agent. Workflow nên xử lý việc escalation giữa chừng này như thế nào?</p>",
@@ -2924,7 +2924,7 @@
       "a": [
         "A"
       ],
-      "e": "Bổ sung metadata cho lỗi: errorCategory (transient/validation/permission), isRetryable và mô tả nguyên nhân. Có thông tin thì agent mới chọn đúng cách xử lý: retry, hỏi người dùng hay escalate.",
+      "e": "Bổ sung metadata như errorCategory (transient, validation hoặc permission), isRetryable và nguyên nhân lỗi. Agent dựa vào đó để quyết định nên retry, hỏi thêm người dùng hay escalation.",
       "m": 1,
       "v": {
         "q": "<p>Log production cho thấy việc xử lý lỗi không nhất quán: khi lookup_order thất bại, agent đôi khi thử lại 5+ lần (lãng phí khi order ID không tồn tại), đôi khi escalate ngay lập tức (quá sớm đối với sự cố mạng tạm thời), và đôi khi hỏi người dùng để làm rõ (không phù hợp khi vấn đề là lỗi quyền truy cập ở backend). điều tra cho thấy MCP tool của bạn trả về các phản hồi lỗi đồng nhất: \"isError\": true, \"content\": [ \"type\": \"text\", \"text\": \"Operation failed\" ] . Agent không thể phân biệt các loại lỗi. Cải tiến hiệu quả nhất là gì?</p>",
@@ -2971,7 +2971,7 @@
       "a": [
         "B"
       ],
-      "e": "Trích xuất và lưu dữ liệu có cấu trúc của từng vấn đề (order ID, số tiền, trạng thái) vào một lớp context riêng. Dù hội thoại bị nén, các dữ kiện này vẫn được bảo toàn.",
+      "e": "Lưu riêng dữ liệu có cấu trúc của từng vấn đề, chẳng hạn order ID, số tiền và trạng thái. Khi lịch sử hội thoại được tóm tắt, những dữ kiện chính xác này vẫn được giữ lại.",
       "m": 1,
       "v": {
         "q": "<p>Một khách hàng nêu ba vấn đề riêng biệt trong một session: yêu cầu hoàn tiền (lượt 1-15), câu hỏi về gói đăng ký (lượt 16-30), và cập nhật phương thức thanh toán (lượt 31-45). ở lượt 48, khách hàng hỏi \"What happened with my refund?\" Cuộc hội thoại đang gần chạm giới hạn context. Chiến lược nào duy trì tốt nhất khả năng của agent trong việc giải quyết tất cả các vấn đề xuyên suốt session?</p>",
@@ -3018,7 +3018,7 @@
       "a": [
         "A"
       ],
-      "e": "Mỗi agent xuất dữ liệu có cấu trúc, tách nội dung tóm tắt khỏi metadata nguồn (URL, tên tài liệu, số trang). Như vậy metadata không bị mất qua các bước tóm tắt.",
+      "e": "Mỗi agent nên trả dữ liệu có cấu trúc, tách phần tóm tắt khỏi metadata nguồn như URL, tên tài liệu và số trang. Nhờ đó, thông tin trích dẫn không bị mất qua các lần tổng hợp.",
       "m": 1,
       "v": {
         "q": "<p>Synthesis agent nhận các phát hiện đã được tóm tắt từ các agent tìm kiếm web và phân tích tài liệu, sau đó chuyển một bản tóm tắt hợp nhất cho report generator. Trong quá trình kiểm thử, bạn phát hiện các báo cáo được tạo ra đưa ra các khẳng định thực tế mà không có trích dẫn phù hợp—report generator không thể gán các phát biểu cho nguồn ban đầu vì metadata đó đã bị mất trong các bước tóm tắt. Cách tiếp cận hiệu quả nhất để đảm bảo ghi nguồn đúng trong các báo cáo cuối cùng là gì?</p>",
@@ -3065,7 +3065,7 @@
       "a": [
         "A"
       ],
-      "e": "Description rõ về định dạng và tính bắt buộc của tham số giúp Claude biết cần truyền giá trị gì. Chỉ đặt tên dài hoặc khai báo kiểu dữ liệu là chưa đủ.",
+      "e": "Description của tham số cần nêu rõ định dạng và tham số đó có bắt buộc hay không. Tên tham số dài hoặc kiểu dữ liệu đơn thuần chưa đủ để Claude biết nên truyền giá trị gì.",
       "m": 1,
       "v": {
         "q": "<p>Tool update_user_profile của bạn nhận user_id (bắt buộc) và một đối tượng fields_to_update tùy chọn. Trong quá trình kiểm thử, Claude thường xuyên bỏ sót user_id hoặc truyền dữ liệu có cấu trúc không đúng. điều gì là quan trọng nhất để giúp Claude hiệu cần cung cấp giá trị tham số nào?</p>",
@@ -3112,7 +3112,7 @@
       "a": [
         "B"
       ],
-      "e": "Trong agentic loop, kết quả tool được thêm vào hội thoại và model tự suy luận bước tiếp theo, không phụ thuộc vào cây quyết định cứng hay kế hoạch dựng sẵn.",
+      "e": "Trong agentic loop, kết quả mỗi tool call được thêm vào hội thoại để model quyết định bước tiếp theo. Model không bị buộc phải đi theo cây quyết định hoặc chuỗi thao tác cố định.",
       "m": 1,
       "v": {
         "q": "<p>Khi agent gửi lookup order và nhấn chi tiết đơn hàng cho thấy một hàng được mua cách đây 45 ngày, agentic loop xác định như thế nào việc tiếp theo sử gửi process refund hay escalate to human?</p>",
@@ -3159,7 +3159,7 @@
       "a": [
         "C"
       ],
-      "e": "Timeout là lỗi tạm thời thì retry trong tool. Lỗi cú pháp sẽ không bao giờ thành công thì trả ngay kèm chi tiết validate tham số.",
+      "e": "Timeout thường là lỗi tạm thời nên tool có thể tự retry. Lỗi cú pháp không thể được sửa bằng việc gửi lại nguyên request; hãy trả lỗi validation chi tiết để agent sửa tham số.",
       "m": 1,
       "v": {
         "q": "<p>Giám sát production cho thấy tool search_catalog của bạn thất bại 12% số lần: 8% là network timeout sẽ thành công nếu thử lại ngay lập tức, còn 4% là lỗi cú pháp truy vấn do các bộ lọc do người dùng cung cấp bị sai định dạng, không bao giờ thành công dù thử lại bao nhiêu lần. Hiện tại, cả hai loại lỗi được trả về cho agent giống hệt nhau, khiến nó lãng phí các lượt để thử lại lời cú pháp và bảo người dùng \"try again later\" đối với timeout. Bạn nên sửa đổi cách xử lý lỗi của tool như thế nào?</p>",
@@ -3206,7 +3206,7 @@
       "a": [
         "D"
       ],
-      "e": "Agent quên thông tin vừa trao đổi vì ứng dụng không gửi lịch sử hội thoại trong các request tiếp theo.",
+      "e": "Agent quên thông tin vừa trao đổi vì ứng dụng không gửi lịch sử hội thoại trong request tiếp theo. Messages API không tự duy trì context giữa các request.",
       "m": 1,
       "v": {
         "q": "<p>Agent xác minh danh tính khách hàng qua một quy trình nhiều bước trước khi đặt lại mật khẩu. Trong quá trình kiểm thử, bạn nhận thấy rằng sau khi khách hàng trả lời câu hỏi xác minh thứ ba, agent lại yêu cầu hệ cung cấp tên một lần nữa, như thể cuộc trao đổi trước đó chưa từng xảy ra. Nguyên nhân có khả năng cao nhất của hành vi này là gì?</p>",
@@ -3253,7 +3253,7 @@
       "a": [
         "D"
       ],
-      "e": "Theo khóa nguồn, gộp các câu hỏi làm rõ vào một câu hỏi tổng hợp (ví dụ: ngày, số khách và ngân sách) để giảm số lượt hội thoại mà vẫn thu đủ thông tin liên quan.",
+      "e": "Theo đáp án nguồn, nên gộp các thông tin cần làm rõ như ngày, số khách và ngân sách vào một câu hỏi. Như vậy, người dùng có thể cung cấp đủ thông tin mà không phải trả lời qua nhiều lượt.",
       "m": 1,
       "v": {
         "q": "<p>Người dùng thường gọi các yêu cầu mơ hồ nhị \"book a venue for the party\" mà không nêu rõ ngày, số lượng khách hay ngân sách. đánh giá của bạn cho thấy trợ lý đặt trung bình 4,2 câu hỏi làm rõ trước khi thực hiện bất kỳ hành động nào, khiến 35% người dùng bộ dữ giữa cuộc hội thoại. Tuy nhiên, khi bạn giảm số câu hỏi, người dùng đôi khi nhận được các đề xuất không khớp với sở thích của hệ. Cách tiếp cận hiệu quả nhất để cải thiện sự đánh đổi này là gì?</p>",
@@ -3300,7 +3300,7 @@
       "a": [
         "C"
       ],
-      "e": "Lỗi của MCP tool được trả trong tool result với `isError: true` và thông báo lỗi. Model nhận được thông tin để tự xử lý tiếp.",
+      "e": "Khi MCP tool thực thi thất bại, trả tool result với isError: true và thông báo lỗi. Model có thể dựa vào nguyên nhân để quyết định cách xử lý tiếp theo.",
       "m": 1,
       "v": {
         "q": "<p>Khi triển khai MCP tool lookup_order của bạn, backend đôi khi trả về lỗi (ví dụ: \"Order not found\" hoặc lại cơ sở dữ liệu tạm thời). Mẫu đúng để truyền đạt các lỗi này trả lời agent là gì?</p>",
@@ -3347,7 +3347,7 @@
       "a": [
         "C"
       ],
-      "e": "Tool tính `requires_review` theo ngưỡng đã kiểm nghiệm, kèm `review_reasons` nêu các field kích hoạt việc review. Quyết định mang tính tất định, không để model tự diễn giải confidence.",
+      "e": "Tool cần tự tính requires_review theo ngưỡng đã được kiểm nghiệm và trả review_reasons để giải thích field nào cần kiểm tra. Quyết định phải dựa vào code, không để model tự diễn giải confidence.",
       "m": 1,
       "v": {
         "q": "<p>Tool trích xuất tài liệu của bạn sử dụng các mô hình ML để trích xuất các trường của hóa đơn (vendor, amount, date). Các mô hình trả về điểm confidence (0.0-1.0) cho từng trường được trích xuất. Trong production, bạn quan sát thấy: (1) agent tiếp tục với các kết quả trích xuất có confidence thấp mà sai tại 23% số lần, và (2) agent yêu cầu con người xem xét không cần thiết đối với 31% các kết quả trích xuất thực ra đã đúng. Bạn nên tái cấu trúc đầu ra của tool như thế nào?</p>",
@@ -3394,7 +3394,7 @@
       "a": [
         "B"
       ],
-      "e": "Chia transcript dài thành các đoạn, trích xuất riêng từng đoạn rồi hợp nhất và khử trùng lặp kết quả. Phạm vi nhỏ hơn giúp giảm nhiễu và tăng độ bao phủ các chi tiết nằm rải rác.",
+      "e": "Chia transcript dài thành nhiều đoạn, trích xuất thông tin từng đoạn rồi hợp nhất và loại bỏ dữ liệu trùng. Model có thể tập trung vào phạm vi nhỏ hơn và ít bỏ sót chi tiết nằm rải rác.",
       "m": 1,
       "v": {
         "q": "<p>Đánh giá cho thấy độ chính xác trích xuất đặt 94% trên các bản ghi cuộc họp ngăn (30 phút) nhưng chỉ 68% trên các bản ghi dài hạn (&gt;60 phút), nơi các cuộc thảo luận lan man và thông tin quan trọng nắm rải rác. Các bản ghi ở cả hai độ dài đầu nằm gần trong cửa sổ ngữ cảnh của model. Pattern nào cải thiện độ chính xác hiệu quả nhất trên các tài liệu dài và phức tạp?</p>",
@@ -3441,7 +3441,7 @@
       "a": [
         "D"
       ],
-      "e": "Thay ba tham số dễ sai bằng một `game_id` duy nhất và tool search_games để tìm ID. Cách này tránh nhầm tên đội, định dạng ngày và các trận tái đấu.",
+      "e": "Thay ba tham số dễ nhầm bằng một game_id duy nhất. Dùng search_games để tìm ID trước, tránh nhầm tên đội, định dạng ngày hoặc các trận đấu giữa cùng hai đội.",
       "m": 1,
       "v": {
         "q": "<p>Agent của bạn có tool update_game_score nhận các tham số game_date (string), home_team (string) và away_team (string). Log production cho thấy các vấn đề lặp lại: agent dùng biệt danh của đổi thay vì tên chính thức, áp dụng các định dạng ngày không nhất quán, và chọn sai trận đấu khi các đối có các trận tái đấu trong cùng một mùa giải. Thay đổi nào ở giao diện tool sẽ ngăn chặn hiệu quả các lỗi này?</p>",
@@ -3488,7 +3488,7 @@
       "a": [
         "B"
       ],
-      "e": "Dùng feedback từ người review làm few-shot examples: ví dụ đơn vị đo không chuẩn như \"a handful\" thì giữ nguyên văn, không quy đổi và không bỏ trống.",
+      "e": "Dùng feedback của người kiểm tra để xây dựng few-shot examples. Ví dụ, nếu nguồn ghi đơn vị không chuẩn như \"a handful\", hãy giữ nguyên cụm từ đó thay vì tự quy đổi hoặc bỏ trống.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống của bạn đã chạy được 3 tuần và những người review đã sửa 847 kết quả trích xuất. Phân tích cho thấy một mẫu lặp lại: khi các công thức nếu ẩn dùng đơn vị đo không chính thức như \"a handful\" hoặc \"a splash,\" model hoặc bịa ra lượng cụ thể, hoặc để trống các trường—chiếm 23% tổng số lần sửa. Bạn nên sử dụng phần hỏi này như thế nào để cải thiện độ chính xác trích xuất?</p>",
@@ -3535,7 +3535,7 @@
       "a": [
         "D"
       ],
-      "e": "Tool trả dữ liệu có cấu trúc (chi phí, dự án, thông số, tác động) để agent trình bày đầy đủ trước khi người dùng xác nhận.",
+      "e": "Tool cần trả dữ liệu có cấu trúc về chi phí, dự án, thông số và tác động. Agent dùng các thông tin này để trình bày đầy đủ hành động dự kiến trước khi người dùng xác nhận.",
       "m": 1,
       "v": {
         "q": "<p>Tool phân bổ tài nguyên của bạn trả về một thông báo xác nhận đơn giản sau khi yêu cầu cấp phát được gọi. Người dùng thường phê duyệt các phân bổ và ngay lập tức hỏi \"how much did that cost?\" hoặc \"which project was that?\" - cho thấy họ đã xác nhận mà không hiểu yêu cầu. Thay đổi thiết kế tool nào sẽ giải quyết hiệu quả nhất vấn đề này?</p>",
@@ -3582,7 +3582,7 @@
       "a": [
         "B"
       ],
-      "e": "Coordinator đã có sẵn findings thì tự tóm tắt luôn. Chỉ spawn subagent cho phân tích phức tạp.",
+      "e": "Coordinator đã có các kết quả phân tích nên có thể tự tóm tắt ngay. Chỉ tạo subagent khi cần thực hiện thêm phân tích phức tạp.",
       "m": 1,
       "v": {
         "q": "<p>Giám sát production cho thấy các truy vấn tiếp nối như \"summarize what we learned about market trends\" luôn mặt hơn 40 giây. điều tra cho thấy coordinator tạo synthesis subagent cho mỗi yêu cầu tóm tắt, truyền hạn 80K token các phát hiện tích lũy. Coordinator vốn đã có các phát hiện này trong context của nó từ việc điều phối nghiên cứu. Cách hiệu quả nhất để cải thiện thời gian phản hồi cho các bản tóm tắt tiếp nối này là gì?</p>",
@@ -3629,7 +3629,7 @@
       "a": [
         "A"
       ],
-      "e": "Tách các yếu tố cố định như nhân vật, cốt truyện và luật thế giới thành một “story bible” luôn ở đầu context. Chỉ cắt bớt hoặc tóm tắt phần brainstorm.",
+      "e": "Tách thông tin cố định như nhân vật, cốt truyện và quy luật thế giới thành một tài liệu tham chiếu \"story bible\", luôn giữ trong context. Chỉ rút gọn hoặc tóm tắt phần trao đổi ý tưởng.",
       "m": 1,
       "v": {
         "q": "<p>Lịch sử hội thoại của bạn gồm hai loại nội dung: các yếu tố cốt truyện bền vững (bối cảnh nhân vật, cấu trúc cốt truyện, quy tắc thế giới) phải luôn nhất quán xuyên suốt, và phần thảo luận brainstorming dài chủ yếu chỉ mang tính nhất thời. Sau hạn 40 lượt, bạn đang chấm giới hạn context và người dùng phản ánh rằng trợ lý \"forgets\" các đặc điểm nhân vật đã được thiết lập, làm phá về tính nhất quán của mạch truyền. Cách tiếp cận nào đảm bảo tốt nhất các yếu tố cốt truyện bền vững luôn sẵn có cho model đồng thời thu hồi không gian context?</p>",
@@ -3676,7 +3676,7 @@
       "a": [
         "C"
       ],
-      "e": "Tách tool chung thành các tool chuyên biệt (extract_data_points, summarize_content, verify_claim) với input/output rõ ràng để giảm sự mơ hồ về dạng output.",
+      "e": "Thay tool quá chung chung bằng các tool chuyên biệt như extract_data_points, summarize_content và verify_claim. Mỗi tool có input và output rõ ràng để model biết cần trả dữ liệu gì.",
       "m": 1,
       "v": {
         "q": "<p>Agent phân tích tài liệu có một tool analyze_document duy nhất nhận một tài liệu và một tham số instruction dạng văn bản tự do. Trong quá trình đánh giá, các yêu cầu như \"extract the key financial metrics\" thường trả về các bản tóm tắt dạng tường thuật, trong khi \"summarize the methodology\" đôi khi trả về các bảng dữ liệu thô. Synthesis agent báo cáo rằng 35% kết quả phân tích cần yêu cầu lại với chỉ dẫn được làm rõ. Cách hiệu quả nhất để cải thiện độ tin cậy là gì?</p>",
@@ -3723,7 +3723,7 @@
       "a": [
         "B"
       ],
-      "e": "Đưa ra giả định hợp lý từ context, nói rõ giả định và mời người dùng chỉnh lại nếu hiểu sai. Cách này giảm ma sát so với hỏi quá nhiều câu.",
+      "e": "Nếu có thể suy ra ý định hợp lý từ context, hãy nói rõ giả định rồi tiếp tục và cho người dùng cơ hội chỉnh lại. Cách này tránh làm gián đoạn công việc bằng quá nhiều câu hỏi.",
       "m": 1,
       "v": {
         "q": "<p>Trợ lý hội thoại của bạn thường xuyên tạo ra nhiều câu hỏi làm rõ khi người dùng đưa ra các yêu cầu mở hệ. Khi người dùng hỏi \"Can you help me with the report?\", trợ lý phản hồi: \"I'd be happy to help! Could you tell me: 1) Which report? 2) What kind of help—drafting, reviewing, or formatting? 3) What's your deadline?\" Phân tích người dùng cho thấy tỷ lệ bỏ cuộc hội thoại là 40% sau những phản hồi nhiều câu hỏi này. Cách hiệu quả nhất để giảm ma sát đồng thời xử lý sự mơ hồ một cách phù hợp là gì?</p>",
@@ -3770,7 +3770,7 @@
       "a": [
         "B"
       ],
-      "e": "Lấy mẫu ngẫu nhiên phân tầng một tỷ lệ cố định của các extraction có confidence cao để review hằng tuần. Nhờ đó đo được tỷ lệ lỗi theo thời gian và phát hiện pattern lỗi mới.",
+      "e": "Hằng tuần, lấy mẫu ngẫu nhiên phân tầng từ các kết quả trích xuất có confidence cao và chuyển cho người kiểm tra. Việc này giúp đo tỷ lệ lỗi theo thời gian và phát hiện những dạng lỗi mới mà confidence chưa phản ánh.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống định tuyến các tài liệu có confidence trích xuất dưới 85% tại con người review. Một cuộc kiểm toán hàng quý cho thấy 12% các kết quả trích xuất có confidence cao (&gt;85%) cộng chứa lỗi—những trường hợp model tìm thấy các giá trị hợp lý nhưng không chính xác. Nguồn gốc lại rất đa dạng: các bảng so sánh hiển thị thông số của đối thể, các phụ lục tham chiếu các biến thể sản phẩm khác, và cách diễn đạt mơ hồ mà model hiệu sai. Bạn cần một chiến lược bạn vọng để bắt các lỗi có confidence cao này và đo lường liệu các cải tiến có giảm tỷ lệ lỗi theo thời gian hay không. Cách tiếp cận nào hiệu quả nhất?</p>",
@@ -3817,7 +3817,7 @@
       "a": [
         "A"
       ],
-      "e": "Duy trì một state object có cấu trúc chứa preference hiện tại, cập nhật khi người dùng đổi ý và gửi kèm trong mỗi request. Không phụ thuộc vào việc model tự đọc lại lịch sử.",
+      "e": "Duy trì một state object lưu các tùy chọn hiện tại của người dùng. Cập nhật khi họ đổi ý và gửi state trong mỗi request, thay vì trông chờ model tự tìm thông tin mới nhất trong lịch sử.",
       "m": 1,
       "v": {
         "q": "<p>Người dùng thường tinh chỉnh tiêu chí tìm kiếm giữa chừng cuộc hội thoại. Bạn nhận thấy một mẫu: khi người dùng nói những câu nhớ \"Actually, let's raise the budget to $650K\" hoặc \"I'd prefer a condo now instead of a house,\" trợ lý đôi khi tiếp tục tham chiếu các tùy chọn ban đầu trong các phản hồi sau đó—mặc dù các cập nhật hiển nhiên có một trong lịch sử hội thoại. Mức sử dụng context chỉ ở 35% dung lượng. Giải pháp nào đảm bảo đáng tin cậy nhất việc model sử dụng các tùy chọn hiện tại?</p>",
@@ -3864,7 +3864,7 @@
       "a": [
         "A"
       ],
-      "e": "Thêm giá trị “other” vào enum cùng field `property_type_detail` dạng string. Vẫn giữ được cấu trúc và cho phép mở rộng khi xuất hiện loại mới.",
+      "e": "Thêm giá trị \"other\" vào enum và field property_type_detail kiểu string để mô tả loại chưa có trong danh sách. Schema vẫn có cấu trúc rõ ràng mà không giới hạn các trường hợp mới.",
       "m": 1,
       "v": {
         "q": "<p>Việc trích xuất của bạn dùng tool use với một JSON schema trong đó property_type được định nghĩa là một enum: ['house', 'apartment', \"condo\", \"townhouse\"]. Sau khi triển khai, 8% các kết quả trích xuất không qua được schema validation. điều tra cho thấy các tin động đề cập nhiều loại bất động sản ít gặp—\"studio\", \"loft\", \"duplex\", \"mobile home\", \"tiny house\", \"converted warehouse\"—và các loại mối liên tục xuất hiện thường xuyên. Giải pháp dài hạn hiệu quả nhất là gì?</p>",
@@ -3911,7 +3911,7 @@
       "a": [
         "B"
       ],
-      "e": "Thay quy tắc dài dòng bằng few-shot examples minh họa câu trả lời ở từng trình độ (từ vựng, độ phức tạp và độ sâu). Ví dụ cụ thể giúp model bám sát yêu cầu hơn.",
+      "e": "Thay bộ quy tắc dài dòng bằng few-shot examples minh họa câu trả lời ở từng trình độ. Các ví dụ cho model thấy rõ nên điều chỉnh từ vựng, độ phức tạp và độ sâu như thế nào.",
       "m": 1,
       "v": {
         "q": "<p>Giả sử AI hội thoại của bạn có system prompt 2.800 token chứa phương pháp giảng dạy, hướng dẫn persona và các chỉ dẫn viết chi tiết về việc điều chỉnh giải thích cho các trình độ thành thảo khác nhau. Kiểm thử người dùng cho thấy trong các cuộc hội thoại vượt quá 12 lượt (khoảng 4.000 token lịch sử hội thoại), trợ lý ngày càng bỏ qua các hướng dẫn thích ứng trình độ, mặc định đưa ra các giải thích ở mức trung cấp bất kỳ trình độ mà người học đã nêu. Cách tiếp cận hiệu quả nhất để đảm bảo tuân thủ nhất quán các hướng dẫn này trong suốt các cuộc hội thoại kéo dài là gì?</p>",
@@ -3958,7 +3958,7 @@
       "a": [
         "D"
       ],
-      "e": "Few-shot examples gồm hai đến ba cặp input/output hoàn chỉnh có định dạng mô tả chất liệu chuẩn hóa giúp output nhất quán.",
+      "e": "Dùng hai đến ba cặp input/output hoàn chỉnh làm few-shot examples, minh họa cách chuẩn hóa mô tả chất liệu. Model có mẫu cụ thể để tạo output nhất quán hơn.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống trích xuất của bạn phân tích mô tả sản phẩm thường mới điện tử để trích xuất các thông số nhỏ kích thước, trọng lượng và chất liệu vào JSON. Mặc dù có schema được định nghĩa tốt, model trích xuất trường \"materials\" không nhất quán—đôi khi trả về \"cotton blend\", lúc khác là \"Cotton/Polyester mix\", và thỉnh thoảng bỏ sót trường dù thông tin chất liệu hiện nhiên có trong nguồn. Cách hiệu quả nhất để cải thiện tính nhất quán của trích xuất là gì?</p>",
@@ -4005,7 +4005,7 @@
       "a": [
         "C"
       ],
-      "e": "Đánh version system prompt và gắn mỗi hội thoại với version tại thời điểm bắt đầu. Chỉ áp dụng prompt mới cho hội thoại mới, tương tự versioning API để không ảnh hưởng client cũ.",
+      "e": "Quản lý phiên bản của system prompt và gắn mỗi hội thoại với phiên bản được dùng khi bắt đầu. Chỉ áp dụng prompt mới cho hội thoại mới để tránh thay đổi hành vi giữa chừng.",
       "m": 1,
       "v": {
         "q": "<p>Sau khi triển khai một system prompt cập nhật giúp cải thiện chất lượng phản hồi, những người dùng có các cuộc hội thoại nhiều session kéo dài vài tuần báo cáo rằng trợ lý giả đây mâu thuẫn với các phát biểu trước đó của nó và có phong cách giao tiếp khác biệt rõ rệt. Người dùng mới không gộp các vấn đề này. Cách tiếp cận tốt nhất để giải quyết là gì?</p>",
@@ -4052,7 +4052,7 @@
       "a": [
         "A"
       ],
-      "e": "[Cảnh báo giới hạn SLA] A là chiến lược batch hợp lý nhất trong các lựa chọn nếu ưu tiên giảm chi phí: tối đa 4 giờ gom batch + cửa sổ xử lý 24 giờ = 28 giờ, còn 2 giờ đệm. B không có đệm; C có thể vượt 30 giờ. Batch API có thể hết hạn mà chưa xử lý xong; không thể khẳng định độ tin cậy 99,9% nếu thiếu đo lường và fallback trước deadline.",
+      "e": "[Cảnh báo giới hạn SLA] Nếu ưu tiên tiết kiệm chi phí, A là lựa chọn hợp lý nhất: tối đa 4 giờ gom batch và 24 giờ xử lý, tổng cộng 28 giờ, còn 2 giờ dự phòng. B không có thời gian dự phòng; C có thể vượt 30 giờ. Batch API vẫn có thể hết hạn trước khi xử lý xong, nên chưa thể bảo đảm độ tin cậy 99,9% nếu thiếu số liệu đo lường và phương án fallback trước deadline.",
       "m": 1,
       "v": {
         "q": "<p>Tài liệu đến liên tục trong giờ làm việc và cần trích xuất dữ liệu có cấu trúc. Để giảm chi phí, bạn muốn dùng Message Batches API (giảm 50%, thời gian xử lý tối đa 24 giờ). SLA yêu cầu có kết quả trong vòng 30 giờ kể từ khi tài liệu đến với độ tin cậy 99,9%. Chiến lược gửi batch nào phù hợp nhất?</p>",
@@ -4094,7 +4094,7 @@
       "a": [
         "B"
       ],
-      "e": "Coordinator nói sẽ ủy quyền nhưng không thể tạo subagent vì `allowedTools` thiếu tool \"Task\" dùng để gọi subagent.",
+      "e": "Coordinator nói sẽ giao việc nhưng không thể tạo subagent vì allowedTools chưa có tool Task. Cần cấp quyền sử dụng tool này để coordinator thực sự gọi được subagent.",
       "m": 1,
       "v": {
         "q": "<p>Coordinator agent đã có AgentDefinitions được cấu hình cho cơ bản subagent chuyên biệt, mỗi cái có mô tả, prompt và giới hạn tool phù hợp. Trong quá trình kiểm thử, bạn nhận thấy coordinator suy luận đúng vị thời điểm cần ủy quyền—nó tạo ra các tin nhắn như \"I'll ask the web search agent to find sources on this topic\"—nhưng không có subagent nào thực sự được thực thi. Sau đó coordinator tiếp tục như thế việc ủy quyền đã xảy ra và tiếp tục với thông tin không đầy đủ. Log không hiển thị lỗi. Nguyên nhân có khả năng cao nhất là gì?</p>",
@@ -4141,7 +4141,7 @@
       "a": [
         "B"
       ],
-      "e": "Định nghĩa schema chặt chẽ và đưa quy tắc chuẩn hóa định dạng (giá, dietary tag) vào prompt để output nhất quán.",
+      "e": "Dùng schema chặt chẽ để quy định cấu trúc, đồng thời mô tả cách chuẩn hóa giá và dietary tag trong prompt. Cả cấu trúc lẫn nội dung output cần nhất quán.",
       "m": 1,
       "v": {
         "q": "<p>Pipeline trích xuất của bạn xử lý thực đơn nhà hàng và phải xuất JSON có cấu trúc với các trường cho tên món, mô tả, giá và thể chỉ để ấn. Một số thực đơn dùng định dạng không nhất quán—giá như \"$12\" so với \"12.00\", thông tin chỉ để ấn dưới dạng biểu tượng so với văn bản. Cách tiếp cận đáng tin cậy nhất là gì?</p>",
@@ -4188,7 +4188,7 @@
       "a": [
         "B"
       ],
-      "e": "Phân biệt rõ các phát hiện đã được xác lập và những điểm còn tranh cãi. Giữ nguồn, phương pháp và mức độ không chắc chắn thay vì tùy tiện gộp hoặc loại bỏ các kết quả.",
+      "e": "Báo cáo cần phân biệt kết quả đã được xác lập với những vấn đề còn tranh cãi. Giữ lại nguồn, phương pháp nghiên cứu và mức độ không chắc chắn thay vì gộp hoặc loại bỏ tùy ý.",
       "m": 1,
       "v": {
         "q": "<p>Khi rà soát báo cáo production, bạn thấy cách xử lý sự không chắc chắn thiếu nhất quán: đôi khi các kết quả mâu thuẫn bị gộp thành một kết luận chắc chắn, đôi khi báo cáo lại quá dè dặt với nhiều điều kiện đến mức không hữu ích. Agent tìm kiếm web cho biết các nhà phân tích ước tính thị trường 50 tỷ USD (phương pháp khác nhau), còn agent phân tích tài liệu tìm thấy nghiên cứu bình duyệt ước tính 35 tỷ USD (±7 tỷ, khoảng tin cậy 95%). Agent điều phối hoặc tùy ý chọn một con số, hoặc kết luận mơ hồ rằng thị trường có thể từ 35 đến 50 tỷ USD tùy các yếu tố. Cách tiếp cận có hệ thống nào giải quyết tốt nhất vấn đề này?</p>",
@@ -4235,7 +4235,7 @@
       "a": [
         "B"
       ],
-      "e": "Hướng dẫn rõ trong prompt: field nào không được nêu trực tiếp trong nguồn thì trả null (schema đã cho phép null). đây là cách sửa đơn giản và trực tiếp nhất.",
+      "e": "Schema đã cho phép null, nên chỉ cần hướng dẫn model trả null cho field không được nêu trực tiếp trong tài liệu nguồn. Điều này tránh việc model tự suy đoán giá trị.",
       "m": 1,
       "v": {
         "q": "<p>Hệ thống của bạn trích xuất metadata sự kiện (date, location, organizer, attendee_count) từ các bài báo bằng JSON schema với tất cả các trường đầu nullable. Trong quá trình đánh giá, bạn quan sát thấy model thường tạo ra các giá trị hợp lý nhưng không chính xác cho các trường không được đề cập trong bài báo-ví dụ, xuất ra \"500\" cho attendee_count khi nguồn không chứa thông tin về số người tham dữ. Cách hiệu quả nhất để giảm các trích xuất sai này là gì?</p>",
@@ -4282,7 +4282,7 @@
       "a": [
         "A"
       ],
-      "e": "Chọn trong 18 tool thay vì bốn đến năm tool liên quan làm tăng độ phức tạp khi ra quyết định. Mỗi agent chỉ nên được cấp những tool phù hợp với vai trò.",
+      "e": "Khi có 18 tool để chọn thay vì chỉ bốn đến năm tool liên quan, agent dễ chọn nhầm hơn. Chỉ cấp cho mỗi agent các tool cần thiết với vai trò của nó.",
       "m": 1,
       "v": {
         "q": "<p>Bạn đã cấu hình hệ thống sao cho cơ bản subagent đều có quyền truy cập toàn bộ 18 tool. Trong quá trình kiểm thử, các agent thường xuyên gửi các tool nằm ngoài chuyên môn của chúng—agent tổng hợp cố gắng tìm kiếm web, và report generator cố gắng phân tích tài liệu. Nguyên nhân chính của hành vi chọn tool kém này là gì?</p>",
@@ -4329,7 +4329,7 @@
       "a": [
         "B"
       ],
-      "e": "Lưu cơ sở dữ liệu có cấu trúc chứa dữ kiện chính của từng bài báo (cỡ mẫu, thống kê, phương pháp) rồi truy xuất khi câu hỏi cần độ chính xác. Tóm tắt văn xuôi có thể làm mất số liệu.",
+      "e": "Lưu dữ liệu chính xác của từng bài báo, như cỡ mẫu, số liệu thống kê và phương pháp, dưới dạng có cấu trúc để truy xuất khi cần. Nếu chỉ lưu bản tóm tắt văn xuôi, các con số quan trọng có thể bị mất.",
       "m": 1,
       "v": {
         "q": "<p>Trợ lý nghiên cứu của bạn giúp người dùng phân tích các bài báo học thuật qua các cuộc hội thoại kéo dài. Kiểm thử người dùng cho thấy một vấn đề lặp lại: sau khi các cuộc hội thoại vượt quá 60K token, người dùng đặt các câu hỏi tiếp nối đòi hỏi các chi tiết số liệu chính xác từ các bài báo đã thảo luận trước đó—cỡ mẫu, giá trị p chính xác, tiêu chí đưa vào cụ thể. Cách tiếp cận hiện tại của bạn tóm tắt các thảo luận về bài báo sau 8 lượt để nằm trong giới hạn context. Người dùng báo cáo rằng các phản hồi cho những câu hỏi đòi hỏi độ chính xác này thường mơ hồ hoặc không chính xác. Thay đổi kiến trúc hiệu quả nhất là gì?</p>",
@@ -4376,7 +4376,7 @@
       "a": [
         "A"
       ],
-      "e": "Kết hợp tóm tắt phần cũ và giữ nguyên văn phần mới để không làm mất thông tin quan trọng như sliding window thuần túy.",
+      "e": "Tóm tắt phần hội thoại cũ và giữ nguyên phần gần nhất. Khác với sliding window thuần túy, cách này không loại bỏ hoàn toàn thông tin quan trọng từ các lượt trước.",
       "m": 1,
       "v": {
         "q": "<p>Người dùng báo cáo rằng trong các cuộc hội thoại kéo dài, AI mất dấu các chế độ, ví dụ và sở thích cụ thể mà họ đã đề cập trước đó trong session. </p><p>Cách triển khai hiện tại của bạn dùng sliding window chỉ giữ 25 cặp tin nhắn gần nhất để nằm trong giới hạn context. </p><p>Cách tiếp cận hiệu quả nhất để duy trì nhận thức về nội dung hội thoại trước đó đồng thời quản lý kích thước context là gì?</p>",
@@ -4423,7 +4423,7 @@
       "a": [
         "B"
       ],
-      "e": "Thay các nhánh điều kiện cứng bằng nguyên tắc chung: điều chỉnh độ sâu theo trình độ người dùng và dùng thuật ngữ của họ. Giữ các điều kiện liên quan đến an toàn.",
+      "e": "Thay các nhánh điều kiện cứng bằng nguyên tắc chung: điều chỉnh độ sâu theo trình độ và sử dụng thuật ngữ phù hợp với người dùng. Vẫn giữ các điều kiện bắt buộc về an toàn.",
       "m": 1,
       "v": {
         "q": "<p>Trợ lý huấn luyện thị hình của bạn dùng một system prompt với logic điều kiện chi tiết: \"If the user mentions being a beginner, provide step-by-step form instructions. If they use terms like 'progressive overload' or 'superset', respond concisely. If they ask about injury history, always recommend consulting a physician.\" Trong quá trình đánh giá, bạn thấy trợ lý thích ứng đúng với các tuyên bố trình độ tường minh nhưng gặp khó khăn khi người dùng không nêu rõ trình độ của mình—thường mặc định đưa ra các phản hồi quá chi tiết bất kỳ các tín hiệu ngữ cảnh như thuật ngữ chuyên môn. Thay đổi nào đối với system prompt sẽ giải quyết trực tiếp nhất việc không nhận biệt được các tín hiệu trình độ ngầm?</p>",
@@ -4470,7 +4470,7 @@
       "a": [
         "A"
       ],
-      "e": "Tìm theo nội dung (`eval(`) trong toàn bộ codebase thì dùng Grep.",
+      "e": "Grep dùng để tìm theo nội dung trong file, chẳng hạn mọi vị trí chứa eval( trong codebase. Glob phù hợp hơn khi tìm theo tên hoặc đường dẫn file.",
       "m": 1,
       "v": {
         "q": "<p>Bạn đang xây dựng một quy trình quét bảo mật. Khi các kỹ sư cần xác định tất cả các vị trí xuất hiện của một hàm nguy hiểm như eval() trong một codebase lần, agent của bạn nên dùng tool nào để tìm kiếm nội dung?</p>",
@@ -4517,7 +4517,7 @@
       "a": [
         "D"
       ],
-      "e": "Thêm trạng thái vận chuyển hiện tại vào system prompt trước lần gọi API tiếp theo. Cách này giải quyết trực tiếp nhất vấn đề trong tình huống và đáng tin cậy hơn các lựa chọn còn lại.",
+      "e": "Thêm trạng thái vận chuyển hiện tại vào system prompt trước lần gọi API tiếp theo để assistant có thông tin mới nhất khi trả lời. Đây là cách trực tiếp nhất trong các lựa chọn của câu hỏi.",
       "m": 1,
       "v": {
         "q": "<p>Trong một cuộc hội thoại về theo dõi đơn hàng, hệ thống bên ngoài của bạn nhận được một webhook cho biết gói hàng của người dùng đã được gửi đi. </p><p>Người dùng đang trò chuyện và nhiều khả năng sẽ sớm gửi tin nhắn tiếp theo. </p><p>Bạn muốn trợ lý lồng ghép một cách tự nhiên thay đổi trạng thái này vào phản hồi kế tiếp. </p><p>Cách tiếp cận hiệu quả nhất là gì?</p>",
@@ -4564,7 +4564,7 @@
       "a": [
         "D"
       ],
-      "e": "Khám phá theo cấu trúc thay vì đọc toàn bộ: phân tích import và cây kế thừa để tìm base class của cache, đọc tệp đó để hiểu interface rồi lần theo các implementation invalidation cụ thể.",
+      "e": "Không cần đọc toàn bộ codebase. Hãy lần theo import và cây kế thừa để tìm base class của cache, đọc interface rồi xác định các implementation thực hiện invalidation.",
       "m": 1,
       "v": {
         "q": "<p>Agent đã xác định rằng logic caching trồi rộng trên 15 file bao gồm decorator, middleware và các service class (~8.000 dòng tổng cộng). Bước tiếp theo để xây dựng sự hiểu biết trong khi quản lý các ràng buộc về context là gì?</p>",
@@ -4611,7 +4611,7 @@
       "a": [
         "B"
       ],
-      "e": "[Cảnh báo nguồn bị cắt] Khóa B là --resume auth-deep-dive. Câu 150 là phiên bản đầy đủ hơn của cùng tình huống.",
+      "e": "[Cảnh báo nguồn bị cắt] Đáp án theo nguồn là B: dùng --resume auth-deep-dive để mở session theo tên. Câu 150 có nội dung đầy đủ hơn về cùng tình huống.",
       "m": 1,
       "v": {
         "q": "<p>Hôm nay cô ấy muốn tiếp tục cuộc điều tra đó. Kể từ đó, cô đã làm việc trên ba codebase khác và biết tên phiên (nguồn tiếng Anh bị cắt thành “dive”). Cô nên tiếp tục phiên như thế nào?</p>",
@@ -4653,7 +4653,7 @@
       "a": [
         "B"
       ],
-      "e": "Thay đổi breaking trên 45 file ở nhiều module thì dùng plan mode: khám phá cách thư viện đang được dùng, map các luồng bị ảnh hưởng, lên chiến lược migrate rồi mới sửa.",
+      "e": "Thay đổi không tương thích ảnh hưởng 45 file ở nhiều module nên dùng plan mode. Trước hết, tìm hiểu cách thư viện được sử dụng và các luồng bị ảnh hưởng, rồi lập kế hoạch migration trước khi sửa code.",
       "m": 1,
       "v": {
         "q": "<p>Một cuộc kiểm toán bảo mật yêu cầu cập nhật thư viện xác thực của bạn tự v2 lên v3. Hướng dẫn migration ghi lại các breaking change: authenticate() giữ trả về một Promise thay vì nhận một callback, kiểu User có các trường được tái cấu trúc, và ba phương thức deprecated đã bị loại bỏ. Grep cho thấy thư viện được import trong 45 file thuộc nhiều module. Cách tiếp cận hiệu quả nhất là gì?</p>",
@@ -4701,7 +4701,7 @@
       "a": [
         "D"
       ],
-      "e": "Dùng scratchpad file ghi lại các phát hiện chính rồi tham chiếu khi có câu hỏi tiếp theo. Không phụ thuộc vào context đang bị loãng.",
+      "e": "Ghi các phát hiện chính vào scratchpad file để agent có thể đọc lại khi trả lời câu hỏi tiếp theo. Thông tin không còn phụ thuộc hoàn toàn vào context đang bị suy giảm.",
       "m": 1,
       "v": {
         "q": "<p>Trong quá trình kiểm thử, bạn quan sát thấy rằng trong các session khám phá kéo dài (30+ phút), agent bắt đầu đưa ra các câu trả lời không nhất quán về ngữ cảnh đã thảo luận trước đó. Các kỹ sư báo cáo phải lặp lại ngữ cảnh về các module mà họ đã khám phá. Cách tiếp cận hiệu quả nhất để giải quyết vấn đề này là gì?</p>",
@@ -4749,7 +4749,7 @@
       "a": [
         "B"
       ],
-      "e": "Nếu Edit không tìm được chuỗi duy nhất, dùng Read để đọc tệp, chèn hàm vào đúng vị trí rồi Write lại tệp. Cách này đáng tin cậy hơn tìm old_string quá dài hoặc dùng replace_all.",
+      "e": "Nếu Edit không tìm được chuỗi duy nhất, có thể dùng Read để đọc file, xác định vị trí cần chèn hàm rồi dùng Write để cập nhật file. Cách này tránh phải đoán một old_string quá dài hoặc thay thế hàng loạt bằng replace_all.",
       "m": 1,
       "v": {
         "q": "<p>Tham số old_string không thể tìm được văn bản duy nhất để khớp — file có các docstring, tên biến và mẫu cấu trúc lặp đi lặp lại. Cách đáng tin cậy để hoàn thành việc chèn này là gì?</p>",
@@ -4796,7 +4796,7 @@
       "a": [
         "C"
       ],
-      "e": "Thay đổi nhỏ và rõ ràng trong một hàm của một tệp phù hợp với direct execution, không cần plan mode.",
+      "e": "Một thay đổi nhỏ, rõ ràng, nằm trong một hàm của một file phù hợp với direct execution. Không cần thêm bước lập kế hoạch dài dòng.",
       "m": 1,
       "v": {
         "q": "<p>Bạn cần thêm một kiểm tra xác thực ngày để đảm bảo ngày của sự kiện nằm trong tương lai. Việc này đòi hỏi thêm một câu lệnh điều kiện vào một hàm hiện có trong một file duy nhất. Cách tiếp cận phù hợp nhất là gì?</p>",
@@ -4844,7 +4844,7 @@
       "a": [
         "C"
       ],
-      "e": "Dùng hook PostToolUse với matcher Edit|Write để tự chạy Prettier sau mỗi lần sửa tệp. Định dạng được áp dụng nhất quán bằng cơ chế tất định.",
+      "e": "Dùng hook PostToolUse với matcher Edit|Write để tự chạy Prettier sau mỗi lần sửa file. Việc định dạng được thực thi tự động, không phụ thuộc vào việc model có nhớ quy tắc hay không.",
       "m": 1,
       "v": {
         "q": "<p>CLAUDE.md của nhóm bạn có một quy tắc: \"Use 4-space indentation and always run Prettier formatting.\" Mặc dù vậy, các lần code review cho thấy khoảng 30% số file mà Claude Code tạo ra có định dạng không nhất quán — đôi khi thụt lề 2 dấu cách, đôi khi thiếu dấu phẩy cuối. Việc thêm nhấn mạnh (\"IMPORTANT: You MUST use Prettier formatting\") giảm các vi phạm xuống còn khoảng 15%, nhưng không loại bỏ hoàn toàn. Cách hiệu quả nhất để đảm bảo toàn bộ code được tạo ra có định dạng nhất quán là gì?</p>",
@@ -4892,7 +4892,7 @@
       "a": [
         "A"
       ],
-      "e": "Các vấn đề phụ thuộc lẫn nhau thì sửa tuần tự: column width trước, kiểm tra; rồi đến format ngày; rồi page break; test sau mỗi bước.",
+      "e": "Các lỗi có quan hệ phụ thuộc nên sửa lần lượt: chỉnh độ rộng cột và kiểm tra, tiếp đến định dạng ngày rồi ngắt trang. Chạy test sau mỗi bước để dễ xác định nguyên nhân nếu phát sinh lỗi.",
       "m": 1,
       "v": {
         "q": "<p>Bạn đã yêu cầu Claude Code xây dựng một tính năng tạo báo cáo PDF. Bạn triển khai ban đầu truy vấn cơ sở dữ liệu đúng, những đầu ra có các vấn đề về định dạng: cắt của bảng quá hợp khiến nội dung bị cắt, ngày tháng hiện thể không đúng định dạng và việc xử lý ngắt trang không chính xác. Bạn nhận thấy các vấn đề này tác động lẫn nhau — thay đổi độ rộng cột ảnh hưởng đến cách hiển thị ngày tháng, và việc ngắt trang phụ thuộc vào chiều cao nội dung. Cách tiếp cận hiệu quả nhất để lập dẫn tới một giải pháp hoạt động tốt là gì?</p>",
