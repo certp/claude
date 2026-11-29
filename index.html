@@ -167,6 +167,19 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .hero .badge{min-width:68px;height:68px;font-size:19px;border-radius:20px}
 .hero h2{font-size:clamp(22px,3.5vw,30px)}
 .hero p{color:var(--muted);max-width:560px;margin:0}
+.exam-domains{width:100%;max-width:760px;min-width:0;text-align:left;border:1px solid var(--line);border-radius:14px;padding:14px}
+.exam-domains legend{padding:0 6px;font-weight:700}
+.exam-domain-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.exam-domain-toolbar span{color:var(--muted);font-size:13px;flex:1 1 160px}
+.exam-domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px}
+.exam-domain-option{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:48px;cursor:pointer}
+.exam-domain-option:has(input:checked){background:var(--surface-2);border-color:var(--accent)}
+.exam-domain-option input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.exam-domain-option span{min-width:0;display:grid;gap:3px}
+.exam-domain-option b{font-size:14px;overflow-wrap:anywhere}
+.exam-domain-option small{font-size:12px;color:var(--muted)}
+.exam-domain-option:has(input:disabled){opacity:.55;cursor:default}
+.blueprint-distribution{text-align:left;max-width:100%}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%;max-width:640px;margin:8px 0}
 .rule{background:var(--surface-2);border-radius:14px;padding:14px}
 .rule b{display:block;font-size:24px;color:var(--accent)}.rule span{font-size:13px;color:var(--muted)}
@@ -414,23 +427,20 @@ const validTopic = (cert, topic) =>
 function topicIds(cert, topic){
   return DATA[cert].qs.filter(q => !topic || q.topic === topic).map(q => q.id);
 }
-function examTopicIds(cert, topic){
-  return DATA[cert].qs.filter(q => q.topic !== 'review' && (!topic || q.topic===topic)).map(q=>q.id);
-}
-function selectTopic(cert, topic, exam=false){
+function selectTopic(cert, topic){
   const counts = new Map();
   for (const q of DATA[cert].qs) counts.set(q.topic,(counts.get(q.topic)||0)+1);
   const domains = BLUEPRINTS[cert].domains.map(d =>
     `<option value="${d.id}"${d.id===topic?' selected':''}>D${d.id.slice(1)} · ${d.vi} (${counts.get(d.id)||0})</option>`);
-  if(!exam && counts.has('review')) domains.push(
+  if(counts.has('review')) domains.push(
     `<option value="review"${topic==='review'?' selected':''}>Cần kiểm tra phạm vi (${counts.get('review')})</option>`);
-  const total = exam ? examTopicIds(cert).length : DATA[cert].qs.length;
+  const total = DATA[cert].qs.length;
   return `<label class="btn topic-label">Domain <select id="topic-filter"><option value="">Tất cả (${total})</option>${domains.join('')}</select></label>`;
 }
-function selectExamSize(choice, cert){
+function selectExamSize(choice, cert, allDomains){
   const options = [
-    ['OFFICIAL',`Đề mô phỏng (${BLUEPRINTS[cert].items})`],
-    ['10','10 câu'],['20','20 câu'],['30','30 câu'],['ALL','Toàn bộ ngân hàng']
+    ['OFFICIAL',`${allDomains ? 'Đề mô phỏng' : 'Số câu theo đề thi'} (${BLUEPRINTS[cert].items})`],
+    ['10','10 câu'],['20','20 câu'],['30','30 câu'],['ALL','Toàn bộ câu trong domain đã chọn']
   ];
   return `<label class="btn">Số câu <select id="question-count">${options.map(([value,label]) =>
     `<option value="${value}"${value===choice?' selected':''}>${label}</option>`).join('')}</select></label>`;
@@ -440,6 +450,57 @@ function examCount(choice, total, cert){
 }
 
 /* BEGIN WEIGHTED EXAM */
+function examPools(cert){
+  return Object.fromEntries(BLUEPRINTS[cert].domains.map(d=>[d.id,DATA[cert].qs
+    .filter(q=>q.topic===d.id).map(q=>q.id)]));
+}
+function normalizeExamDomains(cert, selection, legacyTopic){
+  const pools = examPools(cert);
+  const available = BLUEPRINTS[cert].domains.map(d=>d.id).filter(id=>pools[id].length);
+  if(Array.isArray(selection)){
+    const valid = available.filter(id=>selection.includes(id));
+    // An explicitly empty selection is different from an old or stale filter.
+    return selection.length && !valid.length ? available : valid;
+  }
+  return available.includes(legacyTopic) ? [legacyTopic] : available;
+}
+function examSelection(cert, selection, legacyTopic){
+  const allPools = examPools(cert);
+  const domains = normalizeExamDomains(cert,selection,legacyTopic);
+  const pools = Object.fromEntries(BLUEPRINTS[cert].domains.map(d=>[d.id,domains.includes(d.id)?allPools[d.id]:[]]));
+  const total = Object.values(pools).reduce((sum,ids)=>sum+ids.length,0);
+  const all = domains.length===Object.values(allPools).filter(ids=>ids.length).length;
+  return {domains,pools,total,all};
+}
+function examDomainQuotas(cert, number, scope){
+  const quotas = weightedExamQuotas(cert,number,scope.pools);
+  // Custom mixed practice should cover every selected domain when the size permits.
+  // Never alter the official all-domain allocation.
+  if(!scope.all && number>=scope.domains.length){
+    for(const id of scope.domains.filter(id=>quotas[id]===0)){
+      const donor = scope.domains.filter(d=>quotas[d]>1)
+        .sort((a,b)=>quotas[b]-quotas[a] || a.localeCompare(b))[0];
+      if(donor){ quotas[donor]--; quotas[id]++; }
+    }
+  }
+  return quotas;
+}
+function scopedExamIds(cert, number, scope){
+  const quotas = examDomainQuotas(cert,number,scope);
+  return shuffle(scope.domains.flatMap(id=>shuffle(scope.pools[id]).slice(0,quotas[id])));
+}
+function examDomainPicker(cert, scope){
+  const pools = examPools(cert);
+  return `<fieldset class="exam-domains">
+    <legend>Domain thi</legend>
+    <div class="exam-domain-toolbar"><span>${scope.domains.length} domain đã chọn · ${scope.total} câu</span>
+      <button type="button" class="btn" id="exam-select-all">Chọn tất cả</button>
+      <button type="button" class="btn" id="exam-clear-all">Bỏ chọn hết</button></div>
+    <div class="exam-domain-grid">${BLUEPRINTS[cert].domains.map(d=>`
+      <label class="exam-domain-option"><input type="checkbox" data-exam-domain="${d.id}" ${scope.domains.includes(d.id)?'checked':''} ${pools[d.id].length?'':'disabled'}>
+        <span><b>D${d.id.slice(1)} · ${d.vi}</b><small>${pools[d.id].length} câu · ${d.weight}% blueprint</small></span></label>`).join('')}</div>
+  </fieldset>`;
+}
 // Allocate the official proportions with Hamilton/largest remainder rounding.
 // A domain exhausted by the bank is capped; remaining slots are redistributed.
 function weightedExamQuotas(cert, number, pools){
@@ -461,10 +522,7 @@ function weightedExamQuotas(cert, number, pools){
   return quotas;
 }
 function weightedExamIds(cert, number){
-  const pools = Object.fromEntries(BLUEPRINTS[cert].domains.map(d=>[d.id,DATA[cert].qs
-    .filter(q=>q.topic===d.id).map(q=>q.id)]));
-  const quotas=weightedExamQuotas(cert,number,pools);
-  return shuffle(BLUEPRINTS[cert].domains.flatMap(d=>shuffle(pools[d.id]).slice(0,quotas[d.id])));
+  return scopedExamIds(cert,number,examSelection(cert));
 }
 /* END WEIGHTED EXAM */
 
@@ -577,8 +635,8 @@ function loadLearn(c){
 const saveLearn = () => LS.set(KEY(route.cert,'learn'), LRN);
 function loadExam(c){
   const s = LS.get(KEY(c,'exam'));
-  if(s) s.topic=validTopic(c,s.topic);
-  if (s && s.phase && (s.phase==='intro' || (Array.isArray(s.ids) && s.ids.every(i => BY_ID[c][i])))) return s;
+  if(s) s.domains=normalizeExamDomains(c,s.domains,s.topic);
+  if (s && s.phase && (s.phase==='intro' || (Array.isArray(s.ids) && s.ids.length && s.ids.every(i => BY_ID[c][i])))) return s;
   return {phase:'intro'};
 }
 const saveExam = () => LS.set(KEY(route.cert,'exam'), EXM);
@@ -1053,20 +1111,17 @@ function paintExam(){
 function examGo(i){ if (i<0||i>=EXM.ids.length) return; EXM.idx=i; saveExam(); paintExam(); scrollToQuestion(); }
 function startRetryExam(){
   if (!EXM.wrong || !EXM.wrong.length) return;
-  EXM = {topic:EXM.topic, size:EXM.size || '10', phase:'run', ids: shuffle(EXM.wrong), ans:{}, idx:0, start:Date.now(), practice:true};
+  EXM = {domains:EXM.domains, size:EXM.size || '10', phase:'run', ids: shuffle(EXM.wrong), ans:{}, idx:0, start:Date.now(), practice:true};
   EXM.optionOrders = optionOrders(EXM.ids, route.cert);
   reviewFilter = reviewId = null; saveExam(); renderExam(); window.scrollTo(0,0);
 }
 function startExam(){
-  const ids = examTopicIds(route.cert,EXM.topic);
+  const scope = examSelection(route.cert,EXM.domains,EXM.topic);
   const size = EXM.size || 'OFFICIAL';
-  const count = examCount(size,ids.length,route.cert);
-  // Domain-specific practice is intentionally not blueprint-weighted.
-  // ALL includes every in-scope question, so its distribution follows the bank.
-  const picked = EXM.topic || count===ids.length
-    ? shuffle(ids).slice(0,count)
-    : weightedExamIds(route.cert,count);
-  EXM = {topic:EXM.topic, size, phase:'run', ids:picked, ans:{}, idx:0, start:Date.now()};
+  const count = examCount(size,scope.total,route.cert);
+  if(!count) return;
+  const picked = scopedExamIds(route.cert,count,scope);
+  EXM = {domains:scope.domains, size, phase:'run', ids:picked, ans:{}, idx:0, start:Date.now()};
   EXM.optionOrders = optionOrders(EXM.ids, route.cert);
   reviewFilter = reviewId = null; saveExam(); renderExam(); window.scrollTo(0,0);
 }
@@ -1082,25 +1137,27 @@ async function submitExam(){
 }
 function renderExamIntro(c){
   const choice = EXM.size || 'OFFICIAL';
-  const total = examTopicIds(c.id,EXM.topic).length;
+  const scope = examSelection(c.id,EXM.domains,EXM.topic);
+  const {total,domains,all} = scope;
   const n = examCount(choice,total,c.id);
-  const weighted = !EXM.topic && n<total;
-  const pools = Object.fromEntries(BLUEPRINTS[c.id].domains.map(d=>[d.id,DATA[c.id].qs.filter(q=>q.topic===d.id)]));
-  const quota = weighted ? weightedExamQuotas(c.id,n,pools) : null;
-  const distribution = weighted ? `<details class="blueprint-distribution"><summary>Xem phân bổ theo blueprint trước 07/12/2026</summary>
-    <ul>${BLUEPRINTS[c.id].domains.map(d=>`<li>D${d.id.slice(1)} · ${d.vi}: ${quota[d.id]} câu (${d.weight}%)</li>`).join('')}</ul></details>` : '';
+  const quota = examDomainQuotas(c.id,n,scope);
+  const distribution = n ? `<details class="blueprint-distribution" ${all?'':'open'}><summary>Phân bổ ${n} câu theo domain</summary>
+    <ul>${BLUEPRINTS[c.id].domains.filter(d=>domains.includes(d.id)).map(d=>`<li>D${d.id.slice(1)} · ${d.vi}: ${quota[d.id]} câu</li>`).join('')}</ul></details>` : '';
   $('#app').innerHTML = topbar(c, '') + `<div class="layout single" style="--accent:${c.accent}"><main class="main">
     <section class="panel hero">
       <div class="badge" style="background:${c.accent}">${c.code}</div>
       <h2>Thi thử ${c.name}</h2>
-      ${selectTopic(c.id,EXM.topic,true)}
-      ${selectExamSize(choice,c.id)}
-      <p>${weighted
-        ? `Chọn ngẫu nhiên ${n} câu theo trọng số từng domain của Anthropic (blueprint trước 07/12/2026).`
-        : EXM.topic
-          ? `Luyện riêng domain đã chọn: ${n}/${total} câu ngẫu nhiên (không áp dụng trọng số toàn đề).`
-          : `Dùng toàn bộ ${total} câu trong phạm vi đề; tỷ lệ thực tế của ngân hàng có thể khác blueprint.`}
-        Bạn có thể chuyển đến bất kỳ câu nào và nộp bài khi sẵn sàng.</p>
+      ${examDomainPicker(c.id,scope)}
+      ${selectExamSize(choice,c.id,all)}
+      <p role="status">${!n
+        ? 'Chọn ít nhất một domain có câu hỏi để bắt đầu thi.'
+        : n===total
+          ? `Dùng toàn bộ ${total} câu trong các domain đã chọn; tỷ lệ theo ngân hàng câu hỏi.`
+          : domains.length===1
+            ? `Thi riêng domain đã chọn: ${n}/${total} câu ngẫu nhiên.`
+            : all
+              ? `Chọn ngẫu nhiên ${n} câu theo trọng số của Anthropic (blueprint trước 07/12/2026).`
+              : `Trộn ${n} câu từ ${domains.length} domain theo trọng số tương đối; mỗi domain có ít nhất một câu khi đủ số lượng. Đây là bài luyện tập tùy chỉnh.`}</p>
       ${distribution}
       <p class="sub">Mục tiêu 80% chỉ dùng để tự đánh giá khi luyện tập. Anthropic chấm theo scaled score và không công bố công thức quy đổi từ tỷ lệ đúng.</p>
       <p class="sub"><a href="${BLUEPRINTS[c.id].source}" target="_blank" rel="noopener noreferrer">Exam Guide chính thức (November 2026)</a></p>
@@ -1109,12 +1166,22 @@ function renderExamIntro(c){
         <div class="rule" style="--accent:${c.accent}"><b>≥ ${passMark(n)}</b><span>câu đúng theo mục tiêu luyện tập</span></div>
         <div class="rule" style="--accent:${c.accent}"><b>80%</b><span>Mục tiêu luyện tập (không phải điểm chuẩn Anthropic)</span></div>
       </div>
-      <button class="btn primary lg" id="btn-start" style="background:${c.accent};border-color:${c.accent}">${ic('play')}Bắt đầu thi</button>
+      <button class="btn primary lg" id="btn-start" ${n?'':'disabled'} style="background:${c.accent};border-color:${c.accent}">${ic('play')}Bắt đầu thi</button>
     </section></main></div>`;
-  $('#topic-filter').onchange = e => {
-    EXM.topic = e.target.value;
+  const setDomains = (ids, focus) => {
+    EXM.domains = ids;
+    delete EXM.topic;
     saveExam(); renderExamIntro(c);
+    $(focus)?.focus();
   };
+  document.querySelectorAll('[data-exam-domain]').forEach(input => {
+    input.onchange = () => {
+      const id = input.dataset.examDomain;
+      setDomains(input.checked ? [...domains,id] : domains.filter(d=>d!==id), `[data-exam-domain="${id}"]`);
+    };
+  });
+  $('#exam-select-all').onclick = () => setDomains(normalizeExamDomains(c.id), '#exam-select-all');
+  $('#exam-clear-all').onclick = () => setDomains([], '#exam-clear-all');
   $('#question-count').onchange = e => {
     EXM.size = e.target.value;
     saveExam(); renderExamIntro(c);
@@ -1217,7 +1284,7 @@ function renderExamResult(c){
   };
   $('#btn-wrong').onclick = () => openReview('missed');
   $('#btn-retake').onclick = () => {
-    EXM = {phase:'intro', topic:EXM.topic, size:EXM.size || 'OFFICIAL'};
+    EXM = {phase:'intro', domains:EXM.domains, size:EXM.size || 'OFFICIAL'};
     reviewFilter = reviewId = null;
     saveExam(); renderExam();
   };
