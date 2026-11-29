@@ -36,7 +36,7 @@ const EXM = {
 const snapshot = JSON.stringify(EXM);
 const makeReview=filter=>({
   examReviewStatus,examReviewIds,answerLetters,
-  examReviewHTML:(cert,n,correct,un,ids,activeId)=>render(ExamReview,{cert,session:EXM,report:{total:n,correct,unanswered:un},filter,activeId,memoryTagFor:()=>null})
+  examReviewHTML:(cert,n,correct,un,ids,activeId)=>render(ExamReview,{cert,session:ids.length?EXM:{...EXM,ids:[]},report:{total:n,correct,unanswered:un},filter,activeId,memoryTagFor:()=>null})
 });
 const review = makeReview('all');
 

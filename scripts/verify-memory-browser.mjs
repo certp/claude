@@ -206,7 +206,7 @@ try{
   await page.goto(appUrl+'ccaf/exam/');
   await page.locator('#btn-submit').click();
   await page.locator('#modal-root [data-x="0"]').click();
-  assert.equal(await page.locator('#modal-root').count(),0);
+  await page.locator('#modal-root').waitFor({state:'detached'});
   assert.equal(await page.locator('#btn-submit').count(),1);
   await page.locator('#btn-submit').click();
   await page.locator('#modal-root [data-x="1"]').click();
@@ -218,8 +218,10 @@ try{
   await page.locator('#btn-retake').click();
   await page.locator('#btn-start').waitFor();
   await page.locator('#exam-clear-all').click();
+  await page.locator('#btn-start:disabled').waitFor();
   assert.ok(await page.locator('#btn-start').isDisabled());
   await page.locator('#exam-select-all').click();
+  await page.locator('#btn-start:enabled').waitFor();
   assert.ok(await page.locator('#btn-start').isEnabled());
   await home();
   assert.deepEqual(pageErrors,[],'No uncaught application errors');

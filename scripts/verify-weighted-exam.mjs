@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+globalThis.localStorage={getItem:()=>null};
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 Object.assign(DATA,Object.fromEntries(Object.keys(BLUEPRINTS).map(cert =>
   [cert, JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8'))]
