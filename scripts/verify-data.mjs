@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 283, english: '6950491a', englishText: '6bbc81ac', domains: 5 },
+  ccaf: { count: 283, english: '8dd0c507', englishText: '39646fdd', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -288,7 +288,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     for (const q of bank.qs) {
       assert.deepEqual(q.o.map(o => o.k).sort(), ['A', 'B', 'C', 'D'], `ccaf:${q.id}: expected four unique choices`);
       for (const value of [q.q, ...q.o.map(o => o.h), q.v.q, ...q.v.o]) {
-        assert.doesNotMatch(value, /ToollJse|process _ refund|\/ (?:compact|clear|init)\b|\. claude\/|CLAUDE\s+\.md|CLAUDE\.\s+md/u, `ccaf:${q.id}: known OCR artifact`);
+        assert.doesNotMatch(value, /ToollJse|discretio\s+Despite|\(3% failure rate\)\s+How|ant Irant|\bfleids\b|process _ refund|\/ (?:compact|clear|init)\b|\. claude\/|CLAUDE\s+\.md|CLAUDE\.\s+md/u, `ccaf:${q.id}: known OCR artifact`);
       }
     }
     const handoff = byId.get('1402');
