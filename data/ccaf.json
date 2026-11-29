@@ -6353,7 +6353,7 @@
       "o": [
         {
           "k": "D",
-          "h": "<p>They appear as slash commands (e.g., /mcp<strong>servername</strong>deploy_checklist ) that you can invoke, with arguments passed after the command name.</p>"
+          "h": "<p>They appear as slash commands (e.g., <code>/mcp__servername__deploy_checklist</code> ) that you can invoke, with arguments passed after the command name.</p>"
         },
         {
           "k": "A",
@@ -6376,7 +6376,7 @@
       "v": {
         "q": "<p>Bạn đang dùng Claude Code để đẩy nhanh việc phát triển phần mềm. Nhóm của bạn dùng nó cho việc tạo code, refactoring, debugging và tài liệu. Bạn cần tích hợp nó vào quy trình phát triển của mình với các slash command tùy chỉnh, cấu hình CLAUDE.md, và hiểu khi nào dùng plan mode so với direct execution. </p><p class=\"stem-paragraph\">Nhóm của bạn đã kết nối một MCP server tùy chỉnh cung cấp các mẫu quy trình DevOps. Server này mở ra một số MCP prompt (chẳng hạn deploy_checklist và incident_response ) ngoài các tool. </p><p class=\"stem-paragraph\">Các MCP prompt này trở nên khả dụng trong Claude Code bằng cách nào?</p>",
         "o": [
-          "<p>Chúng xuất hiện dưới dạng các slash command (ví dụ: /mcp<strong>servername</strong>deploy_checklist ) mà bạn có thể gọi, với các đối số được truyền sau tên lệnh.</p>",
+          "<p>Chúng xuất hiện dưới dạng các slash command (ví dụ: <code>/mcp__servername__deploy_checklist</code> ) mà bạn có thể gọi, với các đối số được truyền sau tên lệnh.</p>",
           "<p>Chúng được tự động thêm vào đầu mỗi cuộc hội thoại như context bổ sung cấp hệ thống, ảnh hưởng đến hành vi của Claude trong suốt phiên.</p>",
           "<p>Chúng được thêm vào tool registry của Claude Code cùng với các tool của server, được model tự động gọi khi liên quan đến tác vụ.</p>",
           "<p>Chúng được hiển thị dưới dạng các resource có thể @-mention cùng với các file, được lấy và đính kèm vào tin nhắn của bạn khi được tham chiếu.</p>"
@@ -7357,7 +7357,7 @@
         },
         {
           "k": "A",
-          "h": "<ul>\n<li>resume</li>\n</ul>"
+          "h": "<p>resume</p>"
         },
         {
           "k": "D",
@@ -7367,14 +7367,14 @@
       "a": [
         "B"
       ],
-      "e": "Dùng fork_session để thử hướng refactor có thể dẫn đến nhiều thay đổi. Nhánh thử nghiệm giữ được context ban đầu mà không ảnh hưởng đến session chính.",
+      "e": "Dùng tính năng fork session để thử hướng refactor có thể dẫn đến nhiều thay đổi. Nhánh thử nghiệm giữ được context ban đầu mà không ảnh hưởng đến session chính.",
       "m": 1,
       "v": {
         "q": "<p>Bạn đang phân tích một codebase legacy khổng lồ và muốn thử một hướng refactoring khác có khả năng gây ra thay đổi lớn, mà không làm nhiễu context window của session chính. </p><p class=\"stem-paragraph\">Bạn nên dùng tính năng quản lý session nào?</p>",
         "o": [
           "<p>Fork session</p>",
           "<p>/compact</p>",
-          "<ul>\n<li>Resume</li>\n</ul>",
+          "<p>Resume</p>",
           "<p>/clear</p>"
         ]
       },
