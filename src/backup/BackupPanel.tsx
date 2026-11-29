@@ -1,3 +1,4 @@
+import { buttonClass } from '../ui/classes.js'
 import { useEffect, useRef, useState } from 'react'
 import { QUESTION_COUNTS } from '../catalog/question-bank.js'
 import { KEY, LS } from '../core/storage.js'
@@ -113,31 +114,31 @@ export function BackupPanel({ onImported }: { onImported: () => void }) {
     }
   }
   return (
-    <section className="panel memory-data">
+    <section className="panel memory-data rounded-[16px] border border-line bg-surface shadow-panel mt-6 flex min-w-0 flex-col gap-2 px-[18px] py-3.5 max-[760px]:p-3 [&_h3]:text-base [&_.sub]:m-0 [&_.sub]:text-[13px]">
       <div>
         <h3>Sao lưu toàn bộ dữ liệu</h3>
-        <p className="sub">Sao lưu thống kê, tiến độ Học/Thi và ngôn ngữ của cả ba chứng chỉ. Hỗ trợ copy/paste và file JSON.</p>
+        <p className="sub text-muted text-sm">Sao lưu thống kê, tiến độ Học/Thi và ngôn ngữ của cả ba chứng chỉ. Hỗ trợ copy/paste và file JSON.</p>
       </div>
-      <div className="actions">
-        <button ref={exportButton} type="button" className="btn" id="memory-export" aria-expanded={mode === 'export'} aria-controls="memory-transfer" onClick={exportAll}>Export toàn bộ</button>
-        <button ref={importButton} type="button" className="btn" id="memory-import" aria-expanded={mode === 'import'} aria-controls="memory-transfer" onClick={() => { open('import'); setMessage({ text: '' }) }}>Import backup</button>
+      <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
+        <button ref={exportButton} type="button" className={buttonClass()} id="memory-export" aria-expanded={mode === 'export'} aria-controls="memory-transfer" onClick={exportAll}>Export toàn bộ</button>
+        <button ref={importButton} type="button" className={buttonClass()} id="memory-import" aria-expanded={mode === 'import'} aria-controls="memory-transfer" onClick={() => { open('import'); setMessage({ text: '' }) }}>Import backup</button>
       </div>
-      <div className="memory-transfer" id="memory-transfer" hidden={mode === null}>
+      <div className="memory-transfer flex min-w-0 flex-col gap-2" id="memory-transfer" hidden={mode === null}>
         <label htmlFor="memory-text" id="memory-text-label">{mode === 'export' ? 'JSON backup toàn bộ — sao chép nội dung' : 'Dán JSON backup (hoặc thống kê V1/V2/V3) từ thiết bị khác'}</label>
-        <textarea ref={textarea} id="memory-text" rows={5} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off"
+        <textarea className="block w-full min-w-0 min-h-[110px] max-h-[45vh] resize-y rounded-[9px] border border-line bg-surface-alt p-2.5 font-mono text-[13px] leading-normal text-ink [overflow-wrap:anywhere] focus:outline-2 focus:outline-offset-1 focus:outline-primary" ref={textarea} id="memory-text" rows={5} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off"
           readOnly={mode === 'export'} placeholder={mode === 'import' ? 'Dán dữ liệu JSON vào đây…' : ''} value={text} onChange={event => setText(event.target.value)} />
-        <label id="backup-policy-wrap" hidden={mode !== 'import'}>Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng: <select id="backup-policy" value={policy} onChange={event => setPolicy(event.target.value as Policy)}>
+        <label id="backup-policy-wrap" hidden={mode !== 'import'}>Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng: <select className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink font-[inherit] max-[760px]:min-h-11 max-[760px]:text-base" id="backup-policy" value={policy} onChange={event => setPolicy(event.target.value as Policy)}>
           <option value="keep">Giữ dữ liệu thiết bị này (mặc định)</option>
           <option value="restore">Ưu tiên dữ liệu từ backup</option>
         </select></label>
-        <div className="actions">
-          <button type="button" className="btn primary" id="memory-transfer-action" onClick={() => void transfer()}>{mode === 'export' ? 'Sao chép' : 'Hợp nhất dữ liệu'}</button>
-          <button type="button" className="btn" id="memory-transfer-file" onClick={transferFile}>{mode === 'export' ? 'Tải file JSON' : 'Chọn file JSON'}</button>
-          <button type="button" className="btn" id="memory-transfer-close" onClick={() => { const trigger = mode === 'export' ? exportButton : importButton; hide(); trigger.current?.focus() }}>Đóng</button>
+        <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
+          <button type="button" className={buttonClass('primary')} id="memory-transfer-action" onClick={() => void transfer()}>{mode === 'export' ? 'Sao chép' : 'Hợp nhất dữ liệu'}</button>
+          <button type="button" className={buttonClass()} id="memory-transfer-file" onClick={transferFile}>{mode === 'export' ? 'Tải file JSON' : 'Chọn file JSON'}</button>
+          <button type="button" className={buttonClass()} id="memory-transfer-close" onClick={() => { const trigger = mode === 'export' ? exportButton : importButton; hide(); trigger.current?.focus() }}>Đóng</button>
         </div>
         <input ref={input} type="file" id="memory-file" accept=".json,application/json" hidden onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void readFile(file) }} />
       </div>
-      <p className={'memory-message' + (message.error ? ' error' : '')} id="memory-message" role="status">{message.text}</p>
+      <p className={'memory-message m-0 text-[13px] empty:hidden '+(message.error?'error text-bad':'text-muted')} id="memory-message" role="status">{message.text}</p>
     </section>
   )
 }

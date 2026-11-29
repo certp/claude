@@ -1,17 +1,60 @@
-/* Tailwind v4 CSS-first configuration. Preflight is intentionally omitted:
-   question-bank rich text and native form controls must retain their layout. */
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
-@import "./base.css";
-@import "./practice.css";
-@import "./responsive.css";
+@import "tailwindcss";
 @source "../src";
 
+/* Application theme tokens. Component layout lives in JSX utility classes. */
+:root{
+  --bg:#f4f5fb; --surface:#ffffff; --surface-2:#f1f2f9; --ink:#14172b; --muted:#6a6f8a; --line:#e3e5f1;
+  --primary:#4f46e5; --primary-ink:#fff; --primary-soft:#eceafd;
+  --ok:#12a150; --ok-soft:#e3f6ec; --bad:#e5484d; --bad-soft:#fdeaea; --warn:#d98200; --warn-soft:#fff3dc;
+  --gray:#dfe1ec; --gray-ink:#6a6f8a;
+  --shadow:0 1px 2px rgba(20,23,43,.05),0 8px 24px rgba(20,23,43,.06);
+  --radius:16px;
+  --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d0f1c; --surface:#161a2e; --surface-2:#1d2240; --ink:#e9ebfa; --muted:#9298b8; --line:#2a3052;
+  --primary:#7c83ff; --primary-ink:#0d0f1c; --primary-soft:#242a58;
+  --ok:#3ddc84; --ok-soft:#10301f; --bad:#ff6b70; --bad-soft:#3a1519; --warn:#ffb640; --warn-soft:#3a2a0c;
+  --gray:#2a3052; --gray-ink:#9298b8;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  color-scheme:dark;
+}}
+
 @theme inline {
+  --color-app: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-2);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent, var(--primary));
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-gray-ui: var(--gray);
+  --color-gray-ink: var(--gray-ink);
+  --shadow-panel: var(--shadow);
+  --font-sans: var(--font);
+  --font-mono: var(--mono);
+}
+@theme {
+  --animate-dialog-fade: dialog-fade .15s ease-out;
+  --animate-dialog-pop: dialog-pop .18s ease-out;
+  @keyframes dialog-fade { from { opacity: 0; } }
+  @keyframes dialog-pop { from { opacity: 0; transform: scale(.95) translateY(8px); } }
+}
+@layer base {
+  h1, h2, h3 { @apply font-bold leading-tight; }
+  code { @apply rounded-md bg-surface-alt px-[.4em] py-[.1em] font-mono text-[.9em]; }
+  button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
 }

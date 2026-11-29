@@ -11,7 +11,7 @@ const paths = {
   list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
 }
 export function Icon({ name }) {
-  return <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
+  return <svg className="i size-[18px] shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true">
     {name === 'clock' ? <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></> : <path d={paths[name]}/>}
   </svg>
 }

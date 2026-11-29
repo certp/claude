@@ -1,3 +1,4 @@
+import { buttonClass } from '../ui/classes.js'
 import { createRootRoute, HeadContent, Outlet, Scripts, Link } from '@tanstack/react-router'
 import appStyles from '../../styles/app.css?url'
 
@@ -13,9 +14,9 @@ export const Route = createRootRoute({
   }),
   component: RootDocument,
   notFoundComponent: () => (
-    <main className="home">
-      <h1>Không tìm thấy trang</h1>
-      <Link className="btn" to="/">Về trang chủ</Link>
+    <main className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-[760px]:px-3.5 max-[760px]:py-6">
+      <h1 className="mt-[18px] mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">Không tìm thấy trang</h1>
+      <Link className={buttonClass()} to="/">Về trang chủ</Link>
     </main>
   ),
 })
@@ -24,7 +25,7 @@ function RootDocument() {
   return (
     <html lang="vi">
       <head><HeadContent /></head>
-      <body className="min-h-screen">
+      <body className="min-h-screen bg-app font-sans text-[15px] leading-[1.6] text-ink antialiased">
         <Outlet />
         <Scripts />
       </body>
