@@ -9641,7 +9641,7 @@
       "e": "Dữ liệu cho thấy 94% câu hỏi chỉ cần ba đến năm lượt gần đây, còn 6% có thể được người dùng nhắc lại dễ dàng. Vì vậy, sliding window giữ system prompt và 8–10 lượt gần nhất, kèm thông báo về giới hạn, là cách đơn giản và phù hợp trong tình huống này.",
       "m": 1,
       "v": {
-        "q": "<p>Sau hơn 30 lượt, trợ lý hội thoại của bạn phản hồi chậm rõ rệt và đôi khi tạo ra các output kém mạch lạc. Điều tra cho thấy: (1) các cuộc hội thoại trung bình đạt 50,000 token vào lượt 35, (2) log production cho thấy 94% thông điệp người dùng chỉ tham chiếu 3-5 lượt trao đổi trước đó, (3) 6% truy vấn tham chiếu context sớm hơn thường hỏi về thông tin mà người dùng có thể dễ dàng nêu lại. Mục tiêu của bạn là cải thiện tốc độ và chất lượng phản hồi trong khi vẫn duy trì trải nghiệm người dùng tốt. Cách tiếp cận hiệu quả nhất là gì?</p>",
+        "q": "<p>Sau hơn 30 lượt, assistant hội thoại phản hồi chậm hơn rõ rệt và đôi khi tạo output kém mạch lạc. Kiểm tra cho thấy: (1) trung bình cuộc hội thoại đạt 50.000 token ở lượt 35; (2) log production cho thấy 94% message của người dùng chỉ nhắc đến 3–5 lượt trao đổi gần nhất; (3) 6% truy vấn cần context cũ hơn thường hỏi thông tin mà người dùng có thể dễ dàng nhắc lại. Bạn muốn cải thiện tốc độ và chất lượng phản hồi nhưng vẫn giữ trải nghiệm người dùng tốt. Cách nào hiệu quả nhất?</p>",
         "o": [
           "<p>Triển khai một lớp summarization nén dần các lượt hội thoại cỡ hạn thành một bản tóm tắt chạy liên tục trong khi giữ nguyên văn 5-6 lượt gần nhất, duy trì toàn bộ context lịch sử ở dạng cô đọng.</p>",
           "<p>Triển khai một sliding window chỉ giữ system prompt và 8-10 lượt gần nhất. Khi người dùng tham chiếu context sớm hơn, thừa nhận giới hạn và yêu cầu hệ nêu lại thông tin liên quan.</p>",
@@ -9788,7 +9788,7 @@
       "e": "[Cảnh báo đáp án nguồn] B tạo context riêng, còn C chỉ cấp phép trước cho các tool được liệt kê, không loại bỏ tool khác. Muốn thực sự giới hạn ở chế độ chỉ đọc, cần subagent chuyên đọc và quy tắc deny hoặc disallowed-tools phù hợp. Không có cặp đáp án hoàn toàn đúng trong các lựa chọn hiện tại.",
       "m": 2,
       "v": {
-        "q": "<p>Một kỹ sư tạo skill tùy chỉnh có thể tái sử dụng tại .claude/skills/refactor/SKILL.md. Skill cần context riêng để tránh làm nhiễu phiên chính bằng kết quả khám phá và phải bị giới hạn chỉ đọc file, không sửa đổi. Những cấu hình frontmatter nào là bắt buộc? Chọn 2 đáp án đúng.</p>",
+        "q": "<p>Một kỹ sư đang tạo skill tùy chỉnh có thể tái sử dụng trong .claude/skills/refactor/SKILL.md. Skill cần context window riêng để quá trình khám phá không làm quá tải session chính, đồng thời chỉ được đọc file, không được sửa. Những cấu hình frontmatter nào cần thiết? Chọn 2 đáp án đúng.</p>",
         "o": [
           "<p>isolation: true</p>",
           "<p>context: fork</p>",
@@ -10337,7 +10337,7 @@
       "e": "Persona hoặc vai trò cần được duy trì trong mọi tương tác nên được đặt trong system prompt, thay vì phải nhắc lại qua từng user message.",
       "m": 1,
       "v": {
-        "q": "<p>Một lập trình viên muốn Claude luôn trả lời như một chuyên gia phân tích an ninh mạng giàu kinh nghiệm bất kỳ câu hỏi của người dùng. Thành phần prompt nào nên chứa chỉ dẫn này?</p>",
+        "q": "<p>Một lập trình viên muốn Claude luôn trả lời với vai trò chuyên gia phân tích an ninh mạng giàu kinh nghiệm, bất kể người dùng đặt câu hỏi gì. Nên đặt chỉ dẫn này trong thành phần nào của prompt?</p>",
         "o": [
           "<p>Phản hồi của assistant</p>",
           "<p>Tin nhận của người dùng</p>",
@@ -10626,7 +10626,7 @@
       "e": "Cho get_neighborhood_info nhận property_id rồi tự tra địa chỉ bên trong tool. Agent không cần thực hiện thêm một tool call chỉ để lấy địa chỉ, nhờ đó giảm latency và sự phụ thuộc giữa các bước.",
       "m": 1,
       "v": {
-        "q": "<p>Agent của bạn dùng ba tool: get_property_details(property_id) trả về dữ liệu bao gồm địa chỉ đường phố, get_price_history(property_id) trả về lịch sử giá, và get_neighborhood_info(address) trả về thống kê khu vực. Bạn nhận thấy get_neighborhood_info luôn yêu cầu gửi get_property_details trước chỉ để lấy địa chỉ, ngay cả khi người dùng chỉ định bất động sản bằng ID. Điều này gây độ trễ không cần thiết và ràng buộc lỗi - nếu lệnh gọi đầu tiên thất bại, yêu cầu về khu vực lân cận cũng thất bại. Thay đổi thiết kế tool nào giải quyết tốt nhất vấn đề này?</p>",
+        "q": "<p>Agent dùng ba tool: get_property_details(property_id) trả thông tin bất động sản, bao gồm địa chỉ đường phố; get_price_history(property_id) trả lịch sử giá; và get_neighborhood_info(address) trả số liệu thống kê về khu vực. Bạn thấy get_neighborhood_info luôn cần gọi get_property_details trước chỉ để lấy địa chỉ, ngay cả khi người dùng đã cung cấp property ID. Điều này làm tăng latency và tạo sự phụ thuộc khi xảy ra lỗi: nếu tool đầu tiên thất bại thì yêu cầu thông tin khu vực cũng thất bại. Thay đổi thiết kế tool nào giải quyết tốt nhất vấn đề?</p>",
         "o": [
           "<p>Tạo một tool phụ trợ lookup_address(property_id) để lấy địa chỉ.</p>",
           "<p>Thay đổi get_neighborhood_info để nhận property_id, tự phân giải địa chỉ bên trong.</p>",
@@ -10856,7 +10856,7 @@
       "e": "Chia yêu cầu thành từng vấn đề và điều tra riêng, có thể thực hiện song song khi phù hợp. Sau đó, dùng context chung để tổng hợp kết quả thành một câu trả lời nhất quán.",
       "m": 1,
       "v": {
-        "q": "<p>Một khách hàng gửi một yêu cầu duy nhất chứa ba vấn đề riêng biệt, phức tạp (ví dụ: thiếu hàng, tranh chấp thanh toán, và một lỗi kỹ thuật). Quy trình agentic nên xử lý yêu cầu đa vấn đề này như thế nào?</p>",
+        "q": "<p>Khách hàng gửi một yêu cầu gồm ba vấn đề phức tạp khác nhau, chẳng hạn thiếu sản phẩm, tranh chấp thanh toán và lỗi kỹ thuật. Agentic workflow nên xử lý yêu cầu có nhiều vấn đề này như thế nào?</p>",
         "o": [
           "<p>Lịch sử yêu cầu người dùng gửi ba ticket hỗ trợ riêng biệt.</p>",
           "<p>Xử lý vấn đề đầu tiên được xác định và bỏ qua các vấn đề còn lại để giữ quy trình tập trung.</p>",
@@ -10904,7 +10904,7 @@
       "e": "[Cảnh báo nguồn thiếu nội dung] Phương án B bị thiếu tên field tool_use_id. Kết quả tool phải nằm trong user message, dưới dạng block tool_result có tool_use_id khớp với ID của tool_use tương ứng. A và B phù hợp với ý định của đáp án nguồn, nhưng cần khôi phục nội dung B để xác minh.",
       "m": 2,
       "v": {
-        "q": "<p>Khi xây dựng vòng lặp xử lý tool thô (raw) với API/SDK, Claude có thể trả về một khối ToolUse. Để tiếp tục đúng vòng lặp agentic nhiều lượt, các yêu cầu về định dạng và trả kết quả của hàm đã thực thi cho Claude là gì? Chọn 2 đáp án đúng.</p>",
+        "q": "<p>Khi xây dựng vòng lặp hội thoại để trực tiếp xử lý tool call bằng API hoặc SDK, Claude có thể trả về block ToolUse (nguồn tiếng Anh ghi sai thành ToollJse). Để tiếp tục agentic loop qua nhiều lượt, cần định dạng và gửi kết quả của hàm đã thực thi cho Claude như thế nào? Chọn 2 đáp án đúng.</p>",
         "o": [
           "<p>Kết quả của tool bắt buộc phải là một đối tượng JSON được tuần tự hóa; các chuỗi văn bản thô sẽ tự động kích hoạt việc kết thúc vòng lặp.</p>",
           "<p>Khối kết quả của tool phải bao gồm một giá trị khớp với ID do yêu cầu tool ban đầu của Claude tạo ra.</p>",
@@ -10946,7 +10946,7 @@
       "e": "Độ chính xác chung cao có thể che giấu những nhóm thường xuyên gặp lỗi. Dùng stratified metrics để đo riêng độ chính xác theo loại tài liệu và từng field.",
       "m": 1,
       "v": {
-        "q": "<p>Khi triển khai một vòng lặp tự đánh giá (self-evaluation loop) cho việc trích xuất dữ liệu có cấu trúc, agent của bạn báo cáo độ chính xác tổng hợp 96%, những người dùng downstream phàn nàn về các lỗi thường xuyên trên các hợp đồng phức tạp. Phương pháp giám sát nào giải quyết khoảng trống về khả năng quan sát đánh giá này?</p>",
+        "q": "<p>Khi triển khai self-evaluation loop cho structured data extraction, agent báo độ chính xác chung là 96%, nhưng người dùng của hệ thống downstream thường xuyên gặp lỗi khi xử lý hợp đồng phức tạp. Phương pháp giám sát nào giúp phát hiện những điểm yếu đang bị số liệu tổng hợp che khuất?</p>",
         "o": [
           "<p>Tổng kích thước mẫu từng thị một cách ngẫu nhiên để thu thập tập dữ liệu rộng hơn.</p>",
           "<p>Theo dõi độ chính xác theo từng loại tài liệu và phân đoạn trường cụ thể (các chỉ số phân tầng - stratified metrics).</p>",
@@ -11323,7 +11323,7 @@
       "e": "Khi có nhiều phương án kiến trúc với trade-off khác nhau, dùng plan mode để tìm hiểu hệ thống, so sánh lợi ích và hạn chế, rồi trình bày phương án cho team duyệt trước khi viết code.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó cho việc tạo code, refactor, debug và viết tài liệu. Bạn cần tích hợp nó vào quy trình phát triển với các slash command tùy chỉnh, cấu hình CLAUDE.md, và hiểu khi nào dùng plan mode so với direct execution. Bạn được giao nhiệm vụ thêm cập nhật thời gian thực cho ứng dụng. Việc này có thể được triển khai bằng WebSockets, Server-Sent Events, hoặc polling, mỗi cách có độ phức tạp, mức hỗ trợ trình duyệt và yêu cầu hạ tầng khác nhau. Cách hiệu quả nhất để bắt đầu nhiệm vụ này là gì?</p>",
+        "q": "<p>Team dùng Claude Code để tăng tốc việc viết code, refactor, debug và tạo tài liệu. Bạn cần tích hợp Claude vào workflow phát triển bằng custom slash command và cấu hình CLAUDE.md, đồng thời biết khi nào nên dùng plan mode hoặc direct execution. Bạn được giao bổ sung tính năng cập nhật theo thời gian thực. Có thể dùng WebSockets, Server-Sent Events hoặc polling, mỗi cách khác nhau về độ phức tạp, khả năng hỗ trợ của trình duyệt và yêu cầu hạ tầng. Cách nào hiệu quả nhất để bắt đầu tác vụ này?</p>",
         "o": [
           "<p>Dùng direct execution độ triển khai polling trước, sau đó đánh giá có nên nâng cấp lên WebSockets sau này hay không.</p>",
           "<p>Vào plan mode để khám phá kiến trúc, đánh giá các đánh đổi, và trình bày các phương án để nhóm phê duyệt trước khi triển khai.</p>",
@@ -11422,7 +11422,7 @@
       "e": "Nếu hàm được đổi tên thông qua wrapper, Grep tên gốc có thể bỏ sót nơi sử dụng. Hãy đọc thư viện và các wrapper để xác định những tên được cung cấp ra ngoài, rồi dùng Grep tìm từng tên.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang xây dựng các công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá các codebase chưa quen thuộc, hiểu các hệ thống legacy, tạo code boilerplate và tự động hóa các tác vụ lặp đi lặp lại. Nó dùng các tool tích hợp sẵn (Read, Write, Bash, Grep, Glob) và tích hợp với các MCP server. Một kỹ sư yêu cầu agent tìm tất cả nơi gọi một hàm trước khi xóa nó. Hàm được định nghĩa trong một thư viện lõi nhưng cũng được cung cấp qua các module wrapper đổi tên hàm cho mục đích chuyên biệt theo domain (ví dụ: `calculateTax` trong thư viện trở thành `computeOrderTax` trong module orders). Chiến lược khám phá nào sẽ xác định đáng tin cậy nhất tất cả nơi gọi?</p>",
+        "q": "<p>Bạn xây dựng tool tăng năng suất lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư tìm hiểu codebase chưa quen thuộc và hệ thống legacy, tạo boilerplate code và tự động hóa công việc lặp lại. Agent dùng Read, Write, Bash, Grep, Glob và tích hợp MCP server. Một kỹ sư yêu cầu tìm tất cả nơi gọi một hàm trước khi xóa hàm đó. Hàm nằm trong thư viện cốt lõi nhưng cũng được các module wrapper cung cấp dưới tên khác để phù hợp với từng domain (ví dụ: calculateTax trong thư viện được đổi tên thành computeOrderTax trong module orders). Chiến lược khám phá nào đáng tin cậy nhất để tìm đủ mọi nơi gọi hàm?</p>",
         "o": [
           "<p>Đọc thư viện và các module wrapper để xác định tất cả tên mà hàm được cung cấp, sau đó Grep từng tên trên toàn codebase.</p>",
           "<p>Tìm tên hàm trong tài liệu dự án độ hiệu các mẫu sử dụng dự kiến và điều hướng đến các điểm tích hợp được ghi trong tài liệu.</p>",
@@ -11469,7 +11469,7 @@
       "e": "Khi chính sách không quy định cách xử lý một tình huống, escalation là phù hợp. Cảm xúc của khách, confidence do model tự báo hoặc độ dài cuộc hội thoại không đủ để tự quyết định chuyển giao.",
       "m": 1,
       "v": {
-        "q": "<p>Điều nào sau đây được coi là một trigger hợp lệ, đúng về mặt kiến trúc để escalate một phiên agent tự trị cho nhân viên hỗ trợ?</p>",
+        "q": "<p>Điều kiện nào dưới đây là trigger hợp lệ về mặt kiến trúc để chuyển session của agent tự chủ sang cho nhân viên xử lý (human escalation)?</p>",
         "o": [
           "<p>Điểm từ tin mang tính hội thoại do model tự báo cáo giảm xuống dưới 0.6.</p>",
           "<p>Văn bản của khách hàng thể hiện cảm xúc tiêu cực mạnh.</p>",
@@ -11516,7 +11516,7 @@
       "e": "Mỗi yêu cầu cần cơ chế phù hợp: permissions.deny để cấm sửa migration, CLAUDE.md để ghi quy ước logging và hook PostToolUse để tự chạy Prettier sau khi sửa file.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang dùng Claude Code để tăng tốc phát triển phần mềm. Nhóm của bạn dùng nó cho việc tạo code, refactor, debug và viết tài liệu. Bạn cần tích hợp nó vào quy trình phát triển với các slash command tùy chỉnh, cấu hình CLAUDE.md, và hiểu khi nào dùng plan mode so với direct execution. Nhóm bạn có ba yêu cầu đối với hành vi của Claude Code trong dự án 1. Claude không bao giờ được sửa file trong thư mục db/migrations/ 2. Claude nên ưu tiên module logging tùy chỉnh của bạn hơn console.log 3. Tất cả file TypeScript phải được tự động định dạng bằng Prettier sau mỗi lần chỉnh sửa Cả ba hiện đều được viết dưới dạng chỉ dẫn trong CLAUDE.md của dự án. Trong một phiên refactor phức tạp, một lập trình viên phát hiện Claude đã sửa một file migration, vi phạm yêu cầu #1. Bạn nên tổ chức lại các yêu cầu này qua các cơ chế cấu hình của Claude Code như thế nào?</p>",
+        "q": "<p>Team dùng Claude Code để tăng tốc viết code, refactor, debug và tạo tài liệu. Bạn cần tích hợp Claude vào workflow phát triển bằng custom slash command và CLAUDE.md, đồng thời biết khi nào nên dùng plan mode hoặc direct execution. Team có ba yêu cầu đối với Claude Code:</p>\n<p>1. Tuyệt đối không sửa file trong db/migrations/.</p>\n<p>2. Ưu tiên module logging tùy chỉnh thay vì console.log.</p>\n<p>3. Tự động định dạng mọi file TypeScript bằng Prettier sau mỗi lần chỉnh sửa.</p>\n<p>Cả ba yêu cầu đang được ghi trong CLAUDE.md của project. Trong một session refactor phức tạp, lập trình viên phát hiện Claude đã sửa một file migration, vi phạm yêu cầu số 1. Bạn nên phân bổ các yêu cầu vào những cơ chế cấu hình nào của Claude Code?</p>",
         "o": [
           "<p>Chuyển cả ba yêu cầu vào .claude/rules/ dưới dạng các rule giới hạn theo đường dẫn: một rule nhằm đến db/migrations/<strong> cảm sửa các file đó, và các rule khác nhằm đến </strong>/*.ts cho quy ước logging và chỉ dẫn định dạng.</p>",
           "<p>Thêm Edit(./db/migrations/**) vào permissions.deny trong cài đặt dự án, giữ ưu tiên logging trong CLAUDE.md, và thêm một hook PostToolUse trên tool Edit chạy Prettier trên các file TypeScript đã thay đổi.</p>",
@@ -11610,7 +11610,7 @@
       "e": "Ưu tiên chuyển cho người kiểm tra các kết quả trích xuất có confidence thấp hoặc tài liệu nguồn chứa thông tin mơ hồ, mâu thuẫn. Không cần kiểm tra thủ công toàn bộ kết quả với cùng mức độ ưu tiên.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang xây dựng một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ các tài liệu không có cấu trúc, xác thực output bằng các schema JavaScript Object Notation (JSON), và duy trì độ chính xác cao. Nó phải xử lý các edge case linh hoạt và tích hợp với các hệ thống downstream. Pipeline trích xuất của bạn xác thực output theo các JSON schema, nhưng bạn cần triển khai human review do năng lực của người review có hạn (họ chỉ xử lý được khoảng 5% tổng khối lượng trích xuất). Cơ sở hiệu quả nhất để chọn các kết quả trích xuất cần chuyển đến human review là gì?</p>",
+        "q": "<p>Bạn xây dựng hệ thống structured data extraction bằng Claude. Hệ thống trích xuất thông tin từ tài liệu phi cấu trúc, kiểm tra output bằng JSON (JavaScript Object Notation) schema, duy trì độ chính xác cao, xử lý được edge case và tích hợp với hệ thống downstream. Pipeline đã có JSON schema validation, nhưng vẫn cần human review. Người kiểm tra chỉ có thể xử lý khoảng 5% tổng số kết quả. Nên dựa vào tiêu chí nào để chọn kết quả cần human review?</p>",
         "o": [
           "<p>Chuyển các kết quả trích xuất mà model cho biết confidence thấp hoặc nơi tài liệu nguồn chứa thông tin mơ hồ hoặc mâu thuẫn.</p>",
           "<p>Lấy mẫu ngẫu nhiên 5% kết quả trích xuất để review.</p>",
@@ -11799,7 +11799,7 @@
       "e": "LLM có tính xác suất nên có thể diễn đạt khác nhau dù nhận cùng một prompt. Nếu nội dung vẫn chính xác và đáp ứng yêu cầu, sự khác biệt về câu chữ không nhất thiết là lỗi.",
       "m": 1,
       "v": {
-        "q": "<p>Một tổ chức bán lệ nhận thấy Claude đôi khi dùng cách diễn đạt khác nhau khi tóm tắt các đánh giá khách hàng giống hệt nhau. Các bản tóm tắt vẫn chính xác. Giải thích khả dĩ nhất là gì?</p>",
+        "q": "<p>Một doanh nghiệp bán lẻ nhận thấy Claude đôi khi dùng cách diễn đạt khác nhau khi tóm tắt các đánh giá hoàn toàn giống nhau của khách hàng, dù các bản tóm tắt vẫn chính xác. Lý do nào có khả năng cao nhất?</p>",
         "o": [
           "<p>Retrieval bị lỗi.</p>",
           "<p>API trả về các phản hồi được cache.</p>",
@@ -11893,7 +11893,7 @@
       "e": "Yêu cầu model trả confidence theo từng field rồi hiệu chỉnh ngưỡng bằng bộ dữ liệu validation có nhãn. Người kiểm tra có thể tập trung vào các trường hợp có nguy cơ sai cao hơn.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang xây dựng một hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống trích xuất thông tin từ các tài liệu không có cấu trúc, xác thực output bằng các schema JavaScript Object Notation (JSON), và duy trì độ chính xác cao. Nó phải xử lý các edge case linh hoạt và tích hợp với các hệ thống downstream. Sau khi triển khai, bạn phát hiện 12% kết quả trích xuất chưa lỗi ngữ nghĩa văn vượt qua xác thực JSON schema (ví dụ: một khoảng thời gian như \"30 minutes\" bỏ đặt nhắm vào trường số lượng nguyên liệu). Người review chỉ có năng lực kiểm tra 20% kết quả trích xuất. Cách tiếp cận nào phân bổ sự chú ý của người review hiệu quả nhất?</p>",
+        "q": "<p>Bạn xây dựng hệ thống structured data extraction bằng Claude để lấy thông tin từ tài liệu phi cấu trúc, kiểm tra output bằng JSON schema, xử lý edge case và tích hợp với hệ thống downstream. Sau khi triển khai, bạn phát hiện 12% kết quả chứa lỗi ngữ nghĩa dù đã vượt qua JSON schema validation, chẳng hạn giá trị thời gian \"30 minutes\" bị điền nhầm vào field số lượng nguyên liệu. Người kiểm tra chỉ có thể xử lý 20% tổng số kết quả. Cách nào phân bổ công sức kiểm tra hiệu quả nhất?</p>",
         "o": [
           "<p>Review tất cả kết quả trích xuất từ các tài liệu có bất thường về định dạng nhớ bộ cục khác thường hoặc nhiều loại nội dung hỗn hợp.</p>",
           "<p>Ưu tiên review tất cả kết quả trích xuất mà các trường bắt buộc bỏ trống hoặc được đánh dấu rõ ràng là không tìm thấy.</p>",
@@ -11940,7 +11940,7 @@
       "e": "Nếu review không chặn merge, hãy xem feedback đến muộn tối đa 24 giờ còn hữu ích hay không. Nếu vẫn hữu ích, Batch API là lựa chọn phù hợp để giảm chi phí.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang tích hợp Claude Code vào pipeline Continuous Integration/Continuous Deployment (CI/CD) của mình. Hệ thống chạy các code review tự động, sinh test case và đưa ra phản hồi về các pull request. Bạn cần thiết kế các prompt cung cấp phản hồi hữu ích và giảm thiểu false positive. CI pipeline của bạn thực hiện các code review tập trung vào bảo mật cho khoảng 50 PR mỗi ngày, hiện tồn $150/ngày khi dùng API đồng bộ. Các review không mang tính chặn - lập trình viên merge sau khi test đạt và xử lý các phát hiện trong các commit tiếp theo. Bạn đang cân nhắc Message Batches API vì mức giảm chi phí 50%. Yếu tố nào quyết định nhiều nhất việc xử lý batch có phù hợp với trường hợp sử dụng này hay không?</p>",
+        "q": "<p>Bạn tích hợp Claude Code vào CI/CD để tự động code review, tạo test case và phản hồi về PR. Prompt cần tạo feedback có thể áp dụng và giảm false positive. CI hiện review bảo mật cho khoảng 50 PR mỗi ngày, tốn $150/ngày khi dùng API đồng bộ. Review không chặn merge: lập trình viên merge khi test đạt, sau đó xử lý finding trong commit tiếp theo. Bạn cân nhắc Message Batches API để giảm 50% chi phí. Yếu tố nào quan trọng nhất khi quyết định batch processing có phù hợp với trường hợp này?</p>",
         "o": [
           "<p>Liệu việc xử lý kết quả của bạn có thể xử lý các review đơn theo thứ tự khác với thứ tự đã gửi hay không.</p>",
           "<p>Liệu việc giảm độ trợ mỗi review tự 30-60 giây xuống gần như tục thì có quan trọng với quy trình của bạn hay không.</p>",
@@ -11987,7 +11987,7 @@
       "e": "Lỗi liên quan nhiều file có thể nằm cả trong những file không thay đổi ở PR. Dùng agentic task có giới hạn số lượt để model tìm kiếm codebase, đọc file liên quan và lần theo các tham chiếu.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang tích hợp Claude Code vào pipeline Continuous Integration/Continuous Deployment (CI/CD) của mình. Hệ thống chạy các code review tự động, sinh test case và đưa ra phản hồi về các pull request. Bạn cần thiết kế các prompt cung cấp phản hồi hữu ích và giảm thiểu false positive. Pipeline của bạn review mỗi PR bằng một API call duy nhất với một prompt tĩnh chứa diff và toàn bộ nội dung từng file đã thay đổi - các file không thay đổi không được đưa vào. Các review được đăng bất đồng bộ và không chặn việc merge PR. Lập trình viên báo cáo rằng các review liên tục bỏ sót các bug liên quan đến tương tác giữa các file - ví dụ, một PR đổi tên các tham số của một hàm những review không gắn cờ các lời gọi trong các file không thay đổi vẫn dùng thứ tự đối số cũ. Đánh giá cho thấy các bug liên file chiếm 35% sự cố production từ các PR đã được review. Thay đổi hiệu quả nhất đối với thiết kế review của bạn là gì?</p>",
+        "q": "<p>Bạn tích hợp Claude Code vào CI/CD để tự động code review, tạo test case và phản hồi về PR. Prompt cần tạo feedback có thể áp dụng và giảm false positive. Pipeline review mỗi PR bằng một API call với prompt tĩnh chứa diff và toàn bộ nội dung file thay đổi, không bao gồm file giữ nguyên. Kết quả review được đăng bất đồng bộ và không chặn việc tạo PR. Lập trình viên báo rằng review thường bỏ sót lỗi tương tác giữa các file. Ví dụ: PR đổi tên tham số của hàm, nhưng review không phát hiện các nơi gọi hàm trong file không thay đổi vẫn dùng thứ tự đối số cũ. Kết quả đánh giá cho thấy lỗi liên file chiếm 35% sự cố production từ các PR đã được review. Thay đổi thiết kế review nào hiệu quả nhất?</p>",
         "o": [
           "<p>Chạy các lượt review song song cho từng file đã thay đổi kèm các dependent trực tiếp trong mỗi lượt, sau đó tổng hợp và loại bỏ trùng lặp các phát hiện bằng một lệnh gọi tóm tắt cuối cùng.</p>",
           "<p>Thiết kế lại review thành một tác vụ agentic giới hạn số lượt, trong đó model có thể đọc file và tìm kiếm codebase thông qua các tool, lần theo các tham chiếu để xác minh các phát hiện liên file.</p>",
@@ -12034,7 +12034,7 @@
       "e": "Quy định cụ thể những vấn đề cần báo cáo như bug và lỗi bảo mật, đồng thời nêu những vấn đề có thể bỏ qua như khác biệt nhỏ về style. Tiêu chí rõ ràng hiệu quả hơn chỉ yêu cầu model báo lỗi khi cảm thấy chắc chắn.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang tích hợp Claude Code vào pipeline Continuous Integration/Continuous Deployment (CI/CD) của mình. Hệ thống chạy các code review tự động, sinh test case và đưa ra phản hồi về các pull request. Bạn cần thiết kế các prompt cung cấp phản hồi hữu ích và giảm thiểu false positive. Review tự động của bạn tạo ra nhiều phát hiện cho mỗi PR, những phản hồi của lập trình viên cho thấy khoảng một nửa bị bác bỏ vì \"not worth addressing.\" Phân tích cho thấy các phát hiện bị bác bỏ thường chính xác về mặt kỹ thuật những liên quan đến các sở thích lỗi style nhỏ hoặc các mẫu được chấp nhận trong codebase của bạn. Trước khi thêm độ phức tạp hạ tầng, thay đổi thiết kế prompt nào sẽ giảm hiệu quả nhất số lượng bị bác bỏ trong khi vẫn duy trì khả năng phát hiện các vấn đề thực sự?</p>",
+        "q": "<p>Bạn tích hợp Claude Code vào CI/CD để tự động code review, tạo test case và phản hồi về PR. Prompt cần tạo feedback có thể áp dụng và giảm false positive. Review tự động đưa ra nhiều finding cho mỗi PR, nhưng lập trình viên bác bỏ khoảng một nửa vì \"not worth addressing\" (không đáng sửa). Phân tích cho thấy các finding này thường đúng về mặt kỹ thuật nhưng chỉ liên quan đến sở thích code style nhỏ hoặc pattern được chấp nhận trong codebase. Trước khi tăng độ phức tạp của hạ tầng, nên thay đổi prompt như thế nào để giảm số finding bị bác bỏ mà vẫn phát hiện lỗi thực sự?</p>",
         "o": [
           "<p>Thêm tiêu chí rõ ràng định nghĩa các vấn đề cần báo cáo (bug, bảo mật) so với cần bỏ qua (lỗi style nhỏ, các mẫu cục bộ)</p>",
           "<p>Thêm chỉ dẫn \"only report findings you are highly confident are genuine problems\"</p>",
@@ -12081,7 +12081,7 @@
       "e": "Ghi các mẫu code được team chủ động sử dụng và quy ước riêng vào CLAUDE.md. Claude có thông tin này ngay khi review, giúp giảm false positive thay vì phải loại bỏ chúng sau đó.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang tích hợp Claude Code vào pipeline Continuous Integration/Continuous Deployment (CI/CD) của mình. Hệ thống chạy các code review tự động, sinh test case và đưa ra phản hồi về các pull request. Bạn cần thiết kế các prompt cung cấp phản hồi hữu ích và giảm thiểu false positive. Review tự động liên tục gần cả các mẫu mà nhóm bạn dùng có chủ đích - force-unwrapping các optional trong file test, dùng các coordinator class lần tuân theo kiến trúc đã thiết lập của bạn, và import các module nội bộ do bạn duy trì được đánh dấu deprecated trong SDK công khai. Lập trình viên đang bác bỏ khoảng 30% tất cả phát hiện vì là false positive đặc thù của dự án. Cách tiếp cận nào ngăn model tạo ra các phát hiện này ngay từ đầu bằng cách cung cấp các quy tắc của dự án làm context thường trực trong mỗi review?</p>",
+        "q": "<p>Bạn tích hợp Claude Code vào CI/CD để tự động code review, tạo test case và phản hồi về PR. Prompt cần tạo feedback có thể áp dụng và giảm false positive. Review liên tục gắn cờ những pattern team chủ động sử dụng: force-unwrapping optional trong file test, coordinator class lớn tuân theo kiến trúc hiện tại, và import các module do team tự duy trì nhưng được đánh dấu deprecated trong SDK công khai. Lập trình viên bác bỏ khoảng 30% finding vì đây là false positive đặc thù của project. Cách nào đưa quy ước project vào context của mỗi lần review để ngăn model tạo ra những finding này ngay từ đầu?</p>",
         "o": [
           "<p>Yêu cầu lập trình viên thêm các suppress-comment inline tại các dòng bị gắn cờ và pre-processing các diff để loại trừ các dòng bị suppress trước khi gửi code cho model.</p>",
           "<p>Xây dựng các bộ lọc từ khóa post-processing đủ loại bỏ các phát hiện chứa các thuật ngữ như \"force unwrap,\" \"large class,\" hoặc \"deprecated import\" trước khi kết quả đến tay lập trình viên.</p>",
@@ -12128,7 +12128,7 @@
       "e": "Cung cấp hai đến ba cặp input/output hoàn chỉnh để minh họa cấu trúc mong muốn. Model dễ làm theo ví dụ cụ thể hơn yêu cầu định dạng chung chung.",
       "m": 1,
       "v": {
-        "q": "<p>Khi sinh các thiết lập dữ liệu mock phức tạp cho integration test, các mô tả bằng ngôn ngữ tự nhiên thường tạo ra kết quả có cấu trúc không nhất quán từ Claude. Kỹ thuật hiệu quả nhất để khắc phục là gì?</p>",
+        "q": "<p>Khi tạo dữ liệu mock phức tạp cho integration test, mô tả bằng ngôn ngữ tự nhiên thường khiến Claude tạo kết quả không nhất quán về cấu trúc. Kỹ thuật nào hiệu quả nhất để khắc phục?</p>",
         "o": [
           "<p>Yêu cầu Claude tự đánh giá output sinh test của nó trước khi trả về.</p>",
           "<p>Dùng lệnh /compact trước khi yêu cầu sinh test.</p>",
@@ -12175,7 +12175,7 @@
       "e": "Thay vì yêu cầu model tự bỏ qua những finding chưa đủ chắc chắn, hãy yêu cầu báo cáo tất cả kèm confidence và severity. Lọc ở bước sau để giảm nguy cơ bỏ sót bug thực sự.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang tích hợp Claude Code vào pipeline Continuous Integration/Continuous Deployment (CI/CD) của mình. Hệ thống chạy các code review tự động, sinh test case và đưa ra phản hồi về các pull request. Bạn cần thiết kế các prompt cung cấp phản hồi hữu ích và giảm thiểu false positive. Code review tự động của bạn đang bỏ sót các bug thực sự trong pull request. Điều tra cho thấy prompt review của bạn có chỉ dẫn: \"Only flag critical issues that would definitely cause production failures. Ignore minor concerns and anything you're uncertain about.\" Lập trình viên xác nhận một số bug bị bỏ sót là các lỗi logic thực sự mà model đã điều tra những chọn không báo cáo. Nhóm yêu cầu output review vẫn phải có cấu trúc (mỗi phát hiện được gắn thẻ metadata) và hữu ích. Thay đổi prompt nào vừa loại bỏ nguyên nhân khiến các phát hiện bị chặn, vừa bảo toàn output có cấu trúc, được gắn thẻ cho việc lọc ở downstream?</p>",
+        "q": "<p>Bạn tích hợp Claude Code vào CI/CD để tự động code review, tạo test case và phản hồi về PR. Prompt cần tạo feedback có thể áp dụng và giảm false positive. Review tự động đang bỏ sót bug thực sự. Prompt hiện ghi: \"Only flag critical issues that would definitely cause production failures. Ignore minor concerns and anything you're uncertain about.\" Lập trình viên xác nhận một số bug bị bỏ sót là lỗi logic thực sự mà model đã kiểm tra nhưng chọn không báo cáo. Team vẫn cần output review có cấu trúc, mỗi finding được gắn metadata và có thể áp dụng. Thay đổi prompt nào vừa loại bỏ nguyên nhân khiến model không báo finding, vừa giữ output có cấu trúc và metadata để lọc ở bước downstream?</p>",
         "o": [
           "<p>Loại bỏ mọi chỉ dẫn liên quan đến mức độ nghiêm trọng khởi prompt và để model dùng phán đoán mặc định của nó về những gì cần báo cáo.</p>",
           "<p>Bắt extended thinking và chỉ dẫn model suy luận từng bước về mỗi thay đổi code trước khi đưa ra review.</p>",
@@ -12222,7 +12222,7 @@
       "e": "Dùng Grep tìm entry point của luồng authentication, đọc các file liên quan rồi lần theo import và lời gọi hàm. Cách khám phá có định hướng này giúp hiểu luồng xử lý mà không cần đọc toàn bộ codebase.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang xây dựng các công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá các codebase xa lạ, hiểu các hệ thống legacy, sinh boilerplate code và tự động hóa các tác vụ lặp đi lặp lại. Agent sử dụng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các máy chủ Model Context Protocol (MCP). Một kỹ sư mới gia nhập nhóm yêu cầu agent giúp họ hiểu kiến trúc authentication và authorization trước khi thực hiện các cải tiến bảo mật. Codebase có hạn 800 file trải rộng trên nhiều service. Với các built-in tool của Claude và giới hạn context, chiến lược khám phá nào sẽ xây dựng sự hiểu biết hiệu quả nhất?</p>",
+        "q": "<p>Bạn xây dựng tool tăng năng suất lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư tìm hiểu codebase chưa quen thuộc và hệ thống legacy, tạo boilerplate code, tự động hóa tác vụ lặp lại. Agent dùng Read, Write, Bash, Grep, Glob và tích hợp MCP server. Một kỹ sư mới gia nhập team yêu cầu agent giải thích kiến trúc authentication và authorization trước khi cải thiện bảo mật. Codebase có hơn 800 file thuộc nhiều service. Với các built-in tool và giới hạn context của Claude, chiến lược khám phá nào giúp hiểu hệ thống hiệu quả nhất?</p>",
         "o": [
           "<p>Dùng Grep để tìm các entry point của authentication, đọc các file đó, rồi lần theo các import và lời gọi hàm để lập bản đồ luồng auth theo từng bước.</p>",
           "<p>Khởi chạy các subagent song song để khám phá đồng thời các service khác nhau, sau đó tổng hợp kết quả của chúng thành một bản tổng quan kiến trúc.</p>",
@@ -12468,7 +12468,7 @@
       "e": "Checklist chỉ phục vụ code review nên được đóng gói thành slash command /review để gọi khi cần. Nếu đặt trong CLAUDE.md, nội dung này sẽ chiếm context ngay cả khi Claude làm việc không liên quan đến review.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang dùng Claude Code để đẩy nhanh việc phát triển phần mềm. Nhóm của bạn dùng nó cho việc tạo code, refactoring, debugging và viết tài liệu. Bạn cần tích hợp nó vào quy trình phát triển với các custom slash command, cấu hình CLAUDE.md, và hiểu khi nào dùng plan mode so với thực thi trực tiếp. Nhóm bạn muốn Claude tuân theo một checklist code review chi tiết (8 mục bao gồm thay đổi API, độ bao phủ test, tài liệu, bảo mật, v.v.) khi review pull request. Nhóm cũng dùng Claude rất nhiều cho các tác vụ khác: viết tính năng mới, debug sự cố production và sinh tài liệu. Hiện tại, các lập trình viên dán checklist vào đầu mỗi phiên review. Cách tiếp cận nào đáp ứng tốt nhất nhu cầu quy trình này?</p>",
+        "q": "<p>Team dùng Claude Code để tăng tốc viết code, refactor, debug và tạo tài liệu. Bạn cần tích hợp Claude vào workflow phát triển bằng custom slash command và cấu hình CLAUDE.md, đồng thời biết khi nào dùng plan mode hoặc direct execution. Team muốn Claude tuân theo checklist code review gồm 8 mục, như thay đổi API, test coverage, tài liệu và bảo mật khi review PR. Claude cũng được dùng nhiều cho việc viết tính năng mới, debug sự cố production và tạo tài liệu. Hiện lập trình viên phải dán checklist vào đầu mỗi session review. Cách nào đáp ứng tốt nhất nhu cầu này?</p>",
         "o": [
           "<p>Thêm checklist vào file CLAUDE.md của dự án dưới một mục \"Code Review\".</p>",
           "<p>Tạo một review subagent chuyên dụng với checklist được nhúng trong cấu hình của nó.</p>",
@@ -12609,7 +12609,7 @@
       "e": "Grep tìm theo nội dung file nên phù hợp để tìm các câu lệnh import @company/auth. Glob tìm theo tên hoặc đường dẫn file, không tìm nội dung bên trong.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang xây dựng các công cụ tăng năng suất cho lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư khám phá các codebase xa lạ, hiểu các hệ thống legacy, sinh boilerplate code và tự động hóa các tác vụ lặp đi lặp lại. Agent sử dụng các built-in tool (Read, Write, Bash, Grep, Glob) và tích hợp với các máy chủ Model Context Protocol (MCP). Một kỹ sư yêu cầu agent tìm tất cả các file trong monorepo import package @company/auth để hiểu cách authentication được sử dụng trên các service. Built-in tool nào phù hợp nhất cho tác vụ này?</p>",
+        "q": "<p>Bạn xây dựng tool tăng năng suất lập trình viên bằng Claude Agent SDK. Agent giúp kỹ sư tìm hiểu codebase chưa quen thuộc và hệ thống legacy, tạo boilerplate code và tự động hóa công việc lặp lại. Agent dùng các built-in tool Read, Write, Bash, Grep, Glob và tích hợp MCP server. Một kỹ sư muốn tìm tất cả file trong monorepo có import package @company/auth để hiểu cách các service sử dụng authentication. Built-in tool nào phù hợp nhất?</p>",
         "o": [
           "<p>Bash, để chạy find. -type d -name \"<em>auth</em>\" và khám phá các thư mục khớp</p>",
           "<p>Read, bắt đầu với các file package.json để lần theo các khai báo dependency</p>",
@@ -12703,7 +12703,7 @@
       "e": "Agentic loop tiếp tục khi stop_reason là \"tool_use\": ứng dụng thực thi tool và gửi kết quả lại. Khi nhận \"end_turn\", lượt phản hồi hoàn tất; các lý do kết thúc khác cần được xử lý phù hợp.",
       "m": 1,
       "v": {
-        "q": "<p>Bạn đang xây dựng một agent giải quyết yêu cầu hỗ trợ khách hàng bằng Claude Agent SDK. Agent xử lý các yêu cầu có độ mơ hồ cao như đổi trả, tranh chấp thanh toán và các vấn đề tài khoản. Nó có quyền truy cập vào các hệ thống backend của bạn thông qua các custom tool Model Context Protocol (MCP) ( get_customer , lookup_order , process_refund , escalate_to_human ). Mục tiêu của bạn là đặt tỷ lệ giải quyết ngay lần liên hệ đầu tiên từ 80% trở lên đồng thời biết khi nào cần escalate. Một khách hàng liên hệ với agent về yêu cầu bảo hành cho một chiếc máy khoan. Việc giải quyết đòi hỏi nhiều lời gọi tool tuần tự: get_customer để tra cứu tài khoản của họ, lookup_order để tìm thông tin mua hàng, rồi process_refund hoặc escalate_to_human tùy theo việc đủ điều kiện bảo hành hay không. Bạn đang triển khai agentic loop điều phối các bước này bằng Claude API. Cơ chế chính mà ứng dụng của bạn dùng để xác định tiếp tục hay dừng vòng lặp là gì?</p>",
+        "q": "<p>Bạn xây dựng agent hỗ trợ khách hàng bằng Claude Agent SDK để xử lý yêu cầu có nhiều điểm chưa rõ, như đổi trả, tranh chấp thanh toán và vấn đề tài khoản. Agent truy cập backend qua các MCP tool tùy chỉnh: get_customer, lookup_order, process_refund và escalate_to_human. Mục tiêu là giải quyết ít nhất 80% yêu cầu ngay lần liên hệ đầu tiên, đồng thời biết khi nào cần escalation. Một khách hàng yêu cầu bảo hành máy khoan. Agent cần gọi lần lượt get_customer để tra tài khoản, lookup_order để lấy thông tin mua hàng, rồi process_refund hoặc escalate_to_human tùy điều kiện bảo hành. Bạn triển khai agentic loop bằng Claude API để điều phối các bước này. Ứng dụng dựa vào cơ chế chính nào để quyết định tiếp tục hay dừng vòng lặp?</p>",
         "o": [
           "<p>Bạn theo dõi số lượng lời gọi tool đã thực hiện và thoát vòng lặp khi đặt đến mức tối đa được cấu hình sẵn.</p>",
           "<p>Bạn đạt thủ công tham số tool_choice thành \"none\" sau lời gọi tool cuối cùng dự kiến để buộc Claude ngừng yêu cầu tool.</p>",
@@ -13034,7 +13034,7 @@
       "e": "Nếu xử lý max_tokens giống end_turn, ứng dụng có thể xem output bị cắt giữa chừng là kết quả hoàn chỉnh. Cần nhận diện max_tokens riêng để tránh trả báo cáo chưa hoàn thành.",
       "m": 1,
       "v": {
-        "q": "<p>Một agent loop đang tạo một báo cáo dài gặp một phản hồi mà stop_reason trả về là \"max_tokens\" thay vì \"tool_use\" hoặc \"end_turn\", vì output bị cắt giữa chừng trước khi Claude kịp hoàn thành. Luồng điều khiển của vòng lặp chỉ rẽ nhánh theo hai giá trị quen thuộc đó và mặc định rơi vào nhánh \"end_turn\". Rủi ro của hành vi fallback đó là gì?</p>",
+        "q": "<p>Agentic loop đang tạo báo cáo dài thì nhận stop_reason là \"max_tokens\" thay vì \"tool_use\" hoặc \"end_turn\", vì output bị cắt trước khi Claude kịp hoàn thành. Logic điều khiển chỉ xử lý hai giá trị quen thuộc kia và mặc định chuyển vào nhánh \"end_turn\" với giá trị khác. Rủi ro của cách fallback này là gì?</p>",
         "o": [
           "<p>Vòng lặp gửi lại cùng request với giá trị max_tokens lớn hơn, nên báo cáo được tạo lại từ đầu và quá trình chạy tiếp tục bình thường</p>",
           "<p>Vòng lặp ném lại với stop_reason không nhận ra, nên quá trình chạy bị hủy với một exception không được xử lý và báo cáo dở dang bị mất</p>",
@@ -13081,7 +13081,7 @@
       "e": "Agent tổng hợp không tự nhận được kết quả của researcher. Coordinator phải đưa ghi chú nghiên cứu và các nguồn tương ứng vào prompt của agent tổng hợp.",
       "m": 1,
       "v": {
-        "q": "<p>Một coordinator chạy một subagent \"web-researcher\" thu thập mười nguồn về một chỉ để, rồi khởi tạo một subagent \"synthesis\" để viết báo cáo cuối cùng. Output của subagent synthesis bỏ qua gần như toàn bộ các phát hiện của researcher và thay vào đó tự suy ra các kết luận chung chung từ đầu. Prompt của coordinator gửi cho synthesis chỉ nói \"Write a report based on the research that was just completed.\" Thay đổi nào khắc phục được vấn đề này?</p>",
+        "q": "<p>Coordinator chạy subagent \"web-researcher\" để thu thập 10 nguồn về một chủ đề, rồi tạo subagent \"synthesis\" để viết báo cáo cuối cùng. Output của synthesis bỏ qua gần như mọi kết quả của researcher và tự đưa ra kết luận chung chung. Prompt coordinator gửi synthesis chỉ ghi \"Write a report based on the research that was just completed.\" Thay đổi nào khắc phục vấn đề?</p>",
         "o": [
           "<p>Chuyển subagent synthesis sang một model lớn hơn, để nó từ suy ra từ prompt ngăn đó rằng coordinator đang nhắc đến nghiên cứu nào</p>",
           "<p>Dán toàn bộ ghi chú và chi tiết nguồn của web-researcher vào nội dung prompt của subagent synthesis, để nó viết báo cáo từ tài liệu đó</p>",
@@ -13222,7 +13222,7 @@
       "e": "Thay ô ghi chú tự do bằng các field có cấu trúc bắt buộc, gồm thông tin khách hàng, nguyên nhân vấn đề và hành động đề xuất. Người tiếp nhận handoff có đủ dữ kiện để tiếp tục xử lý.",
       "m": 1,
       "v": {
-        "q": "<p>Một kiến trúc sư đang soạn giao thức handoff cho các trường hợp agent phải escalate giữa chừng quy trình tới một human supervisor không thể xem cuộc hội thoại. Mẫu nháp hiện chỉ có một trường: ô \"notes\" văn bản tự do mà agent điền theo cách nó thấy phù hợp. Cải tiến nào là mạnh nhất để các handoff luôn hữu ích đáng tin cậy?</p>",
+        "q": "<p>Một kiến trúc sư đang thiết kế giao thức handoff khi agent cần thực hiện escalation giữa chừng cho người giám sát không thể xem cuộc hội thoại. Mẫu hiện chỉ có field notes dạng văn bản tự do để agent tùy ý điền. Cải tiến nào giúp mỗi handoff có đủ thông tin hữu ích một cách đáng tin cậy nhất?</p>",
         "o": [
           "<p>Thay trường notes bằng các trường có cấu trúc bắt buộc cho thông tin khách hàng, nguyên nhân gốc nghi ngờ và hành động đề xuất, mà agent hoàn thành trước khi escalate</p>",
           "<p>Giữ trường notes dưới dạng văn bản tự do nhưng thêm hướng dẫn trong system prompt, yêu cầu agent nêu thông tin khách hàng, nguyên nhân có thể xảy ra và bước tiếp theo trong mỗi ghi chú.</p>",
@@ -13269,7 +13269,7 @@
       "e": "Resume khôi phục lịch sử hội thoại, không đưa nội dung file trên máy về trạng thái cũ. Nếu cần quay lại phiên bản file trước đó, sử dụng file checkpointing.",
       "m": 1,
       "v": {
-        "q": "<p>Một kiến trúc sư đã resume một session và yêu cầu agent hoàn nguyên một file về trạng thái trước đó trong cùng cuộc hội thoại, kỳ vọng rằng bản thân session đã lưu giữ nội dung cũ của file. Thay vào đó agent báo rằng nó chỉ thấy nội dung hiện tại, đã được chỉnh sửa của file trên đĩa. Điều gì giải thích hành vi này?</p>",
+        "q": "<p>Một kiến trúc sư resume session và yêu cầu agent đưa một file về trạng thái cũ trong cùng cuộc hội thoại, vì cho rằng session đã lưu nội dung file trước khi sửa. Tuy nhiên, agent báo chỉ nhìn thấy nội dung đã chỉnh sửa hiện tại trên ổ đĩa. Điều gì giải thích hành vi này?</p>",
         "o": [
           "<p>Lời gọi resume phát lại transcript nhưng không phát lại trạng thái file, nên việc hoàn nguyên một file cần đến tính năng file checkpointing riêng biệt</p>",
           "<p>Lời gọi resume đã bỏ qua fork_session, nên agent làm việc trên các file thực thay vì một bản sao rẽ nhánh giả trạng thái trước đó</p>",
@@ -13316,7 +13316,7 @@
       "e": "Review từng file trong lượt đầu để tìm lỗi cục bộ. Sau đó, thực hiện lượt review thứ hai dựa trên các finding và mối liên hệ giữa file để phát hiện lỗi tương tác.",
       "m": 1,
       "v": {
-        "q": "<p>Một reviewer đang thiết kế một agentic code review cho một pull request chạm vào 40 file trên một monorepo. Các reviewer nhận thấy rằng khi một lượt duy nhất cố đưa cả 40 file trong context cùng lúc, các vấn đề tinh vi giữa nhiều file bị bỏ sót và các comment trở nên chung chung. Việc tổ chức lại nào giải quyết vấn đề attention dilution (loãng sự chú ý) này?</p>",
+        "q": "<p>Reviewer thiết kế agentic code review cho PR thay đổi 40 file trong monorepo. Khi cố đưa cả 40 file vào context trong một lượt review, hệ thống bỏ sót những lỗi tương tác tinh vi giữa các file và đưa ra comment chung chung. Nên tổ chức lại quy trình như thế nào để xử lý attention dilution?</p>",
         "o": [
           "<p>Chạy một lượt trên diff nhiều lần với thứ từ file được xáo trộn mỗi lần, rồi giữ lại các comment lặp lại giữa các lần chạy</p>",
           "<p>Chuyển việc review sang model có context window lớn hơn, độ toàn bộ diff được đọc trong một lần mà không bị cắt bớt</p>",
@@ -13410,7 +13410,7 @@
       "e": "Dùng tool_choice để buộc model gọi create_profile trong lượt đầu. Sau khi profile được tạo, chuyển về auto để model tự chọn các tool phù hợp với những bước tiếp theo.",
       "m": 1,
       "v": {
-        "q": "<p>Một agent onboarding hướng dẫn người dùng mới qua việc thiết lập tài khoản và cần gọi create_profile ngay lập tức như hành động đầu tiên của cuộc hội thoại, trước khi xem xét bất kỳ tool nào khác như send_welcome_email hoặc assign_default_settings. Sau lời gọi đầu tiên đó, agent phải được tự do hoặc gọi một trong các tool còn lại hoặc trả lời người dùng bằng văn bản thuần, tùy theo người dùng nói gì. Cách tốt nhất để cấu hình điều này là gì?</p>",
+        "q": "<p>Agent onboarding hướng dẫn người dùng mới thiết lập tài khoản. Agent phải gọi create_profile ngay ở hành động đầu tiên của cuộc hội thoại, trước khi cân nhắc tool khác như send_welcome_email hoặc assign_default_settings. Sau tool call đầu tiên, agent phải được tự do gọi một trong các tool còn lại hoặc trả lời bằng văn bản, tùy vào lời người dùng. Cách cấu hình nào phù hợp nhất?</p>",
         "o": [
           "<p>Dùng tool_choice: {\"type\": \"none\"} cho lượt đầu tiên để model không thể gửi bất kỳ tool nào, rồi chuyển sang {\"type\": \"auto\"} sau đó</p>",
           "<p>Dùng tool_choice: {\"type\": \"any\"} cho toàn bộ cuộc hội thoại để model luôn bị buộc chọn từ create_profile, send_welcome_email và assign_default_settings</p>",
@@ -13504,7 +13504,7 @@
       "e": "Nếu chỉ cần tìm file theo mẫu tên, dùng Glob với các pattern **/*.test.tsx, **/*.spec.tsx và **/*Test.tsx. Không cần Grep vì không tìm kiếm nội dung file.",
       "m": 1,
       "v": {
-        "q": "<p>Một kiến trúc sư yêu cầu Claude Code xác định mỗi file test React trong một codebase mà cách đặt tên trộn lẫn `.test.tsx`, `.spec.tsx` và các file có tên kết thúc bằng `Test.tsx`, nằm rải rác trong nhiều thư mục feature lồng nhau. Chỉ cần một danh sách các đường dẫn file khớp, không cần kiểm tra nội dung. Tool nào là phù hợp trực tiếp nhất?</p>",
+        "q": "<p>Một kiến trúc sư yêu cầu Claude Code tìm mọi file test React trong codebase có nhiều quy ước tên file: .test.tsx, .spec.tsx và các file cũ chỉ kết thúc bằng Test.tsx. Các file nằm rải rác trong nhiều thư mục tính năng lồng nhau. Chỉ cần danh sách đường dẫn khớp, không cần đọc nội dung. Tool nào phù hợp nhất?</p>",
         "o": [
           "<p>Glob, dùng các pattern như <strong>/*.test.tsx, *<em>/</em>.spec.tsx, và </strong>/*Test.tsx để liệt kê các đường dẫn file test trong codebase</p>",
           "<p>Grep, dùng output mode files_with_matches và một regex cho các lời gọi describe để liệt kê các đường dẫn file test trong codebase</p>",
@@ -13552,7 +13552,7 @@
       "e": "Subagent 2 đã trả kết quả một phần và báo rõ lỗi quyền truy cập, nên giữ phần đã hoàn thành và xử lý riêng các file gặp lỗi. Subagent 3 bị crash mà không có output, nên chưa có kết quả được xác nhận và cần chạy lại cả thư mục được giao.",
       "m": 1,
       "v": {
-        "q": "<p>Một coordinator giao cùng một tác vụ lập chỉ mục tài liệu cho ba subagent song song, mỗi subagent phụ trách một thư mục khác nhau. Subagent 1 hoàn thành trơn tru. Subagent 2 gặp lỗi permission trên một file mà nó không thể giải quyết cục bộ và báo cáo kết quả một phần cùng lỗi đó. Process của subagent 3 bị crash mà không có output nào. Cách xử lý downstream của coordinator nên khác nhau thế nào giữa subagent 2 và subagent 3?</p>",
+        "q": "<p>Coordinator giao cùng tác vụ lập chỉ mục tài liệu cho ba subagent chạy song song, mỗi subagent phụ trách một thư mục. Subagent 1 hoàn thành không lỗi. Subagent 2 gặp lỗi quyền truy cập trên một file mà nó không thể tự khắc phục và trả kết quả một phần kèm lỗi đó. Process của subagent 3 bị crash mà không có output. Coordinator nên xử lý kết quả của subagent 2 và subagent 3 khác nhau như thế nào?</p>",
         "o": [
           "<p>Với subagent 2, hợp nhất kết quả một phần vào index, đánh dấu thư mục đã hoàn thành và ghi lỗi quyền truy cập dưới dạng cảnh báo không chặn. Với subagent 3, cũng đánh dấu thư mục đã hoàn thành vì không có lỗi file nào được báo cáo.</p>",
           "<p>Với subagent 2, loại bỏ các kết quả một phần và báo cáo lỗi của nó, rồi xếp hàng toàn bộ thư mục cho một lần lặp chỉ mục mới từ đầu; với subagent 3, xếp hàng toàn bộ thư mục cho một lần lặp chỉ mục mới và coi không file nào của nó được xác nhận là đã lập chỉ mục.</p>",
@@ -13646,7 +13646,7 @@
       "e": "Nếu subagent retry thành công, coordinator chỉ cần biết kết quả cuối cùng: các bước extract, transform và load đã hoàn thành. Lỗi tạm thời đã được khắc phục không cần được chuyển thành lỗi của toàn bộ tác vụ.",
       "m": 1,
       "v": {
-        "q": "<p>Một coordinator agent giao một tác vụ data migration ba bước cho một subagent: extract, transform và load, những bước load thất bại hai lần do database connection reset, một tình trạng tạm thời đã biết, trước khi cuối cùng thành công ở lần thử thứ ba bên trong quá trình thực thi của chính subagent. Subagent nên báo cáo gì lại cho coordinator?</p>",
+        "q": "<p>Coordinator giao tác vụ data migration gồm ba bước extract, transform và load cho subagent. Bước load gặp lỗi database connection reset hai lần; đây là lỗi tạm thời đã biết. Trong quá trình tự xử lý, subagent retry thành công ở lần thứ ba. Subagent nên báo lại cho coordinator thông tin gì?</p>",
         "o": [
           "<p>Một escalation nêu hai lần connection reset là vấn đề credential, yêu cầu coordinator cấp credential cơ sở dữ liệu mới trước khi chạy lại migration</p>",
           "<p>Một kết quả thành công xác nhận extract, transform và load đã hoàn tất, giữ các lần thử load lại bên trong lần chạy của chính subagent thay vì chuyển chúng lên trên</p>",
@@ -13693,7 +13693,7 @@
       "e": "Khi chưa chọn được giữa hai phương án có trade-off lớn, dùng plan mode để tìm hiểu các service hiện có, so sánh chi phí vận hành và rủi ro rồi báo cáo trước khi viết code.",
       "m": 1,
       "v": {
-        "q": "<p>Một nhóm đang chọn giữa hai cách tiếp cận tích hợp cho một nhà cung cấp thanh toán mới: một cách yêu cầu một message queue mới và một nhóm worker bất đồng bộ, cách kia yêu cầu các lời gọi đồng bộ từ các service hiện có kèm logic retry bổ sung. Mỗi cách có sự đánh đổi khác nhau về hạ tầng và vận hành, và nhóm chưa quyết định theo đuổi cách nào. Cách phù hợp nhất để tiến hành với Claude Code là gì?</p>",
+        "q": "<p>Team đang chọn giữa hai phương án tích hợp nhà cung cấp dịch vụ thanh toán mới. Một phương án cần message queue mới và nhóm worker bất đồng bộ. Phương án kia dùng các request đồng bộ từ service hiện có và bổ sung logic retry. Hai cách có trade-off khác nhau về hạ tầng và vận hành, team chưa chọn được phương án. Nên tiếp tục với Claude Code như thế nào?</p>",
         "o": [
           "<p>Dùng plan mode để Claude đọc các service hiện có và so sánh cả hai phương án về chi phí vận hành và rủi ro, rồi báo cáo trước khi viết code</p>",
           "<p>Dùng thực thi trực tiếp để Claude ước tính phương án nào thêm ít file và module mới hơn, rồi triển khai phương án nhỏ hơn và xem xét lại nếu cần</p>",
@@ -13740,7 +13740,7 @@
       "e": "Dùng --output-format json và --json-schema để output có đúng cấu trúc yêu cầu, gồm passed và issues. CI có thể xử lý trực tiếp các field này.",
       "m": 1,
       "v": {
-        "q": "<p>Một CI pipeline cần phân tích phản hồi của Claude theo chương trình để quyết định liệu một bước build có nên fail hay không. Nhóm muốn câu trả lời luôn khớp một dạng JSON cụ thể, ví dụ một object có trường boolean `passed` và một mảng chuỗi `issues`, bất kỳ Claude diễn đạt phần suy luận của nó thế nào. Lệnh gọi nào đạt được điều này?</p>",
+        "q": "<p>CI pipeline cần xử lý phản hồi của Claude bằng code để quyết định một bước build có nên thất bại hay không. Team muốn phản hồi luôn theo cấu trúc JSON cụ thể, chẳng hạn object có field boolean passed và mảng chuỗi issues, bất kể Claude diễn đạt phần suy luận thế nào. Lệnh nào đáp ứng yêu cầu?</p>",
         "o": [
           "<p>claude -p \"review this diff\" --output-format json --json-schema '{\"type\":\"object\",\"properties\":{\"passed\":{\"type\":\"boolean\"},\"issues\":{\"type\":\"array\",\"items\":{\"ty pe\":\"string\"}}},\"required\":[\"passed\",\"issues\"]}'</p>",
           "<p>claude -p \"review this diff and reply with a boolean passed and a list of issues\" --output-format json --max-turns 1</p>",
@@ -13787,7 +13787,7 @@
       "e": "Output JSON của claude -p có total_cost_usd cho tổng chi phí và modelUsage cho thông tin sử dụng, chi phí theo từng model. Không cần tự ước tính chi phí từ nội dung câu trả lời.",
       "m": 1,
       "v": {
-        "q": "<p>Một release pipeline gửi `claude -p --output-format json \"summarize the changes in this release\"` và chuyển kết quả qua pipe tới một script đọc `.result`. Bộ phận tài chính cũng muốn ghi lại chi phí API theo từng model của mỗi lần gọi để theo dõi chi phí, mà không thêm bất kỳ cờ mới nào. Thông tin đó đã xuất hiện ở đâu?</p>",
+        "q": "<p>Release pipeline chạy claude -p --output-format json \"summarize the changes in this release\" rồi pipe kết quả sang script đọc .result. Bộ phận tài chính cũng muốn ghi lại chi phí API theo từng model ở mỗi lần gọi để theo dõi chi phí mà không thêm cờ mới. Thông tin này đã xuất hiện ở đâu?</p>",
         "o": [
           "<p>Trang usage của Claude Console, phân tích chi phí theo model và có thể kiểm tra sau khi lần chạy kết thúc</p>",
           "<p>Result event cuối cùng của --output-format stream-json, chưa tăng chi phí và yêu cầu phải đạt --verbose</p>",
@@ -13928,7 +13928,7 @@
       "e": "Khi chưa có nhiều kinh nghiệm trong một lĩnh vực, hãy yêu cầu Claude dùng AskUserQuestion để phỏng vấn bạn về lựa chọn kỹ thuật, edge case và trade-off. Từ câu trả lời, Claude xây dựng spec trước khi triển khai.",
       "m": 1,
       "v": {
-        "q": "<p>Một product architect muốn Claude Code xây dựng một trình soạn thảo tài liệu cộng tác thời gian thực, một lĩnh vực mà kiến trúc sư chưa từng làm trước đây. Trước khi bất kỳ việc triển khai nào bắt đầu, kiến trúc sư muốn làm rõ chiến lược cache invalidation, cách tiếp cận giải quyết xung đột và các cân nhắc xử lý lỗi mà có thể không rõ ràng ngay từ đầu. Kiến trúc sư nên dùng kỹ thuật nào?</p>",
+        "q": "<p>Một product architect muốn Claude Code xây dựng trình soạn thảo tài liệu cộng tác theo thời gian thực, thuộc lĩnh vực mà kiến trúc sư chưa từng làm trước đây. Trước khi triển khai, kiến trúc sư muốn làm rõ chiến lược cache invalidation, cách giải quyết xung đột và những tình huống lỗi có thể chưa được nghĩ đến. Nên dùng kỹ thuật nào?</p>",
         "o": [
           "<p>Từ soạn bản đọc từ viết đầy đủ sau khi nghiên cứu cách các trình soạn thảo cộng tác hoạt động, bao gồm mọi quyết định thiết kế bạn xác định được, rồi giao cho Claude như một tập hướng dẫn cố định để triển khai.</p>",
           "<p>Đưa cho Claude một mô tả ngắn về tính năng và để nó phỏng vấn kiến trúc sư bằng tool AskUserQuestion về cách tiếp cận kỹ thuật, các edge case và các đánh đổi thiết kế, rồi viết ra spec từ các câu trả lời.</p>",
@@ -13975,7 +13975,7 @@
       "e": "CLAUDE.md của repository đang trống, nên các quy ước mà thành viên cũ sử dụng có thể nằm trong ~/.claude/CLAUDE.md của từng người. Thành viên mới clone repository sẽ không nhận được file cấu hình cá nhân đó.",
       "m": 1,
       "v": {
-        "q": "<p>Một nhóm đã dùng Claude Code được sáu tháng. Mỗi đồng nghiệp lâu năm đều báo rằng Claude luôn tuân theo định dạng commit message và quy ước chạy test của nhóm. Một kỹ sư mới clone repository mới, và với hệ Claude hoàn toàn bỏ qua các quy ước đó. File CLAUDE.md được commit trong repository có nội dung trống, và repository không chứa file hướng dẫn nào khác. Lý do nhiều khả năng nhất khiến các quy tắc đến được với các đồng nghiệp lâu năm nhưng không đến được kỹ sư mới là gì?</p>",
+        "q": "<p>Team đã dùng Claude Code trong sáu tháng. Mọi thành viên lâu năm đều cho biết Claude tuân thủ định dạng commit message và quy ước chạy test của team. Một kỹ sư mới clone repository nhưng Claude hoàn toàn bỏ qua các quy ước đó. File CLAUDE.md đã được commit trong repository nhưng trống, và repository không chứa file hướng dẫn nào khác. Nguyên nhân nào có khả năng cao nhất khiến Claude biết quy ước của thành viên lâu năm nhưng không biết quy ước khi làm việc với kỹ sư mới?</p>",
         "o": [
           "<p>Claude Code chỉ nạp CLAUDE.md của dự án sau khi /init đã được chạy trong bản clone, nên bạn file được commit của kỹ sư mới vẫn không được đọc.</p>",
           "<p>Một mục .gitignore bao phủ các file CLAUDE.md, nên bạn clone của kỹ sư mới không bao giờ nhận được file của dự án và Claude Code khởi động mà không có rule nào của repository.</p>",
@@ -14022,7 +14022,7 @@
       "e": "Nếu hai lượt review riêng lẻ đưa ra khuyến nghị mâu thuẫn về cùng luồng dữ liệu, hãy thực hiện lượt review tích hợp, xem cả hai file cùng lúc để đưa ra một khuyến nghị nhất quán.",
       "m": 1,
       "v": {
-        "q": "<p>Các lượt xử lý theo từng file trên hai file phụ thuộc lẫn nhau mỗi lượt đề xuất một cách sửa khác nhau cho cái hóa ra là cùng một vấn đề data-flow cơ bản, và hai đề xuất mâu thuẫn nhau. Bước kiến trúc nào nên giải quyết việc này thay vì chọn ngẫu nhiên một đề xuất theo từng file?</p>",
+        "q": "<p>Các lượt review từng file trên hai file phụ thuộc lẫn nhau đề xuất hai cách sửa khác nhau cho cùng một lỗi luồng dữ liệu, và hai đề xuất mâu thuẫn nhau. Nên thêm bước nào vào kiến trúc review để giải quyết mâu thuẫn thay vì chọn ngẫu nhiên một đề xuất?</p>",
         "o": [
           "<p>Chạy lại mỗi lượt review theo file lần thứ hai và giữ đề xuất được diễn đạt với mức độ tự tin cao hơn.</p>",
           "<p>Một lượt tích hợp cross-file riêng biệt kiểm tra cả hai file cùng nhau và đưa ra một đề xuất duy nhất dựa trên data flow thực tế</p>",
@@ -14069,7 +14069,7 @@
       "e": "Dùng tool_choice: {\"type\":\"tool\",\"name\":\"parse_resume\"} để buộc Claude gọi parse_resume. Khi buộc gọi tool bằng any hoặc tool, Claude không xuất phần văn bản giải thích trước tool call theo hành vi được nêu trong tài liệu.",
       "m": 1,
       "v": {
-        "q": "<p>Một nhóm xây dựng công cụ phân tích resume muốn đảm bảo dữ liệu ứng viên có cấu trúc được trích xuất qua một tool `parse_resume` ở lượt hiện tại. Họ cũng muốn biết liệu Claude có thể đưa vào phần suy luận bằng ngôn ngữ tự nhiên về các phần resume mơ hồ trước lời gọi tool đó hay không. Cấu hình `tool_choice` nào nên dùng để đảm bảo lời gọi `parse_resume`, và tài liệu của Anthropic nói gì về lời bình luận bằng ngôn ngữ tự nhiên trước mỗi lần gọi tool bị ép buộc?</p>",
+        "q": "<p>Team xây dựng tool phân tích hồ sơ ứng viên muốn bảo đảm dữ liệu có cấu trúc được trích xuất bằng parse_resume ngay trong lượt hiện tại. Team cũng muốn biết Claude có thể giải thích bằng ngôn ngữ tự nhiên về những phần hồ sơ mơ hồ trước tool call đó hay không. Nên cấu hình tool_choice thế nào để bảo đảm gọi parse_resume, và tài liệu Anthropic nói gì về phần nhận xét bằng ngôn ngữ tự nhiên trước forced tool call?</p>",
         "o": [
           "<p><code>tool_choice: {\"type\": \"none\"}</code>, để Claude có thể tự do quyết định bằng văn bản xem sau đó có tạo thêm một lời gọi tool <code>parse_resume</code> hay không</p>",
           "<p><code>tool_choice: {\"type\": \"tool\", \"name\": \"parse_resume\"}</code>, vì đây là cách được ghi trong tài liệu để ép một tool cụ thể; đánh đổi là việc ép dùng tool sẽ loại bỏ văn bản ngôn ngữ tự nhiên trước lời gọi tool</p>",
@@ -14116,7 +14116,7 @@
       "e": "Chỉ báo lỗi khi comment mô tả hành vi trái với code và phải dẫn dòng code chứng minh sự mâu thuẫn. Tiêu chí cụ thể, kiểm chứng được này giúp tăng precision và giảm false positive.",
       "m": 1,
       "v": {
-        "q": "<p>Một prompt PR-review tự động của nhóm hiện hướng dẫn Claude \"check that comments are accurate.\" Hạng mục này tạo ra rất nhiều kết quả dương tính giả về những chi tiết nhỏ nhất trong cách diễn đạt, và các lập trình viên bắt đầu bỏ qua output của nó. Một kiến trúc sư đang viết lại chỉ dẫn để tăng độ chính xác (precision). Chỉ dẫn thay thế nào áp dụng tốt nhất nguyên tắc tiêu chí rõ ràng thay vì chỉ dẫn mơ hồ?</p>",
+        "q": "<p>Prompt review PR tự động của team hiện yêu cầu Claude \"check that comments are accurate\" (kiểm tra comment có chính xác không). Tiêu chí này tạo rất nhiều false positive chỉ vì khác biệt nhỏ trong câu chữ, khiến lập trình viên bắt đầu bỏ qua kết quả. Kiến trúc sư muốn viết lại chỉ dẫn để tăng precision. Chỉ dẫn nào áp dụng tốt nhất nguyên tắc dùng tiêu chí cụ thể thay vì yêu cầu mơ hồ?</p>",
         "o": [
           "<p>Chỉ gắn cờ một comment khi văn độ độ nghiêm trọng để đáng được lập trình viên chú ý, chẳng hạn cách diễn đạt có thể khiến người bảo trì đưa vào một bug, và bỏ qua các khác biệt nhớ về cách diễn đạt.</p>",
           "<p>Chỉ gắn cờ một comment khi bạn rất tự tin rằng nó sai, chẳng hạn comment mô tả một method dường như không có trong codebase, và bỏ qua các trường hợp còn mơ hồ thay vì báo cáo chúng với mức confidence thấp hơn.</p>",
@@ -14210,7 +14210,7 @@
       "e": "Cung cấp một ví dụ sai và một ví dụ đúng, chẳng hạn error boundary ghi log rồi re-raise. Gắn nhãn rõ cho từng ví dụ để model phân biệt hành vi hợp lệ với bug thực sự, từ đó giảm false positive.",
       "m": 1,
       "v": {
-        "q": "<p>Một code reviewer tự động gắn cờ nhiều trường hợp của một mẫu (một khối try/except rộng) là vấn đề, nhưng một phần lớn các cờ đó nằm trên các dòng mà mẫu này là có chỉ ý và chấp nhận được, chẳng hạn các error boundary cấp cao nhất ghi log và raise lại. Các reviewer bắt đầu bỏ qua output của công cụ vì tỷ lệ false positive. Thay đổi nào trực tiếp giảm false positive nhiều nhất trong khi vẫn bắt được các vấn đề thực sự?</p>",
+        "q": "<p>Công cụ code review tự động gắn cờ nhiều đoạn có pattern broad except (khối except bắt quá rộng). Tuy nhiên, nhiều đoạn được team chủ động sử dụng và chấp nhận, chẳng hạn error boundary cấp cao nhất ghi log rồi re-raise. Tỷ lệ false positive khiến reviewer bắt đầu bỏ qua output. Thay đổi nào trực tiếp giảm false positive mà vẫn phát hiện lỗi thực sự?</p>",
         "o": [
           "<p>Yêu cầu reviewer chỉ gắn cờ pattern này ở những file có tổng số lần xuất hiện lớn hơn ba.</p>",
           "<p>Nâng ngưỡng confidence để reviewer chỉ báo cáo phát hiện có confidence cao nhất duy nhất trong mỗi file</p>",
@@ -14257,7 +14257,7 @@
       "e": "Số lượng bước xử lý không phải lý do để escalation. Nếu chính sách đã quy định rõ và agent có đủ tool, agent có thể tự thực hiện toàn bộ quy trình.",
       "m": 1,
       "v": {
-        "q": "<p>Một khách hàng của công ty tiện ích cần một điều chỉnh hóa đơn nhiều bước gồm đọc lại đồng hồ, một khoản tín dụng tính theo tỷ lệ và một điều chỉnh gói cước. Mỗi bước đều được nêu chi tiết rõ ràng trong chính sách thanh toán đã được ghi thành tài liệu, và agent có các tool để thực thi từng bước. Agent có nên escalate trường hợp này chỉ vì nó gồm nhiều bước không?</p>",
+        "q": "<p>Khách hàng của công ty cung cấp dịch vụ tiện ích cần điều chỉnh hóa đơn qua nhiều bước: đọc lại công tơ, tính khoản ghi có theo tỷ lệ và điều chỉnh gói dịch vụ. Chính sách thanh toán đã mô tả rõ từng bước và agent có đủ tool để thực hiện. Agent có nên escalation chỉ vì yêu cầu gồm nhiều bước không?</p>",
         "o": [
           "<p>Có, nhiều bước phụ thuộc nhau làm tăng rủi ro sai sót, nên một supervisor cần review trường hợp này trước khi agent hành động</p>",
           "<p>Có, kết quả đọc lại đồng hồ có thể thay đổi số tiền tín dụng, nên một con người cần duyệt trước khi agent áp dụng nó</p>",
@@ -14304,7 +14304,7 @@
       "e": "Chỉ chuyển cho người kiểm tra khi weight thiếu đơn vị hoặc đơn vị không rõ ràng. Những giá trị có đơn vị xác định được có thể tiếp tục xử lý, giúp tập trung công sức vào trường hợp có nguy cơ sai.",
       "m": 1,
       "v": {
-        "q": "<p>Pipeline trích xuất bill-of-lading của một công ty logistics cho thấy độ chính xác trường 94% tổng hợp. Một kiến trúc sư vừa phát hiện rằng trường 'weight' chỉ đúng 70% thời gian cụ thể khi đơn vị trong tài liệu nguồn mơ hồ (ví dụ, một con số không có nhãn đơn vị). Mọi điều kiện khác của trường weight đều vượt 95%. Chính sách review nào nên được áp dụng cho trường weight từ nay về sau?</p>",
+        "q": "<p>Pipeline trích xuất vận đơn của công ty logistics có độ chính xác chung theo field là 94%. Kiến trúc sư phát hiện field weight chỉ chính xác 70% khi đơn vị trong tài liệu nguồn không rõ, ví dụ có số nhưng không có nhãn đơn vị. Trong mọi trường hợp khác, field weight đạt độ chính xác trên 95%. Từ nay nên áp dụng chính sách review nào cho field này?</p>",
         "o": [
           "<p>Gọi các giá trị weight tới một reviewer là con người khi tài liệu không nêu đơn vị rõ ràng, và để các weight có đơn vị được nêu rõ ràng tiếp tục ra output mà không review.</p>",
           "<p>Review một mẫu ngẫu nhiên cố định các giá trị weight trên toàn pipeline, với kích thước dựa trên độ chính xác tổng thể 94%, và coi các tài liệu thiếu đơn vị giống như phần còn lại.</p>",
@@ -14351,7 +14351,7 @@
       "e": "Nếu tài liệu chứa hai giá trị mâu thuẫn cho cùng một field, cần người kiểm tra xác định giá trị đúng. Confidence cao do model tự báo không giải quyết được mâu thuẫn trong nguồn.",
       "m": 1,
       "v": {
-        "q": "<p>Một pipeline review tài liệu pháp lý xử lý các hợp đồng mà trong một số trường hợp, hai điều khoản ở các trang khác nhau nêu các điều kiện mâu thuẫn cho cùng một điều khoản (ví dụ, thời hạn thông báo gia hạn khác nhau). Model trích xuất một giá trị duy nhất cho trường mà không gắn cờ mâu thuẫn. Hành vi routing review nào nhóm nên triển khai cho kịch bản này?</p>",
+        "q": "<p>Pipeline review tài liệu pháp lý xử lý hợp đồng mà đôi khi hai điều khoản ở hai trang khác nhau đưa ra nội dung mâu thuẫn về cùng một quy định, chẳng hạn thời hạn thông báo gia hạn khác nhau. Model trích xuất một giá trị duy nhất cho field nhưng không đánh dấu mâu thuẫn. Team nên routing những trường hợp này sang review như thế nào?</p>",
         "o": [
           "<p>Gọi một kết quả trích xuất tới human review khi điểm confidence của model thấp hơn một ngưỡng đã tinh chỉnh, và để các giá trị có điểm cao hơn đi thẳng ra output cuối cùng.</p>",
           "<p>Chạy một lượt trích xuất độc lập thứ hai với prompt được viết lại, và gửi trường tại human review khi hai lượt trả về các giá trị khác nhau cho trường đó.</p>",
@@ -14398,7 +14398,7 @@
       "e": "Citations liên kết từng nhận định trong output với đoạn văn bản, khoảng ký tự hoặc trang cụ thể của tài liệu nguồn. Người đọc có thể mở đúng phần được trích dẫn để kiểm chứng thông tin.",
       "m": 1,
       "v": {
-        "q": "<p>Một kiến trúc sư đang chọn giữa tính năng citations của Claude và việc để các subagent thêm thủ công các thư mục tham khảo dạng văn bản thuần vào output của chúng, cho một pipeline tổng hợp đa nguồn phải cho phép người dùng cuối click tới đúng đoạn văn hỗ trợ từng phát biểu được sinh ra. Yếu tố nào ủng hộ nhiều nhất việc dùng tính năng citations?</p>",
+        "q": "<p>Một kiến trúc sư đang chọn giữa tính năng Citations của Claude và việc để subagent tự thêm danh mục nguồn tham khảo dạng văn bản vào output. Pipeline tổng hợp nhiều nguồn phải cho phép người dùng mở đúng đoạn tài liệu hỗ trợ từng nhận định được tạo ra. Yếu tố nào ủng hộ rõ nhất việc sử dụng Citations?</p>",
         "o": [
           "<p>Citations cho phép model từ truy xuất các đoạn văn liên quan từ file nguồn, nên các subagent có thể bỏ qua việc đọc tài liệu trước khi tổng hợp</p>",
           "<p>Citations so sánh các con số giữa các nguồn được trích dẫn và hòa giải các thống kê mâu thuẫn, nên câu trả lời cuối cùng nêu một giá trị nhất quán</p>",
@@ -14445,7 +14445,7 @@
       "e": "Timeout là lỗi truy cập có thể retry. Ngược lại, HTTP 200 với không có dòng dữ liệu nào là kết quả tìm kiếm hợp lệ, không phải lỗi và không cần retry.",
       "m": 1,
       "v": {
-        "q": "<p>Một coordinator giao một subagent tra cứu giá cho một catalog API nội bộ. Request HTTP của subagent bị treo và vượt quá ngân sách timeout trước khi có bất kỳ phản hồi nào. Một subagent khác truy vấn cùng catalog cho một SKU đã ngừng sản xuất và nhận được phản hồi 200 với không có hàng nào khớp. Hai kết quả này nên được báo cáo cho coordinator như thế nào?</p>",
+        "q": "<p>Coordinator giao subagent tra cứu giá bằng API catalog nội bộ. HTTP request của subagent bị treo và vượt giới hạn timeout trước khi nhận phản hồi. Subagent khác truy vấn cùng catalog cho một SKU đã ngừng sản xuất và nhận HTTP 200 với 0 bản ghi khớp. Hai kết quả này nên được báo cáo cho coordinator như thế nào?</p>",
         "o": [
           "<p>Báo cáo cả hai là kết quả rỗng hợp lệ, thêm ghi chú về timeout, để không kết quả nào kích hoạt retry từ coordinator</p>",
           "<p>Báo cáo cả hai là lỗi truy cập có thể retry, để coordinator truy vấn lại SKU đã ngừng sản xuất và lượt tra cứu bộ timeout</p>",
