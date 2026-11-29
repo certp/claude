@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Answer keys are also fingerprinted, but their baseline may be updated after a reviewed fix.
 // Domain metadata is intentionally excluded so relabeling never changes these hashes.
 const banks = {
-  ccaf: { count: 283, english: '1c8bd43d', englishText: '172a631f', domains: 5 },
+  ccaf: { count: 283, english: '375a7b50', englishText: 'a06ff1ac', domains: 5 },
   ccao: { count: 193, english: '86bde794', englishText: '0207dba6', domains: 7 },
   ccdf: { count: 155, english: '629ed52c', englishText: 'a889909d', domains: 8 },
 };
@@ -103,7 +103,7 @@ const architectTopics = {
   "1503": "d5",
   "1505": "d5"
 };
-const architectSourceWarnings = ["196","239","1232","1236","1239","1401","1406","1412","1417","1428","1432","1448","165","250","271","186","204","1405","1443","164"];
+const architectSourceWarnings = ["196","239","1232","1236","1239","1401","1406","1412","1417","1428","1432","1448","165","271","186","204","1405","1443","164"];
 
 const architectTipCautions = ["164","168","186","196","204","239","1232","1236","1239","1397","1401","1405","1406","1412","1417","1428","1432","1443","1448"];
 const normalizedOption = s => s.replace(/<[^>]*>/g, ' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -226,7 +226,7 @@ for (const [cert, expected] of Object.entries(banks)) {
   if (cert === 'ccaf') {
     const byId = new Map(bank.qs.map(q => [q.id, q]));
     // Explicit reviewed quality flags; never infer UI warnings from translated explanations.
-    const expectedContentFlags = ["165","250","271","1232","1236","1239","1401","1412","1428"];
+    const expectedContentFlags = ["165","271","1232","1236","1239","1401","1412","1428"];
     const expectedAnswerFlags = ["164","168","186","196","204","239","1232","1236","1239","1397","1401","1405","1406","1412","1417","1428","1432","1443","1448"];
     for (const q of bank.qs) {
       const expectedFlags = [
@@ -240,7 +240,7 @@ for (const [cert, expected] of Object.entries(banks)) {
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('content')).map(q => q.id).sort(), [...expectedContentFlags].sort());
     assert.deepEqual(bank.qs.filter(q => q.qualityFlags?.includes('answer')).map(q => q.id).sort(), [...expectedAnswerFlags].sort());
     // Pin the reviewed Vietnamese question, choices and explanations independently.
-    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), '4845e115', 'ccaf: Vietnamese wording changed');
+    assert.equal(fnv1a(JSON.stringify(bank.qs.map(q => [q.id, originalStem(q.v.q), q.v.o, q.e]))), 'aea97a4f', 'ccaf: Vietnamese wording changed');
     for (const q of bank.qs) {
       for (const stem of [q.q, q.v.q]) {
         assert.equal((stem.match(/<p(?: class="stem-paragraph")?>/g) || []).length, (stem.match(/<\/p>/g) || []).length, `ccaf:${q.id}: unbalanced stem paragraphs`);
@@ -321,6 +321,19 @@ for (const [cert, expected] of Object.entries(banks)) {
         assert.ok(q.qualityFlags?.includes('content'), 'ccaf:' + q.id + ': unflagged truncated option');
       }
     }
+    // Regression: preserve the restored helper-insertion scenario and answer mapping.
+    const helperInsertion = bank.qs.find(q => q.id === '250');
+    assert.deepEqual(helperInsertion.a, ['D']);
+    assert.equal(helperInsertion.m, 1);
+    assert.equal(helperInsertion.qualityFlags, undefined);
+    assert.match(helperInsertion.q, /150-line utility module, between two existing functions/);
+    for (const question of [helperInsertion.q, helperInsertion.v.q]) {
+      assert.ok(question.includes('<code>old_string</code>'));
+    }
+    const insertionChoice = helperInsertion.o.findIndex(o => o.k === 'D');
+    assert.match(helperInsertion.o[insertionChoice].h, /Use Read.*then Write/);
+    assert.match(helperInsertion.v.o[insertionChoice], /Read.*Write/);
+    assert.match(helperInsertion.o.find(o => o.k === 'B').h, /<code>replace_all<\/code>/);
     // Regression: keep the restored order-operation scenario and answer mapping intact.
     const orderTools = byId.get('170');
     assert.deepEqual(orderTools.a, ['C']);
