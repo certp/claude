@@ -7,12 +7,15 @@ This app intentionally targets the **November 2026 v1.1** Anthropic Exam Guides,
 | `ccaf.json` | CCAR-F | 60 | 5 | 27%, 18%, 20%, 20%, 15% |
 | `ccao.json` | CCAO-F | 60 | 7 | 14%, 21%, 12%, 16%, 12%, 15%, 10% |
 | `ccdf.json` | CCDV-F | 53 | 8 | 14.7%, 33.1%, 3.1%, 2.6%, 16.8%, 11%, 8.1%, 10.6% |
+| `ccap.json` | CCAR-P | 63 | 7 | 17%, 13%, 19%, 16%, 14%, 14%, 7% |
 
 ## Authoritative references
 
 - [Claude Certified Architect – Foundations Exam Guide, v1.1](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf), blueprint section 4
 - [Claude Certified Associate – Foundations Exam Guide, v1.1](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946524/Claude_Certified_Associate_-_Foundations_Exam_Guide.pdf), blueprint section 6
 - [Claude Certified Developer – Foundations Exam Guide, v1.1](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946716/Claude_Certified_Developer_-_Foundations_Exam_Guide.pdf), blueprint section 6
+
+- [Claude Certified Architect – Professional Exam Guide, v1.1](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946331/Claude_Certified_Architect_-_Professional_Exam_Guide.pdf), blueprint section 6
 
 ## Question metadata
 
@@ -38,6 +41,7 @@ For the official-length mode, target quotas by domain D1–D8 are:
 - Architect (60): **16, 11, 12, 12, 9**
 - Associate (60): **8, 13, 7, 10, 7, 9, 6**
 - Developer (53): **8, 17, 2, 1, 9, 6, 4, 6**
+- Architect Professional (63): ideal **11, 8, 12, 10, 9, 9, 4**; current capacity-adjusted **9, 9, 12, 10, 9, 9, 5**. See [Professional source audit](ccap-source.md).
 
 **Domain-filtered practice** samples questions from the chosen domain only and does not weight the other domains. **ALL** returns every in-scope question; because no selection remains, the distribution reflects the content bank, not the official weights.
 

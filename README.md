@@ -1,6 +1,6 @@
 # Claude Cert Practice
 
-TanStack Router / React practice app with Tailwind CSS v4 and three client-side certification question banks. Static SPA deployment, no backend or account required.
+TanStack Router / React practice app with Tailwind CSS v4 and four client-side certification question banks. Static SPA deployment, no backend or account required.
 
 ## Repository structure
 
@@ -21,6 +21,7 @@ TanStack Router / React practice app with Tailwind CSS v4 and three client-side 
 - `data/ccaf.json`: 283 Claude Certified Architect questions.
 - `data/ccao.json`: 193 Claude Certified Associate questions.
 - `data/ccdf.json`: 155 Claude Certified Developer questions.
+- `data/ccap.json`: 113 Claude Certified Architect Professional practice questions (unverified answers, seven November 2026 blueprint domains).
 - `tests/question-banks.test.ts`: data validation, official domain IDs and English-content regression checks.
 - `tests/exam-sampling.test.ts`: domain-weighted mock-exam regression tests.
 - `tests/exam-scoring.test.ts`: exact-answer scoring, per-domain accuracy and practice-target regression tests.
@@ -54,7 +55,7 @@ Commit the resulting source changes. CI checks rather than silently rewriting fi
 
 ## Editing questions
 
-Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Every question's `topic` is now its exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.
+Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Questions use their exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.
 
 If question counts change, also update `QUESTION_COUNTS` in `src/catalog/question-bank.ts` and the expectations in `tests/question-banks.test.ts`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
 
@@ -79,7 +80,7 @@ Browser storage still uses the same keys and question IDs, so saved learning/exa
 
 ## Long-term memory statistics
 
-Memory history is stored separately in `localStorage` under the existing key `ccprac.memory.v1`, shared across the three certificates but isolated by certificate and stable question ID. The key remains unchanged for safe in-place migration; its JSON payload is now version 3. One immutable event is recorded per checked learning answer and per nonempty submitted exam answer (partial multi-answer selections count as incorrect). Revealing answers, navigation, review, reload, and blank submitted answers do not create events. Existing saved sessions are not retroactively counted because their complete attempt history is unavailable.
+Memory history is stored separately in `localStorage` under the existing key `ccprac.memory.v1`, shared across the four certificates but isolated by certificate and stable question ID. The key remains unchanged for safe in-place migration; its JSON payload is now version 3. One immutable event is recorded per checked learning answer and per nonempty submitted exam answer (partial multi-answer selections count as incorrect). Revealing answers, navigation, review, reload, and blank submitted answers do not create events. Existing saved sessions are not retroactively counted because their complete attempt history is unavailable.
 
 - **Hay sai:** at least two incorrect answers and at least 50% incorrect overall.
 - **Nhớ tốt:** at least three consecutive correct answers and at least 80% correct overall.
@@ -112,3 +113,7 @@ Vite+ provides Oxlint and Oxfmt through the root `vite.config.ts`. Use `npm run 
 Vite+ bundles Vitest. The `tests/*.test.ts` suites cover domain behavior, question-bank invariants, architecture and actual React SSR output with independent named test cases. Playwright Test runs isolated browser fixtures against the static production site, including the memory codec, an end-to-end learning/backup/exam workflow, and direct static bookmarks. Failed E2E runs retain HTML reports, traces, screenshots and videos. No legacy verify-script runners remain; `scripts/prepare-static.ts` is a build step, not a test runner.
 
 All application modules, test suites and tooling scripts are TypeScript. Production code and tooling are checked with strict TypeScript (`allowJs: false`); Vitest and Playwright transpile test fixtures.
+
+### Professional practice bank
+
+CCAR-P uses the seven official November 2026 domains and a 63-question default. The source bank is not official; D1 has only nine questions, so capacity-aware sampling redistributes two slots. The 80% training goal remains unofficial. See [source audit](docs/ccap-source.md).

@@ -20,7 +20,13 @@ jobs:
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
       - name: Check code quality (Vite+)
+        id: quality
         run: npm run check
+      - name: Show formatter diff on quality failure
+        if: failure() && steps.quality.outcome == 'failure'
+        run: |
+          npm run format
+          git diff --exit-code
       - name: Build static application at root path
         run: npm run build
       - name: Build static production application

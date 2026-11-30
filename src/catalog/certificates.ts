@@ -24,6 +24,14 @@ const CERTS: Certificate[] = [
     accent: '#ea580c',
     desc: 'Phát triển ứng dụng, agent và workflow tích hợp Claude.',
   },
+  {
+    id: 'ccap',
+    code: 'CCAR-P',
+    name: 'Claude Certified Architect',
+    sub: 'Professional',
+    accent: '#2563eb',
+    desc: 'Luyện tập theo 7 domain Professional; đáp án từ nguồn chưa được kiểm chứng độc lập.',
+  },
 ];
 
 // Exam Guide v1.1 (November 2026); only the blueprint effective BEFORE 2026-12-07.
@@ -147,6 +155,55 @@ const BLUEPRINTS: Record<CertId, ExamBlueprint> = {
       },
       { id: 'd7', en: 'Security and Safety', vi: 'Bảo mật và an toàn', weight: 8.1 },
       { id: 'd8', en: 'Tools and MCPs', vi: 'Công cụ và MCP', weight: 10.6 },
+    ],
+  },
+  ccap: {
+    items: 63,
+    source:
+      'https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946331/Claude_Certified_Architect_-_Professional_Exam_Guide.pdf',
+    domains: [
+      {
+        id: 'd1',
+        en: 'Solution Design & Architecture',
+        vi: 'Thiết kế giải pháp và kiến trúc',
+        weight: 17,
+      },
+      {
+        id: 'd2',
+        en: 'Claude Models, Prompting & Context Engineering',
+        vi: 'Mô hình Claude, prompt và ngữ cảnh',
+        weight: 13,
+      },
+      {
+        id: 'd3',
+        en: 'Integration',
+        vi: 'Tích hợp',
+        weight: 19,
+      },
+      {
+        id: 'd4',
+        en: 'Evaluation, Testing & Optimization',
+        vi: 'Đánh giá, kiểm thử và tối ưu hóa',
+        weight: 16,
+      },
+      {
+        id: 'd5',
+        en: 'Governance, Safety & Risk Management',
+        vi: 'Quản trị, an toàn và quản lý rủi ro',
+        weight: 14,
+      },
+      {
+        id: 'd6',
+        en: 'Stakeholder Communication & Lifecycle Management',
+        vi: 'Giao tiếp với các bên liên quan và quản lý vòng đời',
+        weight: 14,
+      },
+      {
+        id: 'd7',
+        en: 'Developer Productivity & Operational Enablement',
+        vi: 'Năng suất lập trình viên và hỗ trợ vận hành',
+        weight: 7,
+      },
     ],
   },
 };

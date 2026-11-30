@@ -68,13 +68,14 @@ const official = {
   ccaf: [16, 11, 12, 12, 9],
   ccao: [8, 13, 7, 10, 7, 9, 6],
   ccdf: [8, 17, 2, 1, 9, 6, 4, 6],
+  ccap: [9, 9, 12, 10, 9, 9, 5],
 };
 
 for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
-  test(`${cert}: official weighted distribution and randomized samples`, () => {
+  test(`${cert}: configured weighted distribution and randomized samples`, () => {
     assert.ok(
       Math.abs(blueprint.domains.reduce((sum, d) => sum + d.weight, 0) - 100) < 1e-9,
-      cert + ': published weights must total 100%',
+      cert + ': configured weights must total 100%',
     );
     const bank = DATA[cert].qs.filter((q) => q.topic !== 'review');
     const byId = new Map(bank.map((q) => [q.id, q]));
@@ -85,7 +86,7 @@ for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
     assert.deepEqual(
       blueprint.domains.map((d) => quotas[d.id]),
       official[cert],
-      cert + ': official mock must use the largest-remainder domain distribution',
+      cert + ': mock must use the largest-remainder group distribution',
     );
     for (const n of [10, 20, 30, blueprint.items, bank.length]) {
       const expected = weightedExamQuotas(cert, n, pools);

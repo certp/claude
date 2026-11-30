@@ -163,7 +163,7 @@ export function BackupPanel() {
       <div>
         <h3>Sao lưu toàn bộ dữ liệu</h3>
         <p className="sub text-sm text-muted">
-          Sao lưu thống kê, tiến độ Học/Thi và ngôn ngữ của cả ba chứng chỉ. Hỗ trợ copy/paste và
+          Sao lưu thống kê, tiến độ Học/Thi và ngôn ngữ của tất cả chứng chỉ. Hỗ trợ copy/paste và
           file JSON.
         </p>
       </div>

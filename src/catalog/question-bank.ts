@@ -1,6 +1,6 @@
 import type { CertId, Question, QuestionBank } from './types';
 
-export const QUESTION_COUNTS = Object.freeze({ ccaf: 283, ccao: 193, ccdf: 155 });
+export const QUESTION_COUNTS = Object.freeze({ ccaf: 283, ccao: 193, ccdf: 155, ccap: 113 });
 
 export function isCertId(value: string): value is CertId {
   return Object.hasOwn(QUESTION_COUNTS, value);
@@ -32,6 +32,7 @@ const questionBanks = {
   ccaf: () => import('../../data/ccaf.json'),
   ccao: () => import('../../data/ccao.json'),
   ccdf: () => import('../../data/ccdf.json'),
+  ccap: () => import('../../data/ccap.json'),
 } satisfies Record<CertId, () => Promise<{ default: { qs: Question[] } }>>;
 
 export async function loadQuestionBank(cert: CertId): Promise<QuestionBank> {

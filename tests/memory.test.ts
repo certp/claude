@@ -288,6 +288,10 @@ test('V3 writer IDs, time boundaries, malformed binary and compression', () => {
     event(wid(36 ** 10 - 1), true, T, 'ccdf', 'old-question', 'learn'),
     event(wid(1, 'f'.repeat(32)), true, T, 'ccaf', '1', 'exam'),
   ];
+  const professional = event('professional-event', true, T, 'ccap', 'ccarp-q001', 'learn');
+  const professionalPacked = compactMemoryLedger(ledger([professional]));
+  assert.deepEqual(professionalPacked.questions, [[3, 'ccarp-q001']]);
+  assert.deepEqual(sortedEvents(professionalPacked), sortedEvents(ledger([professional])));
   const mixedPacked = compactMemoryLedger(ledger(allVersions));
   assert.equal(mixedPacked.streams.length, 3);
   assert.deepEqual(sortedEvents(mixedPacked), sortedEvents(ledger(allVersions)));
@@ -338,7 +342,7 @@ test('V3 writer IDs, time boundaries, malformed binary and compression', () => {
     badStream(binary(1, 65, 4, 1), null, 1),
     badStream(binary(0, 0, 0), btoa('0123456789abcdef')),
     badStream(binary(1, 0, 0), 'AAAA'),
-    { ...packed, questions: [[3, '1']] },
+    { ...packed, questions: [[4, '1']] },
     {
       ...packed,
       questions: [

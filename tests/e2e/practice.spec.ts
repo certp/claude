@@ -450,7 +450,7 @@ test('question banks are loaded as independent hashed chunks on demand', async (
   const rawRequests: string[] = [];
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname;
-    const match = path.match(/\/(ccaf|ccao|ccdf)-[\w-]+\.js$/);
+    const match = path.match(/\/(ccaf|ccao|ccdf|ccap)-[\w-]+\.js$/);
     if (match) requested.add(match[1]);
     if (path.includes('/data/') && path.endsWith('.json')) rawRequests.push(path);
   });
@@ -464,6 +464,10 @@ test('question banks are loaded as independent hashed chunks on demand', async (
   await page.locator('[data-cert="ccao"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   expect([...requested].sort()).toEqual(['ccaf', 'ccao']);
+  await page.locator('#btn-home').click();
+  await page.locator('[data-cert="ccap"]').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  expect([...requested].sort()).toEqual(['ccaf', 'ccao', 'ccap']);
   expect(rawRequests).toEqual([]);
 });
 
@@ -486,7 +490,7 @@ test('all static routes support direct navigation, refresh and browser history',
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  for (const cert of ['ccaf', 'ccao', 'ccdf']) {
+  for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
     for (const mode of ['learn', 'exam']) {
       const url = baseURL + cert + '/' + mode + '/';
       const ready = page.locator(mode === 'learn' ? '#main-slot .qcard' : '#btn-start');

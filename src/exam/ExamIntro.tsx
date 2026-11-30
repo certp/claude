@@ -128,6 +128,12 @@ export function ExamIntro({
                     ? `Chọn ngẫu nhiên ${n} câu theo trọng số của Anthropic (blueprint trước 07/12/2026).`
                     : `Trộn ${n} câu từ ${domains.length} domain theo trọng số tương đối; mỗi domain có ít nhất một câu khi đủ số lượng. Đây là bài luyện tập tùy chỉnh.`}
           </p>
+          {c.id === 'ccap' && (
+            <p className="sub text-sm text-muted">
+              Đáp án từ nguồn chưa được kiểm chứng. Nếu domain thiếu câu hỏi, số câu còn thiếu được
+              phân bổ sang các domain khác; đề mô phỏng có thể lệch trọng số chính thức.
+            </p>
+          )}
           {n > 0 && (
             <details
               className="blueprint-distribution max-w-full text-left [&_summary]:cursor-pointer [&_ul]:list-disc [&_ul]:pl-6"
