@@ -31,7 +31,7 @@ TanStack Start / React practice app with Tailwind CSS v4 and three client-side c
 
 ## Run locally
 
-Node.js 22.12+ is required.
+Use Node.js 26.13.1 LTS, pinned in `.node-version` for local development and CI. Node.js runs the TypeScript build and E2E fixture scripts natively.
 
 ```sh
 npm ci

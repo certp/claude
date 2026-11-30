@@ -24,7 +24,7 @@ export default defineConfig({
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
-    command: 'node --experimental-strip-types tests/e2e/server.ts',
+    command: 'node tests/e2e/server.ts',
     url,
     reuseExistingServer: false,
     timeout: 30_000,

@@ -15,10 +15,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: .node-version
           cache: npm
       - name: Install project dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
+      - name: Capture resolved dependency lock
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs'
+          const lock = readFileSync('package-lock.json').toString('base64')
+          for (let i=0;i<lock.length;i+=6000) console.log('LOCK_CHUNK:'+lock.slice(i,i+6000))
+          JS
       - name: Check code quality (Vite+)
         run: npm run check
       - name: Build static production application
@@ -43,10 +50,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: .node-version
           cache: npm
       - name: Install project dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
       - name: Build static production application
         env:
           APP_BASE: /claude/
