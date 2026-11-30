@@ -593,7 +593,10 @@ test('legacy appearance preferences cannot enable dark mode', async ({ page, bas
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'only light');
 });
 
-test('compact toolbar and custom selects support keyboard and narrow screens', async ({ page, baseURL }) => {
+test('compact toolbar and custom selects support keyboard and narrow screens', async ({
+  page,
+  baseURL,
+}) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   for (const width of [320, 390, 1440]) {

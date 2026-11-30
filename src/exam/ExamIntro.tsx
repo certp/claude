@@ -103,7 +103,13 @@ export function ExamIntro({
             </div>
           </fieldset>
           <div className="w-full max-w-[760px] text-left">
-            <Select id="question-count" label="Số câu" value={choice} options={examSizeOptions(c.id, all)} onValueChange={onSizeChange} />
+            <Select
+              id="question-count"
+              label="Số câu"
+              value={choice}
+              options={examSizeOptions(c.id, all)}
+              onValueChange={onSizeChange}
+            />
           </div>
           <p role="status">
             {!n

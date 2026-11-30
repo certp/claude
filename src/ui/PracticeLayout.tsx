@@ -98,7 +98,10 @@ export function Topbar({
         {mode === 'learn' && (
           <Button
             ref={toggle}
-            className={buttonClass('default', 'mobile-toggle size-11 px-0 sm:size-auto sm:min-h-9 sm:px-3')}
+            className={buttonClass(
+              'default',
+              'mobile-toggle size-11 px-0 sm:size-auto sm:min-h-9 sm:px-3',
+            )}
             id="settings-toggle"
             aria-controls="header-actions"
             aria-expanded={settingsOpen}

@@ -232,101 +232,116 @@ function LearnToolbar({
       mode="learn"
     >
       <div className="grid min-w-0 gap-3">
-        <Select id="topic-filter" label="Domain" value={s.topic || ''} options={topicOptions(bank)} onValueChange={(topic) => reorder(s.shuffle, { topic }, true)} />
-        <Select id="question-count" label="Số câu" value={s.size || 'ALL'} options={sizes.map((size) => ({ value: size, label: size === 'ALL' ? 'Tất cả' : size + ' câu' }))} onValueChange={(size) => reorder(s.shuffle, { size }, true)} />
+        <Select
+          id="topic-filter"
+          label="Domain"
+          value={s.topic || ''}
+          options={topicOptions(bank)}
+          onValueChange={(topic) => reorder(s.shuffle, { topic }, true)}
+        />
+        <Select
+          id="question-count"
+          label="Số câu"
+          value={s.size || 'ALL'}
+          options={sizes.map((size) => ({
+            value: size,
+            label: size === 'ALL' ? 'Tất cả' : size + ' câu',
+          }))}
+          onValueChange={(size) => reorder(s.shuffle, { size }, true)}
+        />
         <LearnMemoryFilter model={model} />
       </div>
       <div className="grid min-w-0 gap-3 border-t border-border pt-3">
         <div className="grid gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">Ngôn ngữ</span>
-      <div
-        className="seg grid w-full auto-cols-fr grid-flow-col gap-0.5 rounded-lg bg-surface-alt p-1"
-        title="Ngôn ngữ câu hỏi"
-        style={{ '--accent': cert.accent } as CSSProperties}
-      >
-        {(['en', 'vi', 'both'] as const).map((lang) => (
-          <button
-            key={lang}
-            data-lang={lang}
-            className={segmentClass(language === lang)}
-            onClick={() => {
-              setLanguage(lang);
-              setPeek(null);
-            }}
+          <div
+            className="seg grid w-full auto-cols-fr grid-flow-col gap-0.5 rounded-lg bg-surface-alt p-1"
+            title="Ngôn ngữ câu hỏi"
+            style={{ '--accent': cert.accent } as CSSProperties}
           >
-            {lang === 'both' ? 'EN+VI' : lang.toUpperCase()}
-          </button>
-        ))}
-      </div>
+            {(['en', 'vi', 'both'] as const).map((lang) => (
+              <button
+                key={lang}
+                data-lang={lang}
+                className={segmentClass(language === lang)}
+                onClick={() => {
+                  setLanguage(lang);
+                  setPeek(null);
+                }}
+              >
+                {lang === 'both' ? 'EN+VI' : lang.toUpperCase()}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="grid gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">Thứ tự</span>
-      <div
-        className="seg grid w-full auto-cols-fr grid-flow-col gap-1 rounded-lg bg-surface-alt p-1"
-        title="Thứ tự câu hỏi"
-        style={{ '--accent': cert.accent } as CSSProperties}
-      >
-        <button
-          data-order="seq"
-          className={segmentClass(!s.shuffle)}
-          onClick={() => reorder(false)}
-        >
-          Thứ tự gốc
-        </button>
-        <button
-          data-order="rnd"
-          className={segmentClass(s.shuffle)}
-          onClick={() => reorder(true)}
-        >
-          Xáo trộn
-        </button>
-      </div>
+          <div
+            className="seg grid w-full auto-cols-fr grid-flow-col gap-1 rounded-lg bg-surface-alt p-1"
+            title="Thứ tự câu hỏi"
+            style={{ '--accent': cert.accent } as CSSProperties}
+          >
+            <button
+              data-order="seq"
+              className={segmentClass(!s.shuffle)}
+              onClick={() => reorder(false)}
+            >
+              Thứ tự gốc
+            </button>
+            <button
+              data-order="rnd"
+              className={segmentClass(s.shuffle)}
+              onClick={() => reorder(true)}
+            >
+              Xáo trộn
+            </button>
+          </div>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
-      <Button
-        className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 w-full px-2 sm:min-h-9')}
-        id="btn-reveal"
-        title="Hiện đáp án và giải thích cho toàn bộ câu hỏi"
-        onClick={() => {
-          setReveal(!reveal);
-          setPeek(null);
-        }}
-      >
-        <Icon name="check" />
-        <span>{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
-      </Button>
-      <Button
-        className={buttonClass('default', 'min-h-11 w-full')}
-        id="btn-reshuffle"
-        title="Xáo trộn lại câu hỏi và các lựa chọn (giữ tiến độ)"
-        onClick={() => reorder(true, {}, true)}
-      >
-        <Icon name="shuffle" />
-        <span>Trộn lại</span>
-      </Button>
-      <Button
-        className={buttonClass('default', 'min-h-11 w-full')}
-        id="btn-reset"
-        onClick={() =>
-          Object.keys(s.checked).length || Object.keys(s.ans).length
-            ? setConfirmReset(true)
-            : reset()
-        }
-      >
-        <Icon name="reset" />
-        <span>Làm lại</span>
-      </Button>
-      <Button
-        className={buttonClass('default', 'min-h-11 w-full')}
-        id="btn-retry"
-        disabled={!st.ko}
-        title="Chỉ làm lại những câu bạn đã trả lời sai"
-        onClick={retry}
-      >
-        <Icon name="reset" />
-        Làm lại câu sai ({st.ko})
-      </Button>
+        <Button
+          className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 w-full px-2 sm:min-h-9')}
+          id="btn-reveal"
+          title="Hiện đáp án và giải thích cho toàn bộ câu hỏi"
+          onClick={() => {
+            setReveal(!reveal);
+            setPeek(null);
+          }}
+        >
+          <Icon name="check" />
+          <span>{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
+        </Button>
+        <Button
+          className={buttonClass('default', 'min-h-11 w-full')}
+          id="btn-reshuffle"
+          title="Xáo trộn lại câu hỏi và các lựa chọn (giữ tiến độ)"
+          onClick={() => reorder(true, {}, true)}
+        >
+          <Icon name="shuffle" />
+          <span>Trộn lại</span>
+        </Button>
+        <Button
+          className={buttonClass('default', 'min-h-11 w-full')}
+          id="btn-reset"
+          onClick={() =>
+            Object.keys(s.checked).length || Object.keys(s.ans).length
+              ? setConfirmReset(true)
+              : reset()
+          }
+        >
+          <Icon name="reset" />
+          <span>Làm lại</span>
+        </Button>
+        <Button
+          className={buttonClass('default', 'min-h-11 w-full')}
+          id="btn-retry"
+          disabled={!st.ko}
+          title="Chỉ làm lại những câu bạn đã trả lời sai"
+          onClick={retry}
+        >
+          <Icon name="reset" />
+          Làm lại câu sai ({st.ko})
+        </Button>
       </div>
     </Topbar>
   );
@@ -337,10 +352,22 @@ function LearnMemoryFilter({ model }: { model: LearnModel }) {
 
   return (
     <div className="grid min-w-0 gap-2">
-      <Select id="memory-filter" label="Mức độ ghi nhớ" value={s.memoryFilter || 'all'} options={memoryOptions} onValueChange={changeFilter} />
+      <Select
+        id="memory-filter"
+        label="Mức độ ghi nhớ"
+        value={s.memoryFilter || 'all'}
+        options={memoryOptions}
+        onValueChange={changeFilter}
+      />
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">Lịch sử ghi nhớ luôn được giữ.</p>
-        <Button type="button" variant="outline" size="sm" id="memory-new-round" onClick={() => changeFilter(s.memoryFilter)}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          id="memory-new-round"
+          onClick={() => changeFilter(s.memoryFilter)}
+        >
           Lượt mới
         </Button>
       </div>

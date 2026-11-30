@@ -225,8 +225,20 @@ export function BackupPanel() {
           onChange={(event) => setText(event.target.value)}
         />
         {mode === 'import' && (
-          <div id="backup-policy-wrap" className="max-w-lg">
-            <Select id="backup-policy" label="Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng" value={policy} options={[{ value: 'keep', label: 'Giữ dữ liệu thiết bị này (mặc định)' }, { value: 'restore', label: 'Ưu tiên dữ liệu từ backup' }]} onValueChange={(value) => setPolicy(value as Policy)} />
+          <div
+            id="backup-policy-wrap"
+            className="max-w-lg"
+          >
+            <Select
+              id="backup-policy"
+              label="Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng"
+              value={policy}
+              options={[
+                { value: 'keep', label: 'Giữ dữ liệu thiết bị này (mặc định)' },
+                { value: 'restore', label: 'Ưu tiên dữ liệu từ backup' },
+              ]}
+              onValueChange={(value) => setPolicy(value as Policy)}
+            />
           </div>
         )}
         <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">

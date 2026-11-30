@@ -28,7 +28,7 @@ export function buttonClass(
 
 export function segmentClass(active = false, extra = '') {
   return cn(
-    'inline-flex cursor-pointer items-center justify-center min-h-8 rounded-md px-3 py-1.5 text-sm font-medium no-underline max-[760px]:min-h-10',
+    'inline-flex min-h-8 cursor-pointer items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium no-underline max-[760px]:min-h-10',
     active ? 'on bg-background text-foreground shadow-xs' : 'bg-transparent text-muted',
     extra,
   );
