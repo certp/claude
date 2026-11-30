@@ -1,0 +1,60 @@
+import React from 'react';
+
+import type { Certificate, QuestionBank, ExamSession } from '../catalog/types';
+import type { SessionStore } from '../core/session-store';
+import { Topbar } from '../ui/PracticeLayout';
+import { ExamIntro } from './ExamIntro';
+import { ExamResult } from './ExamResult';
+import { ExamRun } from './ExamRun';
+import { useExamSession } from './useExamSession';
+
+export function ExamPage({
+  cert,
+  bank,
+  session,
+  store,
+}: {
+  cert: Certificate;
+  bank: QuestionBank;
+  session: ExamSession;
+  store: SessionStore<ExamSession>;
+}) {
+  const actions = useExamSession(bank, store);
+  if (session.phase === 'run')
+    return (
+      <ExamRun
+        cert={cert}
+        bank={bank}
+        session={session}
+        update={actions.update}
+        onSubmit={actions.submit}
+      />
+    );
+  return (
+    <>
+      <Topbar
+        cert={cert}
+        count={bank.qs.length}
+        mode="exam"
+      />
+      {session.phase === 'intro' ? (
+        <ExamIntro
+          cert={cert}
+          bank={bank}
+          session={session}
+          onDomainsChange={actions.setDomains}
+          onSizeChange={actions.setSize}
+          onStart={actions.start}
+        />
+      ) : (
+        <ExamResult
+          cert={cert}
+          bank={bank}
+          session={session}
+          onRetry={actions.retry}
+          onRetake={actions.retake}
+        />
+      )}
+    </>
+  );
+}

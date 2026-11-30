@@ -1,50 +1,67 @@
 # Claude Cert Practice
 
-Static, client-side practice app with three certification question banks.
+TanStack Router / React practice app with Tailwind CSS v4 and three client-side certification question banks. Static SPA deployment, no backend or account required.
 
 ## Repository structure
 
-- `index.html`: HTML entry shell; no inline JavaScript or CSS.
-- `src/app.js`: application composition, route dispatch and startup.
-- `src/core/`: app state, hash routing, storage, timer, keyboard and question-session helpers.
+- `src/routes/`: Typed code-based routes and metadata.
+- `src/main.tsx`: React 19 browser entry point.
+- `src/router.tsx`: explicit typed TanStack Router route tree.
+- `src/ui/PracticePage.tsx`: React page composition and persisted session lifecycle.
+- `src/home/HomePage.tsx`, `src/backup/BackupPanel.tsx`: React home and full backup components.
+- `src/learn/LearnPage.tsx`, `src/exam/ExamPage.tsx`: React practice pages, domain transitions, and session hooks.
+- `vite.config.ts`: Vite+, Tailwind v4, Vitest, Oxlint and Oxfmt configuration.
+- `src/core/`: legacy hash routing, storage and question-session helpers.
 - `src/catalog/`: certificate blueprints, question-bank loading and selection controls.
-- `src/learn/`, `src/exam/`: session persistence and controllers; exam sampling, scoring and review.
+- `src/learn/`, `src/exam/`: session persistence and React pages; exam sampling, scoring and review.
 - `src/memory/`, `src/backup/`: learning ledger, statistics, journal recovery and full backup.
 - `src/home/`, `src/ui/`: home and reusable rendering components.
-- `styles/`: base, practice and responsive CSS in the original cascade order.
-- `scripts/verify-architecture.mjs`: module syntax, dependency graph and HTML shell checks.
-- `data/ccaf.json`: 309 Claude Certified Architect questions.
+- `styles/app.css`: Tailwind v4 theme tokens, custom responsive variant, animations and minimal global base. Component styles live in JSX utility classes.
+- `tests/architecture.test.ts`: module syntax, dependency graph and HTML shell checks.
+- `data/ccaf.json`: 283 Claude Certified Architect questions.
 - `data/ccao.json`: 193 Claude Certified Associate questions.
 - `data/ccdf.json`: 155 Claude Certified Developer questions.
-- `scripts/verify-data.mjs`: data validation, official domain IDs and English-content regression checks.
-- `scripts/verify-weighted-exam.mjs`: domain-weighted mock-exam regression tests.
-- `scripts/verify-scoring.mjs`: exact-answer scoring, per-domain accuracy and practice-target regression tests.
-- `scripts/verify-exam-review.mjs`: read-only post-submit answer review and shuffled-option regression tests.
+- `tests/question-banks.test.ts`: data validation, official domain IDs and English-content regression checks.
+- `tests/exam-sampling.test.ts`: domain-weighted mock-exam regression tests.
+- `tests/exam-scoring.test.ts`: exact-answer scoring, per-domain accuracy and practice-target regression tests.
+- `tests/question-review.test.ts`: read-only post-submit answer review and shuffled-option regression tests.
+- `tests/memory.test.ts`: memory, storage journal, session and backup regression tests.
+- `tests/e2e/`: Playwright Test scenarios and static production-site fixture.
+- `playwright.config.ts`: cross-browser E2E configuration and diagnostics.
 - `docs/exam-blueprints.md`: official pre-December-7-2026 exam domains, weights and scope-review notes.
 
 ## Run locally
 
-Because the question banks are loaded with `fetch()`, serve the repository over HTTP instead of double-clicking `index.html` from a `file://` URL:
+Use Node.js 26.13.1 LTS, pinned in `.node-version` for local development and CI. Node.js runs the TypeScript build and E2E fixture scripts natively.
 
 ```sh
-python3 -m http.server 8000
+npm ci
+npm run dev
 ```
 
-Open http://localhost:8000/ and choose a certification. The homepage uses lightweight question counts, and only the selected certification's JSON file is downloaded. The site can also be deployed unchanged to a static web host such as GitHub Pages.
+For production, run `npm run build`; the static site is emitted to `dist`. Set `APP_BASE=/claude/` for a GitHub Pages project site. The Vite build emits one HTML shell and the build script copies it to the six known practice paths, so deep links and refresh work on GitHub Pages without a server or rewrite rule. No server bundle is emitted. GitHub Pages must use **Settings → Pages → Source: GitHub Actions**; the deploy workflow publishes only the generated dist directory. Legacy hash bookmarks redirect to the corresponding route. The app origin and localStorage keys must remain unchanged to keep local progress.
+
+## Code style and quality
+
+Use the single Vite+ configuration in `vite.config.ts`. Oxfmt organizes imports and Tailwind utility classes; Oxlint enforces blank lines around functions and exports. The VS Code workspace recommends the official Vite+ extension pack and enables formatting and Oxc fix actions on save.
+
+```sh
+npm run fix    # Format and apply safe lint fixes
+npm run check  # Check formatting and lint, report all failures
+```
+
+Commit the resulting source changes. CI checks rather than silently rewriting files. Question banks, generated routes and the npm lockfile remain excluded from automatic formatting.
 
 ## Editing questions
 
 Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Every question's `topic` is now its exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.
 
-If question counts change, also update `QUESTION_COUNTS` in `src/catalog/question-bank.js` and the expectations in `scripts/verify-data.mjs`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
+If question counts change, also update `QUESTION_COUNTS` in `src/catalog/question-bank.ts` and the expectations in `tests/question-banks.test.ts`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
 
 Run:
 
 ```sh
-node scripts/verify-data.mjs
-node scripts/verify-weighted-exam.mjs
-node scripts/verify-scoring.mjs
-node scripts/verify-exam-review.mjs
+npm test
 ```
 
 Practice exams offer 10, 20, 30 and official-length (60/60/53) question sets. When all domains are selected, these modes sample questions according to the **November 2026 Anthropic exam weights** (valid before December 7, 2026). Select one or more domains using the checkboxes; the default is all domains. Single-domain exams draw only from that domain. Custom mixed exams normalize the selected domains' blueprint weights and include at least one question per selected domain when the size permits. The preview shows actual question quotas, and requested sizes are capped by the selected pool. `ALL` uses every item in the selected domains and therefore cannot enforce weights. Clearing all domains disables the start button. Domain selection persists across reloads and retakes; legacy single-domain settings migrate automatically. New exams and wrong-answer retries use balanced domain shuffling: no consecutive questions from the same domain when the sampled counts permit it; otherwise unavoidable repeats are spread evenly. Question selection and option ordering remain randomized, and existing saved attempts retain their original order. For official sources, exact quotas, and scope-review flags, see [Exam blueprints](docs/exam-blueprints.md).
@@ -74,8 +91,24 @@ A learning round is saved per certificate and resumed when returning from Home, 
 
 Use the memory filter in learning mode with domain and question count. A selected memory-filtered round remains stable even when its questions change status; changing the memory filter, choosing Lượt mới or resetting starts a fresh round, without deleting long-term statistics. Export/Import (Home only) exposes a text area for copying or pasting a full backup; file download/upload remains optional. The version-1 `claude-cert-practice-backup` envelope contains `memory` (unchanged compact V3 ledger), `sessions` keyed by certificate and mode, and `settings` (language). It excludes question banks and unrelated storage keys. Import also accepts standalone V1/V2/V3 memory files, which only merge history. Full import always merges history and offers a default keep-local or explicit restore-backup policy for conflicting sessions/settings; absent source sessions never delete local ones. Pending journal events are included in history before replacing a session; exported pending events are deduplicated without mutating storage. All backup sections are validated before writes, with best-effort rollback for synchronous storage failures. Multi-key localStorage writes are not transactional or serialized across tabs. Exam timestamps are preserved, so elapsed time includes time away; an exam whose question IDs are no longer present falls back to the intro as before. Copy uses the Clipboard API when available and offers selected text for manual copying if denied. Both transfer paths use the same validator and merge logic with immutable event IDs; identical events are deduplicated, conflicting IDs or invalid files are rejected. V1 object-based, V2 grouped-tuple and V3 binary exports are accepted. Existing local V1/V2 data migrates automatically on read using a single atomic replacement; if that fails, the original data remains readable and migration can be retried. Full exports use minified JSON with a V3 memory payload. V3 uses a question dictionary and Base64 binary writer streams with unsigned varints, timestamp deltas and packed flags. New event IDs combine a random 128-bit writer per page runtime and a sequence; legacy IDs are retained exactly. See [Memory wire format](docs/memory-format.md). Storage still grows linearly with attempts, but with substantially less repetition; no history is discarded. The codec uses standard browser APIs available in Safari 15 and requires no runtime dependencies. Browser regression checks cover Chromium, Firefox and WebKit; current WebKit is not a substitute for an actual Safari 15 device test. No server synchronization or automatic cross-device transfer. A pending session journal makes reload recovery idempotent. Storage quota and import errors are surfaced. IDs no longer in the question bank are retained in the exported history but are not practice candidates.
 
-Run `node scripts/verify-memory.mjs` for memory rule, merging, storage recovery and integration regression checks.
+Run `npm test -- tests/memory.test.ts` for memory rules, merging, storage recovery and backup regression checks.
 
 ## Architecture and development
 
-Native ES modules; no framework, transpiler or production build step. Serve the repository over HTTP(S). The entry point composes route controllers; domain algorithms and storage modules do not depend on controllers. `AppState` owns transient state and language; `ExamTimer` owns the timer lifecycle. Storage keys, question-bank format and backup wire format are unchanged. Prefer importing domain functions directly in new tests; the legacy source-shape adapter exists only to preserve older isolated regression fixtures. Run `npm test` for all Node checks. Browser CI serves the actual HTML, CSS, and modules.
+TanStack Router owns browser routing and route loaders; Vite owns the static HTML entry and bundling; React owns every screen including Home, Backup, Learn, Exam setup/run/results/review, and confirmation dialogs. State is scoped to page hooks; timers and keyboard listeners use effect cleanup. Domain transitions, scoring and storage are independent of React. No imperative HTML screen rendering remains; only curated question-bank rich text is rendered as HTML. The question banks, algorithms, persistence, and wire formats remain unchanged. Tailwind v4 uses CSS-first configuration, Preflight and Vite's official plugin. All component, state, rich-text and responsive styling lives in JSX utilities; the only stylesheet contains theme tokens, global base, animation tokens and the compact breakpoint variant. Shared utility variants for buttons and segmented controls live in `src/ui/classes.ts`. Semantic class markers retained by regression tests are not CSS rules. Tailwind v4 targets Safari 16.4+, Chrome 111+ and Firefox 128+; older Safari 15 is not supported.
+
+Run `npm test` for Vitest domain, architecture, and SSR component checks, or `npm run test:watch` during development. To run E2E against the production build, run `npm run build`, then `npx playwright install chromium firefox webkit` and `npm run test:e2e`. Use `npm run test:e2e -- --project=webkit` for a single engine, or `npm run test:e2e:ui` for interactive debugging. CI builds with the project subpath and tests all three browser engines.
+
+### React ecosystem
+
+All React components are typed TSX. TanStack Router loaders dynamically import one hashed Vite chunk per certificate and cache immutable loader data. All routes render in the browser, so bank data is not serialized into HTML. No raw JSON banks are published. If a chunk fails to load after deployment, the route error screen offers a full-page reload. Bank values are passed explicitly to domain functions, without global registries. Radix Alert Dialog manages focus and dismissal; Lucide provides icons; CVA, clsx and tailwind-merge compose Tailwind variants. Storage keys and the compact backup wire format are unchanged. Pure algorithm modules are deliberately independent of React.
+
+### Code quality
+
+Vite+ provides Oxlint and Oxfmt through the root `vite.config.ts`. Use `npm run check` before committing, `npm run lint:fix` for safe fixes, and `npm run format` to format code. `npm run lint` and `npm run format:check` check without writing files. Question banks, documentation, generated routes and dependency lockfiles are excluded from formatting to preserve their existing content and generation conventions. TypeScript checking and the existing production/regression tests remain separate CI gates.
+
+### Testing
+
+Vite+ bundles Vitest. The `tests/*.test.ts` suites cover domain behavior, question-bank invariants, architecture and actual React SSR output with independent named test cases. Playwright Test runs isolated browser fixtures against the static production site, including the memory codec, an end-to-end learning/backup/exam workflow, and direct static bookmarks. Failed E2E runs retain HTML reports, traces, screenshots and videos. No legacy verify-script runners remain; `scripts/prepare-static.ts` is a build step, not a test runner.
+
+All application modules, test suites and tooling scripts are TypeScript. Production code and tooling are checked with strict TypeScript (`allowJs: false`); Vitest and Playwright transpile test fixtures.
