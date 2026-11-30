@@ -18,13 +18,7 @@ import { ExamReview } from './ExamReview';
 import { examReviewStatus, examReviewIds } from './review.ts';
 import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.ts';
 
-function DomainScores({
-  report,
-  practiceSets,
-}: {
-  report: ExamReport;
-  practiceSets: boolean;
-}) {
+function DomainScores({ report, practiceSets }: { report: ExamReport; practiceSets: boolean }) {
   const weak: DomainScore[] = weakestDomains(report);
 
   return (
@@ -48,9 +42,7 @@ function DomainScores({
               key={d.id}
             >
               <div className="domain-heading flex items-start justify-between gap-3 [&_b]:text-sm">
-                <b>
-                  {practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}
-                </b>
+                <b>{practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}</b>
                 <span className="domain-count text-[13px] font-bold whitespace-nowrap">
                   {d.correct}/{d.total} · {displayScorePercent(d.accuracy ?? 0)}%
                 </span>
@@ -87,9 +79,7 @@ function DomainScores({
           <ol>
             {weak.map((d) => (
               <li key={d.id}>
-                <b>
-                  {practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}
-                </b>
+                <b>{practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}</b>
                 : {d.correct}/{d.total} câu đúng ({displayScorePercent(d.accuracy ?? 0)}%)
               </li>
             ))}

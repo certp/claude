@@ -89,9 +89,7 @@ export function ExamIntro({
                     }
                   />
                   <span>
-                    <b>
-                      {practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}
-                    </b>
+                    <b>{practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}</b>
                     <small>
                       {pools[d.id].length} câu
                       {!practiceSets && ` · ${d.weight}% blueprint`}

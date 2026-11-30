@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { loadQuestionBank } from '../src/catalog/question-bank.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
+import { loadQuestionBank } from '../src/catalog/question-bank.ts';
 import { MEMORY_CERTS } from '../src/memory/ledger.ts';
 
 test('Professional practice bank preserves source IDs, choice keys and set membership', async () => {
