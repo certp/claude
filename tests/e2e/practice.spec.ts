@@ -150,6 +150,18 @@ test('production learning, backup, exam resume, submission and review', async ({
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     'Home has no horizontal overflow on mobile',
   );
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const firstAction = page.locator('[data-cert="ccaf"]');
+    const bounds = await firstAction.boundingBox();
+    assert.ok(bounds && bounds.y + bounds.height <= 550, 'First learning action is above the fold');
+    assert.ok(bounds && bounds.height >= 44, 'Learning action meets mobile touch target');
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      'No dashboard horizontal overflow at narrow widths',
+    );
+    assert.equal(await page.locator('.cards .cert-card').count(), 4);
+  }
   await page.setViewportSize(originalViewport);
 
   const assertNoBackup = async () => {

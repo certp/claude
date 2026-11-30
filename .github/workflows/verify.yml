@@ -117,6 +117,12 @@ jobs:
             await page.goto(base);
             await page.locator('[data-cert="ccaf"]').waitFor();
             await shot('home-mobile');
+            await page.screenshot({ path: 'ui-screenshots/home-mobile-viewport.png', animations: 'disabled' });
+            await page.emulateMedia({ colorScheme: 'dark' });
+            await shot('home-mobile-dark');
+            await page.emulateMedia({ colorScheme: 'light' });
+            await page.setViewportSize({ width: 320, height: 568 });
+            await shot('home-mobile-small');
           } finally {
             await browser.close();
           }
