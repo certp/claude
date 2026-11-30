@@ -9,21 +9,24 @@ TanStack Start / React practice app with Tailwind CSS v4 and three client-side c
 - `src/ui/PracticePage.tsx`: client-only question-bank loading and React page composition.
 - `src/home/HomePage.tsx`, `src/backup/BackupPanel.tsx`: React home and full backup components.
 - `src/learn/LearnPage.tsx`, `src/exam/ExamPage.tsx`: React practice pages, domain transitions, and session hooks.
-- `vite.config.ts`: TanStack Start, Vite and Tailwind v4 integration.
-- `src/core/`: app state, hash routing, storage, timer, keyboard and question-session helpers.
+- `vite.config.ts`: Vite+, TanStack Start, Tailwind v4, Vitest, Oxlint and Oxfmt configuration.
+- `src/core/`: legacy hash routing, storage and question-session helpers.
 - `src/catalog/`: certificate blueprints, question-bank loading and selection controls.
-- `src/learn/`, `src/exam/`: session persistence and controllers; exam sampling, scoring and review.
+- `src/learn/`, `src/exam/`: session persistence and React pages; exam sampling, scoring and review.
 - `src/memory/`, `src/backup/`: learning ledger, statistics, journal recovery and full backup.
 - `src/home/`, `src/ui/`: home and reusable rendering components.
 - `styles/app.css`: Tailwind v4 theme tokens, custom responsive variant, animations and minimal global base. Component styles live in JSX utility classes.
-- `scripts/verify-architecture.mjs`: module syntax, dependency graph and HTML shell checks.
+- `tests/architecture.test.mjs`: module syntax, dependency graph and HTML shell checks.
 - `data/ccaf.json`: 283 Claude Certified Architect questions.
 - `data/ccao.json`: 193 Claude Certified Associate questions.
 - `data/ccdf.json`: 155 Claude Certified Developer questions.
-- `scripts/verify-data.mjs`: data validation, official domain IDs and English-content regression checks.
-- `scripts/verify-weighted-exam.mjs`: domain-weighted mock-exam regression tests.
-- `scripts/verify-scoring.mjs`: exact-answer scoring, per-domain accuracy and practice-target regression tests.
-- `scripts/verify-exam-review.mjs`: read-only post-submit answer review and shuffled-option regression tests.
+- `tests/question-banks.test.mjs`: data validation, official domain IDs and English-content regression checks.
+- `tests/exam-sampling.test.mjs`: domain-weighted mock-exam regression tests.
+- `tests/exam-scoring.test.mjs`: exact-answer scoring, per-domain accuracy and practice-target regression tests.
+- `tests/question-review.test.mjs`: read-only post-submit answer review and shuffled-option regression tests.
+- `tests/memory.test.mjs`: memory, storage journal, session and backup regression tests.
+- `tests/e2e/`: Playwright Test scenarios and static production-site fixture.
+- `playwright.config.ts`: cross-browser E2E configuration and diagnostics.
 - `docs/exam-blueprints.md`: official pre-December-7-2026 exam domains, weights and scope-review notes.
 
 ## Run locally
@@ -41,15 +44,12 @@ For production, run `npm run build`; the static site is emitted to `dist/client`
 
 Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Every question's `topic` is now its exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.
 
-If question counts change, also update `QUESTION_COUNTS` in `src/catalog/question-bank.js` and the expectations in `scripts/verify-data.mjs`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
+If question counts change, also update `QUESTION_COUNTS` in `src/catalog/question-bank.ts` and the expectations in `tests/question-banks.test.mjs`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
 
 Run:
 
 ```sh
-node scripts/verify-data.mjs
-npx tsx scripts/verify-weighted-exam.mjs
-npx tsx scripts/verify-scoring.mjs
-npx tsx scripts/verify-exam-review.mjs
+npm test
 ```
 
 Practice exams offer 10, 20, 30 and official-length (60/60/53) question sets. When all domains are selected, these modes sample questions according to the **November 2026 Anthropic exam weights** (valid before December 7, 2026). Select one or more domains using the checkboxes; the default is all domains. Single-domain exams draw only from that domain. Custom mixed exams normalize the selected domains' blueprint weights and include at least one question per selected domain when the size permits. The preview shows actual question quotas, and requested sizes are capped by the selected pool. `ALL` uses every item in the selected domains and therefore cannot enforce weights. Clearing all domains disables the start button. Domain selection persists across reloads and retakes; legacy single-domain settings migrate automatically. New exams and wrong-answer retries use balanced domain shuffling: no consecutive questions from the same domain when the sampled counts permit it; otherwise unavoidable repeats are spread evenly. Question selection and option ordering remain randomized, and existing saved attempts retain their original order. For official sources, exact quotas, and scope-review flags, see [Exam blueprints](docs/exam-blueprints.md).
