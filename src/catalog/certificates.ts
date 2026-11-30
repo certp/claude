@@ -5,7 +5,7 @@ const CERTS: Certificate[] = [
     code: 'CCAR-F',
     name: 'Claude Certified Architect',
     sub: 'Foundations',
-    accent: '#7c3aed',
+    accent: '#6d28d9',
     desc: 'Kiến trúc, thiết kế hệ thống và các pattern xây dựng giải pháp với Claude.',
   },
   {
@@ -13,7 +13,7 @@ const CERTS: Certificate[] = [
     code: 'CCAO-F',
     name: 'Claude Certified Associate',
     sub: 'Foundations',
-    accent: '#0d9488',
+    accent: '#0f766e',
     desc: 'Kiến thức nền tảng về Claude, cách dùng hiệu quả và các khái niệm cốt lõi.',
   },
   {
@@ -21,7 +21,7 @@ const CERTS: Certificate[] = [
     code: 'CCDV-F',
     name: 'Claude Certified Developer',
     sub: 'Foundations',
-    accent: '#ea580c',
+    accent: '#c2410c',
     desc: 'Phát triển ứng dụng, agent và workflow tích hợp Claude.',
   },
   {
@@ -29,7 +29,7 @@ const CERTS: Certificate[] = [
     code: 'CCAR-P',
     name: 'Claude Certified Architect',
     sub: 'Professional',
-    accent: '#2563eb',
+    accent: '#1d4ed8',
     desc: 'Luyện tập theo 7 domain Professional; đáp án từ nguồn chưa được kiểm chứng độc lập.',
   },
 ];

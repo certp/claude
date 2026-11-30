@@ -24,6 +24,7 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
 
     const key = (e: KeyboardEvent) => {
       if (
+        document.querySelector('dialog[data-select-popup][open]') ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
@@ -60,7 +61,9 @@ export function useQuestionNavigation<T extends LearnSession | ExamSession>(
       return;
     onNavigate?.();
     setMapOpen(false);
-    if (window.matchMedia('(max-width:760px)').matches)
+    if (window.matchMedia('(min-width:1200px)').matches && card.current?.hasAttribute('data-question-scroll'))
+      card.current.scrollTo({ top: 0 });
+    else if (window.matchMedia('(max-width:760px)').matches)
       card.current?.scrollIntoView({ block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   }

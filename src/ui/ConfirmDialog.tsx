@@ -28,7 +28,7 @@ export function ConfirmDialog({
         if (!open) onCancel();
       }}
     >
-      <AlertDialog.Portal>
+      <AlertDialog.Portal container={document.getElementById('app') ?? undefined}>
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-black/50 motion-safe:animate-dialog-fade" />
         <AlertDialog.Content
           id="modal-root"

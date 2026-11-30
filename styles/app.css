@@ -94,6 +94,18 @@
   }
 }
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+  html:has(dialog[data-select-popup][open]),
+  html:has(dialog[data-select-popup][open]) body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  [data-cert-theme] {
+    --accent: var(--primary);
+    --primary-soft: color-mix(in srgb, var(--primary) 12%, white);
+  }
   h1,
   h2,
   h3 {

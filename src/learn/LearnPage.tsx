@@ -20,7 +20,7 @@ import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { useLearnSession } from './useLearnSession';
 
-const desktopQuery = '(min-width: 1440px)';
+const desktopQuery = '(min-width: 1200px)';
 
 function subscribeDesktop(listener: () => void) {
   const query = window.matchMedia(desktopQuery);
@@ -70,7 +70,7 @@ export function LearnPage({
   } = model;
 
   return (
-    <>
+    <div className="min-[1200px]:flex min-[1200px]:h-dvh min-[1200px]:flex-col min-[1200px]:overflow-hidden">
       <Topbar
         cert={cert}
         count={bank.qs.length}
@@ -96,9 +96,9 @@ export function LearnPage({
           open={mapOpen}
           setOpen={setMapOpen}
         />
-        <main className={practiceMainClass + ' mx-auto w-full max-w-[1000px]'}>
+        <main className={practiceMainClass + ' mx-auto w-full max-w-[1000px] min-[1200px]:h-full min-[1200px]:min-h-0'}>
           <div
-            className={practiceMainClass}
+            className={practiceMainClass + ' min-[1200px]:h-full min-[1200px]:min-h-0'}
             id="main-slot"
           >
             {!q ? (
@@ -117,7 +117,7 @@ export function LearnPage({
               </Card>
             ) : (
               <>
-                <div className="stats flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-4">
+                <div className="stats flex min-w-0 shrink-0 flex-col gap-2 rounded-xl border border-border bg-card p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-semibold tabular-nums">
                       {st.ok + st.ko}/{n} đã học
@@ -141,7 +141,8 @@ export function LearnPage({
                 </div>
                 <Card
                   ref={card}
-                  className={questionPanelClass + ' scroll-mt-24'}
+                  className={questionPanelClass + ' scroll-mt-24 min-[1200px]:min-h-0 min-[1200px]:flex-1 min-[1200px]:overflow-y-auto min-[1200px]:overscroll-contain'}
+                  data-question-scroll
                 >
                   <QuestionCard
                     question={q}
@@ -174,7 +175,8 @@ export function LearnPage({
                       </div>
                     )
                   )}
-                  <div className="qfoot sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card/95 py-3 backdrop-blur-sm sm:static">
+                </Card>
+                  <div className="qfoot sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card/95 py-3 backdrop-blur-sm sm:static min-[1200px]:mt-0 min-[1200px]:shrink-0 min-[1200px]:rounded-xl min-[1200px]:border min-[1200px]:px-3">
                     <Button
                       className={buttonClass('default', 'min-h-11 px-3')}
                       id="btn-prev"
@@ -211,7 +213,6 @@ export function LearnPage({
                       </Button>
                     )}
                   </div>
-                </Card>
               </>
             )}
           </div>
@@ -220,7 +221,7 @@ export function LearnPage({
           <aside
             id="desktop-learn-settings"
             aria-label="Cài đặt ôn tập"
-            className="sticky top-[76px] grid max-h-[calc(100dvh-96px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-4 shadow-sm"
+            className="grid max-h-full min-w-0 gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-3 shadow-sm min-[1440px]:gap-4 min-[1440px]:p-4"
           >
             <div>
               <h2 className="text-sm font-semibold">Cài đặt ôn tập</h2>
@@ -246,7 +247,7 @@ export function LearnPage({
           {s.shuffle ? 'Thứ tự câu hỏi sẽ được xáo trộn lại.' : 'Thứ tự câu hỏi quay về mặc định.'}
         </ConfirmDialog>
       )}
-    </>
+    </div>
   );
 }
 
@@ -300,7 +301,7 @@ function LearnSettings({
                 key={lang}
                 data-lang={lang}
                 aria-pressed={language === lang}
-                className={segmentClass(language === lang)}
+                className={segmentClass(language === lang, 'min-[1200px]:px-1')}
                 onClick={() => {
                   setLanguage(lang);
                   setPeek(null);
@@ -321,7 +322,7 @@ function LearnSettings({
             <button
               data-order="seq"
               aria-pressed={!s.shuffle}
-              className={segmentClass(!s.shuffle)}
+              className={segmentClass(!s.shuffle, 'min-[1200px]:px-1')}
               onClick={() => reorder(false)}
             >
               Thứ tự gốc
@@ -329,7 +330,7 @@ function LearnSettings({
             <button
               data-order="rnd"
               aria-pressed={s.shuffle}
-              className={segmentClass(s.shuffle)}
+              className={segmentClass(s.shuffle, 'min-[1200px]:px-1')}
               onClick={() => reorder(true)}
             >
               Xáo trộn
@@ -339,7 +340,7 @@ function LearnSettings({
       </div>
       <div className="grid grid-cols-2 gap-2 border-t border-border pt-3 [&>button]:min-w-0 [&>button]:px-2 [&>button]:whitespace-normal [&>button:last-child]:col-span-2">
         <Button
-          className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 w-full px-2 sm:min-h-9')}
+          className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 w-full min-[1200px]:min-h-9 px-2 sm:min-h-9')}
           id="btn-reveal"
           aria-pressed={reveal}
           title="Hiện đáp án và giải thích cho toàn bộ câu hỏi"
@@ -352,7 +353,7 @@ function LearnSettings({
           <span>{reveal ? 'Đang hiện đáp án' : 'Hiện đáp án'}</span>
         </Button>
         <Button
-          className={buttonClass('default', 'min-h-11 w-full')}
+          className={buttonClass('default', 'min-h-11 w-full min-[1200px]:min-h-9')}
           id="btn-reshuffle"
           title="Xáo trộn lại câu hỏi và các lựa chọn (giữ tiến độ)"
           onClick={() => reorder(true, {}, true)}
@@ -361,7 +362,7 @@ function LearnSettings({
           <span>Trộn lại</span>
         </Button>
         <Button
-          className={buttonClass('default', 'min-h-11 w-full')}
+          className={buttonClass('default', 'min-h-11 w-full min-[1200px]:min-h-9')}
           id="btn-reset"
           onClick={() =>
             Object.keys(s.checked).length || Object.keys(s.ans).length
@@ -373,7 +374,7 @@ function LearnSettings({
           <span>Làm lại</span>
         </Button>
         <Button
-          className={buttonClass('default', 'min-h-11 w-full')}
+          className={buttonClass('default', 'min-h-11 w-full min-[1200px]:min-h-9')}
           id="btn-retry"
           disabled={!st.ko}
           title="Chỉ làm lại những câu bạn đã trả lời sai"

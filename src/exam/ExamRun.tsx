@@ -145,10 +145,10 @@ export function ExamRun({
 
   return (
     <div
-      className="min-h-screen"
+      className="min-h-screen min-[1200px]:flex min-[1200px]:h-dvh min-[1200px]:flex-col min-[1200px]:overflow-hidden"
       style={{ '--accent': cert.accent } as CSSProperties}
     >
-      <header className="sticky top-0 z-30 border-b border-border bg-card shadow-sm">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card shadow-sm">
         <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6">
           <Link
             id="btn-home"
@@ -199,15 +199,16 @@ export function ExamRun({
           </span>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1440px]:grid-cols-[240px_minmax(0,1fr)_280px] min-[1440px]:gap-6 min-[1440px]:p-6 min-[1536px]:grid-cols-[270px_minmax(0,1fr)_300px]">
+      <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1200px]:grid-cols-[180px_minmax(0,1fr)_220px] min-[1200px]:w-full min-[1200px]:min-h-0 min-[1200px]:flex-1 min-[1200px]:overflow-hidden min-[1200px]:[&>.side]:static min-[1200px]:[&>.side]:max-h-full min-[1440px]:grid-cols-[240px_minmax(0,1fr)_280px] min-[1440px]:gap-6 min-[1440px]:p-6 min-[1536px]:grid-cols-[270px_minmax(0,1fr)_300px]">
         {!mobile && navigator}
         <main
-          className="mx-auto w-full max-w-[1000px] min-w-0 pb-24 min-[901px]:pb-0"
+          className="mx-auto w-full max-w-[1000px] min-w-0 pb-24 min-[901px]:pb-0 min-[1200px]:flex min-[1200px]:h-full min-[1200px]:min-h-0 min-[1200px]:flex-col"
           id="main-slot"
         >
           <Card
             ref={card}
-            className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1440px]:p-8 sm:p-5"
+            className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1440px]:p-8 sm:p-5 min-[1200px]:min-h-0 min-[1200px]:flex-1 min-[1200px]:overflow-y-auto min-[1200px]:overscroll-contain"
+            data-question-scroll
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <p className="text-xs font-medium text-muted-foreground">
@@ -256,7 +257,7 @@ export function ExamRun({
           </Card>
           <nav
             aria-label="Điều hướng câu hỏi"
-            className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[901px]:static min-[901px]:mt-4 min-[901px]:grid-cols-2 min-[901px]:rounded-xl min-[901px]:border min-[901px]:p-3"
+            className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[901px]:static min-[901px]:mt-4 min-[901px]:grid-cols-2 min-[901px]:rounded-xl min-[901px]:border min-[901px]:p-3 min-[1200px]:shrink-0"
           >
             <Button
               className={buttonClass('default', 'min-h-11 px-2')}
@@ -290,7 +291,7 @@ export function ExamRun({
         <aside
           id="exam-desktop-overview"
           aria-label="Tổng quan bài thi"
-          className="sticky top-[108px] hidden max-h-[calc(100dvh-128px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm min-[1440px]:grid"
+          className="hidden max-h-full min-w-0 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm min-[1200px]:grid"
         >
           <div>
             <h2 className="text-sm font-semibold">Tổng quan bài thi</h2>

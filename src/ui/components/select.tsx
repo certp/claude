@@ -1,5 +1,5 @@
-import { Check, ChevronDown } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Check, ChevronDown, X } from 'lucide-react';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { cn } from '../utils';
 
@@ -20,69 +20,27 @@ export function Select({
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const root = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const selected = options.findIndex((option) => option.value === value);
 
-  useEffect(() => {
-    if (!open) return;
-
-    function outside(event: PointerEvent) {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
-    }
-
-    document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
-  }, [open]);
-
   useLayoutEffect(() => {
-    const popup = list.current;
-    const anchor = trigger.current;
-    if (!open || !popup || !anchor) return;
+    const popup = dialog.current;
+    if (!open || !popup) return;
 
-    // A manual top-layer popover escapes scrolling/overflow ancestors without a portal.
-    // It stays in the combobox's DOM subtree for focus and outside-click handling.
-    popup.showPopover();
-
-    function position() {
-      if (!popup || !anchor) return;
-      const rect = anchor.getBoundingClientRect();
-      const viewportWidth = document.documentElement.clientWidth;
-      const viewportHeight = window.innerHeight;
-      const margin = 8;
-      const gap = 4;
-      const width = Math.min(rect.width, viewportWidth - 2 * margin);
-      const left = Math.max(margin, Math.min(rect.left, viewportWidth - width - margin));
-      const below = viewportHeight - rect.bottom - gap - margin;
-      const above = rect.top - gap - margin;
-      const preferredHeight = Math.min(224, popup.scrollHeight + 2);
-      const upwards = below < preferredHeight && above > below;
-      const maxHeight = Math.max(0, Math.min(224, upwards ? above : below));
-
-      if (rect.bottom <= 0 || rect.top >= viewportHeight || maxHeight < 32) {
-        setOpen(false);
-        return;
-      }
-
-      Object.assign(popup.style, {
-        left: left + 'px',
-        width: width + 'px',
-        maxHeight: maxHeight + 'px',
-        top: upwards ? 'auto' : rect.bottom + gap + 'px',
-        bottom: upwards ? viewportHeight - rect.top + gap + 'px' : 'auto',
-      });
-    }
-
-    position();
-    window.addEventListener('resize', position);
-    window.addEventListener('scroll', position, true);
+    popup.showModal();
+    list.current?.focus({ preventScroll: true });
     return () => {
-      window.removeEventListener('resize', position);
-      window.removeEventListener('scroll', position, true);
-      if (popup.matches(':popover-open')) popup.hidePopover();
+      if (popup.open) popup.close();
     };
   }, [open]);
+
+  function dismiss() {
+    dialog.current?.close();
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
 
   useLayoutEffect(() => {
     const popup = list.current;
@@ -100,21 +58,17 @@ export function Select({
   function choose(index: number) {
     const option = options[index];
     if (!option) return;
-    setOpen(false);
+    dismiss();
     onValueChange(option.value);
-    trigger.current?.focus();
   }
 
-  function keyboard(event: KeyboardEvent<HTMLButtonElement>) {
+  function keyboard(event: KeyboardEvent<HTMLElement>) {
     const { key } = event;
-    if (key === 'Tab') {
-      setOpen(false);
-      return;
-    }
+    if (key === 'Tab') return;
     if (key === 'Escape' && open) {
       event.preventDefault();
       event.stopPropagation();
-      setOpen(false);
+      dismiss();
       return;
     }
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) {
@@ -155,14 +109,7 @@ export function Select({
   }
 
   return (
-    <div
-      ref={root}
-      className="relative grid min-w-0 gap-1.5"
-      onBlur={(event) => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
-          setOpen(false);
-      }}
-    >
+    <div className="relative grid min-w-0 gap-1.5">
       <span
         id={id + '-label'}
         className="text-xs font-medium text-muted-foreground"
@@ -176,9 +123,8 @@ export function Select({
         role="combobox"
         aria-labelledby={id + '-label'}
         aria-expanded={open}
-        aria-haspopup="listbox"
-        aria-controls={id + '-options'}
-        aria-activedescendant={open ? id + '-option-' + active : undefined}
+        aria-haspopup="dialog"
+        aria-controls={open ? id + '-popup' : undefined}
         className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-2 text-left text-sm shadow-xs transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/40 aria-expanded:border-primary aria-expanded:bg-primary-soft aria-expanded:ring-1 aria-expanded:ring-primary sm:min-h-9"
         onClick={() => {
           setActive(Math.max(selected, 0));
@@ -196,14 +142,45 @@ export function Select({
         />
       </button>
       {open && (
-        <div
-          ref={list}
-          id={id + '-options'}
-          role="listbox"
-          popover="manual"
-          aria-labelledby={id + '-label'}
-          className="fixed inset-auto m-0 max-w-full min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-1 text-foreground shadow-lg"
+        <dialog
+          ref={dialog}
+          id={id + '-popup'}
+          data-select-popup
+          aria-label={label}
+          onCancel={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            dismiss();
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) dismiss();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              dismiss();
+            }
+          }}
+          className="fixed inset-0 m-auto h-fit w-[calc(100%_-_32px)] max-w-[440px] max-h-[calc(100dvh_-_32px)] overflow-hidden rounded-xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/35"
         >
+          <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)]">
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+              <h2 className="text-base font-semibold">{label}</h2>
+              <button type="button" aria-label="Đóng lựa chọn" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-secondary sm:size-9" onClick={dismiss}>
+                <X className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div
+              ref={list}
+              id={id + '-options'}
+              role="listbox"
+              tabIndex={0}
+              aria-label={label}
+              aria-activedescendant={id + '-option-' + active}
+              onKeyDown={keyboard}
+              className="max-h-[min(420px,65dvh)] min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain p-2 outline-none"
+            >
           {options.map((option, index) => (
             <button
               key={option.value}
@@ -234,7 +211,9 @@ export function Select({
               )}
             </button>
           ))}
-        </div>
+            </div>
+          </div>
+        </dialog>
       )}
     </div>
   );

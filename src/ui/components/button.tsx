@@ -15,7 +15,7 @@ const buttonVariants = cva(
         destructive:
           'border border-transparent bg-destructive text-bad-foreground hover:bg-destructive/90',
         ghost: 'border border-transparent hover:bg-secondary hover:text-foreground',
-        cert: 'border border-transparent bg-[color-mix(in_srgb,var(--accent)_80%,black)] text-white hover:brightness-110',
+        cert: 'border border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
       },
       size: {
         default: 'px-4 py-2',
