@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatQuestionStem } from '../src/ui/question-card.js';
+import { test } from 'vite-plus/test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -295,10 +296,16 @@ const associateTopics = {
   1289: 'd7',
 };
 
+
+test("question banks load lazily and preserve total inventory", ()=>{
 assert.equal(typeof loadQuestionBank, 'function', 'Lazy loader is missing');
-let total = 0;
+assert.equal(Object.values(banks).reduce((total,bank)=>total+bank.count,0),631);
+});
+
 for (const [cert, expected] of Object.entries(banks)) {
-  const bank = JSON.parse(readFileSync(join(root, 'data', `${cert}.json`), 'utf8'));
+
+test(`${cert}: preserves reviewed bank, answer keys, domain assignments and English fingerprints`, ()=>{
+const bank = JSON.parse(readFileSync(join(root, 'data', `${cert}.json`), 'utf8'));
   assert.ok(Array.isArray(bank.qs), `${cert}: missing qs array`);
   assert.equal(bank.qs.length, expected.count, `${cert}: unexpected question count`);
   const ids = new Set();
@@ -872,9 +879,6 @@ for (const [cert, expected] of Object.entries(banks)) {
     expected.english,
     `${cert}: reviewed English/answer baseline changed`,
   );
-  console.log(
-    `PASS ${cert}: ${bank.qs.length} questions, English text and reviewed answers intact`,
-  );
-  total += bank.qs.length;
+});
+
 }
-console.log(`PASS: ${total} questions across ${Object.keys(banks).length} JSON banks`);

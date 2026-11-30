@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { test } from 'vite-plus/test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const banks = Object.fromEntries(
@@ -25,6 +26,8 @@ const banks = Object.fromEntries(
 const DATA = Object.fromEntries(
   Object.entries(banks).map(([cert, qs]) => [cert, createQuestionBank(cert, qs)]),
 );
+
+test("stale review filters migrate and preserve Associate eligibility", ()=>{
 assert.equal(
   validTopic(DATA.ccao, 'review'),
   '',
@@ -47,10 +50,12 @@ assert.ok(
   !topicOptions(DATA.ccao).some((option) => option.value === 'review'),
   'Learning UI must not offer an empty review filter',
 );
-console.log('PASS: all Associate questions eligible and stale review topic migrated');
+});
 
 for (const [cert, questions] of Object.entries(banks)) {
-  const valid = questions.filter((q) => q.topic !== 'review');
+
+test(`${cert}: exact answer sets, domain reports and pass threshold`, ()=>{
+const valid = questions.filter((q) => q.topic !== 'review');
   const multi = valid.find((q) => q.a.length > 1);
   const single = valid.find((q) => q.a.length === 1 && q.id !== multi?.id);
   const skipped = valid.find((q) => q.id !== multi?.id && q.id !== single?.id);
@@ -146,11 +151,11 @@ for (const [cert, questions] of Object.entries(banks)) {
     ).targetReached,
     false,
   );
-  console.log(
-    'PASS ' + cert + ': exact multi-answer scoring, domain breakdown and practice threshold',
-  );
+});
+
 }
 
+test("score UI terminology, formatting and storage compatibility", ()=>{
 assert.equal(displayScorePercent(80), '80');
 assert.equal(displayScorePercent(100 / 3), '33.3');
 assert.equal(displayScorePercent(0), '0');
@@ -182,4 +187,4 @@ const passed = renderToStaticMarkup(
 assert.match(passed, /Đạt mục tiêu luyện tập/);
 assert.doesNotMatch(html, /\b(?:Passed|Failed)\b/);
 assert.equal(KEY('ccaf', 'learn'), 'ccprac.v1.ccaf.learn');
-console.log('PASS: actual React score UI terminology and legacy storage');
+});

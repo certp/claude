@@ -19,8 +19,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { test, beforeEach, afterEach, vi } from 'vite-plus/test';
 
-globalThis.localStorage = { getItem: () => null };
+beforeEach(()=>vi.stubGlobal('localStorage',{getItem:()=>null}));
+afterEach(()=>vi.unstubAllGlobals());
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = Object.fromEntries(
   Object.keys(BLUEPRINTS).map((cert) => [
@@ -66,8 +68,11 @@ const official = {
   ccdf: [8, 17, 2, 1, 9, 6, 4, 6],
 };
 
+
 for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
-  assert.ok(
+
+test(`${cert}: official weighted distribution and randomized samples`, ()=>{
+assert.ok(
     Math.abs(blueprint.domains.reduce((sum, d) => sum + d.weight, 0) - 100) < 1e-9,
     cert + ': published weights must total 100%',
   );
@@ -101,16 +106,11 @@ for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
       );
     }
   }
-  console.log(
-    'PASS ' +
-      cert +
-      ': ' +
-      bank.length +
-      ' eligible questions, official domain distribution ' +
-      official[cert].join('/'),
-  );
+});
+
 }
 
+test("redistributes quotas for depleted domains", ()=>{
 // A depleted domain must not block the requested total sample size.
 const synthetic = {
   d1: ['x'],
@@ -125,10 +125,12 @@ assert.equal(
   Object.values(quotas).reduce((sum, n) => sum + n, 0),
   20,
 );
-console.log('PASS: capacity-aware redistribution');
+});
 
 for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
-  const all = normalizeExamDomains(DATA[cert]);
+
+test(`${cert}: all domain combinations, legacy selection and retry ordering`, ()=>{
+const all = normalizeExamDomains(DATA[cert]);
   const bank = DATA[cert].qs;
   const byId = new Map(bank.map((q) => [q.id, q]));
   assert.deepEqual(
@@ -202,12 +204,11 @@ for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
       if (scope.all) assert.deepEqual(expected, weightedExamQuotas(cert, n, scope.pools));
     }
   }
-  console.log(
-    'PASS ' +
-      cert +
-      ': all nonempty domain combinations, coverage, size, legacy settings and exclusion',
-  );
+});
+
 }
+
+test("interleaving is balanced and never mutates input", ()=>{
 // Exhaustively cover small synthetic distributions (including empty groups,
 // ties, single domains, and heavily skewed mixes). Check exact membership,
 // optimal adjacency/run length, and that caller-owned arrays are not mutated.
@@ -246,4 +247,4 @@ assertBalanced(
   reverse.map((id) => id[0]),
   'reverse random choices',
 );
-console.log('PASS: balanced shuffle, optimal domain spacing, randomized choices and retries');
+});

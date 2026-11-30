@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { test } from 'vite-plus/test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const render = (component, props) => renderToStaticMarkup(React.createElement(component, props));
@@ -88,6 +89,19 @@ const makeReview = (filter) => ({
 });
 const review = makeReview('all');
 
+const markup = review.examReviewHTML({ id: 'mock' }, 3, 1, 1, EXM.ids, 'multi');
+const correct = makeReview('correct').examReviewHTML({ id: 'mock' }, 3, 1, 1, ['single'], 'single');
+const blank = makeReview('unanswered').examReviewHTML({ id: 'mock' }, 3, 1, 1, ['blank'], 'blank');
+const formatted = {
+  ...questions[0],
+  q: '<p>Context: <br class="stem-line">(1) first <br class="stem-line">(2) second. </p><p class="stem-paragraph">What next?</p>',
+  v: {
+    q: '<p>Context: <br class="stem-line">(1) một </p><p class="stem-paragraph">Tiếp theo?</p>',
+    o: ['Alpha', 'Beta', 'Gamma'],
+  },
+};
+
+test("review status, shuffled choices, feedback and read-only rendering", ()=>{
 assert.equal(
   review.examReviewStatus(questions[0], ['a']),
   'incorrect',
@@ -123,7 +137,6 @@ assert.equal(
   'Legacy saved exams without optionOrders must remain readable',
 );
 
-const markup = review.examReviewHTML({ id: 'mock' }, 3, 1, 1, EXM.ids, 'multi');
 assert.match(markup, /data-status="incorrect"/);
 assert.match(markup, /Bạn chọn:<\/b> C/);
 assert.match(markup, /Đáp án đúng:<\/b> A, C/);
@@ -169,11 +182,9 @@ assert.match(markup, /Câu tiếp/);
 assert.match(markup, /data-review-filter="unanswered"/);
 assert.match(markup, /aria-pressed="true"/);
 
-const correct = makeReview('correct').examReviewHTML({ id: 'mock' }, 3, 1, 1, ['single'], 'single');
 assert.match(correct, /data-status="correct"/);
 assert.match(correct, /Bạn chọn:<\/b> A/);
 assert.doesNotMatch(correct, /answer-tip/, 'Questions without tips must not show an empty tip');
-const blank = makeReview('unanswered').examReviewHTML({ id: 'mock' }, 3, 1, 1, ['blank'], 'blank');
 assert.match(blank, /data-status="unanswered"/);
 assert.match(blank, /Bạn chọn:<\/b> Không chọn/);
 assert.match(blank, /disabled="" aria-pressed="false"/);
@@ -187,7 +198,9 @@ assert.doesNotMatch(
 const empty = review.examReviewHTML({ id: 'mock' }, 3, 1, 1, [], undefined);
 assert.match(empty, /Không có câu hỏi trong bộ lọc này/);
 assert.equal(makeReview(null).examReviewHTML({ id: 'mock' }, 3, 1, 1, [], undefined), '');
+});
 
+test("question quality warnings appear only in allowed modes", ()=>{
 // Warnings are visible before answering in learning and after submission in review.
 const qualityLearn = questionHTML(questions[0], 1, { mode: 'learn' });
 assert.match(
@@ -209,15 +222,10 @@ const contentOnly = { ...questions[0], qualityFlags: ['content'] };
 assert.match(questionHTML(contentOnly, 1, { mode: 'learn' }), /Nội dung có thể bị lỗi/);
 assert.doesNotMatch(questionHTML(contentOnly, 1, { mode: 'learn' }), /Đáp án có thể sai/);
 assert.doesNotMatch(questionHTML(questions[1], 1, { mode: 'learn' }), /class="quality-tag/);
+});
+
+test("localized rich question layout", ()=>{
 // Render the semantic reading layout without changing any source text.
-const formatted = {
-  ...questions[0],
-  q: '<p>Context: <br class="stem-line">(1) first <br class="stem-line">(2) second. </p><p class="stem-paragraph">What next?</p>',
-  v: {
-    q: '<p>Context: <br class="stem-line">(1) một </p><p class="stem-paragraph">Tiếp theo?</p>',
-    o: ['Alpha', 'Beta', 'Gamma'],
-  },
-};
 const makeRenderer = (language) => ({
   questionHTML: (q, number, options) =>
     render(QuestionCard, { question: q, number, language, ...options }),
@@ -237,7 +245,9 @@ assert.match(viRenderer(formatted, 1, { mode: 'learn' }), /<p class="stem-ask">T
 const bilingual = makeRenderer('both').questionHTML(formatted, 1, { mode: 'learn' });
 assert.match(bilingual, /Tiếp theo\?/);
 assert.match(bilingual, /What next\?/);
+});
 
+test("all original question stems preserve content and literal quotations", ()=>{
 const ccaf = JSON.parse(readFileSync(join(root, 'data', 'ccaf.json'), 'utf8')).qs;
 const example = ccaf.find((q) => q.id === '297');
 const stripMarkup = (value) => value.replace(/<[^>]*>/g, '');
@@ -315,6 +325,9 @@ for (const stem of [example.q, example.v.q]) {
 const requirements = ccaf.find((q) => q.id === '1443');
 assert.equal((formatQuestionStem(requirements.v.q).match(/class="stem-item"/g) || []).length, 3);
 assert.equal(formatQuestionStem('<p>What is next?</p>'), '<p>What is next?</p>');
+});
+
+test("question styling and active exam do not leak answers", ()=>{
 // Verify the real JSX includes the required rich-text utility variants.
 const styledStem = questionHTML(formatted, 1, { mode: 'learn' });
 assert.match(styledStem, /class="qtext rich[^"]*font-bold/);
@@ -334,11 +347,9 @@ assert.doesNotMatch(
   'The exam must never reveal selected/correct review labels before submission',
 );
 assert.equal(JSON.stringify(EXM), snapshot, 'Review must not modify answers or option order');
+});
 
-console.log(
-  'PASS: exam submission review, filters, randomized options, legacy states and read-only display',
-);
-
+test("memory tags appear during learning and review only", ()=>{
 const memoryTag = React.createElement(
   'span',
   { className: 'memory-tag' },
@@ -353,3 +364,4 @@ assert.match(
   questionHTML(questions[0], 1, { mode: 'review', memoryTag }),
   /Hay sai · Sai 2 · Đúng 0/,
 );
+});

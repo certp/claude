@@ -26,6 +26,7 @@ import {
 } from '../src/memory/statistics.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { test, afterEach, vi } from 'vite-plus/test';
 const T = 1700000000000;
 const event = (id, correct, at = T, cert = 'ccaf', questionId = '1', mode = 'learn') => ({
   id,
@@ -37,6 +38,70 @@ const event = (id, correct, at = T, cert = 'ccaf', questionId = '1', mode = 'lea
 });
 const ledger = (events) => ({ ...emptyMemoryLedger(), events });
 const get = (events) => buildMemoryIndex(ledger(events)).get('ccaf:1') || blankMemoryStats();
+
+afterEach(()=>vi.unstubAllGlobals());
+class Storage {
+  map = new Map();
+  fail = false;
+  getItem(k) {
+    return this.map.get(k) ?? null;
+  }
+  setItem(k, v) {
+    if (this.fail && k === MEMORY_KEY) throw Error('quota');
+    this.map.set(k, v);
+  }
+}
+
+const good = [event('a', true, T), event('b', true, T + 1), event('c', true, T + 2)];
+const lapse = [...good, event('d', false, T + 3)];
+const recovered = [
+  ...lapse,
+  event('e', true, T + 4),
+  event('f', true, T + 5),
+  event('g', true, T + 6),
+];
+// Compact wire format: preserve every event, including legacy IDs and same-time ordering.
+const history = [
+  ...recovered,
+  event('old_custom-ID', false, T - 100, 'ccdf', '__proto__', 'exam'),
+  event('tie_z', true, T + 6, 'ccaf', '1', 'exam'),
+  event('tie_a', false, T + 6, 'ccaf', '1', 'learn'),
+  event('earlier', true, T - 50, 'ccaf', '1', 'exam'),
+];
+function packV2(events) {
+  const groups = new Map();
+  for (const e of events) {
+    const key = e.cert + ':' + e.questionId;
+    if (!groups.has(key)) groups.set(key, [e.cert, e.questionId, e.at, []]);
+    const group = groups.get(key);
+    group[3].push([e.id, e.at - group[2], (e.correct ? 1 : 0) | (e.mode === 'exam' ? 2 : 0)]);
+  }
+  return { schema: emptyMemoryLedger().schema, version: 2, groups: [...groups.values()] };
+}
+const sortedEvents = (l) => validateMemoryLedger(l).events.sort((a, b) => a.id.localeCompare(b.id));
+const many = Array.from({ length: 10000 }, (_, i) =>
+  event(
+    i.toString(16).padStart(32, '0'),
+    i % 3 !== 0,
+    T + i * 120000,
+    'ccaf',
+    String(i % 200),
+    i % 5 === 0 ? 'exam' : 'learn',
+  ),
+);
+const savedRound = {
+  topic: '',
+  memoryFilter: 'all',
+  size: 'ALL',
+  shuffle: true,
+  order: ['3', '1', '2'],
+  idx: 1,
+  ans: { 3: ['A'], 1: ['B'] },
+  checked: { 3: true },
+  optionOrders: { 3: [1, 0], 1: [0, 1], 2: [1, 0] },
+};
+
+test("classification, filtering, event merging and omitted exam answers", ()=>{
 assert.equal(memoryStatus(get([]), T), 'new');
 assert.equal(memoryStatus(get([event('a', false)]), T), 'learning');
 assert.equal(memoryStatus(get([event('a', false), event('b', false)]), T), 'wrong');
@@ -44,19 +109,11 @@ assert.equal(
   memoryStatus(get([event('a', false), event('b', true), event('c', false), event('d', true)]), T),
   'wrong',
 );
-const good = [event('a', true, T), event('b', true, T + 1), event('c', true, T + 2)];
 assert.equal(memoryStatus(get(good), T + 2), 'good');
 assert.equal(memoryStatus(get(good), T + 2 + 7 * MEMORY_DAY - 1), 'good');
 assert.equal(memoryStatus(get(good), T + 2 + 7 * MEMORY_DAY), 'stale');
-const lapse = [...good, event('d', false, T + 3)];
 assert.equal(memoryStatus(get(lapse), T + 3), 'forgotten');
 assert.equal(memoryStatus(get([...lapse, event('e', true, T + 4)]), T + 4), 'forgotten');
-const recovered = [
-  ...lapse,
-  event('e', true, T + 4),
-  event('f', true, T + 5),
-  event('g', true, T + 6),
-];
 assert.equal(memoryStatus(get(recovered), T + 6), 'good');
 assert.equal(get(recovered).right, 6);
 assert.equal(get(recovered).wrong, 1);
@@ -106,36 +163,9 @@ assert.deepEqual(
     ['2', false, 'exam'],
   ],
 );
-class Storage {
-  map = new Map();
-  fail = false;
-  getItem(k) {
-    return this.map.get(k) ?? null;
-  }
-  setItem(k, v) {
-    if (this.fail && k === MEMORY_KEY) throw Error('quota');
-    this.map.set(k, v);
-  }
-}
+});
 
-// Compact wire format: preserve every event, including legacy IDs and same-time ordering.
-const history = [
-  ...recovered,
-  event('old_custom-ID', false, T - 100, 'ccdf', '__proto__', 'exam'),
-  event('tie_z', true, T + 6, 'ccaf', '1', 'exam'),
-  event('tie_a', false, T + 6, 'ccaf', '1', 'learn'),
-  event('earlier', true, T - 50, 'ccaf', '1', 'exam'),
-];
-function packV2(events) {
-  const groups = new Map();
-  for (const e of events) {
-    const key = e.cert + ':' + e.questionId;
-    if (!groups.has(key)) groups.set(key, [e.cert, e.questionId, e.at, []]);
-    const group = groups.get(key);
-    group[3].push([e.id, e.at - group[2], (e.correct ? 1 : 0) | (e.mode === 'exam' ? 2 : 0)]);
-  }
-  return { schema: emptyMemoryLedger().schema, version: 2, groups: [...groups.values()] };
-}
+test("V1/V2 compatibility, V3 roundtrip and compression", ()=>{
 const packed = compactMemoryLedger(ledger(history)),
   v2 = packV2(history);
 assert.equal(packed.version, 3);
@@ -144,7 +174,6 @@ assert.equal(packed.streams.length, 1);
 assert.equal(Object.hasOwn(packed, 'events'), false);
 assert.equal(v2.groups.length, 2);
 assert.deepEqual(v2.groups[0][3][0], ['a', 0, 1]);
-const sortedEvents = (l) => validateMemoryLedger(l).events.sort((a, b) => a.id.localeCompare(b.id));
 assert.deepEqual(sortedEvents(packed), sortedEvents(ledger(history)));
 assert.deepEqual(buildMemoryIndex(validateMemoryLedger(packed)), buildMemoryIndex(ledger(history)));
 assert.equal(mergeMemoryLedgers(packed, ledger(history)).added, 0);
@@ -211,30 +240,15 @@ invalidStorage.setItem(MEMORY_KEY, '{"schema":"claude-cert-practice-memory","ver
 assert.throws(() => readMemoryLedger(invalidStorage));
 assert.throws(() => writeMemoryEvents([event('x', true)], invalidStorage));
 assert.equal(JSON.parse(invalidStorage.getItem(MEMORY_KEY)).version, 99);
-const many = Array.from({ length: 10000 }, (_, i) =>
-  event(
-    i.toString(16).padStart(32, '0'),
-    i % 3 !== 0,
-    T + i * 120000,
-    'ccaf',
-    String(i % 200),
-    i % 5 === 0 ? 'exam' : 'learn',
-  ),
-);
 const oldSize = JSON.stringify(ledger(many)).length,
   newSize = JSON.stringify(compactMemoryLedger(ledger(many))).length;
 assert.ok(
   newSize < oldSize * 0.55,
   'compact storage must be at least 45% smaller on a representative sample',
 );
-console.log(
-  'PASS: V1 migration, V3 roundtrip, exact merge and size: ' +
-    oldSize +
-    ' -> ' +
-    newSize +
-    ' characters',
-);
+});
 
+test("V3 writer IDs, time boundaries, malformed binary and compression", ()=>{
 // V3 preserves sparse sequences, old IDs, clock rollback and exact milliseconds.
 const writer = '0123456789abcdef0123456789abcdef';
 const wid = (n, w = writer) => 'w' + w + '_' + n.toString(36).padStart(10, '0');
@@ -338,11 +352,9 @@ assert.deepEqual(
   sortedEvents(compactMemoryLedger(ledger(sampleNew))),
   sortedEvents(ledger(sampleNew)),
 );
-console.log(
-  'PASS: V3 migration, identity, malformed binary, time boundaries and sizes: ' +
-    [size1, size2, size3Old, size3New].join(' -> '),
-);
+});
 
+test("idempotent storage journal and quota recovery", ()=>{
 const storage = new Storage();
 const key = 'ccprac.v1.ccaf.learn';
 let result = commitMemoryState(key, { checked: { 1: true } }, [event('learn1', true)], storage);
@@ -376,13 +388,12 @@ assert.throws(() => writeMemoryEvents([event('learn1', false)], storage));
 assert.equal(readMemoryLedger(storage).events.length, 2, 'conflict must not alter local ledger');
 const homePage = readFileSync(new URL('../src/home/HomePage.tsx', import.meta.url), 'utf8');
 assert.doesNotMatch(homePage, /ans:\{\}|checked:\{\}|LS\.set/);
-console.log(
-  'PASS: memory classification, cert isolation, exam omissions, idempotent merge and storage journal',
-);
+});
 
+test("learning and exam actions record each answer exactly once", ()=>{
 // Execute production domain transitions directly; browser coverage verifies
 // confirmation, event handlers and duplicate submissions in React.
-globalThis.localStorage = new Storage();
+vi.stubGlobal('localStorage', new Storage());
 const bank = {
   cert: 'ccaf',
   byId: { 1: { m: 1, a: ['a'] }, 2: { m: 1, a: ['b'] }, 3: { m: 2, a: ['a', 'c'] } },
@@ -420,9 +431,10 @@ assert.deepEqual(
     ['3', false],
   ],
 );
-console.log('PASS: actual learning and exam transitions, retries, reveal and duplicate submission');
+});
 
-globalThis.localStorage = new Storage();
+test("saved learning round survives bank changes and retries", ()=>{
+vi.stubGlobal('localStorage', new Storage());
 const sessionBank = {
   cert: 'ccaf',
   byId: Object.fromEntries(
@@ -430,17 +442,6 @@ const sessionBank = {
   ),
 };
 sessionBank.qs = Object.values(sessionBank.byId);
-const savedRound = {
-  topic: '',
-  memoryFilter: 'all',
-  size: 'ALL',
-  shuffle: true,
-  order: ['3', '1', '2'],
-  idx: 1,
-  ans: { 3: ['A'], 1: ['B'] },
-  checked: { 3: true },
-  optionOrders: { 3: [1, 0], 1: [0, 1], 2: [1, 0] },
-};
 localStorage.setItem(KEY('ccaf', 'learn'), JSON.stringify(savedRound));
 assert.deepEqual(loadLearn(sessionBank), savedRound, 'bank growth must not reset a round');
 assert.deepEqual(loadLearn(sessionBank), savedRound, 'reopening retains order and selections');
@@ -456,6 +457,9 @@ assert.deepEqual(pruned.ans, { 1: ['B'] });
 const emptyRound = { ...savedRound, memoryFilter: 'weak', order: [], idx: 0, ans: {}, checked: {} };
 localStorage.setItem(KEY('ccaf', 'learn'), JSON.stringify(emptyRound));
 assert.deepEqual(loadLearn(sessionBank), emptyRound, 'empty filtered round stays empty');
+});
+
+test("backup roundtrip, conflicts, invalid data and transactional rollback", ()=>{
 const transferStorage = new Storage();
 const transfer = {
   memoryImportText: (text, policy) => memoryImportText(text, policy, transferStorage),
@@ -570,7 +574,4 @@ assert.deepEqual(JSON.parse(failDest.getItem(KEY('ccaf', 'learn'))), localRound)
 assert.equal(failDest.getItem(KEY('ccao', 'exam')), null);
 assert.equal(failDest.getItem(KEY('ccdf', 'exam')), null);
 assert.equal(failDest.getItem('ccprac.v1.lang'), null);
-console.log(
-  'PASS: full backup, settings, exam result, keep/restore conflicts, pending journal, invalid backup and rollback',
-);
-console.log('PASS: learning snapshot restore and clipboard/file JSON transfer');
+});

@@ -12,9 +12,16 @@ const base = process.env.APP_BASE || '/';
 
 export default defineConfig({
   base,
+  test: {
+    include: ['tests/**/*.test.mjs'],
+    environment: 'node',
+    testTimeout: 30_000,
+    restoreMocks: true,
+    unstubGlobals: true,
+  },
   lint: {
     plugins: ['oxc', 'typescript', 'unicorn', 'react'],
-    ignorePatterns: ['src/routeTree.gen.ts', 'dist/**', '.tanstack/**', '.vite/**'],
+    ignorePatterns: ['src/routeTree.gen.ts', 'dist/**', 'test-results/**', 'playwright-report/**', '.tanstack/**', '.vite/**'],
     rules: { 'react/rules-of-hooks': 'error' },
   },
   fmt: {
@@ -30,14 +37,14 @@ export default defineConfig({
       'package-lock.json',
       '.github/**',
       'src/routeTree.gen.ts',
-      'dist/**',
+      'dist/**', 'test-results/**', 'playwright-report/**',
       '.tanstack/**',
       '.vite/**',
     ],
   },
   plugins: [
     tailwindcss(),
-    tanstackStart({
+    ...(process.env.VITEST ? [] : [tanstackStart({
       prerender: {
         enabled: true,
         autoSubfolderIndex: true,
@@ -46,7 +53,7 @@ export default defineConfig({
         failOnError: true,
       },
       pages: paths.map((path) => ({ path, prerender: { enabled: true } })),
-    }),
+    })]),
     react(),
   ],
   build: { target: ['safari16.4', 'chrome111', 'firefox128'] },

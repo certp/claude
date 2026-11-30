@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { test } from 'vite-plus/test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const walk = (dir) =>
@@ -11,6 +12,8 @@ const walk = (dir) =>
     return entry.isDirectory() ? walk(path) : [path];
   });
 const modules = walk(join(root, 'src')).filter((path) => path.endsWith('.js'));
+
+test("domain modules parse, import and form an acyclic dependency graph", async ()=>{
 const graph = new Map();
 for (const path of modules) {
   const source = readFileSync(path, 'utf8');
@@ -33,7 +36,10 @@ function visit(path, ancestors = []) {
   visited.add(path);
 }
 for (const path of modules) visit(path);
-for (const path of modules) await import(pathToFileURL(path));
+for (const path of modules) await import(/* @vite-ignore */ pathToFileURL(path).href);
+});
+
+test("React UI does not use legacy DOM controllers", ()=>{
 for (const path of walk(join(root, 'src')).filter(
   (path) => /\.(?:js|jsx|tsx)$/.test(path) && !path.endsWith('routeTree.gen.ts'),
 )) {
@@ -49,6 +55,9 @@ for (const path of ['src/app.js', 'src/learn/learn-controller.js', 'src/exam/exa
     !walk(join(root, 'src')).includes(join(root, path)),
     'Legacy DOM adapter must be removed: ' + path,
   );
+});
+
+test("TanStack, Tailwind and Vite+ architecture contracts", ()=>{
 const config = readFileSync(join(root, 'vite.config.ts'), 'utf8');
 const rootRoute = readFileSync(join(root, 'src/routes/__root.tsx'), 'utf8');
 const styles = readFileSync(join(root, 'styles/app.css'), 'utf8');
@@ -81,8 +90,8 @@ assert.doesNotMatch(
   /^\s*\.[\w-]+\s*\{/m,
   'Component styles must live in React utility classes',
 );
-console.log(
-  'PASS: ' +
-    modules.length +
-    ' domain modules, syntax, dependency graph, TanStack Start and Tailwind v4 configuration',
-);
+
+assert.ok(packageJson.devDependencies['vite-plus']);
+assert.ok(packageJson.devDependencies['@playwright/test']);
+assert.equal(packageJson.scripts.test, 'vp test run');
+});

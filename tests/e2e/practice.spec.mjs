@@ -1,13 +1,8 @@
-import * as ledger from '../src/memory/ledger.js';
+import * as ledger from '../../src/memory/ledger.js';
 const api = ledger;
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
-import { resolve, extname, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createServer } from 'node:http';
-import { chromium, firefox, webkit } from 'playwright';
-const base = process.env.APP_BASE || '/';
-const output = fileURLToPath(new URL('../dist/client/', import.meta.url));
+import { readFileSync } from 'node:fs';
+import { test, expect } from '@playwright/test';
 const T = 1700000000000;
 const events = [
   {
@@ -49,59 +44,11 @@ const v2 = {
 };
 const v3 = api.compactMemoryLedger(v1);
 const expected = api.validateMemoryLedger(v3).events;
-const engine = process.argv[2];
-assert.ok(['chromium', 'firefox', 'webkit'].includes(engine));
-const types = {
-  '.html': 'text/html',
-  '.js': 'application/javascript',
-  '.mjs': 'application/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.svg': 'image/svg+xml',
-  '.woff2': 'font/woff2',
-};
-const server = createServer((req, res) => {
-  const path = new URL(req.url, 'http://localhost').pathname;
-  // Keep the browser codec fixture separate from the production bundle.
-  if (path === '/codec-fixture/') {
-    res.setHeader('Content-Type', 'text/html');
-    res.end('<!doctype html><title>Memory codec test</title>');
-    return;
-  }
-  if (/^\/src\/memory\/(ledger|history)\.js$/.test(path)) {
-    res.setHeader('Content-Type', 'application/javascript');
-    res.end(readFileSync(new URL('..' + path, import.meta.url)));
-    return;
-  }
-  if (!path.startsWith(base)) {
-    res.writeHead(404).end();
-    return;
-  }
-  try {
-    let file = resolve(output, decodeURIComponent(path.slice(base.length)));
-    const root = resolve(output);
-    if (file !== root && !file.startsWith(root + sep)) {
-      res.writeHead(403).end();
-      return;
-    }
-    if (statSync(file).isDirectory()) file = resolve(file, 'index.html');
-    res.setHeader('Content-Type', types[extname(file)] || 'application/octet-stream');
-    res.end(readFileSync(file));
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-let browser;
-try {
-  browser = await { chromium, firefox, webkit }[engine].launch();
-  let context = await browser.newContext(),
-    page = await context.newPage();
-  const pageErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  const origin = 'http://127.0.0.1:' + server.address().port;
-  const appUrl = origin + base;
-  await page.goto(origin + '/codec-fixture/');
+
+test('memory codec migrates V1/V2, preserves writer identity and survives reload', async ({page,baseURL})=>{
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  await page.goto(new URL('/codec-fixture/',baseURL).href);
   const result = await page.evaluate(
     async ({ v1, v2, v3 }) => {
       const api = {
@@ -151,12 +98,14 @@ try {
     async () => (await import('/src/memory/history.js')).readMemoryLedger().events.length,
   );
   assert.equal(after, expected.length + 2);
-  // Actual UI: verify course navigation, selected/checked answers, shuffled order,
-  // retries, pasted legacy exports and clipboard denial fallback.
-  await context.close();
-  context = await browser.newContext();
-  page = await context.newPage();
-  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  expect(pageErrors).toEqual([]);
+});
+
+test('production learning, backup, exam resume, submission and review', async ({page,baseURL})=>{
+  const appUrl=baseURL;
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
   await page.goto(appUrl);
   await page.locator('[data-cert="ccaf"]').waitFor();
   assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
@@ -248,7 +197,7 @@ try {
   await page.locator('#question-count').selectOption('10');
   await page.locator('[data-order="rnd"]').click();
   const questions = JSON.parse(
-    readFileSync(new URL('../data/ccaf.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
   ).qs;
   const byQuestion = new Map(questions.map((q) => [q.id, q]));
   const initial = await stored();
@@ -394,18 +343,16 @@ try {
   assert.ok(await page.locator('#btn-start').isEnabled());
   await home();
   assert.deepEqual(pageErrors, [], 'No uncaught application errors');
-  await context.close();
-  console.log(
-    'PASS ' +
-      engine +
-      ': actual course resume, reload, paste import, clipboard fallback and round preservation',
-  );
-  console.log(
-    'PASS ' +
-      engine +
-      ': V1/V2 migration, wire fixture, writer IDs, persistence and export roundtrip',
-  );
-} finally {
-  if (browser) await browser.close();
-  await new Promise((resolve) => server.close(resolve));
-}
+
+});
+
+test('static exam bookmark loads in a fresh browser context',async ({page,baseURL})=>{
+  const pageErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  await page.goto(baseURL+'ccao/exam/');
+  await expect(page.locator('#btn-start')).toBeVisible();
+  await expect(page.locator('.memory-data')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#btn-start')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
