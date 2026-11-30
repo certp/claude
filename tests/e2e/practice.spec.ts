@@ -652,6 +652,7 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
         right &&
         left.x + left.width < center.x &&
         center.x + center.width < right.x,
+      'Three-column layout at ' + width + 'px: ' + JSON.stringify({ left, center, right }),
     );
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }

@@ -7,7 +7,7 @@ import { MemoryTag } from '../memory/MemoryTag';
 import {
   buttonClass,
   segmentClass,
-  practiceLayoutClass,
+  learnLayoutClass,
   practiceMainClass,
   questionPanelClass,
 } from '../ui/classes';
@@ -85,10 +85,7 @@ export function LearnPage({
         )}
       </Topbar>
       <div
-        className={
-          practiceLayoutClass +
-          ' min-[1440px]:grid-cols-[240px_minmax(0,1fr)_300px] 2xl:grid-cols-[270px_minmax(0,1fr)_320px]'
-        }
+        className={learnLayoutClass}
         style={{ '--accent': cert.accent } as CSSProperties}
       >
         <QuestionMap

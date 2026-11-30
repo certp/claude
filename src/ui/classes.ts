@@ -34,8 +34,15 @@ export function segmentClass(active = false, extra = '') {
   );
 }
 
+const workspaceLayoutClass =
+  'layout mx-auto grid max-w-[1760px] items-start gap-4 p-4 min-[1440px]:gap-6 min-[1440px]:p-6 max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:p-3.5 max-[760px]:gap-3 max-[760px]:p-3';
+
 export const practiceLayoutClass =
-  'layout mx-auto grid max-w-[1760px] grid-cols-[220px_minmax(0,1fr)] items-start gap-4 p-4 min-[1440px]:grid-cols-[260px_minmax(0,1fr)] min-[1440px]:gap-6 min-[1440px]:p-6 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:p-3';
+  workspaceLayoutClass + ' min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[1440px]:grid-cols-[260px_minmax(0,1fr)]';
+
+export const learnLayoutClass =
+  workspaceLayoutClass +
+  ' min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[1440px]:grid-cols-[240px_minmax(0,1fr)_300px] min-[1536px]:grid-cols-[270px_minmax(0,1fr)_320px]';
 
 export const practiceMainClass = 'main flex min-w-0 flex-col gap-4 max-[760px]:gap-3';
 

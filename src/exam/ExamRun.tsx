@@ -198,7 +198,7 @@ export function ExamRun({
           </span>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1440px]:grid-cols-[240px_minmax(0,1fr)_280px] min-[1440px]:gap-6 min-[1440px]:p-6 2xl:grid-cols-[270px_minmax(0,1fr)_300px]">
+      <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1440px]:grid-cols-[240px_minmax(0,1fr)_280px] min-[1440px]:gap-6 min-[1440px]:p-6 min-[1536px]:grid-cols-[270px_minmax(0,1fr)_300px]">
         {!mobile && navigator}
         <main
           className="mx-auto w-full max-w-[1000px] min-w-0 pb-24 min-[901px]:pb-0"
