@@ -43,7 +43,7 @@ type MemorySnapshot = ReturnType<typeof useMemorySnapshot> & { now: number };
 
 export const MemoryContext = createContext<MemorySnapshot | null>(null);
 
-function useMemoryIndex() {
+export function useMemoryIndex() {
   const snapshot = useContext(MemoryContext);
   if (!snapshot) throw new Error('MemoryProvider is required');
   return snapshot;
