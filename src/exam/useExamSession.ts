@@ -25,9 +25,10 @@ export function useExamSession(cert: CertId, bank: QuestionBank, store: SessionS
     update,
     setDomains,
     setSize,
-    start: () => transition((state) => startExam(bank, state)),
+    start: () => transition((state) => (state.phase === 'intro' ? startExam(bank, state) : null)),
     submit: () => transition((state) => submitExam(bank, state, report), false),
     retry: () => transition((state) => retryExam(bank, state, report)),
-    retake: () => transition((state) => retakeExam(cert, state, report)),
+    retake: () =>
+      transition((state) => (state.phase === 'result' ? retakeExam(cert, state, report) : null)),
   };
 }

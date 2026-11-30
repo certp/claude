@@ -11,8 +11,7 @@ export function useSessionActions<T>(store: SessionStore<T>) {
       ),
     [store, report],
   );
-  const replace = useCallback((next: T) => update(() => next), [update]);
-  return { update, replace };
+  return { update };
 }
 export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = false) {
   const onKey = useEffectEvent(handler);
