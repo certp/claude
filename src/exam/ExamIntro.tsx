@@ -80,7 +80,7 @@ export function ExamIntro({
                   {BLUEPRINTS[bank.cert].domains.map((d) => (
                     <label
                       key={d.id}
-                      className="exam-domain-option flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line p-2.5 has-checked:border-accent has-checked:bg-[color-mix(in_srgb,var(--accent)_7%,var(--surface))] has-disabled:cursor-default has-disabled:opacity-55 [&_b]:text-sm [&_b]:[overflow-wrap:anywhere] [&_input]:size-[18px] [&_input]:shrink-0 [&_input]:accent-accent [&_small]:text-xs [&_small]:text-muted [&_span]:grid [&_span]:min-w-0 [&_span]:gap-[3px]"
+                      className="exam-domain-option flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line p-2.5 has-checked:border-primary has-checked:bg-primary-soft has-checked:ring-1 has-checked:ring-primary has-checked:[&_b]:text-primary has-disabled:cursor-default has-disabled:opacity-55 [&_b]:text-sm [&_b]:[overflow-wrap:anywhere] [&_input]:size-[18px] [&_input]:shrink-0 [&_input]:accent-primary [&_small]:text-xs [&_small]:text-muted [&_span]:grid [&_span]:min-w-0 [&_span]:gap-[3px]"
                     >
                       <input
                         type="checkbox"

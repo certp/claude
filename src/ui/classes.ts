@@ -28,8 +28,10 @@ export function buttonClass(
 
 export function segmentClass(active = false, extra = '') {
   return cn(
-    'inline-flex min-h-8 cursor-pointer items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium no-underline max-[760px]:min-h-10',
-    active ? 'on bg-background text-foreground shadow-xs' : 'bg-transparent text-muted',
+    'inline-flex min-h-8 cursor-pointer items-center justify-center rounded-md border border-transparent px-3 py-1.5 text-sm font-semibold no-underline transition-colors max-[760px]:min-h-10',
+    active
+      ? 'on border-primary bg-primary text-primary-foreground shadow-sm'
+      : 'bg-transparent text-muted hover:bg-card hover:text-foreground',
     extra,
   );
 }
@@ -38,7 +40,8 @@ const workspaceLayoutClass =
   'layout mx-auto grid max-w-[1760px] items-start gap-4 p-4 min-[1440px]:gap-6 min-[1440px]:p-6 max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:p-3.5 max-[760px]:gap-3 max-[760px]:p-3';
 
 export const practiceLayoutClass =
-  workspaceLayoutClass + ' min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[1440px]:grid-cols-[260px_minmax(0,1fr)]';
+  workspaceLayoutClass +
+  ' min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[1440px]:grid-cols-[260px_minmax(0,1fr)]';
 
 export const learnLayoutClass =
   workspaceLayoutClass +

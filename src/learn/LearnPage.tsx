@@ -299,6 +299,7 @@ function LearnSettings({
               <button
                 key={lang}
                 data-lang={lang}
+                aria-pressed={language === lang}
                 className={segmentClass(language === lang)}
                 onClick={() => {
                   setLanguage(lang);
@@ -319,6 +320,7 @@ function LearnSettings({
           >
             <button
               data-order="seq"
+              aria-pressed={!s.shuffle}
               className={segmentClass(!s.shuffle)}
               onClick={() => reorder(false)}
             >
@@ -326,6 +328,7 @@ function LearnSettings({
             </button>
             <button
               data-order="rnd"
+              aria-pressed={s.shuffle}
               className={segmentClass(s.shuffle)}
               onClick={() => reorder(true)}
             >
@@ -338,6 +341,7 @@ function LearnSettings({
         <Button
           className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 w-full px-2 sm:min-h-9')}
           id="btn-reveal"
+          aria-pressed={reveal}
           title="Hiện đáp án và giải thích cho toàn bộ câu hỏi"
           onClick={() => {
             setReveal(!reveal);
@@ -345,7 +349,7 @@ function LearnSettings({
           }}
         >
           <Icon name="check" />
-          <span>{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
+          <span>{reveal ? 'Đang hiện đáp án' : 'Hiện đáp án'}</span>
         </Button>
         <Button
           className={buttonClass('default', 'min-h-11 w-full')}

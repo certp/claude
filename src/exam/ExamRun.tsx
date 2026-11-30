@@ -171,6 +171,7 @@ export function ExamRun({
                 to="/$cert/$mode/"
                 params={{ cert: cert.id, mode }}
                 data-mode={mode}
+                aria-current={mode === 'exam' ? 'page' : undefined}
                 className={segmentClass(mode === 'exam')}
               >
                 {mode === 'learn' ? 'Học' : 'Thi'}
@@ -219,7 +220,7 @@ export function ExamRun({
                 onClick={toggleFlag}
                 className={
                   marked
-                    ? 'min-h-11 border-warn bg-warn-soft text-warn'
+                    ? 'min-h-11 border-warn bg-warn text-warn-foreground hover:bg-warn hover:text-warn-foreground'
                     : 'min-h-11 text-muted-foreground'
                 }
               >
@@ -296,8 +297,8 @@ export function ExamRun({
             <p className="mt-1 text-xs text-muted-foreground">Theo dõi tiến độ trực tiếp</p>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-lg bg-ok-soft p-3">
-              <p className="text-xl font-bold text-ok tabular-nums">{answered}</p>
+            <div className="rounded-lg bg-primary-soft p-3">
+              <p className="text-xl font-bold text-primary tabular-nums">{answered}</p>
               <p className="text-xs text-muted-foreground">Đã làm</p>
             </div>
             <div className="rounded-lg bg-secondary p-3">

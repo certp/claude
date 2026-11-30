@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import React from 'react';
 
@@ -66,7 +67,7 @@ export function QuestionCard({
   return (
     <>
       <div className="qhead mb-4 flex flex-wrap items-center gap-2.5 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5">
-        <span className="qnum rounded-md bg-accent/15 px-3 py-[3px] text-[13px] font-semibold text-accent group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
+        <span className="qnum rounded-md bg-primary px-3 py-[3px] text-[13px] font-semibold text-primary-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
           Câu {number}
         </span>
         {mode === 'review' && status && (
@@ -113,8 +114,9 @@ export function QuestionCard({
             id="btn-peek"
             className={
               'peek ml-auto cursor-pointer rounded-full border border-accent px-3 py-[3px] text-xs font-bold hover:bg-accent hover:text-accent-foreground max-[760px]:min-h-11 max-[760px]:min-w-11 ' +
-              (peek ? 'on bg-accent text-accent-foreground' : 'bg-transparent text-accent')
+              (peek ? 'on border-primary bg-primary text-primary-foreground' : 'bg-transparent text-primary')
             }
+            aria-pressed={peek}
             onClick={onPeek}
           >
             {peek ? 'Ẩn bản dịch' : 'EN+VI'}
@@ -146,9 +148,9 @@ export function QuestionCard({
             {
               right: 'right border-ok/60 bg-ok-soft',
               wrong: 'wrong border-bad/60 bg-bad-soft',
-              sel: 'sel border-accent bg-accent/10',
+              sel: 'sel border-primary bg-primary-soft ring-1 ring-primary',
               default:
-                'border-line bg-surface enabled:hover:border-accent enabled:hover:bg-accent/5',
+                'border-line bg-surface enabled:hover:border-primary/70 enabled:hover:bg-primary-soft/40',
             }[state];
 
           return (
@@ -169,7 +171,7 @@ export function QuestionCard({
                   {
                     right: 'border-ok bg-ok text-ok-foreground',
                     wrong: 'border-bad bg-bad text-bad-foreground',
-                    sel: 'border-accent bg-accent text-accent-foreground',
+                    sel: 'border-primary bg-primary text-primary-foreground',
                     default: 'border-line text-muted',
                   }[state]
                 }
@@ -194,6 +196,11 @@ export function QuestionCard({
                         Đáp án đúng
                       </span>
                     )}
+                  </span>
+                )}
+                {!showResult && chosen && (
+                  <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                    <Check className="size-3.5" aria-hidden="true" /> Đã chọn
                   </span>
                 )}
               </div>

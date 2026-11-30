@@ -152,6 +152,7 @@ export function ExamResult({
     >
       <QuestionMap
         items={items}
+        current={review?.id ? s.ids.indexOf(review.id) : -1}
         count={`${correct}/${n}`}
         title="Kết quả từng câu"
         mode="result"
@@ -244,6 +245,8 @@ export function ExamResult({
                 <Button
                   className={buttonClass()}
                   id="btn-review-all"
+                  aria-expanded={!!review}
+                  aria-controls="exam-review"
                   onClick={() => (review ? setReview(null) : openReview('all'))}
                 >
                   <Icon name="list" />

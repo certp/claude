@@ -89,6 +89,7 @@ export function Topbar({
               to="/$cert/$mode/"
               params={{ cert: cert.id, mode: m }}
               data-mode={m}
+              aria-current={mode === m ? 'page' : undefined}
               className={segmentClass(mode === m, 'px-2.5 sm:px-3')}
             >
               {m === 'learn' ? 'Học' : 'Thi'}
@@ -100,7 +101,7 @@ export function Topbar({
             ref={toggle}
             className={buttonClass(
               'default',
-              'mobile-toggle size-11 px-0 sm:size-auto sm:min-h-9 sm:px-3',
+              'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3',
             )}
             id="settings-toggle"
             aria-controls="header-actions"
@@ -156,7 +157,7 @@ export function QuestionMap({
   const legend =
     mode === 'run'
       ? [
-          ['ok', 'Đã chọn'],
+          ['primary', 'Đã chọn'],
           ['gray', 'Chưa làm'],
           ['warn', 'Đánh dấu'],
         ]
@@ -186,7 +187,7 @@ export function QuestionMap({
           {count}
         </span>
         <button
-          className="map-toggle hidden min-h-11 min-w-12 cursor-pointer rounded-[9px] bg-surface-alt font-semibold text-ink max-[900px]:inline-block"
+          className="map-toggle hidden min-h-11 min-w-12 cursor-pointer rounded-[9px] bg-surface-alt font-semibold text-ink aria-expanded:bg-primary aria-expanded:text-primary-foreground max-[900px]:inline-block"
           aria-expanded={open}
           aria-controls="map-slot"
           onClick={() => setOpen(!open)}
@@ -206,16 +207,22 @@ export function QuestionMap({
               className={
                 'node relative grid aspect-square cursor-pointer place-items-center rounded-md border border-transparent p-0 text-[12.5px] font-bold transition-[transform,background-color] duration-150 hover:brightness-95 max-[760px]:min-h-11 ' +
                 (it.cls === 'done'
-                  ? 'done border-ok/30 bg-ok-soft text-ok'
+                  ? mode === 'run'
+                    ? 'done border-primary/40 bg-primary-soft text-primary'
+                    : 'done border-ok/30 bg-ok-soft text-ok'
                   : it.cls === 'bad'
                     ? 'bad border-bad/30 bg-bad-soft text-bad'
                     : 'border-line bg-surface-alt text-gray-ink') +
-                (i === current ? ' cur !border-accent ring-2 ring-accent/25' : '')
+                (i === current
+                  ? it.cls === 'done' || it.cls === 'bad'
+                    ? ' cur border-primary! ring-2 ring-primary ring-offset-1 ring-offset-card'
+                    : ' cur border-primary! bg-primary! text-primary-foreground! ring-2 ring-primary ring-offset-1 ring-offset-card'
+                  : '')
               }
               data-go={i}
               aria-current={i === current ? 'step' : undefined}
               data-flagged={it.flagged || undefined}
-              title={`Câu ${i + 1}${it.m > 1 ? ` • chọn ${it.m} đáp án` : ''}${it.flagged ? ' • Đánh dấu' : ''}`}
+              title={`Câu ${i + 1}${i === current ? ' • Đang xem' : ''}${it.m > 1 ? ` • chọn ${it.m} đáp án` : ''}${it.flagged ? ' • Đánh dấu' : ''}`}
               onClick={() => onGo(i)}
             >
               {i + 1}
@@ -241,6 +248,10 @@ export function QuestionMap({
             {label}
           </span>
         ))}
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3 rounded-sm border-2 border-primary" />
+          Đang xem
+        </span>
         <span>
           <i style={{ background: 'var(--warn)', width: 12, height: 12, borderRadius: 99 }} />
           Nhiều đáp án

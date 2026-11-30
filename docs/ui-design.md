@@ -16,3 +16,7 @@ Verify with npm run check, npm run build, npx tsc --noEmit, npm test and Playwri
 ## Independent identity
 
 Use generic Lucide educational icons only (BookOpen for the app identity). Do not use Anthropic/Claude logos, stylized starbursts resembling their marks, or official brand assets. Certification names are descriptive references; the practice app is independent and unaffiliated.
+
+## Interaction states
+
+Use the shared primary color for current selections: filled segments, primary-soft answer/domain surfaces with strong borders, a visible selected label, and solid or outlined current-question markers. Exam answered state is purple rather than green (not graded); correct/incorrect and flagged states retain green/red/amber. Keyboard focus remains separately visible. Selection does not change control dimensions except the answer's explicit selected label.
