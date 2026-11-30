@@ -66,7 +66,7 @@ export function QuestionCard({
   return (
     <>
       <div className="qhead mb-4 flex flex-wrap items-center gap-2.5 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5">
-        <span className="qnum rounded-md bg-accent/15 px-3 py-[3px] text-[13px] font-semibold text-accent group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink dark:bg-primary/20 dark:text-primary">
+        <span className="qnum rounded-md bg-accent/15 px-3 py-[3px] text-[13px] font-semibold text-accent group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
           Câu {number}
         </span>
         {mode === 'review' && status && (
@@ -148,7 +148,7 @@ export function QuestionCard({
               wrong: 'wrong border-bad/60 bg-bad-soft',
               sel: 'sel border-accent bg-accent/10',
               default:
-                'border-line bg-surface enabled:hover:border-accent enabled:hover:bg-accent/5 dark:bg-surface-alt/65',
+                'border-line bg-surface enabled:hover:border-accent enabled:hover:bg-accent/5',
             }[state];
 
           return (
@@ -170,7 +170,7 @@ export function QuestionCard({
                     right: 'border-ok bg-ok text-ok-foreground',
                     wrong: 'border-bad bg-bad text-bad-foreground',
                     sel: 'border-accent bg-accent text-accent-foreground',
-                    default: 'border-line text-muted dark:bg-surface-alt',
+                    default: 'border-line text-muted',
                   }[state]
                 }
               >
