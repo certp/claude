@@ -4,7 +4,7 @@ const base = process.env.APP_BASE || '/';
 const url = 'http://127.0.0.1:4173' + base;
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: '**/*.spec.mjs',
+  testMatch: '**/*.spec.ts',
   timeout: 120_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
@@ -24,7 +24,7 @@ export default defineConfig({
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
-    command: 'node tests/e2e/server.mjs',
+    command: 'node --experimental-strip-types tests/e2e/server.ts',
     url,
     reuseExistingServer: false,
     timeout: 30_000,

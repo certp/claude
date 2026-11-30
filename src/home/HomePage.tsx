@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router';
 import type { CSSProperties } from 'react';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
-import { CERTS } from '../catalog/certificates.js';
+import { CERTS } from '../catalog/certificates.ts';
 import { QUESTION_COUNTS } from '../catalog/question-bank';
-import { KEY } from '../core/storage.js';
+import { KEY } from '../core/storage.ts';
 import { Icon } from '../ui/Icon';
 import { BackupPanel } from '../backup/BackupPanel';
 

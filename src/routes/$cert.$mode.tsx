@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { isCertId } from '../catalog/question-bank';
-import { certById } from '../catalog/certificates.js';
+import { certById } from '../catalog/certificates.ts';
 import { PracticePage } from '../ui/PracticePage';
 
 export const Route = createFileRoute('/$cert/$mode')({

@@ -9,10 +9,10 @@ import type {
 import type { CSSProperties } from 'react';
 import { buttonClass } from '../ui/classes';
 import React, { useEffect, useRef, useState } from 'react';
-import { same, fmtTime } from '../core/utils.js';
-import { exSel } from './exam-session.js';
-import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.js';
-import { examReviewStatus, examReviewIds } from './review.js';
+import { same, fmtTime } from '../core/utils.ts';
+import { exSel } from './exam-session.ts';
+import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.ts';
+import { examReviewStatus, examReviewIds } from './review.ts';
 import { ExamReview } from './ExamReview';
 import { QuestionMap } from '../ui/PracticeLayout';
 import { Icon } from '../ui/Icon';

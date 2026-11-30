@@ -4,9 +4,9 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { questionBankOptions } from '../catalog/queries';
-import { certById } from '../catalog/certificates.js';
-import { loadLearn } from '../learn/learn-session.js';
-import { loadExam } from '../exam/exam-session.js';
+import { certById } from '../catalog/certificates.ts';
+import { loadLearn } from '../learn/learn-session.ts';
+import { loadExam } from '../exam/exam-session.ts';
 import { LearnPage } from '../learn/LearnPage';
 import { ExamPage } from '../exam/ExamPage';
 import type {

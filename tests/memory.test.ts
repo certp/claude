@@ -1,8 +1,8 @@
-import { checkAnswer } from '../src/learn/learn-actions.js';
-import { submitExam } from '../src/exam/exam-actions.js';
-import { loadLearn } from '../src/learn/learn-session.js';
-import { memoryExportText, memoryImportText } from '../src/backup/backup-service.js';
-import { KEY } from '../src/core/storage.js';
+import { checkAnswer } from '../src/learn/learn-actions.ts';
+import { submitExam } from '../src/exam/exam-actions.ts';
+import { loadLearn } from '../src/learn/learn-session.ts';
+import { memoryExportText, memoryImportText } from '../src/backup/backup-service.ts';
+import { KEY } from '../src/core/storage.ts';
 import {
   MEMORY_KEY,
   MEMORY_DAY,
@@ -10,20 +10,20 @@ import {
   validateMemoryLedger,
   mergeMemoryLedgers,
   compactMemoryLedger,
-} from '../src/memory/ledger.js';
+} from '../src/memory/ledger.ts';
 import {
   readMemoryLedger,
   writeMemoryEvents,
   examMemoryEvents,
   commitMemoryState,
   flushMemoryState,
-} from '../src/memory/history.js';
+} from '../src/memory/history.ts';
 import {
   buildMemoryIndex,
   memoryStatus,
   memoryMatches,
   blankMemoryStats,
-} from '../src/memory/statistics.js';
+} from '../src/memory/statistics.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test, afterEach, vi } from 'vite-plus/test';

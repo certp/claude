@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatQuestionStem } from '../src/ui/question-card.js';
+import { formatQuestionStem } from '../src/ui/question-card.ts';
 import { test } from 'vite-plus/test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

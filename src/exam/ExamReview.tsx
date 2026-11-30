@@ -10,9 +10,9 @@ import type {
 import type { ReactNode, RefObject } from 'react';
 import { buttonClass } from '../ui/classes';
 import React from 'react';
-import { displayedQuestion } from '../core/question-session.js';
-import { exSel } from './exam-session.js';
-import { examReviewStatus, examReviewIds, answerLetters } from './review.js';
+import { displayedQuestion } from '../core/question-session.ts';
+import { exSel } from './exam-session.ts';
+import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
 import { QuestionCard, Explanation } from '../ui/QuestionCard';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Icon } from '../ui/Icon';

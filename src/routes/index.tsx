@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate, useLocation } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { HomePage } from '../home/HomePage';
-import { parseHash } from '../core/router.js';
+import { parseHash } from '../core/router.ts';
 
 export const Route = createFileRoute('/')({ component: IndexPage });
 

@@ -6,7 +6,7 @@ import { useSession } from '../ui/usePractice';
 import { ExamIntro } from './ExamIntro';
 import { ExamRun } from './ExamRun';
 import { ExamResult } from './ExamResult';
-import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.js';
+import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts';
 
 export function ExamPage({
   cert,

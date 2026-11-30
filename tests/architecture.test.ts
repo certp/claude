@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import ts from 'typescript';
 import { test } from 'vite-plus/test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -11,17 +12,21 @@ const walk = (dir) =>
     const path = join(dir, entry.name);
     return entry.isDirectory() ? walk(path) : [path];
   });
-const modules = walk(join(root, 'src')).filter((path) => path.endsWith('.js'));
+const modules = walk(join(root, 'src')).filter((path) => /(?:catalog\/certificates|catalog\/selectors|core\/(?:question-session|router|storage|utils)|exam\/(?:exam-actions|exam-session|review|sampling|scoring)|learn\/(?:learn-actions|learn-session)|memory\/(?:history|ledger|memory-view|session-journal|statistics)|backup\/backup-service|ui\/question-card)\.ts$/.test(path));
 
 test('domain modules parse, import and form an acyclic dependency graph', async () => {
   const graph = new Map();
   for (const path of modules) {
     const source = readFileSync(path, 'utf8');
-    const parsed = spawnSync(process.execPath, ['--check', path], { encoding: 'utf8' });
+    const parsed = spawnSync(process.execPath, ['--experimental-strip-types', '--check', path], { encoding: 'utf8' });
     assert.equal(parsed.status, 0, parsed.stderr);
-    const deps = [...source.matchAll(/^import\s+[\s\S]*?\s+from\s+['"]([^'"]+)['"];$/gm)].map((m) =>
-      resolve(dirname(path), m[1]),
-    );
+    const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
+    const deps = ast.statements.flatMap((statement) => {
+      if (!ts.isImportDeclaration(statement) || statement.importClause?.isTypeOnly || !ts.isStringLiteral(statement.moduleSpecifier)) return [];
+      const name = statement.moduleSpecifier.text;
+      if (!name.startsWith('.')) return [];
+      return [resolve(dirname(path), name.endsWith('.ts') ? name : name + '.ts')];
+    });
     for (const dep of deps) assert.ok(modules.includes(dep), 'Missing module ' + dep);
     graph.set(path, deps);
   }
@@ -41,7 +46,7 @@ test('domain modules parse, import and form an acyclic dependency graph', async 
 
 test('React UI does not use legacy DOM controllers', () => {
   for (const path of walk(join(root, 'src')).filter(
-    (path) => /\.(?:js|jsx|tsx)$/.test(path) && !path.endsWith('routeTree.gen.ts'),
+    (path) => /\.tsx?$/.test(path) && !path.endsWith('routeTree.gen.ts'),
   )) {
     const source = readFileSync(path, 'utf8');
     assert.doesNotMatch(
@@ -65,11 +70,7 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   assert.ok(packageJson.dependencies['@tanstack/react-start']);
   assert.ok(packageJson.dependencies['@tanstack/react-query']);
   assert.ok(packageJson.dependencies['@radix-ui/react-alert-dialog']);
-  assert.doesNotMatch(
-    walk(join(root, 'src')).join('\n'),
-    /\.jsx$/m,
-    'Every React component must be TSX',
-  );
+  for (const dir of ['src', 'tests', 'scripts']) assert.ok(walk(join(root,dir)).every(path=>!/\.(?:[cm]?js|jsx)$/.test(path)), 'No JavaScript source files in ' + dir);
   const bankSource = readFileSync(join(root, 'src/catalog/question-bank.ts'), 'utf8');
   assert.doesNotMatch(bankSource, /\b(?:BANK_LOADING|BY_ID|DATA)\b/, 'No global bank registry');
   assert.match(rootRoute, /QueryClientProvider/);

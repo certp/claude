@@ -1,4 +1,4 @@
-import * as ledger from '../../src/memory/ledger.js';
+import * as ledger from '../../src/memory/ledger.ts';
 const api = ledger;
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -55,8 +55,8 @@ test('memory codec migrates V1/V2, preserves writer identity and survives reload
   const result = await page.evaluate(
     async ({ v1, v2, v3 }) => {
       const api = {
-        ...(await import('/src/memory/ledger.js')),
-        ...(await import('/src/memory/history.js')),
+        ...(await import('/src/memory/ledger.ts')),
+        ...(await import('/src/memory/history.ts')),
       };
       const imported = api.validateMemoryLedger(v3).events;
       const migrations = [v1, v2].map((old) => {
@@ -98,7 +98,7 @@ test('memory codec migrates V1/V2, preserves writer identity and survives reload
   );
   await page.reload();
   const after = await page.evaluate(
-    async () => (await import('/src/memory/history.js')).readMemoryLedger().events.length,
+    async () => (await import('/src/memory/history.ts')).readMemoryLedger().events.length,
   );
   assert.equal(after, expected.length + 2);
 

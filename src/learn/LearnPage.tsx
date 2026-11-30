@@ -3,17 +3,17 @@ import type { Certificate, QuestionBank, LearnSession, Language, Question } from
 import type { CSSProperties } from 'react';
 import { buttonClass, segmentClass } from '../ui/classes';
 import React, { useState } from 'react';
-import { sizes, topicOptions } from '../catalog/selectors.js';
-import { displayedQuestion } from '../core/question-session.js';
-import { LS } from '../core/storage.js';
-import { same } from '../core/utils.js';
-import { memoryFilterOptions } from '../memory/memory-view.js';
+import { sizes, topicOptions } from '../catalog/selectors.ts';
+import { displayedQuestion } from '../core/question-session.ts';
+import { LS } from '../core/storage.ts';
+import { same } from '../core/utils.ts';
+import { memoryFilterOptions } from '../memory/memory-view.ts';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { toggleSel } from '../ui/question-card.js';
+import { toggleSel } from '../ui/question-card.ts';
 import { useSession, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import {
   learnStats,
@@ -23,7 +23,7 @@ import {
   retryWrong,
   exitRetry,
   resetRound,
-} from './learn-actions.js';
+} from './learn-actions.ts';
 
 export function LearnPage({
   cert,
@@ -36,7 +36,7 @@ export function LearnPage({
 }) {
   const report = useStorageNotice();
   const { session: s, current, replace } = useSession(cert.id, 'learn', initial);
-  const [language, setLanguage] = useState<Language>(() => LS.get('ccprac.v1.lang') || 'en');
+  const [language, setLanguage] = useState<Language>(() => LS.get<Language>('ccprac.v1.lang') || 'en');
   const [reveal, setReveal] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);

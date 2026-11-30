@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { KEY, LS } from '../core/storage.js';
+import { KEY, LS } from '../core/storage.ts';
 import { useStorageNotice } from './StorageNotice';
 import type { PracticeMode } from '../catalog/types';
 

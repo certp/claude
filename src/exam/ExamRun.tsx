@@ -8,14 +8,14 @@ import type {
 import type { CSSProperties, RefObject } from 'react';
 import { buttonClass } from '../ui/classes';
 import React, { useEffect, useState } from 'react';
-import { displayedQuestion } from '../core/question-session.js';
-import { fmtTime } from '../core/utils.js';
-import { exSel, exAnswered } from './exam-session.js';
+import { displayedQuestion } from '../core/question-session.ts';
+import { fmtTime } from '../core/utils.ts';
+import { exSel, exAnswered } from './exam-session.ts';
 import { QuestionCard } from '../ui/QuestionCard';
 import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
-import { toggleSel } from '../ui/question-card.js';
+import { toggleSel } from '../ui/question-card.ts';
 import { Icon } from '../ui/Icon';
 
 function Timer({ start }: { start: number }) {

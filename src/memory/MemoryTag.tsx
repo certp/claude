@@ -1,5 +1,5 @@
 import React from 'react';
-import { memoryTag } from './memory-view.js';
+import { memoryTag } from './memory-view.ts';
 export function MemoryTag({ cert, id }: { cert: string; id: string }) {
   const tag = memoryTag(cert, id);
   if (tag.error)

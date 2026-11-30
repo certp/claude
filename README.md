@@ -16,15 +16,15 @@ TanStack Start / React practice app with Tailwind CSS v4 and three client-side c
 - `src/memory/`, `src/backup/`: learning ledger, statistics, journal recovery and full backup.
 - `src/home/`, `src/ui/`: home and reusable rendering components.
 - `styles/app.css`: Tailwind v4 theme tokens, custom responsive variant, animations and minimal global base. Component styles live in JSX utility classes.
-- `tests/architecture.test.mjs`: module syntax, dependency graph and HTML shell checks.
+- `tests/architecture.test.ts`: module syntax, dependency graph and HTML shell checks.
 - `data/ccaf.json`: 283 Claude Certified Architect questions.
 - `data/ccao.json`: 193 Claude Certified Associate questions.
 - `data/ccdf.json`: 155 Claude Certified Developer questions.
-- `tests/question-banks.test.mjs`: data validation, official domain IDs and English-content regression checks.
-- `tests/exam-sampling.test.mjs`: domain-weighted mock-exam regression tests.
-- `tests/exam-scoring.test.mjs`: exact-answer scoring, per-domain accuracy and practice-target regression tests.
-- `tests/question-review.test.mjs`: read-only post-submit answer review and shuffled-option regression tests.
-- `tests/memory.test.mjs`: memory, storage journal, session and backup regression tests.
+- `tests/question-banks.test.ts`: data validation, official domain IDs and English-content regression checks.
+- `tests/exam-sampling.test.ts`: domain-weighted mock-exam regression tests.
+- `tests/exam-scoring.test.ts`: exact-answer scoring, per-domain accuracy and practice-target regression tests.
+- `tests/question-review.test.ts`: read-only post-submit answer review and shuffled-option regression tests.
+- `tests/memory.test.ts`: memory, storage journal, session and backup regression tests.
 - `tests/e2e/`: Playwright Test scenarios and static production-site fixture.
 - `playwright.config.ts`: cross-browser E2E configuration and diagnostics.
 - `docs/exam-blueprints.md`: official pre-December-7-2026 exam domains, weights and scope-review notes.
@@ -44,7 +44,7 @@ For production, run `npm run build`; the static site is emitted to `dist/client`
 
 Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Every question's `topic` is now its exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.
 
-If question counts change, also update `QUESTION_COUNTS` in `src/catalog/question-bank.ts` and the expectations in `tests/question-banks.test.mjs`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
+If question counts change, also update `QUESTION_COUNTS` in `src/catalog/question-bank.ts` and the expectations in `tests/question-banks.test.ts`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
 
 Run:
 
@@ -79,7 +79,7 @@ A learning round is saved per certificate and resumed when returning from Home, 
 
 Use the memory filter in learning mode with domain and question count. A selected memory-filtered round remains stable even when its questions change status; changing the memory filter, choosing Lượt mới or resetting starts a fresh round, without deleting long-term statistics. Export/Import (Home only) exposes a text area for copying or pasting a full backup; file download/upload remains optional. The version-1 `claude-cert-practice-backup` envelope contains `memory` (unchanged compact V3 ledger), `sessions` keyed by certificate and mode, and `settings` (language). It excludes question banks and unrelated storage keys. Import also accepts standalone V1/V2/V3 memory files, which only merge history. Full import always merges history and offers a default keep-local or explicit restore-backup policy for conflicting sessions/settings; absent source sessions never delete local ones. Pending journal events are included in history before replacing a session; exported pending events are deduplicated without mutating storage. All backup sections are validated before writes, with best-effort rollback for synchronous storage failures. Multi-key localStorage writes are not transactional or serialized across tabs. Exam timestamps are preserved, so elapsed time includes time away; an exam whose question IDs are no longer present falls back to the intro as before. Copy uses the Clipboard API when available and offers selected text for manual copying if denied. Both transfer paths use the same validator and merge logic with immutable event IDs; identical events are deduplicated, conflicting IDs or invalid files are rejected. V1 object-based, V2 grouped-tuple and V3 binary exports are accepted. Existing local V1/V2 data migrates automatically on read using a single atomic replacement; if that fails, the original data remains readable and migration can be retried. Full exports use minified JSON with a V3 memory payload. V3 uses a question dictionary and Base64 binary writer streams with unsigned varints, timestamp deltas and packed flags. New event IDs combine a random 128-bit writer per page runtime and a sequence; legacy IDs are retained exactly. See [Memory wire format](docs/memory-format.md). Storage still grows linearly with attempts, but with substantially less repetition; no history is discarded. The codec uses standard browser APIs available in Safari 15 and requires no runtime dependencies. Browser regression checks cover Chromium, Firefox and WebKit; current WebKit is not a substitute for an actual Safari 15 device test. No server synchronization or automatic cross-device transfer. A pending session journal makes reload recovery idempotent. Storage quota and import errors are surfaced. IDs no longer in the question bank are retained in the exported history but are not practice candidates.
 
-Run `npm test -- tests/memory.test.mjs` for memory rules, merging, storage recovery and backup regression checks.
+Run `npm test -- tests/memory.test.ts` for memory rules, merging, storage recovery and backup regression checks.
 
 ## Architecture and development
 
@@ -97,4 +97,6 @@ Vite+ provides Oxlint and Oxfmt through the root `vite.config.ts`. Use `npm run 
 
 ### Testing
 
-Vite+ bundles Vitest. The `tests/*.test.mjs` suites cover domain behavior, question-bank invariants, architecture and actual React SSR output with independent named test cases. Playwright Test runs isolated browser fixtures against the prerendered production site, including the memory codec, an end-to-end learning/backup/exam workflow, and direct static bookmarks. Failed E2E runs retain HTML reports, traces, screenshots and videos. No legacy verify-script runners remain; `scripts/prepare-static.mjs` is a build step, not a test runner.
+Vite+ bundles Vitest. The `tests/*.test.ts` suites cover domain behavior, question-bank invariants, architecture and actual React SSR output with independent named test cases. Playwright Test runs isolated browser fixtures against the prerendered production site, including the memory codec, an end-to-end learning/backup/exam workflow, and direct static bookmarks. Failed E2E runs retain HTML reports, traces, screenshots and videos. No legacy verify-script runners remain; `scripts/prepare-static.ts` is a build step, not a test runner.
+
+All application modules, test suites and tooling scripts are TypeScript. Production code and tooling are checked with strict TypeScript (`allowJs: false`); Vitest and Playwright transpile test fixtures.

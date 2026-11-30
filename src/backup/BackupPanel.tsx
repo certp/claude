@@ -1,9 +1,9 @@
 import { buttonClass } from '../ui/classes';
 import { useEffect, useRef, useState } from 'react';
 import { QUESTION_COUNTS } from '../catalog/question-bank';
-import { KEY } from '../core/storage.js';
+import { KEY } from '../core/storage.ts';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
-import { memoryExportText, memoryImportText } from './backup-service.js';
+import { memoryExportText, memoryImportText } from './backup-service.ts';
 
 type Mode = 'export' | 'import' | null;
 type Policy = 'keep' | 'restore';

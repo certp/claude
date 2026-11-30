@@ -1,8 +1,8 @@
 import type { Question, Language, ReviewStatus } from '../catalog/types';
 import type { ReactNode } from 'react';
 import React from 'react';
-import { L, same } from '../core/utils.js';
-import { formatQuestionStem } from './question-card.js';
+import { L, same } from '../core/utils.ts';
+import { formatQuestionStem } from './question-card.ts';
 import { Icon } from './Icon';
 
 // Only the curated question bank contains rich HTML. All application controls

@@ -1,10 +1,10 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ExamIntro } from '../src/exam/ExamIntro.tsx';
-import { certById } from '../src/catalog/certificates.js';
-import { startExam, retakeExam } from '../src/exam/exam-actions.js';
+import { certById } from '../src/catalog/certificates.ts';
+import { startExam, retakeExam } from '../src/exam/exam-actions.ts';
 import { createQuestionBank } from '../src/catalog/question-bank.ts';
-import { BLUEPRINTS } from '../src/catalog/certificates.js';
+import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import {
   weightedExamQuotas,
   weightedExamIds,
@@ -14,7 +14,7 @@ import {
   scopedExamIds,
   balancedExamOrder,
   retryExamIds,
-} from '../src/exam/sampling.js';
+} from '../src/exam/sampling.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

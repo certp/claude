@@ -2,10 +2,11 @@ import { readFileSync, statSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
+import { transpileModule, ModuleKind, ScriptTarget } from 'typescript';
 
 const base = process.env.APP_BASE || '/';
 const output = fileURLToPath(new URL('../../dist/client/', import.meta.url));
-const types = {
+const types: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'application/javascript',
   '.mjs': 'application/javascript',
@@ -15,16 +16,17 @@ const types = {
   '.woff2': 'font/woff2',
 };
 const server = createServer((req, res) => {
-  const path = new URL(req.url, 'http://localhost').pathname;
+  const path = new URL(req.url ?? '/', 'http://localhost').pathname;
   // Keep the browser codec fixture separate from the production bundle.
   if (path === '/codec-fixture/') {
     res.setHeader('Content-Type', 'text/html');
     res.end('<!doctype html><title>Memory codec test</title>');
     return;
   }
-  if (/^\/src\/memory\/(ledger|history)\.js$/.test(path)) {
+  if (/^\/src\/memory\/(ledger|history)\.ts$/.test(path)) {
     res.setHeader('Content-Type', 'application/javascript');
-    res.end(readFileSync(new URL('../..' + path, import.meta.url)));
+    const source = readFileSync(new URL('../..' + path, import.meta.url), 'utf8');
+    res.end(transpileModule(source, { compilerOptions: { module: ModuleKind.ESNext, target: ScriptTarget.ES2022 } }).outputText);
     return;
   }
   if (!path.startsWith(base)) {

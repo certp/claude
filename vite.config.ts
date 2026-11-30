@@ -13,7 +13,7 @@ const base = process.env.APP_BASE || '/';
 export default defineConfig({
   base,
   test: {
-    include: ['tests/**/*.test.mjs'],
+    include: ['tests/**/*.test.ts'],
     environment: 'node',
     testTimeout: 30_000,
     restoreMocks: true,

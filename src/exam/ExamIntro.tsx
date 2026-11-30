@@ -2,10 +2,10 @@ import type { Certificate, QuestionBank, ExamIntroSession, ExamSession } from '.
 import type { CSSProperties } from 'react';
 import { buttonClass } from '../ui/classes';
 import React from 'react';
-import { BLUEPRINTS } from '../catalog/certificates.js';
-import { examCount, examSizeOptions } from '../catalog/selectors.js';
-import { examSelection, examPools, normalizeExamDomains, examDomainQuotas } from './sampling.js';
-import { passMark } from './scoring.js';
+import { BLUEPRINTS } from '../catalog/certificates.ts';
+import { examCount, examSizeOptions } from '../catalog/selectors.ts';
+import { examSelection, examPools, normalizeExamDomains, examDomainQuotas } from './sampling.ts';
+import { passMark } from './scoring.ts';
 import { Icon } from '../ui/Icon';
 
 export function ExamIntro({

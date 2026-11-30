@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import { STORAGE_CHANGE } from './storage.js';
+import { STORAGE_CHANGE } from './storage.ts';
 
 function subscribe(listener: () => void) {
   window.addEventListener('storage', listener);
