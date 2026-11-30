@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vite-plus'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -9,6 +9,19 @@ const base = process.env.APP_BASE || '/'
 
 export default defineConfig({
   base,
+  lint: {
+    plugins: ['oxc', 'typescript', 'unicorn', 'react'],
+    ignorePatterns: ['src/routeTree.gen.ts', 'dist/**', '.tanstack/**', '.vite/**'],
+    rules: { 'react/rules-of-hooks': 'error' },
+  },
+  fmt: {
+    singleQuote: true,
+    semi: true,
+    trailingComma: 'all',
+    printWidth: 100,
+    sortPackageJson: false,
+    ignorePatterns: ['data/**', 'docs/**', 'README.md', 'package-lock.json', '.github/**', 'src/routeTree.gen.ts', 'dist/**', '.tanstack/**', '.vite/**'],
+  },
   plugins: [
     tailwindcss(),
     tanstackStart({

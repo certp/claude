@@ -90,3 +90,7 @@ Run `npm test` for domain and architecture checks. Run `npm run build`, then `np
 ### React ecosystem
 
 All React components are typed TSX. TanStack Query owns the question-bank request/cache; bank values are passed explicitly to domain functions, without global registries. Radix Alert Dialog manages focus and dismissal; Lucide provides icons; CVA, clsx and tailwind-merge compose Tailwind variants. Storage keys and the compact backup wire format are unchanged. Pure algorithm modules are deliberately independent of React.
+
+### Code quality
+
+Vite+ provides Oxlint and Oxfmt through the root `vite.config.ts`. Use `npm run check` before committing, `npm run lint:fix` for safe fixes, and `npm run format` to format code. `npm run lint` and `npm run format:check` check without writing files. Question banks, documentation, generated routes and dependency lockfiles are excluded from formatting to preserve their existing content and generation conventions. TypeScript checking and the existing production/regression tests remain separate CI gates.
