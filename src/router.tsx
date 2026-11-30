@@ -1,5 +1,5 @@
-import { createRouter } from '@tanstack/react-router'
-import { routeTree } from './routeTree.gen'
+import { createRouter } from '@tanstack/react-router';
+import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
   return createRouter({
@@ -7,11 +7,11 @@ export function getRouter() {
     basepath: import.meta.env.BASE_URL,
     defaultPreload: false,
     trailingSlash: 'always',
-  })
+  });
 }
 
 declare module '@tanstack/react-router' {
   interface Register {
-    router: ReturnType<typeof getRouter>
+    router: ReturnType<typeof getRouter>;
   }
 }

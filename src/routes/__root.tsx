@@ -1,8 +1,8 @@
-import { buttonClass } from '../ui/classes'
-import { createRootRoute, HeadContent, Outlet, Scripts, Link } from '@tanstack/react-router'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useState } from 'react'
-import appStyles from '../../styles/app.css?url'
+import { buttonClass } from '../ui/classes';
+import { createRootRoute, HeadContent, Outlet, Scripts, Link } from '@tanstack/react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
+import appStyles from '../../styles/app.css?url';
 
 export const Route = createRootRoute({
   head: () => ({
@@ -17,21 +17,29 @@ export const Route = createRootRoute({
   component: RootDocument,
   notFoundComponent: () => (
     <main className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-[760px]:px-3.5 max-[760px]:py-6">
-      <h1 className="mt-[18px] mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">Không tìm thấy trang</h1>
-      <Link className={buttonClass()} to="/">Về trang chủ</Link>
+      <h1 className="mt-[18px] mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
+        Không tìm thấy trang
+      </h1>
+      <Link className={buttonClass()} to="/">
+        Về trang chủ
+      </Link>
     </main>
   ),
-})
+});
 
 function RootDocument() {
-  const [queryClient]=useState(()=>new QueryClient())
+  const [queryClient] = useState(() => new QueryClient());
   return (
     <html lang="vi">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+      </head>
       <body className="min-h-screen bg-app font-sans text-[15px] leading-[1.6] text-ink antialiased">
-        <QueryClientProvider client={queryClient}><Outlet /></QueryClientProvider>
+        <QueryClientProvider client={queryClient}>
+          <Outlet />
+        </QueryClientProvider>
         <Scripts />
       </body>
     </html>
-  )
+  );
 }

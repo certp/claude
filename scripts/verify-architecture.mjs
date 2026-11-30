@@ -4,53 +4,85 @@ import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const walk=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
-  const path=join(dir,entry.name);
-  return entry.isDirectory()?walk(path):[path];
-});
-const modules=walk(join(root,'src')).filter(path=>path.endsWith('.js'));
-const graph=new Map();
-for(const path of modules){
-  const source=readFileSync(path,'utf8');
-  const parsed=spawnSync(process.execPath,['--check',path],{encoding:'utf8'});
-  assert.equal(parsed.status,0,parsed.stderr);
-  const deps=[...source.matchAll(/^import .* from '([^']+)';$/gm)].map(m=>resolve(dirname(path),m[1]));
-  for(const dep of deps)assert.ok(modules.includes(dep),'Missing module '+dep);
-  graph.set(path,deps);
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    return entry.isDirectory() ? walk(path) : [path];
+  });
+const modules = walk(join(root, 'src')).filter((path) => path.endsWith('.js'));
+const graph = new Map();
+for (const path of modules) {
+  const source = readFileSync(path, 'utf8');
+  const parsed = spawnSync(process.execPath, ['--check', path], { encoding: 'utf8' });
+  assert.equal(parsed.status, 0, parsed.stderr);
+  const deps = [...source.matchAll(/^import\s+[\s\S]*?\s+from\s+['"]([^'"]+)['"];$/gm)].map((m) =>
+    resolve(dirname(path), m[1]),
+  );
+  for (const dep of deps) assert.ok(modules.includes(dep), 'Missing module ' + dep);
+  graph.set(path, deps);
 }
-const visited=new Set();
-function visit(path,ancestors=[]){
-  assert.ok(!ancestors.includes(path),'Circular dependency: '+[...ancestors,path].map(p=>relative(root,p)).join(' -> '));
-  if(visited.has(path))return;
-  for(const dep of graph.get(path)||[])visit(dep,[...ancestors,path]);
+const visited = new Set();
+function visit(path, ancestors = []) {
+  assert.ok(
+    !ancestors.includes(path),
+    'Circular dependency: ' + [...ancestors, path].map((p) => relative(root, p)).join(' -> '),
+  );
+  if (visited.has(path)) return;
+  for (const dep of graph.get(path) || []) visit(dep, [...ancestors, path]);
   visited.add(path);
 }
-for(const path of modules)visit(path);
-for(const path of modules)await import(pathToFileURL(path));
-for(const path of walk(join(root,'src')).filter(path=>/\.(?:js|jsx|tsx)$/.test(path)&&!path.endsWith('routeTree.gen.ts'))){
-  const source=readFileSync(path,'utf8');
-  assert.doesNotMatch(source,/\.innerHTML\s*=|\.onclick\s*=|\.onchange\s*=|document\.querySelector(?:All)?\(/,'Imperative application UI: '+relative(root,path));
+for (const path of modules) visit(path);
+for (const path of modules) await import(pathToFileURL(path));
+for (const path of walk(join(root, 'src')).filter(
+  (path) => /\.(?:js|jsx|tsx)$/.test(path) && !path.endsWith('routeTree.gen.ts'),
+)) {
+  const source = readFileSync(path, 'utf8');
+  assert.doesNotMatch(
+    source,
+    /\.innerHTML\s*=|\.onclick\s*=|\.onchange\s*=|document\.querySelector(?:All)?\(/,
+    'Imperative application UI: ' + relative(root, path),
+  );
 }
-for(const path of ['src/app.js','src/learn/learn-controller.js','src/exam/exam-controller.js'])assert.ok(!walk(join(root,'src')).includes(join(root,path)),'Legacy DOM adapter must be removed: '+path);
-const config=readFileSync(join(root,'vite.config.ts'),'utf8');
-const rootRoute=readFileSync(join(root,'src/routes/__root.tsx'),'utf8');
-const styles=readFileSync(join(root,'styles/app.css'),'utf8');
-const packageJson=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
+for (const path of ['src/app.js', 'src/learn/learn-controller.js', 'src/exam/exam-controller.js'])
+  assert.ok(
+    !walk(join(root, 'src')).includes(join(root, path)),
+    'Legacy DOM adapter must be removed: ' + path,
+  );
+const config = readFileSync(join(root, 'vite.config.ts'), 'utf8');
+const rootRoute = readFileSync(join(root, 'src/routes/__root.tsx'), 'utf8');
+const styles = readFileSync(join(root, 'styles/app.css'), 'utf8');
+const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 assert.ok(packageJson.dependencies['@tanstack/react-start']);
 assert.ok(packageJson.dependencies['@tanstack/react-query']);
 assert.ok(packageJson.dependencies['@radix-ui/react-alert-dialog']);
-assert.doesNotMatch(walk(join(root,'src')).join('\n'),/\.jsx$/m,'Every React component must be TSX');
-const bankSource=readFileSync(join(root,'src/catalog/question-bank.ts'),'utf8');
-assert.doesNotMatch(bankSource,/\b(?:BANK_LOADING|BY_ID|DATA)\b/,'No global bank registry');
-assert.match(rootRoute,/QueryClientProvider/);
-assert.match(packageJson.devDependencies.tailwindcss,/^4\./);
-assert.match(config,/tanstackStart\(/);
-assert.match(config,/tailwindcss\(\)/);
-assert.match(rootRoute,/name: 'robots', content: 'noindex'/);
-assert.match(styles,/@import "tailwindcss";/);
-assert.match(styles,/@theme inline/);
-assert.match(styles,/@custom-variant compact/);
-assert.deepEqual(readdirSync(join(root,'styles')).filter(name=>name.endsWith('.css')),['app.css'],'No legacy component stylesheets');
-assert.doesNotMatch(styles,/^\s*\.[\w-]+\s*\{/m,'Component styles must live in React utility classes');
-console.log('PASS: '+modules.length+' domain modules, syntax, dependency graph, TanStack Start and Tailwind v4 configuration');
+assert.doesNotMatch(
+  walk(join(root, 'src')).join('\n'),
+  /\.jsx$/m,
+  'Every React component must be TSX',
+);
+const bankSource = readFileSync(join(root, 'src/catalog/question-bank.ts'), 'utf8');
+assert.doesNotMatch(bankSource, /\b(?:BANK_LOADING|BY_ID|DATA)\b/, 'No global bank registry');
+assert.match(rootRoute, /QueryClientProvider/);
+assert.match(packageJson.devDependencies.tailwindcss, /^4\./);
+assert.match(config, /tanstackStart\(/);
+assert.match(config, /tailwindcss\(\)/);
+assert.match(rootRoute, /name: 'robots', content: 'noindex'/);
+assert.match(styles, /@import [\'"]tailwindcss[\'"];/);
+assert.match(styles, /@theme inline/);
+assert.match(styles, /@custom-variant compact/);
+assert.deepEqual(
+  readdirSync(join(root, 'styles')).filter((name) => name.endsWith('.css')),
+  ['app.css'],
+  'No legacy component stylesheets',
+);
+assert.doesNotMatch(
+  styles,
+  /^\s*\.[\w-]+\s*\{/m,
+  'Component styles must live in React utility classes',
+);
+console.log(
+  'PASS: ' +
+    modules.length +
+    ' domain modules, syntax, dependency graph, TanStack Start and Tailwind v4 configuration',
+);

@@ -12,7 +12,7 @@ jobs:
         with:
           node-version: '22'
       - name: Resolve Vite+ toolchain
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Apply safe lint fixes and formatting
         run: |
           npm run lint:fix || true

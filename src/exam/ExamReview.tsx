@@ -1,38 +1,129 @@
-import type { Certificate, QuestionBank, ExamResultSession, ExamReport, ReviewFilter, ReviewStatus, Question } from '../catalog/types'
-import type { CSSProperties, ReactNode, RefObject } from 'react'
-import { buttonClass } from '../ui/classes'
-import React from 'react'
-import { displayedQuestion } from '../core/question-session.js'
-import { exSel } from './exam-session.js'
-import { examReviewStatus, examReviewIds, answerLetters } from './review.js'
-import { QuestionCard, Explanation } from '../ui/QuestionCard'
-import { MemoryTag } from '../memory/MemoryTag'
-import { Icon } from '../ui/Icon'
+import type { Certificate, QuestionBank, ExamResultSession, ExamReport, ReviewFilter, ReviewStatus, Question } from '../catalog/types';
+import type { ReactNode, RefObject } from 'react';
+import { buttonClass } from '../ui/classes';
+import React from 'react';
+import { displayedQuestion } from '../core/question-session.js';
+import { exSel } from './exam-session.js';
+import { examReviewStatus, examReviewIds, answerLetters } from './review.js';
+import { QuestionCard, Explanation } from '../ui/QuestionCard';
+import { MemoryTag } from '../memory/MemoryTag';
+import { Icon } from '../ui/Icon';
 
-export function ExamReview({ cert, bank, session, report, filter, activeId, onReview, sectionRef, memoryTagFor }: { cert: Certificate; bank: QuestionBank; session: ExamResultSession; report: Pick<ExamReport,'total'|'correct'|'unanswered'>; filter?: ReviewFilter|null; activeId?: string; onReview: (filter: ReviewFilter,id?: string)=>void; sectionRef?: RefObject<HTMLElement|null>; memoryTagFor?: (id:string)=>ReactNode }) {
-  if(!filter)return null
-  const reviewedIds: string[]=examReviewIds(bank,session.ids,session.ans,filter)
-  const id=activeId && reviewedIds.includes(activeId)?activeId:reviewedIds[0]
-  const pos=reviewedIds.indexOf(id)
-  const question: Question|null=id?displayedQuestion(bank.byId[id],session):null
-  const selected=id?exSel(session,id):[]
-  const status: ReviewStatus|undefined=question?examReviewStatus(question,selected):undefined
-  const {total:n,correct,unanswered:un}=report
-  const filters: [ReviewFilter,string][]=[['all',`Tất cả (${n})`],['correct',`Đúng (${correct})`],['incorrect',`Sai (${n-correct-un})`],['unanswered',`Bỏ trống (${un})`],['missed',`Chưa đúng (${n-correct})`]]
-  return <section ref={sectionRef} className="review flex scroll-mt-[90px] flex-col gap-4 [&_h3]:text-lg" id="exam-review" aria-labelledby="review-heading">
-    <h3 id="review-heading">Xem lại câu trả lời</h3>
-    <div className="review-filters flex flex-wrap gap-2" role="group" aria-label="Lọc câu hỏi theo kết quả">{filters.map(([value,label])=><button key={value} type="button" className="review-filter cursor-pointer rounded-full border border-line bg-surface px-[13px] py-[9px] text-[13px] font-bold text-muted aria-pressed:border-accent aria-pressed:bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface))] aria-pressed:text-accent max-[760px]:min-h-11" data-review-filter={value} aria-pressed={filter===value} onClick={()=>onReview(value)}>{label}</button>)}</div>
-    {question?<div className="rv group/review" data-status={status}>
-      <section className="panel qcard rounded-[16px] border border-line bg-surface shadow-panel p-[clamp(16px,2.5vw,26px)] max-[760px]:p-[15px]">
-        <QuestionCard question={question} number={session.ids.indexOf(id)+1} selected={selected} mode="review" showResult status={status} memoryTag={memoryTagFor?memoryTagFor(id):<MemoryTag cert={cert.id} id={id}/>}/>
-        <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted"><b>Bạn chọn:</b> {answerLetters(question,selected)} · <b className="answer-right text-ok">Đáp án đúng:</b> {answerLetters(question,question.a)}</div>
-        {(question.e||question.tip)&&<div className="feedback review-explain mt-5 rounded-[14px] border px-[18px] py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold border-line bg-surface-alt"><Explanation question={question}/></div>}
-      </section>
-      <div className="review-pager flex flex-wrap items-center justify-between gap-3 [&_span]:text-center [&_span]:text-[13px] [&_span]:font-bold [&_span]:text-muted max-[760px]:[&>button]:flex-1">
-        <button className={buttonClass()} id="btn-review-prev" disabled={pos===0} onClick={()=>onReview(filter,reviewedIds[pos-1])}><Icon name="arrowL"/>Câu trước</button>
-        <span>{pos+1}/{reviewedIds.length} trong bộ lọc</span>
-        <button className={buttonClass()} id="btn-review-next" disabled={pos===reviewedIds.length-1} onClick={()=>onReview(filter,reviewedIds[pos+1])}>Câu tiếp <Icon name="arrowR"/></button>
+export function ExamReview({
+  cert,
+  bank,
+  session,
+  report,
+  filter,
+  activeId,
+  onReview,
+  sectionRef,
+  memoryTagFor,
+}: {
+  cert: Certificate;
+  bank: QuestionBank;
+  session: ExamResultSession;
+  report: Pick<ExamReport, 'total' | 'correct' | 'unanswered'>;
+  filter?: ReviewFilter | null;
+  activeId?: string;
+  onReview: (filter: ReviewFilter, id?: string) => void;
+  sectionRef?: RefObject<HTMLElement | null>;
+  memoryTagFor?: (id: string) => ReactNode;
+}) {
+  if (!filter) return null;
+  const reviewedIds: string[] = examReviewIds(bank, session.ids, session.ans, filter);
+  const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
+  const pos = reviewedIds.indexOf(id);
+  const question: Question | null = id ? displayedQuestion(bank.byId[id], session) : null;
+  const selected = id ? exSel(session, id) : [];
+  const status: ReviewStatus | undefined = question
+    ? examReviewStatus(question, selected)
+    : undefined;
+  const { total: n, correct, unanswered: un } = report;
+  const filters: [ReviewFilter, string][] = [
+    ['all', `Tất cả (${n})`],
+    ['correct', `Đúng (${correct})`],
+    ['incorrect', `Sai (${n - correct - un})`],
+    ['unanswered', `Bỏ trống (${un})`],
+    ['missed', `Chưa đúng (${n - correct})`],
+  ];
+  return (
+    <section
+      ref={sectionRef}
+      className="review flex scroll-mt-[90px] flex-col gap-4 [&_h3]:text-lg"
+      id="exam-review"
+      aria-labelledby="review-heading"
+    >
+      <h3 id="review-heading">Xem lại câu trả lời</h3>
+      <div
+        className="review-filters flex flex-wrap gap-2"
+        role="group"
+        aria-label="Lọc câu hỏi theo kết quả"
+      >
+        {filters.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            className="review-filter cursor-pointer rounded-full border border-line bg-surface px-[13px] py-[9px] text-[13px] font-bold text-muted aria-pressed:border-accent aria-pressed:bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface))] aria-pressed:text-accent max-[760px]:min-h-11"
+            data-review-filter={value}
+            aria-pressed={filter === value}
+            onClick={() => onReview(value)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
-    </div>:<p className="panel review-empty rounded-[16px] border border-line bg-surface shadow-panel p-[18px] text-muted">Không có câu hỏi trong bộ lọc này.</p>}
-  </section>
+      {question ? (
+        <div className="rv group/review" data-status={status}>
+          <section className="panel qcard rounded-[16px] border border-line bg-surface shadow-panel p-[clamp(16px,2.5vw,26px)] max-[760px]:p-[15px]">
+            <QuestionCard
+              question={question}
+              number={session.ids.indexOf(id) + 1}
+              selected={selected}
+              mode="review"
+              showResult
+              status={status}
+              memoryTag={memoryTagFor ? memoryTagFor(id) : <MemoryTag cert={cert.id} id={id} />}
+            />
+            <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted">
+              <b>Bạn chọn:</b> {answerLetters(question, selected)} ·{' '}
+              <b className="answer-right text-ok">Đáp án đúng:</b>{' '}
+              {answerLetters(question, question.a)}
+            </div>
+            {(question.e || question.tip) && (
+              <div className="feedback review-explain mt-5 rounded-[14px] border px-[18px] py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold border-line bg-surface-alt">
+                <Explanation question={question} />
+              </div>
+            )}
+          </section>
+          <div className="review-pager flex flex-wrap items-center justify-between gap-3 [&_span]:text-center [&_span]:text-[13px] [&_span]:font-bold [&_span]:text-muted max-[760px]:[&>button]:flex-1">
+            <button
+              className={buttonClass()}
+              id="btn-review-prev"
+              disabled={pos === 0}
+              onClick={() => onReview(filter, reviewedIds[pos - 1])}
+            >
+              <Icon name="arrowL" />
+              Câu trước
+            </button>
+            <span>
+              {pos + 1}/{reviewedIds.length} trong bộ lọc
+            </span>
+            <button
+              className={buttonClass()}
+              id="btn-review-next"
+              disabled={pos === reviewedIds.length - 1}
+              onClick={() => onReview(filter, reviewedIds[pos + 1])}
+            >
+              Câu tiếp <Icon name="arrowR" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="panel review-empty rounded-[16px] border border-line bg-surface shadow-panel p-[18px] text-muted">
+          Không có câu hỏi trong bộ lọc này.
+        </p>
+      )}
+    </section>
+  );
 }

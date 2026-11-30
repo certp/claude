@@ -1,160 +1,289 @@
 import { KEY, notifyStorageChange } from '../core/storage.js';
-import { MEMORY_KEY, MEMORY_CERTS, memoryFilterValue, emptyMemoryLedger, validMemoryTime, compactMemoryLedger, validateMemoryLedger, mergeMemoryLedgers } from '../memory/ledger.js';
+import {
+  MEMORY_KEY,
+  MEMORY_CERTS,
+  memoryFilterValue,
+  emptyMemoryLedger,
+  validMemoryTime,
+  compactMemoryLedger,
+  validateMemoryLedger,
+  mergeMemoryLedgers,
+} from '../memory/ledger.js';
 import { readMemoryLedger, writeMemoryEvents } from '../memory/history.js';
 
 /* BEGIN FULL BACKUP */
 // Explicit allowlist: never import arbitrary localStorage keys or question banks.
-const BACKUP_SCHEMA='claude-cert-practice-backup';
-const BACKUP_LANG_KEY='ccprac.v1.lang';
-const backupObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-const backupOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-const backupId=v=>typeof v==='string'&&v.length>0&&v.length<=128&&!['__proto__','constructor','prototype'].includes(v);
-const backupIds=v=>Array.isArray(v)&&v.every(backupId)&&new Set(v).size===v.length;
-const backupInt=v=>Number.isSafeInteger(v)&&v>=0;
-const backupError=()=>Error('Dữ liệu phiên học, phiên thi hoặc cài đặt không hợp lệ.');
-function backupMap(value,check){
-  if(!backupObject(value)||!Object.entries(value).every(([id,v])=>backupId(id)&&check(v)))throw backupError();
+const BACKUP_SCHEMA = 'claude-cert-practice-backup';
+const BACKUP_LANG_KEY = 'ccprac.v1.lang';
+const backupObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const backupOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const backupId = (v) =>
+  typeof v === 'string' &&
+  v.length > 0 &&
+  v.length <= 128 &&
+  !['__proto__', 'constructor', 'prototype'].includes(v);
+const backupIds = (v) => Array.isArray(v) && v.every(backupId) && new Set(v).size === v.length;
+const backupInt = (v) => Number.isSafeInteger(v) && v >= 0;
+const backupError = () => Error('Dữ liệu phiên học, phiên thi hoặc cài đặt không hợp lệ.');
+function backupMap(value, check) {
+  if (!backupObject(value) || !Object.entries(value).every(([id, v]) => backupId(id) && check(v)))
+    throw backupError();
 }
-function backupSession(value,cert,mode){
-  if(!backupObject(value))throw backupError();
-  const allowed=mode==='learn'
-    ? ['topic','size','memoryFilter','shuffle','order','idx','ans','checked','optionOrders','retry','fullOrder','memoryPending']
-    : ['phase','domains','topic','size','ids','idx','ans','start','end','correct','wrong','practice','optionOrders','memoryPending'];
-  if(Object.keys(value).some(k=>!allowed.includes(k)))throw backupError();
-  const has=k=>backupOwn(value,k);
-  if(has('topic')&&typeof value.topic!=='string')throw backupError();
-  if(has('size')&&!['ALL','10','20','30','OFFICIAL'].includes(value.size))throw backupError();
-  if(has('ans'))backupMap(value.ans,backupIds);
-  if(has('optionOrders')&&value.optionOrders!==null)
-    backupMap(value.optionOrders,v=>Array.isArray(v)&&v.length>0&&v.every(backupInt)&&new Set(v).size===v.length&&v.every(i=>i<v.length));
-  if(mode==='learn'){
-    if(!backupIds(value.order)||!backupInt(value.idx)||value.idx>=Math.max(1,value.order.length)||
-       !has('ans')||!has('checked')||typeof value.shuffle!=='boolean')throw backupError();
-    backupMap(value.checked,v=>typeof v==='boolean');
-    if(has('memoryFilter')&&memoryFilterValue(value.memoryFilter)!==value.memoryFilter)throw backupError();
-    if(has('retry')&&typeof value.retry!=='boolean')throw backupError();
-    if(has('fullOrder')&&value.fullOrder!==null&&!backupIds(value.fullOrder))throw backupError();
-    if(value.retry&&(!backupIds(value.fullOrder)||!value.order.every(id=>value.fullOrder.includes(id))))throw backupError();
-  }else{
-    if(!['intro','run','result'].includes(value.phase))throw backupError();
-    if(has('domains')&&!backupIds(value.domains))throw backupError();
-    if(has('practice')&&typeof value.practice!=='boolean')throw backupError();
-    if(value.phase!=='intro'){
-      if(!backupIds(value.ids)||!value.ids.length||!backupInt(value.idx)||value.idx>=value.ids.length||
-         !has('ans')||!validMemoryTime(value.start))throw backupError();
-      if(value.phase==='result'&&(!validMemoryTime(value.end)||!backupInt(value.correct)||
-         value.correct>value.ids.length||!backupIds(value.wrong)||!value.wrong.every(id=>value.ids.includes(id))||
-         value.correct+value.wrong.length!==value.ids.length))throw backupError();
+function backupSession(value, cert, mode) {
+  if (!backupObject(value)) throw backupError();
+  const allowed =
+    mode === 'learn'
+      ? [
+          'topic',
+          'size',
+          'memoryFilter',
+          'shuffle',
+          'order',
+          'idx',
+          'ans',
+          'checked',
+          'optionOrders',
+          'retry',
+          'fullOrder',
+          'memoryPending',
+        ]
+      : [
+          'phase',
+          'domains',
+          'topic',
+          'size',
+          'ids',
+          'idx',
+          'ans',
+          'start',
+          'end',
+          'correct',
+          'wrong',
+          'practice',
+          'optionOrders',
+          'memoryPending',
+        ];
+  if (Object.keys(value).some((k) => !allowed.includes(k))) throw backupError();
+  const has = (k) => backupOwn(value, k);
+  if (has('topic') && typeof value.topic !== 'string') throw backupError();
+  if (has('size') && !['ALL', '10', '20', '30', 'OFFICIAL'].includes(value.size))
+    throw backupError();
+  if (has('ans')) backupMap(value.ans, backupIds);
+  if (has('optionOrders') && value.optionOrders !== null)
+    backupMap(
+      value.optionOrders,
+      (v) =>
+        Array.isArray(v) &&
+        v.length > 0 &&
+        v.every(backupInt) &&
+        new Set(v).size === v.length &&
+        v.every((i) => i < v.length),
+    );
+  if (mode === 'learn') {
+    if (
+      !backupIds(value.order) ||
+      !backupInt(value.idx) ||
+      value.idx >= Math.max(1, value.order.length) ||
+      !has('ans') ||
+      !has('checked') ||
+      typeof value.shuffle !== 'boolean'
+    )
+      throw backupError();
+    backupMap(value.checked, (v) => typeof v === 'boolean');
+    if (has('memoryFilter') && memoryFilterValue(value.memoryFilter) !== value.memoryFilter)
+      throw backupError();
+    if (has('retry') && typeof value.retry !== 'boolean') throw backupError();
+    if (has('fullOrder') && value.fullOrder !== null && !backupIds(value.fullOrder))
+      throw backupError();
+    if (
+      value.retry &&
+      (!backupIds(value.fullOrder) || !value.order.every((id) => value.fullOrder.includes(id)))
+    )
+      throw backupError();
+  } else {
+    if (!['intro', 'run', 'result'].includes(value.phase)) throw backupError();
+    if (has('domains') && !backupIds(value.domains)) throw backupError();
+    if (has('practice') && typeof value.practice !== 'boolean') throw backupError();
+    if (value.phase !== 'intro') {
+      if (
+        !backupIds(value.ids) ||
+        !value.ids.length ||
+        !backupInt(value.idx) ||
+        value.idx >= value.ids.length ||
+        !has('ans') ||
+        !validMemoryTime(value.start)
+      )
+        throw backupError();
+      if (
+        value.phase === 'result' &&
+        (!validMemoryTime(value.end) ||
+          !backupInt(value.correct) ||
+          value.correct > value.ids.length ||
+          !backupIds(value.wrong) ||
+          !value.wrong.every((id) => value.ids.includes(id)) ||
+          value.correct + value.wrong.length !== value.ids.length)
+      )
+        throw backupError();
     }
   }
-  let pending=[];
-  if(has('memoryPending')){
-    if(!Array.isArray(value.memoryPending))throw backupError();
-    pending=validateMemoryLedger({...emptyMemoryLedger(),events:value.memoryPending}).events;
-    if(pending.some(e=>e.cert!==cert||e.mode!==mode))throw backupError();
+  let pending = [];
+  if (has('memoryPending')) {
+    if (!Array.isArray(value.memoryPending)) throw backupError();
+    pending = validateMemoryLedger({ ...emptyMemoryLedger(), events: value.memoryPending }).events;
+    if (pending.some((e) => e.cert !== cert || e.mode !== mode)) throw backupError();
   }
-  const session={...value};delete session.memoryPending;
-  return {session,pending};
+  const session = { ...value };
+  delete session.memoryPending;
+  return { session, pending };
 }
-function backupRead(storage,key){
-  const raw=storage.getItem(key);
-  return raw===null?null:JSON.parse(raw);
+function backupRead(storage, key) {
+  const raw = storage.getItem(key);
+  return raw === null ? null : JSON.parse(raw);
 }
-function backupSnapshot(storage){
-  const sessions={},pending=[];
-  for(const cert of MEMORY_CERTS){
-    const modes={};
-    for(const mode of ['learn','exam']){
-      const value=backupRead(storage,KEY(cert,mode));
-      if(value===null)continue;
-      const checked=backupSession(value,cert,mode);
-      modes[mode]=checked.session;pending.push(...checked.pending);
+function backupSnapshot(storage) {
+  const sessions = {},
+    pending = [];
+  for (const cert of MEMORY_CERTS) {
+    const modes = {};
+    for (const mode of ['learn', 'exam']) {
+      const value = backupRead(storage, KEY(cert, mode));
+      if (value === null) continue;
+      const checked = backupSession(value, cert, mode);
+      modes[mode] = checked.session;
+      pending.push(...checked.pending);
     }
-    if(Object.keys(modes).length)sessions[cert]=modes;
+    if (Object.keys(modes).length) sessions[cert] = modes;
   }
-  const lang=backupRead(storage,BACKUP_LANG_KEY);
-  if(lang!==null&&!['en','vi','both'].includes(lang))throw backupError();
-  return {sessions,settings:lang===null?{}:{lang},pending};
+  const lang = backupRead(storage, BACKUP_LANG_KEY);
+  if (lang !== null && !['en', 'vi', 'both'].includes(lang)) throw backupError();
+  return { sessions, settings: lang === null ? {} : { lang }, pending };
 }
-function backupValidate(value){
-  if(!backupObject(value)||value.schema!==BACKUP_SCHEMA||value.version!==1||
-     !backupObject(value.sessions)||!backupObject(value.settings)||
-     Object.keys(value.sessions).some(cert=>!MEMORY_CERTS.includes(cert))||
-     Object.keys(value.settings).some(key=>key!=='lang')||
-     (backupOwn(value.settings,'lang')&&!['en','vi','both'].includes(value.settings.lang)))throw backupError();
-  const sessions={},pending=[];
-  for(const [cert,modes] of Object.entries(value.sessions)){
-    if(!backupObject(modes)||Object.keys(modes).some(mode=>!['learn','exam'].includes(mode)))throw backupError();
-    sessions[cert]={};
-    for(const [mode,session] of Object.entries(modes)){
-      const checked=backupSession(session,cert,mode);
-      sessions[cert][mode]=checked.session;pending.push(...checked.pending);
+function backupValidate(value) {
+  if (
+    !backupObject(value) ||
+    value.schema !== BACKUP_SCHEMA ||
+    value.version !== 1 ||
+    !backupObject(value.sessions) ||
+    !backupObject(value.settings) ||
+    Object.keys(value.sessions).some((cert) => !MEMORY_CERTS.includes(cert)) ||
+    Object.keys(value.settings).some((key) => key !== 'lang') ||
+    (backupOwn(value.settings, 'lang') && !['en', 'vi', 'both'].includes(value.settings.lang))
+  )
+    throw backupError();
+  const sessions = {},
+    pending = [];
+  for (const [cert, modes] of Object.entries(value.sessions)) {
+    if (
+      !backupObject(modes) ||
+      Object.keys(modes).some((mode) => !['learn', 'exam'].includes(mode))
+    )
+      throw backupError();
+    sessions[cert] = {};
+    for (const [mode, session] of Object.entries(modes)) {
+      const checked = backupSession(session, cert, mode);
+      sessions[cert][mode] = checked.session;
+      pending.push(...checked.pending);
     }
   }
-  const memory=mergeMemoryLedgers(validateMemoryLedger(value.memory),{...emptyMemoryLedger(),events:pending}).ledger;
-  return {sessions,settings:value.settings,memory};
+  const memory = mergeMemoryLedgers(validateMemoryLedger(value.memory), {
+    ...emptyMemoryLedger(),
+    events: pending,
+  }).ledger;
+  return { sessions, settings: value.settings, memory };
 }
-function memoryExportText(storage=localStorage){
-  const snapshot=backupSnapshot(storage);
+function memoryExportText(storage = localStorage) {
+  const snapshot = backupSnapshot(storage);
   // Export pending journal events without requiring extra free storage or mutating local data.
-  const ledger=mergeMemoryLedgers(readMemoryLedger(storage,false),{...emptyMemoryLedger(),events:snapshot.pending}).ledger;
-  const value={schema:BACKUP_SCHEMA,version:1,memory:compactMemoryLedger(ledger),sessions:snapshot.sessions,settings:snapshot.settings};
-  return {text:JSON.stringify(value),count:ledger.events.length};
+  const ledger = mergeMemoryLedgers(readMemoryLedger(storage, false), {
+    ...emptyMemoryLedger(),
+    events: snapshot.pending,
+  }).ledger;
+  const value = {
+    schema: BACKUP_SCHEMA,
+    version: 1,
+    memory: compactMemoryLedger(ledger),
+    sessions: snapshot.sessions,
+    settings: snapshot.settings,
+  };
+  return { text: JSON.stringify(value), count: ledger.events.length };
 }
 // A multi-key localStorage update is not a transaction. Validate and prepare
 // everything first, then restore original values on a failed write.
-function backupApply(storage,changes){
-  const originals=new Map([...changes.keys()].map(k=>[k,storage.getItem(k)])),written=[];
-  try{
-    for(const [key,raw] of changes){
-      if(originals.get(key)===raw)continue;
-      storage.setItem(key,raw);written.push(key);
+function backupApply(storage, changes) {
+  const originals = new Map([...changes.keys()].map((k) => [k, storage.getItem(k)])),
+    written = [];
+  try {
+    for (const [key, raw] of changes) {
+      if (originals.get(key) === raw) continue;
+      storage.setItem(key, raw);
+      written.push(key);
     }
-  }catch(error){
-    let rollbackFailed=false;
-    for(const key of written.reverse()){
-      try{const raw=originals.get(key);if(raw===null)storage.removeItem(key);else storage.setItem(key,raw);}
-      catch(rollback){rollbackFailed=true;}
+  } catch {
+    let rollbackFailed = false;
+    for (const key of written.reverse()) {
+      try {
+        const raw = originals.get(key);
+        if (raw === null) storage.removeItem(key);
+        else storage.setItem(key, raw);
+      } catch {
+        rollbackFailed = true;
+      }
     }
-    if(rollbackFailed)throw Error('Khôi phục dữ liệu sau lỗi lưu thất bại. Hãy giữ bản backup và kiểm tra dung lượng bộ nhớ.');
+    if (rollbackFailed)
+      throw Error(
+        'Khôi phục dữ liệu sau lỗi lưu thất bại. Hãy giữ bản backup và kiểm tra dung lượng bộ nhớ.',
+      );
     throw Error('Không thể lưu backup; dữ liệu trước import đã được giữ lại.');
   }
 }
-function memoryImportText(text,policy='keep',storage=localStorage){
-  if(typeof text!=='string'||!text.trim())throw Error('Hãy dán dữ liệu JSON.');
-  if(new Blob([text]).size>10*1024*1024)throw Error('Dữ liệu vượt quá 10 MB.');
-  const value=JSON.parse(text.trim());
-  if(value?.schema!==BACKUP_SCHEMA){
-    const incoming=validateMemoryLedger(value);
-    const added=writeMemoryEvents(incoming.events,storage);
-    if(typeof window!=='undefined' && storage===window.localStorage)notifyStorageChange();
-    return {added,existing:incoming.events.length-added};
+function memoryImportText(text, policy = 'keep', storage = localStorage) {
+  if (typeof text !== 'string' || !text.trim()) throw Error('Hãy dán dữ liệu JSON.');
+  if (new Blob([text]).size > 10 * 1024 * 1024) throw Error('Dữ liệu vượt quá 10 MB.');
+  const value = JSON.parse(text.trim());
+  if (value?.schema !== BACKUP_SCHEMA) {
+    const incoming = validateMemoryLedger(value);
+    const added = writeMemoryEvents(incoming.events, storage);
+    if (typeof window !== 'undefined' && storage === window.localStorage) notifyStorageChange();
+    return { added, existing: incoming.events.length - added };
   }
-  if(!['keep','restore'].includes(policy))throw backupError();
-  const incoming=backupValidate(value),local=backupSnapshot(storage);
-  const before=mergeMemoryLedgers(readMemoryLedger(storage,false),{...emptyMemoryLedger(),events:local.pending}).ledger;
-  const merged=mergeMemoryLedgers(before,incoming.memory);
-  const changes=new Map();
-  let restored=0,kept=0;
-  for(const cert of MEMORY_CERTS)for(const mode of ['learn','exam']){
-    const current=local.sessions[cert]?.[mode],next=incoming.sessions[cert]?.[mode];
-    if(next&&(!current||policy==='restore')){
-      changes.set(KEY(cert,mode),JSON.stringify(next));
-      if(JSON.stringify(current)!==JSON.stringify(next))restored++;
-    }else if(current&&next&&JSON.stringify(current)!==JSON.stringify(next))kept++;
-    // Local pending journals were merged before any session is replaced.
-    // Leave journals on kept sessions intact; later recovery is idempotent.
+  if (!['keep', 'restore'].includes(policy)) throw backupError();
+  const incoming = backupValidate(value),
+    local = backupSnapshot(storage);
+  const before = mergeMemoryLedgers(readMemoryLedger(storage, false), {
+    ...emptyMemoryLedger(),
+    events: local.pending,
+  }).ledger;
+  const merged = mergeMemoryLedgers(before, incoming.memory);
+  const changes = new Map();
+  let restored = 0,
+    kept = 0;
+  for (const cert of MEMORY_CERTS)
+    for (const mode of ['learn', 'exam']) {
+      const current = local.sessions[cert]?.[mode],
+        next = incoming.sessions[cert]?.[mode];
+      if (next && (!current || policy === 'restore')) {
+        changes.set(KEY(cert, mode), JSON.stringify(next));
+        if (JSON.stringify(current) !== JSON.stringify(next)) restored++;
+      } else if (current && next && JSON.stringify(current) !== JSON.stringify(next)) kept++;
+      // Local pending journals were merged before any session is replaced.
+      // Leave journals on kept sessions intact; later recovery is idempotent.
+    }
+  if (backupOwn(incoming.settings, 'lang')) {
+    if (!backupOwn(local.settings, 'lang') || policy === 'restore') {
+      changes.set(BACKUP_LANG_KEY, JSON.stringify(incoming.settings.lang));
+      if (local.settings.lang !== incoming.settings.lang) restored++;
+    } else if (local.settings.lang !== incoming.settings.lang) kept++;
   }
-  if(backupOwn(incoming.settings,'lang')){
-    if(!backupOwn(local.settings,'lang')||policy==='restore'){
-      changes.set(BACKUP_LANG_KEY,JSON.stringify(incoming.settings.lang));
-      if(local.settings.lang!==incoming.settings.lang)restored++;
-    }else if(local.settings.lang!==incoming.settings.lang)kept++;
-  }
-  changes.set(MEMORY_KEY,JSON.stringify(compactMemoryLedger(merged.ledger)));
-  backupApply(storage,changes);
-  if(typeof window!=='undefined' && storage===window.localStorage)notifyStorageChange();
-  return {full:true,added:merged.added,existing:incoming.memory.events.length-merged.added,restored,kept};
+  changes.set(MEMORY_KEY, JSON.stringify(compactMemoryLedger(merged.ledger)));
+  backupApply(storage, changes);
+  if (typeof window !== 'undefined' && storage === window.localStorage) notifyStorageChange();
+  return {
+    full: true,
+    added: merged.added,
+    existing: incoming.memory.events.length - merged.added,
+    restored,
+    kept,
+  };
 }
 /* END FULL BACKUP */
 

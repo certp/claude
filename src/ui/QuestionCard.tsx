@@ -1,79 +1,271 @@
-import type { Question, Language, ReviewStatus } from '../catalog/types'
-import type { CSSProperties, ReactNode, RefObject } from 'react'
-import React from 'react'
-import { L, same } from '../core/utils.js'
-import { formatQuestionStem } from './question-card.js'
-import { Icon } from './Icon'
+import type { Question, Language, ReviewStatus } from '../catalog/types';
+import type { ReactNode } from 'react';
+import React from 'react';
+import { L, same } from '../core/utils.js';
+import { formatQuestionStem } from './question-card.js';
+import { Icon } from './Icon';
 
 // Only the curated question bank contains rich HTML. All application controls
 // and labels are React elements; data is never used as executable event markup.
 function Rich({ html, className }: { html: string; className?: string }) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />
+  return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
-function LocalizedRich({ en, vi, language }: {en:string;vi:string;language:Language}) {
-  return <>
-    <Rich html={language === 'vi' || language === 'both' ? vi : en} />
-    {language === 'both' && <Rich className="en mt-2 border-t border-dashed border-line pt-2 text-[.92em] font-normal text-muted" html={en} />}
-  </>
+function LocalizedRich({ en, vi, language }: { en: string; vi: string; language: Language }) {
+  return (
+    <>
+      <Rich html={language === 'vi' || language === 'both' ? vi : en} />
+      {language === 'both' && (
+        <Rich
+          className="en mt-2 border-t border-dashed border-line pt-2 text-[.92em] font-normal text-muted"
+          html={en}
+        />
+      )}
+    </>
+  );
 }
-export function QuestionCard({ question: q, number, mode, selected = [], checked = false, showResult = false, status, memoryTag, language = 'en', peek = false, onPeek, onSelect }: { question: Question; number: number; mode: 'learn'|'exam'|'review'; selected?:string[]; checked?:boolean; showResult?:boolean; status?:ReviewStatus; memoryTag?:ReactNode; language?:Language; peek?:boolean; onPeek?:()=>void; onSelect?:(key:string)=>void }) {
-  const multi = q.m > 1
-  const lang = mode === 'learn' && q.v ? (peek ? 'both' : language) : 'en'
-  const locked = checked || mode === 'review'
-  const labels = {correct:'✓ Chính xác', incorrect:'✗ Chưa đúng', unanswered:'Chưa trả lời'}
-  return <>
-    <div className="qhead mb-4 flex flex-wrap items-center gap-2.5 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5">
-      <span className="qnum rounded-[10px] bg-accent px-3 py-[3px] text-[13px] font-extrabold text-white group-data-[status=correct]/review:bg-ok group-data-[status=incorrect]/review:bg-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">Câu {number}</span>
-      {mode === 'review' && status && <span className={'tag review-result rounded-full px-2.5 py-[3px] font-bold '+(status==='correct'?'correct bg-ok-soft text-ok':status==='incorrect'?'incorrect bg-bad-soft text-bad':'unanswered bg-surface-alt text-muted')}>{labels[status]}</span>}
-      {multi ? <span className="tag rounded-full bg-warn-soft px-2.5 py-[3px] text-warn">Chọn {q.m} đáp án</span> : <span>Chọn 1 đáp án</span>}
-      {mode !== 'exam' && q.qualityFlags?.includes('content') && <span className="quality-tag content inline-flex max-w-full items-center rounded-full bg-warn-soft px-2.5 py-[3px] text-xs leading-normal font-bold text-warn" title="Câu hỏi hoặc lựa chọn có thể bị thiếu, sai chữ hoặc không đầy đủ.">Nội dung có thể bị lỗi</span>}
-      {mode !== 'exam' && q.qualityFlags?.includes('answer') && <span className="quality-tag answer inline-flex max-w-full items-center rounded-full bg-bad-soft px-2.5 py-[3px] text-xs leading-normal font-bold text-bad" title="Đáp án đang dùng để chấm điểm có thể chưa chính xác hoặc chưa được xác minh.">Đáp án có thể sai</span>}
-      {mode !== 'exam' && memoryTag}
-      {mode === 'learn' && q.v && language !== 'both' && <button type="button" id="btn-peek" className={'peek ml-auto cursor-pointer rounded-full border border-accent px-3 py-[3px] text-xs font-bold hover:bg-accent hover:text-white max-[760px]:min-h-11 max-[760px]:min-w-11 '+(peek?'on bg-accent text-white':'bg-transparent text-accent')} onClick={onPeek}>{peek?'Ẩn bản dịch':'EN+VI'}</button>}
-    </div>
-    <div className="qtext rich min-w-0 [overflow-wrap:anywhere] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-primary [&_a]:underline max-[760px]:[&_pre]:max-w-full max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto mb-[22px] text-[17px] font-bold leading-[1.7] max-[560px]:text-base max-[760px]:mb-4 max-[760px]:leading-[1.55] [&_p]:mb-[.9em] [&_.stem-group]:mb-[1em] [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-request-label]:mb-[3px] [&_.stem-request-label]:block [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-[9px]">
-      <LocalizedRich en={formatQuestionStem(q.q)} vi={formatQuestionStem(q.v?.q ?? q.q)} language={lang}/>
-    </div>
-    <div className={'opts grid gap-2.5 '+(multi?'multi':'')}>
-      {q.o.map((op,i)=>{
-        const correct=q.a.includes(op.k), chosen=selected.includes(op.k)
-        const state=showResult ? correct?'right':chosen?'wrong':'default' : chosen?'sel':'default'
-        const cls='opt group flex w-full items-start gap-3.5 rounded-[14px] border-[1.5px] px-4 py-3.5 text-left transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:gap-2 max-[760px]:px-2.5 max-[760px]:py-3 '+({right:'right border-ok bg-ok-soft',wrong:'wrong border-bad bg-bad-soft',sel:'sel border-accent bg-[color-mix(in_srgb,var(--accent)_9%,var(--surface))]',default:'border-line bg-surface enabled:hover:border-accent enabled:hover:bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))]'})[state]
-        return <button type="button" key={op.k} className={cls} data-opt={op.k} disabled={locked} aria-pressed={chosen} onClick={()=>onSelect?.(op.k)}>
-          <span className={'mark grid size-[30px] shrink-0 place-items-center border-2 text-[13px] font-bold transition-colors max-[760px]:size-[26px] '+(multi?'rounded-[9px]':'rounded-full')+' '+({right:'border-ok bg-ok text-white',wrong:'border-bad bg-bad text-white',sel:'border-accent bg-accent text-white',default:'border-line text-muted'})[state]}>{showResult ? correct?<Icon name="check"/>:chosen?'✗':L(i) : L(i)}</span>
-          <div className="t rich min-w-0 [overflow-wrap:anywhere] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-primary [&_a]:underline max-[760px]:[&_pre]:max-w-full max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto min-w-0 flex-1 pt-[3px] max-[760px]:pt-0">
-            <LocalizedRich en={op.h} vi={q.v?.o[i] ?? op.h} language={lang}/>
-            {mode==='review' && showResult && (chosen||correct) && <span className="choice-flags mt-2 flex flex-wrap gap-1.5">
-              {chosen && <span className="choice-flag chosen inline-flex rounded-md bg-primary-soft px-[7px] py-0.5 text-[11px] leading-normal font-bold text-primary">Bạn đã chọn</span>}
-              {correct && <span className="choice-flag correct inline-flex rounded-md bg-ok-soft px-[7px] py-0.5 text-[11px] leading-normal font-bold text-ok">Đáp án đúng</span>}
-            </span>}
-          </div>
-        </button>
-      })}
-    </div>
-  </>
+export function QuestionCard({
+  question: q,
+  number,
+  mode,
+  selected = [],
+  checked = false,
+  showResult = false,
+  status,
+  memoryTag,
+  language = 'en',
+  peek = false,
+  onPeek,
+  onSelect,
+}: {
+  question: Question;
+  number: number;
+  mode: 'learn' | 'exam' | 'review';
+  selected?: string[];
+  checked?: boolean;
+  showResult?: boolean;
+  status?: ReviewStatus;
+  memoryTag?: ReactNode;
+  language?: Language;
+  peek?: boolean;
+  onPeek?: () => void;
+  onSelect?: (key: string) => void;
+}) {
+  const multi = q.m > 1;
+  const lang = mode === 'learn' && q.v ? (peek ? 'both' : language) : 'en';
+  const locked = checked || mode === 'review';
+  const labels = { correct: '✓ Chính xác', incorrect: '✗ Chưa đúng', unanswered: 'Chưa trả lời' };
+  return (
+    <>
+      <div className="qhead mb-4 flex flex-wrap items-center gap-2.5 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5">
+        <span className="qnum rounded-[10px] bg-accent px-3 py-[3px] text-[13px] font-extrabold text-white group-data-[status=correct]/review:bg-ok group-data-[status=incorrect]/review:bg-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
+          Câu {number}
+        </span>
+        {mode === 'review' && status && (
+          <span
+            className={
+              'tag review-result rounded-full px-2.5 py-[3px] font-bold ' +
+              (status === 'correct'
+                ? 'correct bg-ok-soft text-ok'
+                : status === 'incorrect'
+                  ? 'incorrect bg-bad-soft text-bad'
+                  : 'unanswered bg-surface-alt text-muted')
+            }
+          >
+            {labels[status]}
+          </span>
+        )}
+        {multi ? (
+          <span className="tag rounded-full bg-warn-soft px-2.5 py-[3px] text-warn">
+            Chọn {q.m} đáp án
+          </span>
+        ) : (
+          <span>Chọn 1 đáp án</span>
+        )}
+        {mode !== 'exam' && q.qualityFlags?.includes('content') && (
+          <span
+            className="quality-tag content inline-flex max-w-full items-center rounded-full bg-warn-soft px-2.5 py-[3px] text-xs leading-normal font-bold text-warn"
+            title="Câu hỏi hoặc lựa chọn có thể bị thiếu, sai chữ hoặc không đầy đủ."
+          >
+            Nội dung có thể bị lỗi
+          </span>
+        )}
+        {mode !== 'exam' && q.qualityFlags?.includes('answer') && (
+          <span
+            className="quality-tag answer inline-flex max-w-full items-center rounded-full bg-bad-soft px-2.5 py-[3px] text-xs leading-normal font-bold text-bad"
+            title="Đáp án đang dùng để chấm điểm có thể chưa chính xác hoặc chưa được xác minh."
+          >
+            Đáp án có thể sai
+          </span>
+        )}
+        {mode !== 'exam' && memoryTag}
+        {mode === 'learn' && q.v && language !== 'both' && (
+          <button
+            type="button"
+            id="btn-peek"
+            className={
+              'peek ml-auto cursor-pointer rounded-full border border-accent px-3 py-[3px] text-xs font-bold hover:bg-accent hover:text-white max-[760px]:min-h-11 max-[760px]:min-w-11 ' +
+              (peek ? 'on bg-accent text-white' : 'bg-transparent text-accent')
+            }
+            onClick={onPeek}
+          >
+            {peek ? 'Ẩn bản dịch' : 'EN+VI'}
+          </button>
+        )}
+      </div>
+      <div className="qtext rich min-w-0 [overflow-wrap:anywhere] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-primary [&_a]:underline max-[760px]:[&_pre]:max-w-full max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto mb-[22px] text-[17px] font-bold leading-[1.7] max-[560px]:text-base max-[760px]:mb-4 max-[760px]:leading-[1.55] [&_p]:mb-[.9em] [&_.stem-group]:mb-[1em] [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-request-label]:mb-[3px] [&_.stem-request-label]:block [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-[9px]">
+        <LocalizedRich
+          en={formatQuestionStem(q.q)}
+          vi={formatQuestionStem(q.v?.q ?? q.q)}
+          language={lang}
+        />
+      </div>
+      <div className={'opts grid gap-2.5 ' + (multi ? 'multi' : '')}>
+        {q.o.map((op, i) => {
+          const correct = q.a.includes(op.k),
+            chosen = selected.includes(op.k);
+          const state = showResult
+            ? correct
+              ? 'right'
+              : chosen
+                ? 'wrong'
+                : 'default'
+            : chosen
+              ? 'sel'
+              : 'default';
+          const cls =
+            'opt group flex w-full items-start gap-3.5 rounded-[14px] border-[1.5px] px-4 py-3.5 text-left transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:gap-2 max-[760px]:px-2.5 max-[760px]:py-3 ' +
+            {
+              right: 'right border-ok bg-ok-soft',
+              wrong: 'wrong border-bad bg-bad-soft',
+              sel: 'sel border-accent bg-[color-mix(in_srgb,var(--accent)_9%,var(--surface))]',
+              default:
+                'border-line bg-surface enabled:hover:border-accent enabled:hover:bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))]',
+            }[state];
+          return (
+            <button
+              type="button"
+              key={op.k}
+              className={cls}
+              data-opt={op.k}
+              disabled={locked}
+              aria-pressed={chosen}
+              onClick={() => onSelect?.(op.k)}
+            >
+              <span
+                className={
+                  'mark grid size-[30px] shrink-0 place-items-center border-2 text-[13px] font-bold transition-colors max-[760px]:size-[26px] ' +
+                  (multi ? 'rounded-[9px]' : 'rounded-full') +
+                  ' ' +
+                  {
+                    right: 'border-ok bg-ok text-white',
+                    wrong: 'border-bad bg-bad text-white',
+                    sel: 'border-accent bg-accent text-white',
+                    default: 'border-line text-muted',
+                  }[state]
+                }
+              >
+                {showResult ? correct ? <Icon name="check" /> : chosen ? '✗' : L(i) : L(i)}
+              </span>
+              <div className="t rich min-w-0 [overflow-wrap:anywhere] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-primary [&_a]:underline max-[760px]:[&_pre]:max-w-full max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto min-w-0 flex-1 pt-[3px] max-[760px]:pt-0">
+                <LocalizedRich en={op.h} vi={q.v?.o[i] ?? op.h} language={lang} />
+                {mode === 'review' && showResult && (chosen || correct) && (
+                  <span className="choice-flags mt-2 flex flex-wrap gap-1.5">
+                    {chosen && (
+                      <span className="choice-flag chosen inline-flex rounded-md bg-primary-soft px-[7px] py-0.5 text-[11px] leading-normal font-bold text-primary">
+                        Bạn đã chọn
+                      </span>
+                    )}
+                    {correct && (
+                      <span className="choice-flag correct inline-flex rounded-md bg-ok-soft px-[7px] py-0.5 text-[11px] leading-normal font-bold text-ok">
+                        Đáp án đúng
+                      </span>
+                    )}
+                  </span>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
 }
 export function AnswerTip({ question: q }: { question: Question }) {
-  const tip=q.tip
-  if (!tip || typeof tip.text!=='string') return null
-  const caution=tip.kind==='caution'
-  const cues=!caution && Array.isArray(tip.cues)?tip.cues:[]
-  return <aside className={'answer-tip mt-3.5 rounded-[10px] border border-line border-l-[3px] bg-surface px-3.5 py-3 text-sm leading-[1.65] text-ink [overflow-wrap:anywhere] [&_h5]:mb-1.5 [&_h5]:font-bold [&_code]:whitespace-normal [&_code]:[overflow-wrap:anywhere] '+(caution?'caution border-l-bad!':'border-l-accent!')}>
-    <h5>{caution?'Lưu ý khi làm câu này':'Mẹo nhận diện đáp án'}</h5>
-    <p>{tip.text}</p>
-    {!caution && tip.contrast && <p className="tip-contrast mt-2 border-t border-dashed border-line pt-2"><b>Phân biệt với câu dễ nhầm:</b> {tip.contrast}</p>}
-    {cues.length>0 && <div className="tip-keywords mt-2 text-[13px] text-muted"><b>Cụm từ cần nhận diện (chỉ trong ngữ cảnh câu này):</b> {cues.map((cue,i)=><React.Fragment key={i}>{i>0?' · ':''}<code>{cue.label||cue.phrase}</code></React.Fragment>)}</div>}
-  </aside>
+  const tip = q.tip;
+  if (!tip || typeof tip.text !== 'string') return null;
+  const caution = tip.kind === 'caution';
+  const cues = !caution && Array.isArray(tip.cues) ? tip.cues : [];
+  return (
+    <aside
+      className={
+        'answer-tip mt-3.5 rounded-[10px] border border-line border-l-[3px] bg-surface px-3.5 py-3 text-sm leading-[1.65] text-ink [overflow-wrap:anywhere] [&_h5]:mb-1.5 [&_h5]:font-bold [&_code]:whitespace-normal [&_code]:[overflow-wrap:anywhere] ' +
+        (caution ? 'caution border-l-bad!' : 'border-l-accent!')
+      }
+    >
+      <h5>{caution ? 'Lưu ý khi làm câu này' : 'Mẹo nhận diện đáp án'}</h5>
+      <p>{tip.text}</p>
+      {!caution && tip.contrast && (
+        <p className="tip-contrast mt-2 border-t border-dashed border-line pt-2">
+          <b>Phân biệt với câu dễ nhầm:</b> {tip.contrast}
+        </p>
+      )}
+      {cues.length > 0 && (
+        <div className="tip-keywords mt-2 text-[13px] text-muted">
+          <b>Cụm từ cần nhận diện (chỉ trong ngữ cảnh câu này):</b>{' '}
+          {cues.map((cue, i) => (
+            <React.Fragment key={i}>
+              {i > 0 ? ' · ' : ''}
+              <code>{cue.label || cue.phrase}</code>
+            </React.Fragment>
+          ))}
+        </div>
+      )}
+    </aside>
+  );
 }
 export function Explanation({ question: q }: { question: Question }) {
-  return <>{q.e && <div className="why rich min-w-0 [overflow-wrap:anywhere] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-primary [&_a]:underline max-[760px]:[&_pre]:max-w-full max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto text-sm text-ink opacity-92"><b>Giải thích:</b> <Rich html={q.e}/></div>}<AnswerTip question={q}/></>
+  return (
+    <>
+      {q.e && (
+        <div className="why rich min-w-0 [overflow-wrap:anywhere] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-primary [&_a]:underline max-[760px]:[&_pre]:max-w-full max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto text-sm text-ink opacity-92">
+          <b>Giải thích:</b> <Rich html={q.e} />
+        </div>
+      )}
+      <AnswerTip question={q} />
+    </>
+  );
 }
-export function Feedback({ question: q, selected, reveal=false }: { question: Question; selected:string[]; reveal?:boolean }) {
-  const ok=same(selected,q.a), none=!selected.length&&reveal
-  const letters=q.a.map(k=>L(q.o.findIndex(o=>o.k===k))).sort().join(', ')
-  return <div className={'feedback mt-5 rounded-[14px] border px-[18px] py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold '+(none?'info border-primary bg-primary-soft [&_h4]:text-primary':ok?'ok border-ok bg-ok-soft [&_h4]:text-ok':'ko border-bad bg-bad-soft [&_h4]:text-bad')}>
-    <h4>{none?'? đáp án':ok?'✓ Chính xác!':'✗ Chưa đúng'}</h4>
-    <div className="ans mb-2 text-sm">Đáp án đúng: <b>{letters}</b></div>
-    <Explanation question={q}/>
-  </div>
+export function Feedback({
+  question: q,
+  selected,
+  reveal = false,
+}: {
+  question: Question;
+  selected: string[];
+  reveal?: boolean;
+}) {
+  const ok = same(selected, q.a),
+    none = !selected.length && reveal;
+  const letters = q.a
+    .map((k) => L(q.o.findIndex((o) => o.k === k)))
+    .sort()
+    .join(', ');
+  return (
+    <div
+      className={
+        'feedback mt-5 rounded-[14px] border px-[18px] py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold ' +
+        (none
+          ? 'info border-primary bg-primary-soft [&_h4]:text-primary'
+          : ok
+            ? 'ok border-ok bg-ok-soft [&_h4]:text-ok'
+            : 'ko border-bad bg-bad-soft [&_h4]:text-bad')
+      }
+    >
+      <h4>{none ? '? đáp án' : ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</h4>
+      <div className="ans mb-2 text-sm">
+        Đáp án đúng: <b>{letters}</b>
+      </div>
+      <Explanation question={q} />
+    </div>
+  );
 }

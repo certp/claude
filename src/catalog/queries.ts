@@ -1,6 +1,6 @@
-import { queryOptions } from '@tanstack/react-query'
-import { loadQuestionBank } from './question-bank'
-import type { CertId } from './types'
+import { queryOptions } from '@tanstack/react-query';
+import { loadQuestionBank } from './question-bank';
+import type { CertId } from './types';
 
 export function questionBankOptions(cert: CertId) {
   return queryOptions({
@@ -11,5 +11,5 @@ export function questionBankOptions(cert: CertId) {
     gcTime: typeof window === 'undefined' ? Infinity : 30 * 60 * 1000,
     retry: 1,
     refetchOnWindowFocus: false,
-  })
+  });
 }

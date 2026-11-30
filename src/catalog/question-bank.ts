@@ -1,30 +1,37 @@
-import type { CertId, Question, QuestionBank } from './types'
+import type { CertId, Question, QuestionBank } from './types';
 
-export const QUESTION_COUNTS = Object.freeze({ ccaf: 283, ccao: 193, ccdf: 155 })
+export const QUESTION_COUNTS = Object.freeze({ ccaf: 283, ccao: 193, ccdf: 155 });
 export function isCertId(value: string): value is CertId {
-  return Object.hasOwn(QUESTION_COUNTS, value)
+  return Object.hasOwn(QUESTION_COUNTS, value);
 }
 
 // Each caller gets a bank value. No mutable global registry or secondary cache.
 export function createQuestionBank(cert: CertId, questions: Question[]): QuestionBank {
-  const byId: Record<string, Question> = Object.create(null)
+  const byId: Record<string, Question> = Object.create(null);
   for (const q of questions) {
-    if (!q || typeof q.id !== 'string' || byId[q.id] ||
-        typeof q.q !== 'string' || !Array.isArray(q.o) || !Array.isArray(q.a) ||
-        !Array.isArray(q.v?.o) || q.v.o.length !== q.o.length ||
-        !q.a.every(k => q.o.some(o => o.k === k))) {
-      throw new Error('Bộ câu hỏi chứa dữ liệu không hợp lệ.')
+    if (
+      !q ||
+      typeof q.id !== 'string' ||
+      byId[q.id] ||
+      typeof q.q !== 'string' ||
+      !Array.isArray(q.o) ||
+      !Array.isArray(q.a) ||
+      !Array.isArray(q.v?.o) ||
+      q.v.o.length !== q.o.length ||
+      !q.a.every((k) => q.o.some((o) => o.k === k))
+    ) {
+      throw new Error('Bộ câu hỏi chứa dữ liệu không hợp lệ.');
     }
-    byId[q.id] = q
+    byId[q.id] = q;
   }
-  return { cert, qs: questions, byId }
+  return { cert, qs: questions, byId };
 }
 export async function loadQuestionBank(cert: CertId, signal?: AbortSignal): Promise<QuestionBank> {
-  const response = await fetch(`${import.meta.env?.BASE_URL || "/"}data/${cert}.json`, { signal })
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  const bank: { qs?: Question[] } = await response.json()
+  const response = await fetch(`${import.meta.env?.BASE_URL || '/'}data/${cert}.json`, { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const bank: { qs?: Question[] } = await response.json();
   if (!bank || !Array.isArray(bank.qs) || bank.qs.length !== QUESTION_COUNTS[cert]) {
-    throw new Error('Dữ liệu câu hỏi không đầy đủ.')
+    throw new Error('Dữ liệu câu hỏi không đầy đủ.');
   }
-  return createQuestionBank(cert, bank.qs)
+  return createQuestionBank(cert, bank.qs);
 }
