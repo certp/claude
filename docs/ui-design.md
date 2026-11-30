@@ -43,3 +43,4 @@ Learning has no question-count preference: newly generated rounds include the fu
 
 The navigator has a single filter dialog with draft multi-select pill tags for domains and memory filters. Empty selection means unrestricted; within a group matches are OR, across groups AND. Apply atomically, keep current answer/check history, and allow cancel without mutation. Persist arrays when applied, accept old scalar settings and backups. Counts reflect the draft domain union; overlapping memory filters never duplicate questions.
 
+Memory filter tags display counts in compact separate numeric badges, including zero. Counts follow the draft domain selection and are not part of the visible tag label; selected tags retain the same badge geometry.

@@ -671,15 +671,17 @@ test('memory filter counts agree with the reference predicate and all skips stor
     const ids = bank.qs.filter((q) => !topic || q.topic === topic).map((q) => q.id);
     const expected = Object.entries(MEMORY_LABELS).map(([value, label]) => ({
       value,
-      label:
-        label +
-        ' (' +
-        ids.filter((id) => memoryMatches(index.get('ccaf:' + id) || blankMemoryStats(), value, now))
-          .length +
-        ')',
+      label,
+      count: ids.filter((id) =>
+        memoryMatches(index.get('ccaf:' + id) || blankMemoryStats(), value, now),
+      ).length,
     }));
     assert.deepEqual(memoryFilterOptions(index, bank, now, topic), expected);
   }
+  assert.deepEqual(
+    memoryFilterOptions(index, bank, now, ['d1', 'd2']),
+    memoryFilterOptions(index, bank, now),
+  );
   const getItem = vi.fn(() => {
     throw Error('unexpected storage read');
   });

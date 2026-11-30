@@ -54,7 +54,8 @@ function memoryFilterOptions(
   }
   return (Object.keys(MEMORY_LABELS) as MemoryFilter[]).map((value) => ({
     value,
-    label: MEMORY_LABELS[value] + ' (' + counts[value] + ')',
+    label: MEMORY_LABELS[value],
+    count: counts[value],
   }));
 }
 

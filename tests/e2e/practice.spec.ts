@@ -1054,8 +1054,16 @@ test('combined multi-select filters preserve progress and apply union within eac
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
     await popup.getByRole('button', { name: /^D1 ·/ }).click();
     await popup.getByRole('button', { name: /^D2 ·/ }).click();
-    await popup.getByRole('button', { name: /^Chưa luyện tập/ }).click();
-    await popup.getByRole('button', { name: /^Hay sai \(/ }).click();
+    const newTag = popup.getByRole('button', { name: /^Chưa luyện tập/ });
+    const wrongTag = popup.getByRole('button', { name: /^Hay sai \(/ });
+    const matchingCount = questions.filter(
+      (question) => selectedTopics.includes(question.topic) && question.id !== first.id,
+    ).length;
+
+    await expect(newTag.locator('[data-filter-count]')).toHaveText(String(matchingCount));
+    await expect(wrongTag.locator('[data-filter-count]')).toHaveText('0');
+    await newTag.click();
+    await wrongTag.click();
     await expect(popup.getByRole('checkbox')).toHaveCount(0);
     await expect(popup.getByRole('button', { name: /^D2 ·/ })).toHaveAttribute(
       'aria-pressed',
@@ -1078,7 +1086,10 @@ test('combined multi-select filters preserve progress and apply union within eac
     await expect(trigger).toBeFocused();
     await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
     await trigger.click();
-    await expect(popup.getByRole('button', { name: /^D1 ·/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(popup.getByRole('button', { name: /^D1 ·/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
     await page.keyboard.press('Escape');
     await expect(nodes).toHaveCount(expectedIds.length);

@@ -173,7 +173,7 @@ function FilterTags({
   onToggle,
 }: {
   title: string;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; count?: number }[];
   selected: string[];
   onToggle: (value: string) => void;
 }) {
@@ -186,10 +186,20 @@ function FilterTags({
             key={option.value}
             type="button"
             aria-pressed={selected.includes(option.value)}
+            aria-label={option.count === undefined ? undefined : `${option.label} (${option.count})`}
             onClick={() => onToggle(option.value)}
-            className="min-h-11 max-w-full cursor-pointer rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
+            className="group inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
           >
-            {option.label}
+            <span className="min-w-0">{option.label}</span>
+            {option.count !== undefined && (
+              <span
+                data-filter-count
+                className="min-w-5 shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-center text-[11px] leading-none font-semibold text-muted-foreground tabular-nums group-aria-pressed:bg-primary-foreground/20 group-aria-pressed:text-primary-foreground"
+                aria-hidden="true"
+              >
+                {option.count}
+              </span>
+            )}
           </button>
         ))}
       </div>
