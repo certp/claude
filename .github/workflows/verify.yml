@@ -32,9 +32,13 @@ jobs:
 
   e2e:
     name: Playwright E2E (${{ matrix.browser }})
-    # Keep browser dependencies on the supported Ubuntu 24.04 image.
-    # Playwright >=1.57 fixes the WebKit reload/pushState crash (microsoft/playwright#43949).
+    # Keep this image in sync with the exact @playwright/test version in package.json.
+    # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.57.0-noble
+      options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -51,8 +55,6 @@ jobs:
         env:
           APP_BASE: /claude/
         run: npm run build
-      - name: Install browser
-        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Run production E2E tests
         env:
           APP_BASE: /claude/
