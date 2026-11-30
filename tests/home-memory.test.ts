@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { test } from 'vite-plus/test';
 import questionIds from 'virtual:question-ids';
+import { test } from 'vite-plus/test';
 
 import { loadQuestionBank, QUESTION_COUNTS } from '../src/catalog/question-bank';
 import type { CertId } from '../src/catalog/types';
