@@ -24,12 +24,11 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
 
     const key = (e: KeyboardEvent) => {
       if (
-        document.querySelector('dialog[data-select-popup][open]') ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
         (e.target instanceof Element &&
-          e.target.closest('input,select,textarea,button,a,[contenteditable]'))
+          e.target.closest('input,select,textarea,button,a,[contenteditable],dialog,[role="dialog"]'))
       )
         return;
       onKey(e);
