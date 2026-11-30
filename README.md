@@ -57,7 +57,7 @@ Commit the resulting source changes. CI checks rather than silently rewriting fi
 
 Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Questions use their exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.
 
-When question IDs change, regenerate `data/question-ids.json` from the `qs[].id` values in each bank (the manifest keeps home statistics independent of the lazy-loaded question content). If question counts change, also update `QUESTION_COUNTS` in `src/catalog/question-bank.ts` and the expectations in `tests/question-banks.test.ts`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
+Vite generates `virtual:question-ids` directly from the question banks for home statistics; no separate ID manifest needs to be maintained. If question counts change, also update `QUESTION_COUNTS` in `src/catalog/question-bank.ts` and the expectations in `tests/question-banks.test.ts`. English fingerprints are intentionally pinned so an accidental change to the original English content fails validation.
 
 Run:
 
