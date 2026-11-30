@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
-import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
-import React, { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { Certificate, PracticeMode } from '../catalog/types';
 import { buttonClass, segmentClass } from './classes';
@@ -19,37 +19,16 @@ export function Topbar({
   cert: Certificate;
   count: number;
   mode: PracticeMode;
-  children?: ReactNode;
+  children?: (close: () => void) => ReactNode;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const settings = useRef<HTMLDivElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!settingsOpen) return;
+  const settings = useRef<HTMLDialogElement>(null);
 
-    const pointer = (e: PointerEvent) => {
-      if (
-        e.target instanceof Node &&
-        !settings.current?.contains(e.target) &&
-        !toggle.current?.contains(e.target)
-      )
-        setSettingsOpen(false);
-    };
+  function closeSettings() {
+    settings.current?.close();
+    setSettingsOpen(false);
+  }
 
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSettingsOpen(false);
-        toggle.current?.focus();
-      }
-    };
-
-    document.addEventListener('pointerdown', pointer);
-    document.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('pointerdown', pointer);
-      document.removeEventListener('keydown', key);
-    };
-  }, [settingsOpen]);
   return (
     <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-surface/95 backdrop-blur-[10px]">
       <div className="topbar-in relative mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
@@ -63,7 +42,7 @@ export function Topbar({
           <Icon name="back" />
         </Link>
         <div
-          className="brand flex min-w-0 flex-1 items-center gap-2 [&_b]:block [&_b]:truncate [&_b]:text-sm [&_b]:leading-tight [&_small]:text-xs [&_small]:text-muted max-[760px]:[&>div:last-child]:hidden min-[1200px]:max-[1439px]:[&>div:last-child]:hidden"
+          className="brand flex min-w-0 flex-1 items-center gap-2 [&_b]:block [&_b]:truncate [&_b]:text-sm [&_b]:leading-tight [&_small]:text-xs [&_small]:text-muted max-[760px]:[&>div:last-child]:hidden"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
           <div
@@ -98,37 +77,63 @@ export function Topbar({
         </div>
         {mode === 'learn' && children && (
           <Button
-            ref={toggle}
             className={buttonClass(
               'default',
-              'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-9 min-[1200px]:hidden',
+              'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3',
             )}
             id="settings-toggle"
             aria-label="Tùy chọn"
             title="Tùy chọn"
+            aria-haspopup="dialog"
             aria-controls="header-actions"
             aria-expanded={settingsOpen}
-            onClick={() => setSettingsOpen(!settingsOpen)}
+            onClick={() => {
+              settings.current?.showModal();
+              setSettingsOpen(true);
+            }}
           >
             <SlidersHorizontal
               className="size-4"
               aria-hidden="true"
             />
+            <span className="max-[760px]:sr-only">Cài đặt</span>
           </Button>
         )}
-        <div
-          ref={settings}
-          id="header-actions"
-          className={
-            'actions min-w-0 empty:hidden ' +
-            (mode === 'learn'
-              ? 'max-[1199px]:absolute max-[1199px]:top-[calc(100%_+_8px)] max-[1199px]:right-3 max-[1199px]:z-30 max-[1199px]:max-h-[min(78dvh,calc(100dvh-80px))] max-[1199px]:w-[min(360px,calc(100%_-_24px))] max-[1199px]:flex-col max-[1199px]:overflow-x-hidden max-[1199px]:overflow-y-auto max-[1199px]:overscroll-contain max-[1199px]:rounded-xl max-[1199px]:border max-[1199px]:border-border max-[1199px]:bg-card max-[1199px]:p-4 max-[1199px]:shadow-xl min-[1200px]:flex min-[1200px]:flex-none min-[1200px]:items-center min-[1200px]:gap-2 ' +
-                (settingsOpen ? 'max-[1199px]:flex max-[1199px]:gap-3' : 'max-[1199px]:hidden')
-              : '')
-          }
-        >
-          {children}
-        </div>
+        {mode === 'learn' && children && (
+          <dialog
+            ref={settings}
+            id="header-actions"
+            data-settings-popup
+            aria-labelledby="settings-title"
+            onClose={(event) => {
+              if (event.target === event.currentTarget) setSettingsOpen(false);
+            }}
+            onCancel={(event) => {
+              if (event.target !== event.currentTarget) return;
+              event.preventDefault();
+              closeSettings();
+            }}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closeSettings();
+            }}
+            className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh_-_32px)] w-[calc(100%_-_32px)] max-w-[600px] overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/40"
+          >
+            <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
+              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+                <h2 id="settings-title" className="text-base font-semibold">Cài đặt ôn tập</h2>
+                <Button variant="ghost" size="icon" aria-label="Đóng cài đặt" onClick={closeSettings}>
+                  <X className="size-5" aria-hidden="true" />
+                </Button>
+              </div>
+              <div className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-5">
+                {children(closeSettings)}
+              </div>
+              <div className="flex justify-end border-t border-border px-4 py-3 sm:px-5">
+                <Button className="min-h-11 w-full sm:min-h-9 sm:w-auto" onClick={closeSettings}>Xong</Button>
+              </div>
+            </div>
+          </dialog>
+        )}
       </div>
     </header>
   );

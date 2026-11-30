@@ -263,7 +263,7 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   );
   await page.locator('#settings-toggle').click();
   await page.locator('#header-actions').waitFor({ state: 'visible' });
-  await page.locator('#settings-toggle').click();
+  await page.getByRole('button', { name: 'Đóng cài đặt' }).click();
   await page.locator('#header-actions').waitFor({ state: 'hidden' });
   await page.locator('.map-toggle').click();
   await page.locator('#map-slot').waitFor({ state: 'visible' });
@@ -274,11 +274,11 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
     'Practice has no horizontal overflow on mobile',
   );
   await page.setViewportSize(originalViewport);
-  if (originalViewport.width < 1200) await page.locator('#settings-toggle').click();
+  await page.locator('#settings-toggle').click();
   await page.locator('#question-count').click();
   await page.getByRole('option', { name: '10 câu', exact: true }).click();
   await page.locator('[data-order="rnd"]').click();
-  if (originalViewport.width < 1200) await page.locator('#settings-toggle').click();
+  await page.getByRole('button', { name: 'Xong', exact: true }).click();
   const questions = JSON.parse(
     readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
   ).qs;
@@ -647,7 +647,7 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
 test('learning focus layout keeps settings out of the reading area', async ({ page, baseURL }) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  for (const width of [1100, 1024, 390, 320]) {
+  for (const width of [1920, 1366, 1100, 1024, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator('#header-actions')).toBeHidden();
     await page.locator('#settings-toggle').click();
@@ -720,22 +720,15 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
   const navigator = page.locator('.side');
   for (const width of [1536, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(settings).toBeVisible();
-    await expect(page.locator('#settings-toggle')).toBeHidden();
+    await expect(settings).toBeHidden();
+    await expect(page.locator('#settings-toggle')).toBeVisible();
+    const [left, center] = await Promise.all([navigator.boundingBox(), question.boundingBox()]);
+    assert.ok(left && center && left.x + left.width < center.x, 'Two-column reading layout');
+    await page.locator('#settings-toggle').click();
+    await expect(page.getByRole('dialog', { name: 'Cài đặt ôn tập' })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Domain' })).toBeVisible();
-    const [left, center, toolbar] = await Promise.all([
-      navigator.boundingBox(),
-      question.boundingBox(),
-      settings.boundingBox(),
-    ]);
-    assert.ok(
-      left &&
-        center &&
-        toolbar &&
-        left.x + left.width < center.x &&
-        toolbar.y + toolbar.height < center.y,
-      'Settings belong in the toolbar, not in a third reading column',
-    );
+    await page.getByRole('button', { name: 'Xong', exact: true }).click();
+    await expect(settings).toBeHidden();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -771,7 +764,9 @@ test('select overlays do not resize their containers and dialogs fit every targe
     await page.goto(baseURL + 'ccaf/learn/');
     await expect(page.locator('#main-slot .qcard')).toBeVisible();
     const panel = page.locator('#header-actions');
-    if (viewport.width < 1200) await page.locator('#settings-toggle').click();
+    await page.locator('#settings-toggle').click();
+    await expect(panel).toBeVisible();
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
     const trigger = page.getByRole('combobox', { name: 'Domain' });
     await expect(trigger).toBeVisible();
     const before = await panel.boundingBox();
@@ -807,9 +802,12 @@ test('select overlays do not resize their containers and dialogs fit every targe
     );
     await page.keyboard.press('Escape');
     await expect(popup).toHaveCount(0);
-    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
     await expect(trigger).toBeFocused();
-    if (viewport.width < 1200) await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+    await expect(page.locator('#settings-toggle')).toBeFocused();
     await page.goto(baseURL + 'ccaf/exam/');
     await page.locator('#btn-start, #btn-submit').first().waitFor();
     if (await page.locator('#btn-start').isVisible()) await page.locator('#btn-start').click();
@@ -840,6 +838,7 @@ test('select overlays do not resize their containers and dialogs fit every targe
 test('active controls are visually distinct and expose their state', async ({ page, baseURL }) => {
   await page.setViewportSize({ width: 1536, height: 900 });
   await page.goto(baseURL + 'ccaf/learn/');
+  await page.locator('#settings-toggle').click();
   await expect(page.locator('#header-actions')).toBeVisible();
   const learn = page.locator('[data-mode="learn"]');
   const exam = page.locator('[data-mode="exam"]');
@@ -852,6 +851,7 @@ test('active controls are visually distinct and expose their state', async ({ pa
   await expect(vietnamese).toHaveAttribute('aria-pressed', 'true');
   await expect(vietnamese).toHaveCSS('background-color', activeColor);
   await expect(page.locator('[data-lang="en"]')).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Xong', exact: true }).click();
   const first = page.locator('#main-slot [data-opt]').first();
   const before = await first.evaluate((el) => getComputedStyle(el).backgroundColor);
   await first.click();
@@ -859,6 +859,7 @@ test('active controls are visually distinct and expose their state', async ({ pa
   await expect(first.getByText('Đã chọn', { exact: true })).toBeVisible();
   assert.notEqual(await first.evaluate((el) => getComputedStyle(el).backgroundColor), before);
   await expect(page.locator('[aria-current="step"]')).toHaveCSS('background-color', activeColor);
+  await page.locator('#settings-toggle').click();
   const select = page.getByRole('combobox', { name: 'Domain' });
   await select.click();
   await expect(page.getByRole('option', { selected: true })).toBeVisible();
@@ -866,6 +867,7 @@ test('active controls are visually distinct and expose their state', async ({ pa
   await page.keyboard.press('Escape');
   await page.locator('#btn-reveal').click();
   await expect(page.locator('#btn-reveal')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Xong', exact: true }).click();
   await exam.click();
   const domain = page.locator('.exam-domain-option').first();
   const checkbox = domain.getByRole('checkbox');
@@ -913,7 +915,9 @@ test('certificate identity drives all primary controls across tracks', async ({
     await expect(option.getByText('Đã chọn', { exact: true })).toBeVisible();
     await expect(question.locator('.right, .wrong')).toHaveCount(0);
     await expect(option.locator('.mark')).toHaveCSS('background-color', primary);
+    await page.locator('#settings-toggle').click();
     await page.locator('#btn-reveal').click();
+    await page.getByRole('button', { name: 'Xong', exact: true }).click();
     const correct = question.locator('.right').first();
     await expect(correct.getByText('Đáp án đúng', { exact: true })).toBeVisible();
     // Wait for the CSS color transition to finish, not just for the result label.
@@ -935,8 +939,8 @@ test('laptop reading uses document scrolling and a broad question column in both
   ]) {
     await page.setViewportSize(viewport);
     await page.goto(baseURL + 'ccaf/learn/');
-    await expect(page.locator('#settings-toggle')).toBeHidden();
-    await expect(page.locator('#header-actions')).toBeVisible();
+    await expect(page.locator('#settings-toggle')).toBeVisible();
+    await expect(page.locator('#header-actions')).toBeHidden();
     const question = page.locator('#main-slot .qcard');
     await expect(question).toBeVisible();
     await expect(question).toHaveCSS('overflow-y', 'visible');
@@ -959,7 +963,7 @@ test('laptop reading uses document scrolling and a broad question column in both
   }
 });
 
-test('question navigator is minimal and desktop toolbar exposes icon actions', async ({
+test('question navigator is minimal and settings dialog exposes icon actions', async ({
   page,
   baseURL,
 }) => {
@@ -975,14 +979,38 @@ test('question navigator is minimal and desktop toolbar exposes icon actions', a
   await expect(current).toHaveAttribute('data-go', '1');
   await expect(navigator.locator('[data-go="0"]')).toHaveCSS('font-weight', '400');
   const toolbar = page.locator('#header-actions');
+  await expect(toolbar).toBeHidden();
+  await page.locator('#settings-toggle').click();
   await expect(toolbar.getByRole('combobox', { name: 'Domain' })).toBeVisible();
   await expect(toolbar.getByRole('button', { name: 'Hiện đáp án', exact: true })).toBeVisible();
   await expect(toolbar.getByRole('button', { name: 'Làm lại từ đầu' })).toBeVisible();
   const header = await page.locator('.topbar').boundingBox();
   assert.ok(header && header.height <= 72, 'Desktop toolbar remains compact');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.getByRole('button', { name: 'Xong', exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(toolbar).toBeHidden();
   await page.locator('#settings-toggle').click();
   await expect(toolbar.getByRole('button', { name: 'Hiện đáp án', exact: true })).toBeVisible();
+});
+
+test('settings close before destructive reset confirmation and restore background access', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  await page.locator('#main-slot [data-opt]').first().click();
+  await page.locator('#settings-toggle').click();
+  await page.locator('#btn-reset').click();
+  await expect(page.locator('#header-actions')).toBeHidden();
+  const confirm = page.getByRole('alertdialog');
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole('button', { name: 'Hủy' }).click();
+  await expect(confirm).toBeHidden();
+  await expect(page.locator('#main-slot [data-opt][aria-pressed="true"]')).toHaveCount(1);
+  await page.locator('#settings-toggle').click();
+  await page.locator('#btn-reset').click();
+  await confirm.getByRole('button', { name: 'Làm lại', exact: true }).click();
+  await expect(confirm).toBeHidden();
+  await expect(page.locator('#main-slot [data-opt][aria-pressed="true"]')).toHaveCount(0);
 });

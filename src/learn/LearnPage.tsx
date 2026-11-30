@@ -65,10 +65,13 @@ export function LearnPage({
         count={bank.qs.length}
         mode="learn"
       >
-        <LearnSettings
-          bank={bank}
-          model={model}
-        />
+        {(close) => (
+          <LearnSettings
+            bank={bank}
+            model={model}
+            close={close}
+          />
+        )}
       </Topbar>
       <div
         className={learnLayoutClass}
@@ -220,14 +223,14 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
-function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
+function LearnSettings({ bank, model, close }: { bank: QuestionBank; model: LearnModel; close: () => void }) {
   const { s, language, setLanguage, reveal, setReveal, setPeek, setConfirmReset, reorder, reset } =
     model;
   const { st, retry } = model;
 
   return (
     <>
-      <div className="grid min-w-0 gap-3 min-[1200px]:grid-cols-[150px_90px_140px] min-[1200px]:items-center min-[1200px]:gap-2 min-[1440px]:grid-cols-[180px_100px_160px] min-[1200px]:[&_[data-select-label]]:sr-only">
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:[&>*:first-child]:col-span-2">
         <Select
           id="topic-filter"
           label="Domain"
@@ -247,9 +250,9 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
         />
         <LearnMemoryFilter model={model} />
       </div>
-      <div className="grid min-w-0 gap-3 border-t border-border pt-3 min-[1200px]:flex min-[1200px]:items-center min-[1200px]:gap-2 min-[1200px]:border-t-0 min-[1200px]:pt-0">
+      <div className="grid min-w-0 gap-3 border-t border-border pt-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground min-[1200px]:sr-only">
+          <span className="text-xs font-medium text-muted-foreground">
             Ngôn ngữ
           </span>
           <div
@@ -261,7 +264,7 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
                 key={lang}
                 data-lang={lang}
                 aria-pressed={language === lang}
-                className={segmentClass(language === lang, 'min-[1200px]:px-1')}
+                className={segmentClass(language === lang, 'px-2')}
                 onClick={() => {
                   setLanguage(lang);
                   setPeek(null);
@@ -273,7 +276,7 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
           </div>
         </div>
         <div className="grid gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground min-[1200px]:sr-only">
+          <span className="text-xs font-medium text-muted-foreground">
             Thứ tự
           </span>
           <div
@@ -283,7 +286,7 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
             <button
               data-order="seq"
               aria-pressed={!s.shuffle}
-              className={segmentClass(!s.shuffle, 'min-[1200px]:px-2')}
+              className={segmentClass(!s.shuffle, 'px-2')}
               title="Thứ tự gốc"
               aria-label="Thứ tự gốc"
               onClick={() => reorder(false)}
@@ -292,12 +295,12 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
                 className="size-4"
                 aria-hidden="true"
               />
-              <span className="ml-1 min-[1200px]:sr-only">Thứ tự gốc</span>
+              <span className="ml-1">Thứ tự gốc</span>
             </button>
             <button
               data-order="rnd"
               aria-pressed={s.shuffle}
-              className={segmentClass(s.shuffle, 'min-[1200px]:px-2')}
+              className={segmentClass(s.shuffle, 'px-2')}
               title="Xáo trộn"
               aria-label="Xáo trộn"
               onClick={() => reorder(true)}
@@ -306,16 +309,16 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
                 className="size-4"
                 aria-hidden="true"
               />
-              <span className="ml-1 min-[1200px]:sr-only">Xáo trộn</span>
+              <span className="ml-1">Xáo trộn</span>
             </button>
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 border-t border-border pt-3 min-[1200px]:flex min-[1200px]:items-center min-[1200px]:gap-1 min-[1200px]:border-t-0 min-[1200px]:border-l min-[1200px]:pt-0 min-[1200px]:pl-2 [&>button]:min-w-0 [&>button]:whitespace-normal min-[1200px]:[&>button]:size-9 min-[1200px]:[&>button]:px-0">
+      <div className="grid grid-cols-2 gap-2 border-t border-border pt-4 sm:grid-cols-3 [&>button]:min-w-0 [&>button]:whitespace-normal">
         <Button
           className={buttonClass(
             reveal ? 'primary' : 'default',
-            'min-h-11 w-full min-[1200px]:min-h-9 px-2 sm:min-h-9',
+            'min-h-11 w-full px-2',
           )}
           id="btn-reveal"
           aria-pressed={reveal}
@@ -337,10 +340,10 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
               aria-hidden="true"
             />
           )}
-          <span className="min-[1200px]:sr-only">{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
+          <span>{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
         </Button>
         <Button
-          className={buttonClass('default', 'min-h-11 w-full min-[1200px]:min-h-9')}
+          className={buttonClass('default', 'min-h-11 w-full')}
           id="btn-reshuffle"
           aria-label="Trộn lại"
           title="Xáo trộn lại câu hỏi và các lựa chọn (giữ tiến độ)"
@@ -350,27 +353,27 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
             className="size-4"
             aria-hidden="true"
           />
-          <span className="min-[1200px]:sr-only">Trộn lại</span>
+          <span>Trộn lại</span>
         </Button>
         <Button
-          className={buttonClass('default', 'min-h-11 w-full min-[1200px]:min-h-9')}
+          className={buttonClass('default', 'min-h-11 w-full')}
           id="btn-reset"
           aria-label="Làm lại từ đầu"
           title="Làm lại từ đầu"
-          onClick={() =>
-            Object.keys(s.checked).length || Object.keys(s.ans).length
-              ? setConfirmReset(true)
-              : reset()
-          }
+          onClick={() => {
+            close();
+            if (Object.keys(s.checked).length || Object.keys(s.ans).length) setConfirmReset(true);
+            else reset();
+          }}
         >
           <RotateCcw
             className="size-4"
             aria-hidden="true"
           />
-          <span className="min-[1200px]:sr-only">Làm lại</span>
+          <span>Làm lại</span>
         </Button>
         <Button
-          className={buttonClass('default', 'min-h-11 w-full min-[1200px]:min-h-9')}
+          className={buttonClass('default', 'min-h-11 w-full')}
           id="btn-retry"
           disabled={!st.ko}
           aria-label={`Làm lại câu sai (${st.ko})`}
@@ -381,21 +384,21 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
             className="size-4"
             aria-hidden="true"
           />
-          <span className="min-[1200px]:sr-only">Làm lại câu sai ({st.ko})</span>
+          <span>Làm lại câu sai ({st.ko})</span>
         </Button>
         <Button
           variant="outline"
           id="memory-new-round"
           aria-label="Lượt mới"
           title="Bắt đầu lượt ghi nhớ mới"
-          className="min-h-11 min-[1200px]:min-h-9"
+          className="min-h-11"
           onClick={() => model.changeFilter(s.memoryFilter)}
         >
           <RefreshCw
             className="size-4"
             aria-hidden="true"
           />
-          <span className="min-[1200px]:sr-only">Lượt mới</span>
+          <span>Lượt mới</span>
         </Button>
       </div>
     </>
