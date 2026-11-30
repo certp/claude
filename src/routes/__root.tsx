@@ -1,6 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRootRoute, HeadContent, Outlet, Scripts, Link } from '@tanstack/react-router';
-import { useState } from 'react';
 
 import { buttonClass } from '../ui/classes';
 
@@ -33,17 +31,13 @@ export const Route = createRootRoute({
 });
 
 function RootDocument() {
-  const [queryClient] = useState(() => new QueryClient());
-
   return (
     <html lang="vi">
       <head>
         <HeadContent />
       </head>
       <body className="min-h-screen bg-app font-sans text-[15px] leading-[1.6] text-ink antialiased">
-        <QueryClientProvider client={queryClient}>
-          <Outlet />
-        </QueryClientProvider>
+        <Outlet />
         <Scripts />
       </body>
     </html>

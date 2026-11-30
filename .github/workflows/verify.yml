@@ -19,6 +19,14 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
+      - name: Generate migration formatting and validate
+        run: |
+          npm run fix
+          npm run format
+          npm run check
+      - name: Report formatting changes
+        if: always()
+        run: git diff --unified=2
       - name: Check code quality (Vite+)
         run: npm run check
       - name: Build static production application

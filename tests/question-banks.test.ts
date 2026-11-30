@@ -303,8 +303,14 @@ const associateTopics = {
   1289: 'd7',
 };
 
-test('question banks load lazily and preserve total inventory', () => {
-  assert.equal(typeof loadQuestionBank, 'function', 'Lazy loader is missing');
+test('bundled question banks preserve the full source inventory', async () => {
+  for (const cert of Object.keys(banks)) {
+    const bank = await loadQuestionBank(cert);
+    const source = JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8'));
+    assert.equal(bank.cert, cert);
+    assert.deepEqual(bank.qs, source.qs);
+    assert.equal(Object.keys(bank.byId).length, banks[cert].count);
+  }
   assert.equal(
     Object.values(banks).reduce((total, bank) => total + bank.count, 0),
     631,

@@ -6,7 +6,7 @@ TanStack Start / React practice app with Tailwind CSS v4 and three client-side c
 
 - `src/routes/`: TanStack Start file routes, metadata and HTML document.
 - `src/router.tsx`: typed TanStack Router configuration.
-- `src/ui/PracticePage.tsx`: client-only question-bank loading and React page composition.
+- `src/ui/PracticePage.tsx`: React page composition and persisted session lifecycle.
 - `src/home/HomePage.tsx`, `src/backup/BackupPanel.tsx`: React home and full backup components.
 - `src/learn/LearnPage.tsx`, `src/exam/ExamPage.tsx`: React practice pages, domain transitions, and session hooks.
 - `vite.config.ts`: Vite+, TanStack Start, Tailwind v4, Vitest, Oxlint and Oxfmt configuration.
@@ -100,7 +100,7 @@ Run `npm test` for Vitest domain, architecture, and SSR component checks, or `np
 
 ### React ecosystem
 
-All React components are typed TSX. TanStack Query owns the question-bank request/cache; bank values are passed explicitly to domain functions, without global registries. Radix Alert Dialog manages focus and dismissal; Lucide provides icons; CVA, clsx and tailwind-merge compose Tailwind variants. Storage keys and the compact backup wire format are unchanged. Pure algorithm modules are deliberately independent of React.
+All React components are typed TSX. TanStack Router loaders dynamically import one hashed Vite chunk per certificate and cache immutable loader data. Practice routes use selective client-only rendering, so bank data is not serialized into prerendered HTML. No raw JSON banks are published. If a chunk fails to load after deployment, the route error screen offers a full-page reload. Bank values are passed explicitly to domain functions, without global registries. Radix Alert Dialog manages focus and dismissal; Lucide provides icons; CVA, clsx and tailwind-merge compose Tailwind variants. Storage keys and the compact backup wire format are unchanged. Pure algorithm modules are deliberately independent of React.
 
 ### Code quality
 

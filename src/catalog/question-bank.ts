@@ -28,11 +28,15 @@ export function createQuestionBank(cert: CertId, questions: Question[]): Questio
   return { cert, qs: questions, byId };
 }
 
-export async function loadQuestionBank(cert: CertId, signal?: AbortSignal): Promise<QuestionBank> {
-  const response = await fetch(`${import.meta.env?.BASE_URL || '/'}data/${cert}.json`, { signal });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const bank: { qs?: Question[] } = await response.json();
-  if (!bank || !Array.isArray(bank.qs) || bank.qs.length !== QUESTION_COUNTS[cert]) {
+const questionBanks = {
+  ccaf: () => import('../../data/ccaf.json'),
+  ccao: () => import('../../data/ccao.json'),
+  ccdf: () => import('../../data/ccdf.json'),
+} satisfies Record<CertId, () => Promise<{ default: { qs: Question[] } }>>;
+
+export async function loadQuestionBank(cert: CertId): Promise<QuestionBank> {
+  const { default: bank } = await questionBanks[cert]();
+  if (bank.qs.length !== QUESTION_COUNTS[cert]) {
     throw new Error('Dữ liệu câu hỏi không đầy đủ.');
   }
   return createQuestionBank(cert, bank.qs);

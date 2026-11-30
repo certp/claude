@@ -1,13 +1,26 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 
 import { certById } from '../catalog/certificates.ts';
-import { isCertId } from '../catalog/question-bank';
-import { PracticePage } from '../ui/PracticePage';
+import { isCertId, loadQuestionBank } from '../catalog/question-bank';
+import { PracticePage, PracticeStatus } from '../ui/PracticePage';
 
 export const Route = createFileRoute('/$cert/$mode')({
-  loader: ({ params }) => {
-    if (!isCertId(params.cert) || !['learn', 'exam'].includes(params.mode)) throw notFound();
+  // Keep question data out of the prerendered HTML. The browser imports only the selected bank.
+  ssr: false,
+  staleTime: Infinity,
+  loader: async ({ params: { cert, mode } }) => {
+    if (!isCertId(cert) || (mode !== 'learn' && mode !== 'exam')) throw notFound();
+    const certificate = certById(cert);
+    if (!certificate) throw notFound();
+    return { cert: certificate, mode, bank: await loadQuestionBank(cert) };
   },
+  pendingComponent: PracticeStatus,
+  errorComponent: ({ error }) => (
+    <PracticeStatus
+      error={error.message}
+      retry={() => window.location.reload()}
+    />
+  ),
   head: ({ params }) => ({
     meta: [
       {
@@ -19,13 +32,14 @@ export const Route = createFileRoute('/$cert/$mode')({
 });
 
 function CoursePage() {
-  const { cert, mode } = Route.useParams();
-  if (!isCertId(cert)) throw notFound();
+  const { cert, mode, bank } = Route.useLoaderData();
+
   return (
     <PracticePage
-      key={cert + ':' + mode}
+      key={cert.id + ':' + mode}
       cert={cert}
-      mode={mode as 'learn' | 'exam'}
+      mode={mode}
+      bank={bank}
     />
   );
 }

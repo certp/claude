@@ -1,11 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 
-import { certById } from '../catalog/certificates.ts';
-import { questionBankOptions } from '../catalog/queries';
 import type {
-  CertId,
   PracticeMode,
   QuestionBank,
   Certificate,
@@ -20,7 +16,7 @@ import { MemoryProvider } from '../memory/MemoryProvider';
 import { buttonClass } from './classes';
 import { StorageNoticeProvider } from './StorageNotice';
 
-function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }) {
+export function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }) {
   const failed = error !== undefined;
 
   return (
@@ -44,7 +40,7 @@ function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }
               id="retry-bank"
               onClick={retry}
             >
-              Thử lại
+              Tải lại trang
             </button>
             <Link
               className={buttonClass()}
@@ -60,37 +56,7 @@ function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }
   );
 }
 
-const subscribeHydration = () => () => {};
-
-const clientHydrated = () => true;
-
-const serverHydrated = () => false;
-
-export function PracticePage({ cert, mode }: { cert: CertId; mode: PracticeMode }) {
-  // GitHub Pages is static. Only start the relative bank request in the browser,
-  // after the server-rendered shell is hydrated.
-  const hydrated = useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated);
-  const query = useQuery({ ...questionBankOptions(cert), enabled: hydrated });
-  if (query.isError)
-    return (
-      <PracticeStatus
-        error={query.error.message}
-        retry={() => void query.refetch()}
-      />
-    );
-  const certificate = certById(cert);
-  if (!hydrated || !query.data || !certificate) return <PracticeStatus />;
-  return (
-    <PracticeSession
-      key={cert + ':' + mode}
-      cert={certificate}
-      bank={query.data}
-      mode={mode}
-    />
-  );
-}
-
-function PracticeSession({
+export function PracticePage({
   cert,
   bank,
   mode,

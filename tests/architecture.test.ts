@@ -91,7 +91,7 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   const styles = readFileSync(join(root, 'styles/app.css'), 'utf8');
   const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   assert.ok(packageJson.dependencies['@tanstack/react-start']);
-  assert.ok(packageJson.dependencies['@tanstack/react-query']);
+  assert.equal(packageJson.dependencies['@tanstack/react-query'], undefined);
   assert.ok(packageJson.dependencies['@radix-ui/react-alert-dialog']);
   for (const dir of ['src', 'tests', 'scripts'])
     assert.ok(
@@ -103,7 +103,11 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   assert.equal(tsconfig.compilerOptions.strict, true);
   const bankSource = readFileSync(join(root, 'src/catalog/question-bank.ts'), 'utf8');
   assert.doesNotMatch(bankSource, /\b(?:BANK_LOADING|BY_ID|DATA)\b/, 'No global bank registry');
-  assert.match(rootRoute, /QueryClientProvider/);
+  assert.doesNotMatch(rootRoute, /QueryClientProvider/);
+  assert.doesNotMatch(bankSource, /\bfetch\(/);
+  const practiceRoute = readFileSync(join(root, 'src/routes/$cert.$mode.tsx'), 'utf8');
+  assert.match(practiceRoute, /ssr: false/);
+  assert.match(practiceRoute, /loadQuestionBank\(cert\)/);
   assert.match(packageJson.devDependencies.tailwindcss, /^4\./);
   assert.match(config, /tanstackStart\(/);
   assert.match(config, /tailwindcss\(\)/);

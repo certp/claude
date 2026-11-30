@@ -441,3 +441,35 @@ test('language preference and memory history update across tabs', async ({
   await expect(page.locator('[data-lang="vi"]')).toHaveClass(/\bon\b/);
   await other.close();
 });
+
+test('question banks are loaded as independent hashed chunks on demand', async ({ page, baseURL }) => {
+  const requested = new Set<string>();
+  const rawRequests: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    const match = path.match(/\/(ccaf|ccao|ccdf)-[\w-]+\.js$/);
+    if (match) requested.add(match[1]);
+    if (path.includes('/data/') && path.endsWith('.json')) rawRequests.push(path);
+  });
+  await page.goto(baseURL);
+  await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
+  expect([...requested]).toEqual([]);
+  await page.locator('[data-cert="ccaf"]').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  expect([...requested]).toEqual(['ccaf']);
+  await page.locator('#btn-home').click();
+  await page.locator('[data-cert="ccao"]').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  expect([...requested].sort()).toEqual(['ccaf', 'ccao']);
+  expect(rawRequests).toEqual([]);
+});
+
+test('a missing bank chunk can recover by reloading the current build', async ({ page, baseURL }) => {
+  const chunk = /\/ccdf-[\w-]+\.js$/;
+  await page.route(chunk, (route) => route.abort());
+  await page.goto(baseURL + 'ccdf/learn/');
+  await expect(page.locator('#retry-bank')).toBeVisible();
+  await page.unroute(chunk);
+  await page.locator('#retry-bank').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+});
