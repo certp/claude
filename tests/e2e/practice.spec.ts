@@ -390,7 +390,7 @@ test('memory tags react to persisted history changes without navigating or answe
   });
   await expect(tag).toContainText('Đúng 1');
   // Rendering statistics must not migrate or rewrite the persisted ledger.
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.memory.v1')).version)).toBe(
-    1,
-  );
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.memory.v1')).version),
+  ).toBe(1);
 });

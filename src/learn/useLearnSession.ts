@@ -8,7 +8,15 @@ import { same } from '../core/utils.ts';
 import { useMemoryFilterOptions } from '../memory/useMemory';
 import { toggleSel } from '../ui/question-card.ts';
 import { useSessionActions, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
-import { learnStats, checkAnswer, newRound, changeOrder, resetRound, retryWrong, exitRetry } from './learn-actions.ts';
+import {
+  learnStats,
+  checkAnswer,
+  newRound,
+  changeOrder,
+  resetRound,
+  retryWrong,
+  exitRetry,
+} from './learn-actions.ts';
 
 export function useLearnSession(
   bank: QuestionBank,

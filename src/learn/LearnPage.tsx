@@ -94,11 +94,7 @@ export function LearnPage({
                   </Chip>
                   <span className="spacer flex-1 max-[760px]:hidden" />
                   {s.retry && (
-                    <button
-                      className={buttonClass()}
-                      id="btn-retry-exit"
-                      onClick={exit}
-                    >
+                    <button className={buttonClass()} id="btn-retry-exit" onClick={exit}>
                       Quay lại toàn bộ câu hỏi
                     </button>
                   )}
@@ -275,11 +271,7 @@ function LearnToolbar({
         >
           Thứ tự gốc
         </button>
-        <button
-          data-order="rnd"
-          className={segmentClass(s.shuffle)}
-          onClick={() => reorder(true)}
-        >
+        <button data-order="rnd" className={segmentClass(s.shuffle)} onClick={() => reorder(true)}>
           Xáo trộn
         </button>
       </div>
@@ -350,8 +342,8 @@ function LearnMemoryFilter({ model }: { model: LearnModel }) {
         </button>
       </div>
       <p className="sub text-muted text-sm">
-        Kết hợp với Domain và Số câu. Đổi bộ lọc hoặc chọn Lượt mới để cập nhật danh sách;
-        lịch sử vẫn được giữ.
+        Kết hợp với Domain và Số câu. Đổi bộ lọc hoặc chọn Lượt mới để cập nhật danh sách; lịch sử
+        vẫn được giữ.
       </p>
     </section>
   );
