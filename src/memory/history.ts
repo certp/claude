@@ -36,7 +36,14 @@ function writeMemoryEvents(events: MemoryEvent[], storage: StorageWriter = local
   return merged.added;
 }
 /* END MEMORY STORAGE */
-function memoryEvent(cert: CertId, questionId: string, correct: boolean, mode: PracticeMode, at = Date.now(), id = memoryEventId()): MemoryEvent {
+function memoryEvent(
+  cert: CertId,
+  questionId: string,
+  correct: boolean,
+  mode: PracticeMode,
+  at = Date.now(),
+  id = memoryEventId(),
+): MemoryEvent {
   return { id, cert, questionId, correct, at, mode };
 }
 // Fresh writer per page runtime, never persist/reuse its sequence after reload.
@@ -50,7 +57,14 @@ function memoryEventId() {
   }
   return memoryWriterEventId(memoryWriter, ++memorySequence);
 }
-function examMemoryEvents(cert: CertId, ids: string[], answers: Answers, questions: Record<string,Pick<Question,'a'>>, at = Date.now(), makeId = memoryEventId): MemoryEvent[] {
+function examMemoryEvents(
+  cert: CertId,
+  ids: string[],
+  answers: Answers,
+  questions: Record<string, Pick<Question, 'a'>>,
+  at = Date.now(),
+  makeId = memoryEventId,
+): MemoryEvent[] {
   return ids.flatMap((id) => {
     const selected = answers[id] || [];
     if (!selected.length) return [];
@@ -63,7 +77,11 @@ function examMemoryEvents(cert: CertId, ids: string[], answers: Answers, questio
 
 // Journal the finalized session before appending events. Recovering the same
 // immutable event IDs after interruption is idempotent, including imports.
-function flushMemoryState<T extends JournaledState | null>(key: string, state: T, storage: StorageWriter = localStorage): T {
+function flushMemoryState<T extends JournaledState | null>(
+  key: string,
+  state: T,
+  storage: StorageWriter = localStorage,
+): T {
   if (!state?.memoryPending?.length) return state;
   writeMemoryEvents(state.memoryPending, storage);
   const clean = { ...state };
@@ -71,7 +89,12 @@ function flushMemoryState<T extends JournaledState | null>(key: string, state: T
   storage.setItem(key, JSON.stringify(clean));
   return clean;
 }
-function commitMemoryState<T extends object>(key: string, next: T, events: MemoryEvent[], storage: StorageWriter = localStorage): {state:T & JournaledState;pending:boolean;error?:unknown} {
+function commitMemoryState<T extends object>(
+  key: string,
+  next: T,
+  events: MemoryEvent[],
+  storage: StorageWriter = localStorage,
+): { state: T & JournaledState; pending: boolean; error?: unknown } {
   const journal: T & JournaledState = { ...next, memoryPending: events };
   if (!events.length) {
     delete journal.memoryPending;

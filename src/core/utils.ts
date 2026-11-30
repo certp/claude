@@ -7,7 +7,8 @@ const shuffle = <T>(a: readonly T[]): T[] => {
   }
   return result;
 };
-const same = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((x) => b.includes(x));
+const same = <T>(a: readonly T[], b: readonly T[]) =>
+  a.length === b.length && a.every((x) => b.includes(x));
 const L = (i: number) => String.fromCharCode(65 + i);
 const esc = (s: unknown) =>
   String(s).replace(

@@ -50,7 +50,12 @@ export type LearnSession = {
   fullOrder?: string[];
   memoryPending?: MemoryEvent[];
 };
-export type ExamSettings = { memoryPending?: MemoryEvent[]; domains?: string[]; topic?: string; size?: string };
+export type ExamSettings = {
+  memoryPending?: MemoryEvent[];
+  domains?: string[];
+  topic?: string;
+  size?: string;
+};
 export type ExamIntroSession = ExamSettings & { phase: 'intro' };
 export type ExamRunSession = ExamSettings & {
   phase: 'run';
@@ -93,5 +98,5 @@ export type ExamReport = {
   domains: DomainScore[];
 };
 
-export type ExamDomain = { id:string;en:string;vi:string;weight:number };
-export type ExamBlueprint = {items:number;source:string;domains:ExamDomain[]};
+export type ExamDomain = { id: string; en: string; vi: string; weight: number };
+export type ExamBlueprint = { items: number; source: string; domains: ExamDomain[] };

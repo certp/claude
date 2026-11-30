@@ -1,4 +1,11 @@
-import type { CertId, QuestionBank, ExamSession, ExamRunSession, ExamIntroSession, ExamResultSession } from '../catalog/types';
+import type {
+  CertId,
+  QuestionBank,
+  ExamSession,
+  ExamRunSession,
+  ExamIntroSession,
+  ExamResultSession,
+} from '../catalog/types';
 import type { ReportStorageError } from '../memory/session-journal';
 import { KEY } from '../core/storage.ts';
 import { same } from '../core/utils.ts';
@@ -27,7 +34,11 @@ export function startExam(bank: QuestionBank, session: ExamSession): ExamRunSess
     optionOrders: optionOrders(ids, bank),
   };
 }
-export function retryExam(bank: QuestionBank, session: ExamSession, report?: ReportStorageError): ExamRunSession | null {
+export function retryExam(
+  bank: QuestionBank,
+  session: ExamSession,
+  report?: ReportStorageError,
+): ExamRunSession | null {
   const cert = bank.cert;
   if (session.phase !== 'result' || !session.wrong?.length) return null;
   const clean = ensureMemorySession(KEY(cert, 'exam'), session, report);
@@ -45,12 +56,20 @@ export function retryExam(bank: QuestionBank, session: ExamSession, report?: Rep
     optionOrders: optionOrders(ids, bank),
   };
 }
-export function retakeExam(cert: CertId, session: ExamSession, report?: ReportStorageError): ExamIntroSession | null {
+export function retakeExam(
+  cert: CertId,
+  session: ExamSession,
+  report?: ReportStorageError,
+): ExamIntroSession | null {
   const clean = ensureMemorySession(KEY(cert, 'exam'), session, report);
   if (!clean) return null;
   return { phase: 'intro', domains: clean.domains, size: clean.size || 'OFFICIAL' };
 }
-export function submitExam(bank: QuestionBank, session: ExamSession, report?: ReportStorageError): ExamResultSession | null {
+export function submitExam(
+  bank: QuestionBank,
+  session: ExamSession,
+  report?: ReportStorageError,
+): ExamResultSession | null {
   const cert = bank.cert;
   if (session.phase !== 'run') return null;
   const key = KEY(cert, 'exam'),
@@ -58,7 +77,13 @@ export function submitExam(bank: QuestionBank, session: ExamSession, report?: Re
   if (!clean) return null;
   const wrong = clean.ids.filter((id) => !same(exSel(clean, id), bank.byId[id].a));
   const end = Date.now(),
-    next: ExamResultSession = { ...clean, phase: 'result', end, correct: clean.ids.length - wrong.length, wrong };
+    next: ExamResultSession = {
+      ...clean,
+      phase: 'result',
+      end,
+      correct: clean.ids.length - wrong.length,
+      wrong,
+    };
   return saveMemoryTransition(
     key,
     next,

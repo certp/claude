@@ -18,7 +18,12 @@ export function learnStats(bank: QuestionBank, session: LearnSession) {
     }
   return { ok, ko, left: session.order.length - ok - ko };
 }
-export function checkAnswer(bank: QuestionBank, session: LearnSession, reveal = false, report?: ReportStorageError): LearnSession | null {
+export function checkAnswer(
+  bank: QuestionBank,
+  session: LearnSession,
+  reveal = false,
+  report?: ReportStorageError,
+): LearnSession | null {
   const cert = bank.cert;
   const id = session.order[session.idx];
   if (!id || session.checked[id] || reveal) return null;
@@ -36,7 +41,12 @@ export function checkAnswer(bank: QuestionBank, session: LearnSession, reveal = 
     report,
   );
 }
-export function newRound(bank: QuestionBank, session: LearnSession, filter = session.memoryFilter, report?: ReportStorageError): LearnSession | null {
+export function newRound(
+  bank: QuestionBank,
+  session: LearnSession,
+  filter = session.memoryFilter,
+  report?: ReportStorageError,
+): LearnSession | null {
   const cert = bank.cert;
   const clean = ensureMemorySession(KEY(cert, 'learn'), session, report);
   if (!clean) return null;
@@ -53,7 +63,12 @@ export function newRound(bank: QuestionBank, session: LearnSession, filter = ses
   next.optionOrders = next.shuffle ? optionOrders(next.order, bank) : null;
   return next;
 }
-export function changeOrder(bank: QuestionBank, session: LearnSession, rnd: boolean, force = false): LearnSession {
+export function changeOrder(
+  bank: QuestionBank,
+  session: LearnSession,
+  rnd: boolean,
+  force = false,
+): LearnSession {
   if (!force && rnd === session.shuffle && !session.retry) return session;
   const next = {
     ...session,
@@ -97,7 +112,11 @@ export function exitRetry(session: LearnSession): LearnSession {
   delete next.fullOrder;
   return next;
 }
-export function resetRound(bank: QuestionBank, session: LearnSession, report?: ReportStorageError): LearnSession | null {
+export function resetRound(
+  bank: QuestionBank,
+  session: LearnSession,
+  report?: ReportStorageError,
+): LearnSession | null {
   const cert = bank.cert;
   const clean = ensureMemorySession(KEY(cert, 'learn'), session, report);
   if (!clean) return null;

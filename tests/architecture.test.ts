@@ -2,27 +2,43 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { spawnSync } from 'node:child_process';
 import ts from 'typescript';
 import { test } from 'vite-plus/test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const walk = (dir) =>
+const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     return entry.isDirectory() ? walk(path) : [path];
   });
-const modules = walk(join(root, 'src')).filter((path) => /(?:catalog\/certificates|catalog\/selectors|core\/(?:question-session|router|storage|utils)|exam\/(?:exam-actions|exam-session|review|sampling|scoring)|learn\/(?:learn-actions|learn-session)|memory\/(?:history|ledger|memory-view|session-journal|statistics)|backup\/backup-service|ui\/question-card)\.ts$/.test(path));
+const modules = walk(join(root, 'src')).filter((path) =>
+  /(?:catalog\/certificates|catalog\/selectors|core\/(?:question-session|router|storage|utils)|exam\/(?:exam-actions|exam-session|review|sampling|scoring)|learn\/(?:learn-actions|learn-session)|memory\/(?:history|ledger|memory-view|session-journal|statistics)|backup\/backup-service|ui\/question-card)\.ts$/.test(
+    path,
+  ),
+);
 
 test('domain modules parse, import and form an acyclic dependency graph', async () => {
-  const graph = new Map();
+  const graph = new Map<string, string[]>();
   for (const path of modules) {
     const source = readFileSync(path, 'utf8');
-    const parsed = spawnSync(process.execPath, ['--experimental-strip-types', '--check', path], { encoding: 'utf8' });
-    assert.equal(parsed.status, 0, parsed.stderr);
+    const parsed = ts.transpileModule(source, {
+      fileName: path,
+      reportDiagnostics: true,
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+    });
+    const errors = (parsed.diagnostics ?? []).filter((d) => d.category === ts.DiagnosticCategory.Error);
+    assert.deepEqual(
+      errors.map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n')),
+      [],
+    );
     const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
     const deps = ast.statements.flatMap((statement) => {
-      if (!ts.isImportDeclaration(statement) || statement.importClause?.isTypeOnly || !ts.isStringLiteral(statement.moduleSpecifier)) return [];
+      if (
+        !ts.isImportDeclaration(statement) ||
+        statement.importClause?.isTypeOnly ||
+        !ts.isStringLiteral(statement.moduleSpecifier)
+      )
+        return [];
       const name = statement.moduleSpecifier.text;
       if (!name.startsWith('.')) return [];
       return [resolve(dirname(path), name.endsWith('.ts') ? name : name + '.ts')];
@@ -30,8 +46,8 @@ test('domain modules parse, import and form an acyclic dependency graph', async 
     for (const dep of deps) assert.ok(modules.includes(dep), 'Missing module ' + dep);
     graph.set(path, deps);
   }
-  const visited = new Set();
-  function visit(path, ancestors = []) {
+  const visited = new Set<string>();
+  function visit(path: string, ancestors: string[] = []) {
     assert.ok(
       !ancestors.includes(path),
       'Circular dependency: ' + [...ancestors, path].map((p) => relative(root, p)).join(' -> '),
@@ -70,7 +86,14 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   assert.ok(packageJson.dependencies['@tanstack/react-start']);
   assert.ok(packageJson.dependencies['@tanstack/react-query']);
   assert.ok(packageJson.dependencies['@radix-ui/react-alert-dialog']);
-  for (const dir of ['src', 'tests', 'scripts']) assert.ok(walk(join(root,dir)).every(path=>!/\.(?:[cm]?js|jsx)$/.test(path)), 'No JavaScript source files in ' + dir);
+  for (const dir of ['src', 'tests', 'scripts'])
+    assert.ok(
+      walk(join(root, dir)).every((path) => !/\.(?:[cm]?js|jsx)$/.test(path)),
+      'No JavaScript source files in ' + dir,
+    );
+  const tsconfig = JSON.parse(readFileSync(join(root, 'tsconfig.json'), 'utf8'));
+  assert.equal(tsconfig.compilerOptions.allowJs, false);
+  assert.equal(tsconfig.compilerOptions.strict, true);
   const bankSource = readFileSync(join(root, 'src/catalog/question-bank.ts'), 'utf8');
   assert.doesNotMatch(bankSource, /\b(?:BANK_LOADING|BY_ID|DATA)\b/, 'No global bank registry');
   assert.match(rootRoute, /QueryClientProvider/);

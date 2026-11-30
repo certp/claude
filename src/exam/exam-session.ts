@@ -1,4 +1,10 @@
-import type { QuestionBank, ExamSession, ExamRunSession, ExamResultSession, Answers } from '../catalog/types';
+import type {
+  QuestionBank,
+  ExamSession,
+  ExamRunSession,
+  ExamResultSession,
+  Answers,
+} from '../catalog/types';
 import { KEY, LS } from '../core/storage.ts';
 import { recoverMemorySession } from '../memory/session-journal.ts';
 import { normalizeExamDomains } from './sampling.ts';
@@ -33,7 +39,8 @@ function loadExam(bank: QuestionBank): ExamSession {
   }
   return { phase: 'intro' };
 }
-const exSel = (session: {ans?: Answers}, id: string) => session.ans?.[id] || [];
-const exAnswered = (session: ExamRunSession | ExamResultSession) => session.ids.filter((id) => exSel(session, id).length > 0).length;
+const exSel = (session: { ans?: Answers }, id: string) => session.ans?.[id] || [];
+const exAnswered = (session: ExamRunSession | ExamResultSession) =>
+  session.ids.filter((id) => exSel(session, id).length > 0).length;
 
 export { loadExam, exSel, exAnswered };

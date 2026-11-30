@@ -19,19 +19,6 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
-      - name: Format TypeScript migration
-        run: npm run format
-      - name: Capture formatter output
-        if: always()
-        run: |
-          node --input-type=module <<'JS'
-          import { execFileSync } from 'node:child_process'
-          import { readFileSync } from 'node:fs'
-          for (const path of execFileSync('git',['diff','--name-only','-z'],{encoding:'utf8'}).split('\0').filter(Boolean)) {
-            const s=readFileSync(path).toString('base64')
-            for(let i=0;i<s.length;i+=6000) console.log('SOURCE_CHUNK:'+path+':'+s.slice(i,i+6000))
-          }
-          JS
       - name: Check code quality (Vite+)
         run: npm run check
       - name: Build static production application

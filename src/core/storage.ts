@@ -8,7 +8,7 @@ const LS = {
   get<T = unknown>(k: string): T | null {
     try {
       const raw = localStorage.getItem(k);
-      return raw === null ? null : JSON.parse(raw) as T;
+      return raw === null ? null : (JSON.parse(raw) as T);
     } catch {
       return null;
     }

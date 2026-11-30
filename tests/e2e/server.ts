@@ -26,7 +26,11 @@ const server = createServer((req, res) => {
   if (/^\/src\/memory\/(ledger|history)\.ts$/.test(path)) {
     res.setHeader('Content-Type', 'application/javascript');
     const source = readFileSync(new URL('../..' + path, import.meta.url), 'utf8');
-    res.end(transpileModule(source, { compilerOptions: { module: ModuleKind.ESNext, target: ScriptTarget.ES2022 } }).outputText);
+    res.end(
+      transpileModule(source, {
+        compilerOptions: { module: ModuleKind.ESNext, target: ScriptTarget.ES2022 },
+      }).outputText,
+    );
     return;
   }
   if (!path.startsWith(base)) {

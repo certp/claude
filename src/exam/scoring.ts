@@ -53,7 +53,10 @@ function scoreExam(bank: QuestionBank, ids: string[], answers: Answers): ExamRep
 function weakestDomains(report: ExamReport, limit = 3) {
   return report.domains
     .filter((d) => d.total > 0 && d.accuracy !== null && d.accuracy < 80)
-    .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0) || b.total - a.total || a.id.localeCompare(b.id))
+    .sort(
+      (a, b) =>
+        (a.accuracy ?? 0) - (b.accuracy ?? 0) || b.total - a.total || a.id.localeCompare(b.id),
+    )
     .slice(0, limit);
 }
 const displayScorePercent = (percentage: number) =>

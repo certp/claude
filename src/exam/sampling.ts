@@ -1,6 +1,6 @@
 import type { CertId, QuestionBank } from '../catalog/types';
 type Pools = Record<string, string[]>;
-type Scope = {domains: string[]; pools: Pools; total:number; all:boolean};
+type Scope = { domains: string[]; pools: Pools; total: number; all: boolean };
 import { BLUEPRINTS } from '../catalog/certificates.ts';
 import { shuffle } from '../core/utils.ts';
 
@@ -14,7 +14,11 @@ function examPools(bank: QuestionBank): Pools {
     ]),
   );
 }
-function normalizeExamDomains(bank: QuestionBank, selection?: string[], legacyTopic?: string): string[] {
+function normalizeExamDomains(
+  bank: QuestionBank,
+  selection?: string[],
+  legacyTopic?: string,
+): string[] {
   const cert = bank.cert;
   const pools = examPools(bank);
   const available = BLUEPRINTS[cert].domains.map((d) => d.id).filter((id) => pools[id].length);
@@ -56,7 +60,10 @@ function examDomainQuotas(cert: CertId, number: number, scope: Scope): Record<st
 // Interleave independently randomized groups while preserving every sampled ID.
 // Minimize adjacent same-domain pairs; if a domain dominates, spread its
 // unavoidable repeats evenly across the gaps instead of leaving a long tail.
-function balancedExamOrder(groups: string[][], randomize: <T>(items: T[]) => T[] = shuffle): string[] {
+function balancedExamOrder(
+  groups: string[][],
+  randomize: <T>(items: T[]) => T[] = shuffle,
+): string[] {
   const queues = groups.filter((ids) => ids.length).map((ids) => ids.slice());
   const total = queues.reduce((sum, ids) => sum + ids.length, 0);
   if (queues.length <= 1) return queues[0] || [];
@@ -105,7 +112,7 @@ function scopedExamIds(cert: CertId, number: number, scope: Scope) {
 }
 function retryExamIds(bank: QuestionBank, ids: string[]) {
   const topics = new Map(bank.qs.map((q) => [q.id, q.topic]));
-  const groups = new Map<string,string[]>();
+  const groups = new Map<string, string[]>();
   for (const id of ids) {
     const topic = topics.get(id) || 'review';
     if (!groups.has(topic)) groups.set(topic, []);
@@ -115,7 +122,7 @@ function retryExamIds(bank: QuestionBank, ids: string[]) {
 }
 // Allocate the official proportions with Hamilton/largest remainder rounding.
 // A domain exhausted by the bank is capped; remaining slots are redistributed.
-function weightedExamQuotas(cert: CertId, number: number, pools: Pools): Record<string,number> {
+function weightedExamQuotas(cert: CertId, number: number, pools: Pools): Record<string, number> {
   const domains = BLUEPRINTS[cert].domains.filter((d) => (pools[d.id] || []).length);
   const available = domains.reduce((sum, d) => sum + pools[d.id].length, 0);
   const n = Math.min(number, available);

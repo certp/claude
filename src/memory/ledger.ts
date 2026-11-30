@@ -17,19 +17,24 @@ const MEMORY_LABELS = Object.freeze({
 });
 export type MemoryFilter = keyof typeof MEMORY_LABELS;
 const memoryFilterValue = (value: unknown): MemoryFilter =>
-  typeof value === 'string' && Object.hasOwn(MEMORY_LABELS,value) ? value as MemoryFilter : 'all';
+  typeof value === 'string' && Object.hasOwn(MEMORY_LABELS, value)
+    ? (value as MemoryFilter)
+    : 'all';
 // The in-memory ledger remains an event list; only the persisted wire format is compact.
 const emptyMemoryLedger = (): MemoryLedger => ({ schema: MEMORY_SCHEMA, version: 1, events: [] });
 const invalidMemoryFormat = () =>
   Error('File không đúng định dạng thống kê hoặc phiên bản chưa được hỗ trợ.');
 const invalidMemoryEvent = () => Error('File có lượt trả lời không hợp lệ.');
 const validMemoryQuestion = (cert: unknown, id: unknown) =>
-  typeof cert === 'string' && ['ccaf', 'ccao', 'ccdf'].includes(cert) &&
+  typeof cert === 'string' &&
+  ['ccaf', 'ccao', 'ccdf'].includes(cert) &&
   typeof id === 'string' &&
   id.length > 0 &&
   id.length <= 128;
-const validMemoryTime = (at: unknown): at is number => typeof at === 'number' && Number.isSafeInteger(at) && at > 0 && at <= 8640000000000000;
-const isRecord = (value: unknown): value is Record<string,unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
+const validMemoryTime = (at: unknown): at is number =>
+  typeof at === 'number' && Number.isSafeInteger(at) && at > 0 && at <= 8640000000000000;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
 /* BEGIN MEMORY CODEC */
 const MEMORY_CERTS: CertId[] = ['ccaf', 'ccao', 'ccdf'];
 const MEMORY_WRITER_ID = /^w([0-9a-f]{32})_([0-9a-z]{10})$/;
@@ -43,7 +48,9 @@ function memoryUnhex(hex: string) {
     parseInt(hex.slice(i * 2, i * 2 + 2), 16),
   );
 }
-function memoryBase64(bytes: ArrayLike<number> & {slice(start:number,end:number): ArrayLike<number>}) {
+function memoryBase64(
+  bytes: ArrayLike<number> & { slice(start: number, end: number): ArrayLike<number> },
+) {
   // Chunked conversion avoids argument-count limits on large histories.
   const chunks = [];
   for (let i = 0; i < bytes.length; i += 8192)
@@ -95,7 +102,7 @@ function memoryReader(bytes: Uint8Array) {
     },
   };
 }
-function memoryWriterParts(id: string): [string,number] | null {
+function memoryWriterParts(id: string): [string, number] | null {
   const m = MEMORY_WRITER_ID.exec(id);
   if (!m) return null;
   const seq = parseInt(m[2], 36);
@@ -133,7 +140,7 @@ function* decodePackedMemory(value: Record<string, unknown>): Generator<unknown>
       !validMemoryQuestion(MEMORY_CERTS[q[0]], q[1])
     )
       throw invalidMemoryEvent();
-    return [MEMORY_CERTS[q[0]], q[1]] as [CertId,string];
+    return [MEMORY_CERTS[q[0]], q[1]] as [CertId, string];
   });
   if (new Set(questions.map((q) => q.join(':'))).size !== questions.length)
     throw invalidMemoryEvent();
@@ -180,9 +187,9 @@ function* decodePackedMemory(value: Record<string, unknown>): Generator<unknown>
   }
 }
 function compactMemoryLedger(ledger: unknown): PackedMemoryLedger {
-  const questions: [number,string][] = [],
-    questionIndices = new Map<string,number>(),
-    streams = new Map<string|null,{e:MemoryEvent;seq:number;q:number}[]>();
+  const questions: [number, string][] = [],
+    questionIndices = new Map<string, number>(),
+    streams = new Map<string | null, { e: MemoryEvent; seq: number; q: number }[]>();
   for (const e of validateMemoryLedger(ledger).events) {
     const key = e.cert + ':' + e.questionId;
     if (!questionIndices.has(key)) {
@@ -267,7 +274,7 @@ function* decodeMemoryEvents(value: unknown): Generator<unknown> {
   }
 }
 function validateMemoryLedger(value: unknown): MemoryLedger {
-  const events = new Map<string,MemoryEvent>();
+  const events = new Map<string, MemoryEvent>();
   for (const e of decodeMemoryEvents(value)) {
     if (
       !isRecord(e) ||

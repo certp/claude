@@ -36,7 +36,9 @@ export function LearnPage({
 }) {
   const report = useStorageNotice();
   const { session: s, current, replace } = useSession(cert.id, 'learn', initial);
-  const [language, setLanguage] = useState<Language>(() => LS.get<Language>('ccprac.v1.lang') || 'en');
+  const [language, setLanguage] = useState<Language>(
+    () => LS.get<Language>('ccprac.v1.lang') || 'en',
+  );
   const [reveal, setReveal] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
