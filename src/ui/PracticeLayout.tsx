@@ -201,9 +201,7 @@ export function QuestionMap({
       }
     >
       <div className="flex shrink-0 items-center gap-2">
-        <div className="min-w-0 flex-1">
-          {header ?? <h3 className="text-sm">{title}</h3>}
-        </div>
+        <div className="min-w-0 flex-1">{header ?? <h3 className="text-sm">{title}</h3>}</div>
         <button
           className="map-toggle ml-auto hidden size-11 shrink-0 cursor-pointer place-items-center rounded-lg bg-surface-alt text-ink aria-expanded:bg-primary aria-expanded:text-primary-foreground max-[900px]:grid"
           aria-label={open ? 'Thu gọn danh sách câu hỏi' : 'Mở danh sách câu hỏi'}

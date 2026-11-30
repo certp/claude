@@ -1038,8 +1038,10 @@ test('domain selector filters the question navigator outside settings on desktop
   ).qs;
   const domainQuestions = questions.filter((question) => question.topic === 'd1');
   assert.ok(domainQuestions.length > 0);
+
   const session = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')));
+
   for (const viewport of [
     { width: 1366, height: 768 },
     { width: 390, height: 844 },
@@ -1057,7 +1059,10 @@ test('domain selector filters the question navigator outside settings on desktop
     await popup.getByRole('option', { name: /^D1 ·/ }).click();
     await expect(domain).toContainText('D1 ·');
     await expect(nodes).toHaveCount(domainQuestions.length);
-    assert.deepEqual((await session()).order, domainQuestions.map((question) => question.id));
+    assert.deepEqual(
+      (await session()).order,
+      domainQuestions.map((question) => question.id),
+    );
     await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
     await expect(domain).toBeFocused();
     await expect(page.locator('#header-actions')).toBeHidden();
