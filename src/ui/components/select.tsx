@@ -1,5 +1,5 @@
 import { Check, ChevronDown } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { cn } from '../utils';
 
@@ -36,8 +36,65 @@ export function Select({
     return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
 
-  useEffect(() => {
-    if (open) list.current?.children[active]?.scrollIntoView({ block: 'nearest' });
+  useLayoutEffect(() => {
+    const popup = list.current;
+    const anchor = trigger.current;
+    if (!open || !popup || !anchor) return;
+
+    // A manual top-layer popover escapes scrolling/overflow ancestors without a portal.
+    // It stays in the combobox's DOM subtree for focus and outside-click handling.
+    popup.showPopover();
+
+    function position() {
+      if (!popup || !anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth;
+      const viewportHeight = window.innerHeight;
+      const margin = 8;
+      const gap = 4;
+      const width = Math.min(rect.width, viewportWidth - 2 * margin);
+      const left = Math.max(margin, Math.min(rect.left, viewportWidth - width - margin));
+      const below = viewportHeight - rect.bottom - gap - margin;
+      const above = rect.top - gap - margin;
+      const preferredHeight = Math.min(224, popup.scrollHeight + 2);
+      const upwards = below < preferredHeight && above > below;
+      const maxHeight = Math.max(0, Math.min(224, upwards ? above : below));
+
+      if (rect.bottom <= 0 || rect.top >= viewportHeight || maxHeight < 32) {
+        setOpen(false);
+        return;
+      }
+
+      Object.assign(popup.style, {
+        left: left + 'px',
+        width: width + 'px',
+        maxHeight: maxHeight + 'px',
+        top: upwards ? 'auto' : rect.bottom + gap + 'px',
+        bottom: upwards ? viewportHeight - rect.top + gap + 'px' : 'auto',
+      });
+    }
+
+    position();
+    window.addEventListener('resize', position);
+    window.addEventListener('scroll', position, true);
+    return () => {
+      window.removeEventListener('resize', position);
+      window.removeEventListener('scroll', position, true);
+      if (popup.matches(':popover-open')) popup.hidePopover();
+    };
+  }, [open]);
+
+  useLayoutEffect(() => {
+    const popup = list.current;
+    const option = popup?.children[active];
+    if (!open || !popup || !(option instanceof HTMLElement)) return;
+
+    const listBounds = popup.getBoundingClientRect();
+    const optionBounds = option.getBoundingClientRect();
+    if (optionBounds.top < listBounds.top + 4)
+      popup.scrollTop += optionBounds.top - listBounds.top - 4;
+    else if (optionBounds.bottom > listBounds.bottom - 4)
+      popup.scrollTop += optionBounds.bottom - listBounds.bottom + 4;
   }, [active, open]);
 
   function choose(index: number) {
@@ -140,8 +197,9 @@ export function Select({
           ref={list}
           id={id + '-options'}
           role="listbox"
+          popover="manual"
           aria-labelledby={id + '-label'}
-          className="max-h-56 overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-1 shadow-md"
+          className="fixed inset-auto m-0 min-w-0 max-w-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-1 text-foreground shadow-lg"
         >
           {options.map((option, index) => (
             <button
@@ -158,7 +216,7 @@ export function Select({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => choose(index)}
             >
-              <span className="min-w-0 flex-1">{option.label}</span>
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{option.label}</span>
               {selected === index && (
                 <Check
                   className="size-4 shrink-0 text-primary"

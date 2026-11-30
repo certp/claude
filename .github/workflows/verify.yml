@@ -107,6 +107,13 @@ jobs:
             await page.locator('[data-cert="ccaf"]').click();
             await page.locator('#main-slot .qcard').waitFor();
             await shot('learning');
+            await page.setViewportSize({ width: 1280, height: 720 });
+            await page.screenshot({ path: 'ui-screenshots/learning-laptop.png', animations: 'disabled' });
+            await page.locator('#settings-toggle').click();
+            await page.locator('#topic-filter').click();
+            await page.screenshot({ path: 'ui-screenshots/learning-laptop-select.png', animations: 'disabled' });
+            await page.keyboard.press('Escape');
+            await page.keyboard.press('Escape');
             await page.setViewportSize({ width: 1920, height: 1080 });
             await shot('learning-desktop-wide');
             await page.setViewportSize({ width: 390, height: 844 });
@@ -124,6 +131,10 @@ jobs:
             await page.locator('#btn-start').click();
             await page.locator('#main-slot .qcard').waitFor();
             await shot('exam-running');
+            await page.setViewportSize({ width: 1280, height: 720 });
+            await page.locator('#btn-submit').click();
+            await page.screenshot({ path: 'ui-screenshots/exam-laptop-dialog.png', animations: 'disabled' });
+            await page.locator('#modal-root [data-x="0"]').click();
             await page.setViewportSize({ width: 1920, height: 1080 });
             await shot('exam-desktop-wide');
             await page.setViewportSize({ width: 390, height: 844 });

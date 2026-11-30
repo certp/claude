@@ -20,7 +20,7 @@ import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { useLearnSession } from './useLearnSession';
 
-const desktopQuery = '(min-width: 1280px)';
+const desktopQuery = '(min-width: 1440px)';
 
 function subscribeDesktop(listener: () => void) {
   const query = window.matchMedia(desktopQuery);
@@ -87,7 +87,7 @@ export function LearnPage({
       <div
         className={
           practiceLayoutClass +
-          ' xl:grid-cols-[240px_minmax(0,1fr)_300px] 2xl:grid-cols-[270px_minmax(0,1fr)_320px]'
+          ' min-[1440px]:grid-cols-[240px_minmax(0,1fr)_300px] 2xl:grid-cols-[270px_minmax(0,1fr)_320px]'
         }
         style={{ '--accent': cert.accent } as CSSProperties}
       >
@@ -99,7 +99,7 @@ export function LearnPage({
           open={mapOpen}
           setOpen={setMapOpen}
         />
-        <main className={practiceMainClass + ' w-full xl:mx-auto xl:max-w-[1000px]'}>
+        <main className={practiceMainClass + ' w-full mx-auto max-w-[1000px]'}>
           <div
             className={practiceMainClass}
             id="main-slot"
@@ -177,7 +177,7 @@ export function LearnPage({
                       </div>
                     )
                   )}
-                  <div className="qfoot sticky bottom-0 z-10 mt-5 flex items-center justify-between gap-3 border-t border-border bg-card/95 py-3 backdrop-blur-sm sm:static">
+                  <div className="qfoot sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card/95 py-3 backdrop-blur-sm sm:static">
                     <Button
                       className={buttonClass('default', 'min-h-11 px-3')}
                       id="btn-prev"
@@ -198,7 +198,7 @@ export function LearnPage({
                       </Button>
                     ) : (
                       <Button
-                        className={buttonClass('primary', 'min-h-11 flex-1 px-3 sm:flex-none')}
+                        className={buttonClass('primary', 'min-h-11 min-w-0 flex-1 px-2 whitespace-normal sm:flex-none sm:px-3')}
                         id="btn-check"
                         disabled={selected.length !== q.m}
                         onClick={check}
@@ -220,7 +220,7 @@ export function LearnPage({
           <aside
             id="desktop-learn-settings"
             aria-label="Cài đặt ôn tập"
-            className="sticky top-[76px] grid max-h-[calc(100dvh-96px)] min-w-0 gap-4 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-4 shadow-sm"
+            className="sticky top-[76px] grid max-h-[calc(100dvh-96px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-4 shadow-sm"
           >
             <div>
               <h2 className="text-sm font-semibold">Cài đặt ôn tập</h2>

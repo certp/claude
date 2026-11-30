@@ -35,12 +35,12 @@ export function segmentClass(active = false, extra = '') {
 }
 
 export const practiceLayoutClass =
-  'layout mx-auto grid max-w-[1760px] grid-cols-[260px_minmax(0,1fr)] items-start gap-6 p-6 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:p-3';
+  'layout mx-auto grid max-w-[1760px] grid-cols-[220px_minmax(0,1fr)] items-start gap-4 p-4 min-[1440px]:grid-cols-[260px_minmax(0,1fr)] min-[1440px]:gap-6 min-[1440px]:p-6 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:p-3';
 
 export const practiceMainClass = 'main flex min-w-0 flex-col gap-4 max-[760px]:gap-3';
 
 export const questionPanelClass =
-  'panel qcard rounded-2xl border border-border bg-card p-[clamp(18px,3vw,36px)] shadow-sm max-[760px]:p-[15px]';
+  'panel qcard rounded-2xl border border-border bg-card p-5 min-[1440px]:p-8 shadow-sm max-[760px]:p-[15px]';
 
 export const questionControlsClass =
   'qfoot mt-[26px] flex flex-wrap justify-between gap-2.5 border-t border-line pt-5 max-[760px]:mt-[18px] max-[760px]:gap-1.5 max-[760px]:pt-[13px] max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:px-1.5 max-[760px]:[&>button]:whitespace-normal';

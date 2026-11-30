@@ -118,9 +118,9 @@ export function Topbar({
           ref={settings}
           id="header-actions"
           className={
-            'actions flex min-w-0 flex-wrap items-center gap-3 empty:hidden ' +
+            'actions min-w-0 empty:hidden ' +
             (mode === 'learn'
-              ? 'absolute top-[calc(100%_+_8px)] right-3 z-30 max-h-[78dvh] w-[min(400px,calc(100%_-_24px))] flex-col items-stretch gap-4 overflow-auto overscroll-contain rounded-xl border border-border bg-card p-4 shadow-xl sm:right-6 ' +
+              ? 'absolute top-[calc(100%_+_8px)] right-3 z-30 max-h-[min(78dvh,calc(100dvh-80px))] w-[min(360px,calc(100%_-_24px))] flex flex-col flex-nowrap items-stretch gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-4 shadow-xl sm:right-6 [&>*]:shrink-0 ' +
                 (settingsOpen ? '' : 'hidden!')
               : '')
           }
@@ -169,24 +169,24 @@ export function QuestionMap({
   return (
     <aside
       className={
-        'panel side sticky top-[76px] flex max-h-[calc(100vh_-_96px)] flex-col gap-3.5 rounded-2xl border border-border bg-card p-[18px] shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-3 max-[760px]:p-3 ' +
+        'panel side sticky top-[76px] flex max-h-[calc(100dvh_-_96px)] min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm lg:p-4 max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-3 max-[760px]:p-3 ' +
         (sheet
           ? 'static! max-h-none! border-0 p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
           : open
-            ? 'map-open max-[760px]:pb-3'
-            : 'max-[760px]:[&_.legend]:hidden max-[760px]:[&_[id=map-slot]]:hidden')
+            ? 'map-open max-[900px]:pb-3'
+            : 'max-[900px]:[&_.legend]:hidden max-[900px]:[&_[id=map-slot]]:hidden')
       }
     >
-      <h3 className="flex shrink-0 items-center justify-between text-sm max-[760px]:justify-start max-[760px]:gap-2">
+      <h3 className="flex shrink-0 items-center justify-between text-sm max-[900px]:justify-start max-[900px]:gap-2">
         {title}{' '}
         <span
-          className="text-[13px] font-semibold text-muted max-[760px]:ml-auto"
+          className="text-[13px] font-semibold text-muted max-[900px]:ml-auto"
           id="side-count"
         >
           {count}
         </span>
         <button
-          className="map-toggle hidden min-h-11 min-w-12 cursor-pointer rounded-[9px] bg-surface-alt font-semibold text-ink max-[760px]:inline-block"
+          className="map-toggle hidden min-h-11 min-w-12 cursor-pointer rounded-[9px] bg-surface-alt font-semibold text-ink max-[900px]:inline-block"
           aria-expanded={open}
           aria-controls="map-slot"
           onClick={() => setOpen(!open)}
@@ -198,7 +198,7 @@ export function QuestionMap({
         id="map-slot"
         className="-mx-2 min-h-0 flex-auto overflow-x-hidden overflow-y-auto px-2 py-1 [scrollbar-width:thin] max-[900px]:max-h-40 max-[900px]:flex-none"
       >
-        <div className="map grid grid-cols-5 gap-2.5 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] 2xl:grid-cols-6">
+        <div className="map grid grid-cols-5 gap-2 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] 2xl:grid-cols-6">
           {items.map((it, i) => (
             <button
               key={it.id ?? i}

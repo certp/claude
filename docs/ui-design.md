@@ -7,7 +7,7 @@ The application uses locally owned shadcn/ui-style primitives, adapted to the ex
 - Home dashboard contains independent learning and exam actions; backup stays home-only.
 - Existing session, memory, scoring, routing and question-bank logic is unchanged.
 - Preserve responsive question navigation, keyboard interactions, and stable E2E selectors.
-- At 1280px and above, learning uses a three-column workspace with persistent settings; exams show a dedicated session overview. The dashboard uses horizontal certificate cards and exam setup separates domain selection from configuration. At smaller widths, keep compact controls and mobile question navigation.
+- At 1440px and above, learning uses a three-column workspace with persistent settings; exams show a dedicated session overview. The dashboard uses horizontal certificate cards and exam setup separates domain selection from configuration. At 901–1439px, prioritize the reading area with a compact two-column laptop workspace and a scrollable settings popover. At 900px and below, use the single-column mobile layout with collapsible navigation. Select menus use the browser top layer, reposition within the viewport, and do not resize their parent. Dialogs fit available width and height. Target viewport checks: 1280×720, 1366×768, 1440×900, 1920×1080, 390×844 and 320×568.
 
 Reference: https://ui.shadcn.com/docs/installation/vite
 

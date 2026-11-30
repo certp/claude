@@ -227,11 +227,11 @@ test('production learning, backup, exam resume, submission and review', async ({
     'Practice has no horizontal overflow on mobile',
   );
   await page.setViewportSize(originalViewport);
-  if (originalViewport.width < 1280) await page.locator('#settings-toggle').click();
+  if (originalViewport.width < 1440) await page.locator('#settings-toggle').click();
   await page.locator('#question-count').click();
   await page.getByRole('option', { name: '10 câu', exact: true }).click();
   await page.locator('[data-order="rnd"]').click();
-  if (originalViewport.width < 1280) await page.locator('#settings-toggle').click();
+  if (originalViewport.width < 1440) await page.locator('#settings-toggle').click();
   const questions = JSON.parse(
     readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
   ).qs;
@@ -565,7 +565,7 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
 test('learning focus layout keeps settings out of the reading area', async ({ page, baseURL }) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  for (const width of [1024, 390, 320]) {
+  for (const width of [1280, 1024, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator('#header-actions')).toBeHidden();
     await page.locator('#settings-toggle').click();
@@ -599,7 +599,7 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
 }) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  for (const width of [320, 390, 1024]) {
+  for (const width of [320, 390, 1024, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     const header = await page.locator('.topbar').boundingBox();
     assert.ok(header && header.height <= 70, 'Compact toolbar stays on one row');
@@ -636,7 +636,7 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
   const settings = page.locator('#desktop-learn-settings');
   const question = page.locator('#main-slot .qcard');
   const navigator = page.locator('.side');
-  for (const width of [1280, 1440, 1920]) {
+  for (const width of [1440, 1536, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(settings).toBeVisible();
     await expect(page.locator('#settings-toggle')).toHaveCount(0);
@@ -670,4 +670,41 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('#exam-desktop-overview')).toBeHidden();
   await expect(page.locator('#exam-map-open')).toBeVisible();
+});
+
+test('select overlays do not resize their containers and dialogs fit every target viewport', async ({ page, baseURL }) => {
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(baseURL + 'ccaf/learn/');
+    await expect(page.locator('#main-slot .qcard')).toBeVisible();
+    const panel = page.locator(viewport.width >= 1440 ? '#desktop-learn-settings' : '#header-actions');
+    if (viewport.width < 1440) await page.locator('#settings-toggle').click();
+    const trigger = page.getByRole('combobox', { name: 'Domain' });
+    await expect(trigger).toBeVisible();
+    const before = await panel.boundingBox();
+    await trigger.click();
+    const popup = page.getByRole('listbox', { name: 'Domain' });
+    await expect(popup).toBeVisible();
+    const after = await panel.boundingBox();
+    const bounds = await popup.boundingBox();
+    assert.ok(before && after && Math.abs(before.height - after.height) < 1 && Math.abs(before.width - after.width) < 1, 'Opening Select must not resize settings');
+    assert.ok(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height, 'Select must stay inside viewport');
+    assert.ok(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth), 'Settings must not scroll horizontally');
+    await trigger.press('Escape');
+    await expect(popup).toHaveCount(0);
+    if (viewport.width < 1440) await page.keyboard.press('Escape');
+    await page.goto(baseURL + 'ccaf/exam/');
+    if (await page.locator('#btn-start').isVisible()) await page.locator('#btn-start').click();
+    await expect(page.locator('#main-slot .qcard')).toBeVisible();
+    await page.locator('#btn-submit').click();
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toBeVisible();
+    assert.ok(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth), 'Dialog must not scroll horizontally');
+    const dialogBounds = await dialog.boundingBox();
+    assert.ok(dialogBounds && dialogBounds.x >= 0 && dialogBounds.y >= 0 && dialogBounds.x + dialogBounds.width <= viewport.width && dialogBounds.y + dialogBounds.height <= viewport.height, 'Dialog must stay inside viewport');
+    await expect(dialog.locator('[data-x="0"]')).toBeInViewport();
+    await expect(dialog.locator('[data-x="1"]')).toBeInViewport();
+    await dialog.locator('[data-x="0"]').click();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
 });

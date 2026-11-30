@@ -40,7 +40,7 @@ export function ExamIntro({
       style={{ '--accent': c.accent } as CSSProperties}
     >
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
-        <Card className="panel hero flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-[clamp(24px,4vw,40px)] text-center shadow-sm max-[760px]:p-4 [&_h2]:text-[clamp(22px,3.5vw,30px)] [&_p]:m-0 [&_p]:max-w-[560px] [&_p]:text-muted">
+        <Card className="panel hero flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-5 min-[1440px]:p-8 text-center shadow-sm max-[760px]:p-4 [&_h2]:text-[clamp(22px,3.5vw,30px)] [&_p]:m-0 [&_p]:max-w-[560px] [&_p]:text-muted">
           <div
             className="badge grid h-12 min-w-12 place-items-center rounded-xl bg-accent px-2.5 text-sm font-bold tracking-[.02em] whitespace-nowrap text-white"
             style={{ background: c.accent }}
@@ -48,7 +48,7 @@ export function ExamIntro({
             {c.code}
           </div>
           <h2>Thi thử {c.name}</h2>
-          <div className="grid w-full min-w-0 items-start gap-5 text-left lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-8">
+          <div className="grid w-full min-w-0 items-start gap-5 text-left lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-5 min-[1440px]:gap-8">
             <section
               id="exam-setup-domains"
               className="grid min-w-0 gap-4"
@@ -170,7 +170,7 @@ export function ExamIntro({
                   Exam Guide chính thức (November 2026)
                 </a>
               </p>
-              <div className="rules grid w-full grid-cols-3 gap-2 text-center">
+              <div className="rules grid w-full min-w-0 grid-cols-3 gap-2 text-center [overflow-wrap:anywhere]">
                 <div className="rule min-w-0 rounded-xl bg-card p-3.5 max-[760px]:px-[3px] max-[760px]:py-2 [&_b]:block [&_b]:text-2xl [&_b]:text-accent [&_span]:text-[13px] [&_span]:text-muted max-[760px]:[&_span]:text-xs">
                   <b>{n}</b>
                   <span>câu hỏi ngẫu nhiên</span>
