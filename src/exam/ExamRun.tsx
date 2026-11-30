@@ -11,7 +11,13 @@ import type {
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionAction } from '../core/session-store';
 import { fmtTime } from '../core/utils.ts';
-import { buttonClass, practiceLayoutClass, practiceMainClass, questionPanelClass, questionControlsClass } from '../ui/classes';
+import {
+  buttonClass,
+  practiceLayoutClass,
+  practiceMainClass,
+  questionPanelClass,
+  questionControlsClass,
+} from '../ui/classes';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';

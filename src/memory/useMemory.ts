@@ -46,6 +46,7 @@ export function useMemoryStats(cert: string, id: string) {
 
   const stats = index.get(cert + ':' + id) || blankMemoryStats();
   const status = memoryStatus(stats, now);
+
   return { error, status, label: MEMORY_LABELS[status], right: stats.right, wrong: stats.wrong };
 }
 

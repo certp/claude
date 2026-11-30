@@ -28,7 +28,12 @@ export function useLearnSession(
   const [reveal, setReveal] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update, reveal, () => setPeek(null));
+  const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(
+    bank,
+    update,
+    reveal,
+    () => setPeek(null),
+  );
   const questions = bank.byId,
     n = s.order.length;
   const id = s.order[s.idx],

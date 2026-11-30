@@ -22,6 +22,7 @@ import { StorageNoticeProvider } from './StorageNotice';
 
 function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }) {
   const failed = error !== undefined;
+
   return (
     <main
       className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-[760px]:px-3.5 max-[760px]:py-6"

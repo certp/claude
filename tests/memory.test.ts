@@ -625,21 +625,30 @@ test('memory filter counts agree with the reference predicate and all skips stor
     cert: 'ccaf',
     qs: ['1', '2', '3', '4'].map((id, i) => ({ id, topic: i === 3 ? 'd2' : 'd1' })),
   };
-  const index = buildMemoryIndex(ledger([
-    ...good,
-    event('wrong1', false, T, 'ccaf', '2'),
-    event('wrong2', false, T + 1, 'ccaf', '2'),
-    event('learning', true, now - 1, 'ccaf', '4'),
-  ]));
+  const index = buildMemoryIndex(
+    ledger([
+      ...good,
+      event('wrong1', false, T, 'ccaf', '2'),
+      event('wrong2', false, T + 1, 'ccaf', '2'),
+      event('learning', true, now - 1, 'ccaf', '4'),
+    ]),
+  );
   for (const topic of [undefined, 'd1', 'd2', 'missing']) {
     const ids = bank.qs.filter((q) => !topic || q.topic === topic).map((q) => q.id);
     const expected = Object.entries(MEMORY_LABELS).map(([value, label]) => ({
       value,
-      label: label + ' (' + ids.filter((id) => memoryMatches(index.get('ccaf:' + id) || blankMemoryStats(), value, now)).length + ')',
+      label:
+        label +
+        ' (' +
+        ids.filter((id) => memoryMatches(index.get('ccaf:' + id) || blankMemoryStats(), value, now))
+          .length +
+        ')',
     }));
     assert.deepEqual(memoryFilterOptions(index, bank, now, topic), expected);
   }
-  const getItem = vi.fn(() => { throw Error('unexpected storage read'); });
+  const getItem = vi.fn(() => {
+    throw Error('unexpected storage read');
+  });
   vi.stubGlobal('localStorage', { getItem });
   assert.deepEqual(learnPool(bank, 'd1', 'all'), ['1', '2', '3']);
   assert.equal(getItem.mock.calls.length, 0);

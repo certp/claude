@@ -7,6 +7,7 @@ import { useStorageNotice } from './StorageNotice';
 
 export function useSessionActions<T>(store: SessionStore<T>) {
   const report = useStorageNotice();
+
   return useCallback(
     (action: SessionAction<T>, persist = true) =>
       store.update(action, persist, () =>
@@ -48,11 +49,15 @@ export function useQuestionNavigation<T extends LearnSession | ExamSession>(
   const card = useRef<HTMLElement>(null);
 
   function go(idx: number) {
-    if (!update((state) => {
-      if ('phase' in state && state.phase !== 'run') return null;
-      const ids = 'order' in state ? state.order : state.ids;
-      return idx >= 0 && idx < ids.length ? { ...state, idx } : null;
-    })) return;
+    if (
+      !update((state) => {
+        if ('phase' in state && state.phase !== 'run') return null;
+        const ids = 'order' in state ? state.order : state.ids;
+
+        return idx >= 0 && idx < ids.length ? { ...state, idx } : null;
+      })
+    )
+      return;
     onNavigate?.();
     setMapOpen(false);
     if (window.matchMedia('(max-width:760px)').matches)

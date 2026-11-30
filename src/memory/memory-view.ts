@@ -12,6 +12,7 @@ function learnPool(bank: QuestionBank, topic?: string, filter?: string) {
   const now = Date.now();
   try {
     const index = buildMemoryIndex(readMemoryLedger(localStorage, false));
+
     return ids.filter((id) =>
       memoryMatches(index.get(bank.cert + ':' + id) || blankMemoryStats(), selected, now),
     );

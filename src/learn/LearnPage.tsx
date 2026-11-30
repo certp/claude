@@ -4,7 +4,14 @@ import { sizes, topicOptions } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
 import type { SessionStore } from '../core/session-store';
 import { MemoryTag } from '../memory/MemoryTag';
-import { buttonClass, segmentClass, practiceLayoutClass, practiceMainClass, questionPanelClass, questionControlsClass } from '../ui/classes';
+import {
+  buttonClass,
+  segmentClass,
+  practiceLayoutClass,
+  practiceMainClass,
+  questionPanelClass,
+  questionControlsClass,
+} from '../ui/classes';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';

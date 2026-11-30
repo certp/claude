@@ -42,8 +42,7 @@ export function segmentClass(active = false, extra = '') {
 export const practiceLayoutClass =
   'layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5';
 
-export const practiceMainClass =
-  'main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5';
+export const practiceMainClass = 'main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5';
 
 export const questionPanelClass =
   'panel qcard rounded-[16px] border border-line bg-surface p-[clamp(18px,3vw,32px)] shadow-panel max-[760px]:p-[15px]';

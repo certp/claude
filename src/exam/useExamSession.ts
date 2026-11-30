@@ -33,6 +33,8 @@ export function useExamSession(bank: QuestionBank, store: SessionStore<ExamSessi
     submit: () => transition((state) => submitExam(bank, state, report), false),
     retry: () => transition((state) => retryExam(bank, state, report)),
     retake: () =>
-      transition((state) => (state.phase === 'result' ? retakeExam(bank.cert, state, report) : null)),
+      transition((state) =>
+        state.phase === 'result' ? retakeExam(bank.cert, state, report) : null,
+      ),
   };
 }

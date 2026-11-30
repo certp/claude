@@ -19,16 +19,6 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
-      - name: Generate refactor formatting
-        run: |
-          npm run fix
-          npm run format
-          npm run check
-      - name: Report formatting changes
-        if: always()
-        run: |
-          git diff --unified=2
-          git diff --exit-code
       - name: Check code quality (Vite+)
         run: npm run check
       - name: Build static production application
