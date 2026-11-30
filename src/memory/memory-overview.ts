@@ -1,6 +1,13 @@
 import { domainLabel } from '../catalog/certificates';
 import type { QuestionBank } from '../catalog/types';
-import { blankMemoryStats, examReadiness, memoryDue, memoryStatus, type MemoryStats } from './statistics';
+import {
+  blankMemoryStats,
+  examReadiness,
+  memoryDue,
+  memoryRetention,
+  memoryStatus,
+  type MemoryStats,
+} from './statistics';
 
 export const MEMORY_LEVELS = {
   new: 'Chưa học',
@@ -12,6 +19,7 @@ export const MEMORY_LEVELS = {
 
 export type MemoryLevel = keyof typeof MEMORY_LEVELS;
 
+const HOUR = 3_600_000;
 const emptyLevels = (): Record<MemoryLevel, number> => ({
   new: 0,
   weak: 0,
@@ -19,6 +27,7 @@ const emptyLevels = (): Record<MemoryLevel, number> => ({
   stale: 0,
   good: 0,
 });
+const emptyReadiness = () => ({ unseen: 0, review: 0, ready: 0 });
 
 function memoryLevel(stats: MemoryStats, now: number): MemoryLevel {
   const status = memoryStatus(stats, now);
@@ -33,9 +42,17 @@ export function memoryOverview(
   deadline?: number,
 ) {
   const levels = emptyLevels();
-  const readiness = deadline && deadline > now ? { unseen: 0, review: 0, ready: 0 } : null;
-  const domains = new Map<string, { id: string; label: string; total: number; levels: typeof levels }>();
-  let due = 0;
+  const readiness = deadline && deadline > now ? emptyReadiness() : null;
+  const horizon = Math.max(6 * HOUR, readiness && deadline ? deadline - now : 0);
+  const forecast = Array.from({ length: 49 }, (_, i) => ({
+    at: now + (horizon * i) / 48,
+    score: 0,
+  }));
+  const workload = [0, 0, 0, 0, 0];
+  const domains = new Map<
+    string,
+    { id: string; label: string; total: number; levels: typeof levels; readiness: typeof readiness }
+  >();
   for (const question of bank.qs) {
     const stats = index.get(bank.cert + ':' + question.id) || blankMemoryStats();
     const level = memoryLevel(stats, now);
@@ -44,21 +61,42 @@ export function memoryOverview(
       label: domainLabel(bank.cert, question.topic)?.vi ?? 'Chưa phân loại',
       total: 0,
       levels: emptyLevels(),
+      readiness: readiness ? emptyReadiness() : null,
     };
     levels[level]++;
     domain.levels[level]++;
     domain.total++;
     domains.set(question.topic, domain);
-    if (memoryDue(stats, now)) due++;
+    if (stats.dueAt) {
+      const remaining = stats.dueAt - now;
+      const bucket = memoryDue(stats, now) ? 0 : remaining <= HOUR ? 1 : remaining <= 3 * HOUR ? 2 : remaining <= 6 * HOUR ? 3 : 4;
+      workload[bucket]++;
+    }
     const projection = examReadiness(stats, now, deadline);
-    if (readiness && projection) readiness[projection]++;
+    if (readiness && domain.readiness && projection) {
+      readiness[projection]++;
+      domain.readiness[projection]++;
+    }
+    for (const point of forecast) point.score += memoryRetention(stats, point.at);
   }
+  const total = bank.qs.length;
+  for (const point of forecast) point.score = total ? point.score / total : 0;
 
   return {
-    total: bank.qs.length,
+    total,
     levels,
     readiness,
-    due,
-    domains: [...domains.values()].sort((a, b) => a.id.localeCompare(b.id)),
+    due: workload[0],
+    workload,
+    forecast,
+    now,
+    horizon,
+    deadline: readiness ? deadline : undefined,
+    domains: [...domains.values()].sort((a, b) => {
+      const first = a.readiness ? a.readiness.ready : a.levels.good;
+      const second = b.readiness ? b.readiness.ready : b.levels.good;
+
+      return first / a.total - second / b.total || a.id.localeCompare(b.id);
+    }),
   };
 }

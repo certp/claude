@@ -129,7 +129,19 @@ export function LearnFilterDialog({
             />
             <FilterTags
               title="Mức độ ghi nhớ"
-              options={memoryOptions}
+              options={memoryOptions.filter((option) =>
+                ['new', 'weak', 'learning', 'stale', 'good'].includes(option.value),
+              )}
+              selected={draftMemory}
+              onToggle={(value) => setDraftMemory(toggle(draftMemory, value))}
+            />
+            <FilterTags
+              title="Bộ lọc ôn tập"
+              options={memoryOptions.filter(
+                (option) =>
+                  ['focus', 'due', 'exam-risk', 'ever-wrong'].includes(option.value) ||
+                  (['wrong', 'forgotten'].includes(option.value) && draftMemory.includes(option.value)),
+              )}
               selected={draftMemory}
               onToggle={(value) => setDraftMemory(toggle(draftMemory, value))}
             />

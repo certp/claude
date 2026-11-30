@@ -55,13 +55,13 @@ cramming, not a scientifically calibrated measure of retention or a guarantee of
 An optional per-certificate exam deadline is persisted as an absolute Unix millisecond timestamp
 in the learning session and included in full backups. Expired deadlines disable projections
 without erasing history. Current memory status remains independent of the deadline.
-Projected readiness requires spaced mastery and a review deadline strictly after the exam.
+Projected readiness requires spaced mastery and a retention estimate of at least 0.8 at the exam instant, independent of the review deadline.
 Otherwise a previously answered question needs another review before the exam; unseen questions
 remain separate. The exam-risk filter lists those questions, regardless of current due status.
 The focus queue normally respects spaced intervals; in the last hour it also admits at-risk
 questions at least five minutes after their last attempt. This does not artificially advance
 mastery. The deadline never changes historical events or the evidence required for mastery.
-The projection is a heuristic review horizon, not a measured probability of recall.
+The projection is a heuristic, not a measured probability of recall.
 
 The deadline editor uses one native datetime-local input in the device's local timezone.
 The IANA timezone and UTC offset are shown for the selected date, including daylight-saving changes.
@@ -79,6 +79,19 @@ other selected filters. Priority filters preserve their ordering even in randomi
 New rounds include the full matching pool; legacy size-limited snapshots still resume unchanged.
 
 The certificate analytics dialog aggregates the full current bank, independently of learning
-filters. Its five display levels combine wrong and forgotten into weak; this is a presentation
-layer only, and existing filter IDs and spaced-review behavior remain unchanged. Exam readiness
+filters. Its five display levels combine wrong and forgotten into weak. Existing filter IDs remain valid;
+legacy specific wrong/forgotten selections remain removable in the dialog. Exam readiness
 is a separate partition (unseen, needs review, ready), shown only with an active deadline.
+
+### Retention model
+
+Qualifying spaced correct retrievals initialize a 45-minute half-life and multiply it by 3
+on subsequent qualifying successes (capped at 30 days). An incorrect retrieval resets stability;
+early correct repeats do not increase stability or refresh its anchor. Retention is the heuristic
+score 2^(-elapsed / half-life), not a calibrated probability. Mastered items stay good while the
+score is at least 0.8, regardless of whether their next review is due. Review intervals remain
+capped at 6 hours, but the retention half-life does not. The forecast averages scores over the
+full question bank, assigning zero to unseen and currently failed items, assuming no future
+practice. It is a conservative index, not expected exam marks. Workload bins count each scheduled
+question once; unseen items are separate. Domain readiness uses the same threshold as question
+readiness and is sorted by ascending ready fraction (not official exam weight).

@@ -14,7 +14,6 @@ import {
   resetRound,
 } from '../src/learn/learn-actions.ts';
 import { loadLearn } from '../src/learn/learn-session.ts';
-import { memoryOverview } from '../src/memory/memory-overview.ts';
 import {
   readMemoryLedger,
   writeMemoryEvents,
@@ -31,6 +30,7 @@ import {
   mergeMemoryLedgers,
   compactMemoryLedger,
 } from '../src/memory/ledger.ts';
+import { memoryOverview } from '../src/memory/memory-overview.ts';
 import {
   effectiveMemoryFilter,
   learnPool,
@@ -41,6 +41,7 @@ import {
   memoryStatus,
   memoryDue,
   memoryDueLabel,
+  memoryRetention,
   examReadiness,
   memoryMatches,
   blankMemoryStats,
@@ -714,7 +715,8 @@ test('short spaced reviews require elapsed time and recover from lapses', () => 
   assert.equal(get([first, early, second]).dueAt, T + 40 * minute);
   assert.equal(memoryStatus(get(spaced), T + 40 * minute), 'good');
   assert.equal(memoryStatus(get(spaced), T + 130 * minute - 1), 'good');
-  assert.equal(memoryStatus(get(spaced), T + 130 * minute), 'stale');
+  assert.equal(memoryStatus(get(spaced), T + 130 * minute), 'good');
+  assert.equal(memoryStatus(get(spaced), T + 171 * minute), 'stale');
   assert.equal(memoryMatches(get(spaced), 'due', T + 130 * minute), true);
   const wrongAt = T + 130 * minute;
   const wrong = event('wrong', false, wrongAt);
@@ -781,7 +783,7 @@ test('exam readiness changes with the deadline without rewriting history', () =>
   assert.equal(memoryStatus(stats, now), 'good');
   assert.equal(examReadiness(stats, now, now + 60 * minute), 'ready');
   assert.equal(examReadiness(stats, now, now + 3 * MEMORY_DAY), 'review');
-  assert.equal(examReadiness(stats, now, stats.dueAt), 'review');
+  assert.equal(examReadiness(stats, now, stats.dueAt), 'ready');
   assert.equal(examReadiness(stats, now, now), null);
   assert.equal(examReadiness(stats, now), null);
   assert.equal(examReadiness(blankMemoryStats(), now, now + minute), 'unseen');
@@ -860,21 +862,26 @@ test('certificate memory overview partitions questions and separates projected r
       { id: '4', topic: 'd2' },
     ],
   };
-  const index = buildMemoryIndex(ledger([
-    event('first', true, T),
-    event('second', true, T + 10 * minute),
-    event('third', true, now),
-    event('wrong', false, now, 'ccaf', '2'),
-    event('learning', true, now, 'ccaf', '3'),
-    event('foreign', true, now, 'ccao', '4'),
-    event('removed', true, now, 'ccaf', 'removed'),
-  ]));
+  const index = buildMemoryIndex(
+    ledger([
+      event('first', true, T),
+      event('second', true, T + 10 * minute),
+      event('third', true, now),
+      event('wrong', false, now, 'ccaf', '2'),
+      event('learning', true, now, 'ccaf', '3'),
+      event('foreign', true, now, 'ccao', '4'),
+      event('removed', true, now, 'ccaf', 'removed'),
+    ]),
+  );
   const close = memoryOverview(index, bank, now, now + 60 * minute);
   assert.deepEqual(close.levels, { new: 1, weak: 1, learning: 1, stale: 0, good: 1 });
   assert.deepEqual(close.readiness, { unseen: 1, review: 2, ready: 1 });
   assert.equal(close.domains.length, 2);
   assert.equal(close.domains[0].total, 2);
-  assert.equal(close.domains[1].levels.new, 1);
+  assert.equal(close.domains[0].levels.new, 1);
+  assert.equal(close.domains[0].readiness.unseen, 1);
+  assert.equal(close.workload.reduce((sum, count) => sum + count, 0), 3);
+  assert.ok(close.forecast[0].score > close.forecast.at(-1).score);
   assert.deepEqual(memoryOverview(index, bank, now, now + 3 * MEMORY_DAY).readiness, {
     unseen: 1,
     review: 3,
@@ -882,4 +889,25 @@ test('certificate memory overview partitions questions and separates projected r
   });
   assert.equal(memoryOverview(index, bank, now).readiness, null);
   assert.equal(memoryOverview(index, bank, now, now).readiness, null);
+});
+
+test('retention grows beyond the review cap only after spaced correct retrievals', () => {
+  const minute = 60_000;
+  const events = [event('first', true, T)];
+  const early = event('early', true, T + minute);
+  assert.equal(get([...events, early]).stability, get(events).stability);
+  assert.equal(get([...events, early]).reinforcedAt, T);
+  for (let i = 0; i < 6; i++) {
+    events.push(event('spaced-' + i, true, get(events).dueAt));
+  }
+  const strong = get(events);
+  const now = strong.lastAt;
+  assert.equal(strong.dueAt - now, 6 * 60 * minute);
+  assert.equal(examReadiness(strong, now, now + 8 * 60 * minute), 'ready');
+  assert.equal(examReadiness(strong, now, now + 3 * MEMORY_DAY), 'ready');
+  assert.ok(memoryRetention(strong, now + MEMORY_DAY) < memoryRetention(strong, now));
+  assert.equal(memoryRetention(strong, now + strong.stability), 0.5);
+  const failed = get([...events, event('failed', false, now + minute)]);
+  assert.equal(memoryRetention(failed, now + minute), 0);
+  assert.equal(examReadiness(failed, now + minute, now + 2 * minute), 'review');
 });

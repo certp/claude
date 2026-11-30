@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 
 import type { QuestionBank } from '../catalog/types';
 import { Button } from '../ui/components/button';
-import { MEMORY_LEVELS, type MemoryLevel } from './memory-overview';
+import { MEMORY_LEVELS, type MemoryLevel, type memoryOverview } from './memory-overview';
 import { useMemoryOverview } from './useMemory';
 
 const levelColors: Record<MemoryLevel, string> = {
@@ -59,6 +59,144 @@ function Distribution({ segments }: { segments: Segment[] }) {
   );
 }
 
+type OverviewData = ReturnType<typeof memoryOverview>;
+
+function readinessSegments(readiness: NonNullable<OverviewData['readiness']>): Segment[] {
+  return [
+    { label: 'Sẵn sàng', count: readiness.ready, color: levelColors.good },
+    { label: 'Cần ôn', count: readiness.review, color: levelColors.learning },
+    { label: 'Chưa học', count: readiness.unseen, color: levelColors.new },
+  ];
+}
+
+function Forecast({ data }: { data: OverviewData }) {
+  const x = (at: number) => 38 + ((at - data.now) / data.horizon) * 306;
+  const y = (score: number) => 138 - score * 120;
+  const path = data.forecast
+    .map((point, i) => (i ? 'L' : 'M') + x(point.at) + ' ' + y(point.score))
+    .join(' ');
+  const deadline = data.deadline;
+  const duration = Math.round((data.horizon / 3_600_000) * 10) / 10;
+
+  return (
+    <section className="grid gap-2">
+      <h3 className="text-sm font-semibold">Dự báo ghi nhớ</h3>
+      <svg
+        viewBox="0 0 360 165"
+        className="w-full"
+        role="img"
+        aria-label="Điểm ghi nhớ ước tính theo thời gian nếu không ôn thêm"
+      >
+        {[0, 0.25, 0.5, 0.75, 1].map((value) => (
+          <g key={value}>
+            <line
+              x1="38"
+              x2="344"
+              y1={y(value)}
+              y2={y(value)}
+              stroke="currentColor"
+              opacity=".12"
+            />
+            <text
+              x="32"
+              y={y(value) + 3}
+              textAnchor="end"
+              fontSize="10"
+              fill="currentColor"
+            >
+              {Math.round(value * 100)}
+            </text>
+          </g>
+        ))}
+        <path
+          d={path + ' L344 138 L38 138 Z'}
+          fill="#10b981"
+          opacity=".12"
+        />
+        <path
+          d={path}
+          stroke="#059669"
+          strokeWidth="2"
+          fill="none"
+        />
+        {deadline !== undefined && (
+          <g>
+            <line
+              x1={x(deadline)}
+              x2={x(deadline)}
+              y1="14"
+              y2="138"
+              stroke="#d97706"
+              strokeDasharray="4 3"
+            />
+            <text
+              x={Math.min(x(deadline) + 3, 344)}
+              y="11"
+              textAnchor={x(deadline) > 285 ? 'end' : 'start'}
+              fontSize="10"
+              fill="#b45309"
+            >
+              Giờ thi
+            </text>
+          </g>
+        )}
+        <text
+          x="38"
+          y="155"
+          fontSize="10"
+          fill="currentColor"
+        >
+          Hiện tại
+        </text>
+        <text
+          x="344"
+          y="155"
+          textAnchor="end"
+          fontSize="10"
+          fill="currentColor"
+        >
+          +{duration}h
+        </text>
+      </svg>
+      <p className="text-xs text-muted-foreground">
+        Điểm 0–100 của toàn bộ ngân hàng câu hỏi nếu không ôn thêm, không phải xác suất đỗ.
+      </p>
+    </section>
+  );
+}
+
+function Workload({ counts }: { counts: number[] }) {
+  const maximum = Math.max(1, ...counts);
+  const labels = ['Ngay', '≤1h', '1–3h', '3–6h', '>6h'];
+
+  return (
+    <section className="grid gap-2">
+      <h3 className="text-sm font-semibold">Khối lượng ôn tập</h3>
+      <div className="grid grid-cols-5 gap-2">
+        {counts.map((count, i) => (
+          <div
+            key={labels[i]}
+            className="grid min-w-0 gap-1 text-center text-xs tabular-nums"
+          >
+            <span>{count}</span>
+            <div className="flex h-16 items-end justify-center">
+              <div
+                className="w-3/4 rounded-t bg-primary"
+                style={{ height: (count / maximum) * 100 + '%' }}
+                aria-hidden="true"
+              />
+            </div>
+            <span>{labels[i]}</span>
+          </div>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Mỗi câu đã lên lịch chỉ xuất hiện một lần; câu chưa học không nằm trong biểu đồ này.
+      </p>
+    </section>
+  );
+}
+
 function Overview({ bank, deadline }: { bank: QuestionBank; deadline?: number }) {
   const { overview, error } = useMemoryOverview(bank, deadline);
   if (error) return <p role="alert">Không đọc được lịch sử ghi nhớ.</p>;
@@ -82,27 +220,20 @@ function Overview({ bank, deadline }: { bank: QuestionBank; deadline?: number })
           </div>
         ))}
       </div>
-      <section className="grid gap-2">
-        <h3 className="text-sm font-semibold">Phân bố mức ghi nhớ</h3>
-        <Distribution segments={levelSegments(levels)} />
-      </section>
+      <Forecast data={overview} />
       {readiness && (
         <section className="grid gap-2">
           <h3 className="text-sm font-semibold">Sẵn sàng trước kỳ thi</h3>
-          <Distribution
-            segments={[
-              { label: 'Dự kiến nhớ đến giờ thi', count: readiness.ready, color: levelColors.good },
-              { label: 'Cần ôn trước thi', count: readiness.review, color: levelColors.learning },
-              { label: 'Chưa học', count: readiness.unseen, color: levelColors.new },
-            ]}
-          />
+          <Distribution segments={readinessSegments(readiness)} />
           <p className="text-xs text-muted-foreground">
-            Ước tính theo lịch ôn hiện tại, không phải xác suất đỗ.
+            Sẵn sàng khi đã ôn cách quãng đủ lần và điểm ghi nhớ dự báo đạt ít nhất 80/100.
           </p>
         </section>
       )}
       <section className="grid gap-3">
-        <h3 className="text-sm font-semibold">Mức ghi nhớ theo domain</h3>
+        <h3 className="text-sm font-semibold">
+          {readiness ? 'Mức sẵn sàng theo domain' : 'Mức ghi nhớ theo domain'}
+        </h3>
         {domains.map((domain) => (
           <div
             key={domain.id}
@@ -114,9 +245,20 @@ function Overview({ bank, deadline }: { bank: QuestionBank; deadline?: number })
                 {domain.total} câu
               </span>
             </div>
-            <Distribution segments={levelSegments(domain.levels)} />
+            <Distribution
+              segments={
+                domain.readiness
+                  ? readinessSegments(domain.readiness)
+                  : levelSegments(domain.levels)
+              }
+            />
           </div>
         ))}
+      </section>
+      <Workload counts={overview.workload} />
+      <section className="grid gap-2">
+        <h3 className="text-sm font-semibold">Phân bố mức ghi nhớ</h3>
+        <Distribution segments={levelSegments(levels)} />
       </section>
     </>
   );
@@ -199,7 +341,12 @@ export function MemoryOverviewDialog({
             </Button>
           </div>
           <div className="grid min-h-0 gap-5 overflow-y-auto overscroll-contain p-4">
-            {open && <Overview bank={bank} deadline={deadline} />}
+            {open && (
+              <Overview
+                bank={bank}
+                deadline={deadline}
+              />
+            )}
           </div>
         </div>
       </dialog>

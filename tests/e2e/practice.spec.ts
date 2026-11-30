@@ -694,6 +694,8 @@ test('memory overview covers the full certificate and leaves learning progress u
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'Thống kê ghi nhớ' });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('Dự báo ghi nhớ')).toBeVisible();
+  await expect(dialog.getByText('Khối lượng ôn tập')).toBeVisible();
   await expect(dialog.getByText('Phân bố mức ghi nhớ')).toBeVisible();
   await expect(dialog.getByText('Mức ghi nhớ theo domain')).toBeVisible();
   await expect(dialog.getByText('Sẵn sàng trước kỳ thi')).toHaveCount(0);
@@ -1216,8 +1218,8 @@ test('combined multi-select filters preserve progress and apply union within eac
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
     await popup.getByRole('button', { name: /^D1 ·/ }).click();
     await popup.getByRole('button', { name: /^D2 ·/ }).click();
-    const newTag = popup.getByRole('button', { name: /^Chưa luyện tập/ });
-    const wrongTag = popup.getByRole('button', { name: /^Cần củng cố \(/ });
+    const newTag = popup.getByRole('button', { name: /^Chưa học/ });
+    const wrongTag = popup.getByRole('button', { name: /^Chưa nhớ \(/ });
     const matchingCount = questions.filter(
       (question) => selectedTopics.includes(question.topic) && question.id !== first.id,
     ).length;
@@ -1241,7 +1243,7 @@ test('combined multi-select filters preserve progress and apply union within eac
     const filtered = await stored();
 
     assert.deepEqual(filtered.domains, selectedTopics);
-    assert.deepEqual(filtered.memoryFilters, ['new', 'wrong']);
+    assert.deepEqual(filtered.memoryFilters, ['new', 'weak']);
     assert.deepEqual(filtered.order, expectedIds);
     assert.deepEqual(filtered.ans, snapshot.ans);
     assert.deepEqual(filtered.checked, snapshot.checked);

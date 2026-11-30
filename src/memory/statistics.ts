@@ -4,6 +4,9 @@ const MINUTE = 60_000;
 const REVIEW_MINUTES = [10, 30, 90, 180, 360];
 const WRONG_MINUTES = 5;
 const MASTERED_STAGE = 2;
+const INITIAL_HALF_LIFE = 45 * MINUTE;
+const MAX_HALF_LIFE = 30 * 24 * 60 * MINUTE;
+const READY_THRESHOLD = 0.8;
 
 const blankMemoryStats = () => ({
   right: 0,
@@ -13,6 +16,8 @@ const blankMemoryStats = () => ({
   lastWrongAt: 0,
   stage: -1,
   dueAt: 0,
+  stability: 0,
+  reinforcedAt: 0,
   lapsed: false,
   everMastered: false,
 });
@@ -32,6 +37,8 @@ function buildMemoryIndex(ledger: MemoryLedger) {
       if (!s.dueAt || e.at >= s.dueAt) {
         s.stage = Math.min(s.stage + 1, REVIEW_MINUTES.length - 1);
         s.dueAt = e.at + REVIEW_MINUTES[s.stage] * MINUTE;
+        s.stability = Math.min(MAX_HALF_LIFE, s.stability ? s.stability * 3 : INITIAL_HALF_LIFE);
+        s.reinforcedAt = e.at;
       }
       if (s.stage >= MASTERED_STAGE) {
         s.everMastered = true;
@@ -42,6 +49,8 @@ function buildMemoryIndex(ledger: MemoryLedger) {
       s.streak = 0;
       s.lastWrongAt = e.at;
       s.stage = -1;
+      s.stability = 0;
+      s.reinforcedAt = 0;
       s.dueAt = e.at + WRONG_MINUTES * MINUTE;
       if (s.everMastered) s.lapsed = true;
     }
@@ -64,18 +73,27 @@ function memoryDueLabel(s: MemoryStats, now: number) {
   return 'Ôn lại sau ' + delay;
 }
 
+// Stability is a heuristic half-life, independent of the scheduled review interval.
+function memoryRetention(s: MemoryStats, at: number) {
+  if (!s.stability) return 0;
+  const elapsed = Math.max(0, at - s.reinforcedAt);
+
+  return 2 ** (-elapsed / s.stability);
+}
+
 function memoryStatus(s: MemoryStats, now = Date.now()): MemoryStatus {
   if (!s.right && !s.wrong) return 'new';
   if (s.lapsed) return 'forgotten';
   if (s.stage < 0) return 'wrong';
-  if (s.stage >= MASTERED_STAGE) return memoryDue(s, now) ? 'stale' : 'good';
+  if (s.stage >= MASTERED_STAGE) return memoryRetention(s, now) < READY_THRESHOLD ? 'stale' : 'good';
   return 'learning';
 }
 
 function examReadiness(s: MemoryStats, now: number, deadline?: number) {
   if (!deadline || deadline <= now) return null;
   if (!s.right && !s.wrong) return 'unseen';
-  if (s.stage >= MASTERED_STAGE && !s.lapsed && s.dueAt > deadline) return 'ready';
+  if (s.stage >= MASTERED_STAGE && !s.lapsed && memoryRetention(s, deadline) >= READY_THRESHOLD)
+    return 'ready';
 
   return 'review';
 }
@@ -120,6 +138,7 @@ export {
   examReviewPriority,
   memoryDue,
   memoryDueLabel,
+  memoryRetention,
   memoryStatus,
   memoryMatches,
 };

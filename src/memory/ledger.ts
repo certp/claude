@@ -9,14 +9,14 @@ const MEMORY_LABELS = Object.freeze({
   focus: 'Ôn cấp tốc',
   'exam-risk': 'Cần ôn trước thi',
   due: 'Đến hạn ôn',
-  weak: 'Hay sai hoặc hay quên',
+  weak: 'Chưa nhớ',
   'ever-wrong': 'Từng trả lời sai',
-  new: 'Chưa luyện tập',
+  new: 'Chưa học',
   learning: 'Đang ghi nhớ',
   wrong: 'Cần củng cố',
   forgotten: 'Hay quên',
   good: 'Nhớ tốt',
-  stale: 'Cần ôn lại',
+  stale: 'Cần kiểm tra lại',
 });
 
 export type MemoryFilter = keyof typeof MEMORY_LABELS;

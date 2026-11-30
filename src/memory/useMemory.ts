@@ -62,7 +62,7 @@ export function useMemoryStats(cert: string, id: string, deadline?: number) {
   return {
     error,
     status,
-    label: MEMORY_LABELS[status],
+    label: MEMORY_LABELS[status === 'wrong' || status === 'forgotten' ? 'weak' : status],
     right: stats.right,
     wrong: stats.wrong,
     reviewLabel: memoryDueLabel(stats, now),
@@ -85,7 +85,10 @@ export function useMemoryFilterOptions(
 
 export function useMemoryOverview(bank: QuestionBank, deadline?: number) {
   const { index, now, error } = useMemoryIndex();
-  const overview = useMemo(() => memoryOverview(index, bank, now, deadline), [index, bank, now, deadline]);
+  const overview = useMemo(
+    () => memoryOverview(index, bank, now, deadline),
+    [index, bank, now, deadline],
+  );
 
   return { overview, error };
 }
