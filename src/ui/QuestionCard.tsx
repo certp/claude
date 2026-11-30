@@ -204,7 +204,6 @@ export function QuestionCard({
                     )}
                   </span>
                 )}
-
               </div>
             </button>
           );

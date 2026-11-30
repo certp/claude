@@ -1,5 +1,5 @@
 import { Eye, EyeOff, ListOrdered, ListRestart, RefreshCw, Shuffle } from 'lucide-react';
-import { useContext, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
 import { sizes, topicOptions } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
@@ -19,7 +19,6 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
-import { SettingsDialogContext } from '../ui/settings-dialog-context';
 import { useLearnSession } from './useLearnSession';
 
 export function LearnPage({
@@ -212,8 +211,8 @@ export function LearnPage({
           onCancel={() => setConfirmReset(false)}
           onConfirm={reset}
         >
-          Đáp án và kết quả của lượt hiện tại sẽ bị xóa. Danh sách câu hỏi được tạo lại theo
-          domain, số câu và bộ lọc ghi nhớ hiện tại. Lịch sử ghi nhớ vẫn được giữ.
+          Đáp án và kết quả của lượt hiện tại sẽ bị xóa. Danh sách câu hỏi được tạo lại theo domain,
+          số câu và bộ lọc ghi nhớ hiện tại. Lịch sử ghi nhớ vẫn được giữ.
         </ConfirmDialog>
       )}
     </div>
@@ -223,7 +222,7 @@ export function LearnPage({
 type LearnModel = ReturnType<typeof useLearnSession>;
 
 function LearnQuickActions({ model }: { model: LearnModel }) {
-  const { reveal, setReveal, setPeek, reorder, st, retry } = model;
+  const { s, reveal, setReveal, setPeek, reorder, st, retry, setConfirmReset, reset } = model;
 
   return (
     <>
@@ -234,8 +233,11 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         title="Xáo trộn câu hỏi và lựa chọn, giữ tiến độ"
         onClick={() => reorder(true, {}, true)}
       >
-        <Shuffle className="size-4" aria-hidden="true" />
-        <span>Trộn lại</span>
+        <Shuffle
+          className="size-4"
+          aria-hidden="true"
+        />
+        <span className="max-[399px]:sr-only">Trộn lại</span>
       </Button>
       <Button
         className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
@@ -245,11 +247,19 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         title={`Làm lại câu sai (${st.ko})`}
         onClick={retry}
       >
-        <ListRestart className="size-4" aria-hidden="true" />
-        <span>Câu sai <span className="tabular-nums">({st.ko})</span></span>
+        <ListRestart
+          className="size-4"
+          aria-hidden="true"
+        />
+        <span className="max-[399px]:sr-only">
+          Câu sai <span className="tabular-nums">({st.ko})</span>
+        </span>
       </Button>
       <Button
-        className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
+        className={buttonClass(
+          reveal ? 'primary' : 'default',
+          'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none',
+        )}
         id="btn-reveal"
         aria-pressed={reveal}
         aria-label={reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}
@@ -259,16 +269,41 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
           setPeek(null);
         }}
       >
-        {reveal ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
-        <span>{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
+        {reveal ? (
+          <EyeOff
+            className="size-4"
+            aria-hidden="true"
+          />
+        ) : (
+          <Eye
+            className="size-4"
+            aria-hidden="true"
+          />
+        )}
+        <span className="max-[399px]:sr-only">{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
+      </Button>
+      <Button
+        className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
+        id="btn-reset"
+        aria-label="Bắt đầu lượt học mới"
+        title="Bắt đầu lượt học mới — xóa tiến độ lượt hiện tại, giữ lịch sử ghi nhớ"
+        onClick={() => {
+          if (Object.keys(s.checked).length || Object.keys(s.ans).length) setConfirmReset(true);
+          else reset();
+        }}
+      >
+        <RefreshCw
+          className="size-4"
+          aria-hidden="true"
+        />
+        <span className="max-[1023px]:sr-only">Lượt học mới</span>
       </Button>
     </>
   );
 }
 
 function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
-  const close = useContext(SettingsDialogContext);
-  const { s, language, setLanguage, setPeek, setConfirmReset, reorder, reset } = model;
+  const { s, language, setLanguage, setPeek, reorder } = model;
 
   return (
     <>
@@ -345,24 +380,6 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
             </button>
           </div>
         </div>
-      </div>
-      <div className="grid gap-2 border-t border-border pt-4">
-        <Button
-          className={buttonClass('default', 'min-h-11 w-full whitespace-normal')}
-          id="btn-reset"
-          onClick={() => {
-            close();
-            if (Object.keys(s.checked).length || Object.keys(s.ans).length) setConfirmReset(true);
-            else reset();
-          }}
-        >
-          <RefreshCw className="size-4" aria-hidden="true" />
-          Bắt đầu lượt học mới
-        </Button>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Tạo lại danh sách theo bộ lọc hiện tại, xóa đáp án và kết quả của lượt học này.
-          Lịch sử ghi nhớ vẫn được giữ.
-        </p>
       </div>
     </>
   );

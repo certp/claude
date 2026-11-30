@@ -682,7 +682,7 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
   for (const width of [320, 390, 1024, 1100]) {
     await page.setViewportSize({ width, height: 844 });
     const header = await page.locator('.topbar').boundingBox();
-    assert.ok(header && header.height <= (width < 640 ? 120 : 72), 'Compact responsive toolbar');
+    assert.ok(header && header.height <= (width < 1024 ? 120 : 72), 'Compact responsive toolbar');
     await page.locator('#settings-toggle').click();
     const count = page.getByRole('combobox', { name: 'Số câu' });
     await count.focus();
@@ -986,8 +986,10 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
   await expect(toolbar).toBeHidden();
   await page.locator('#settings-toggle').click();
   await expect(toolbar.getByRole('combobox', { name: 'Domain' })).toBeVisible();
-  await expect(toolbar.getByRole('button', { name: 'Bắt đầu lượt học mới' })).toBeVisible();
-  await expect(toolbar.locator('#btn-reveal, #btn-reshuffle, #btn-retry, #memory-new-round')).toHaveCount(0);
+  await expect(toolbar.locator('#btn-reset')).toHaveCount(0);
+  await expect(
+    toolbar.locator('#btn-reveal, #btn-reshuffle, #btn-retry, #memory-new-round'),
+  ).toHaveCount(0);
   const header = await page.locator('.topbar').boundingBox();
   assert.ok(header && header.height <= 72, 'Desktop toolbar remains compact');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -997,18 +999,18 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
     await expect(toolbar).toBeHidden();
     await expect(page.locator('#btn-reveal')).toBeVisible();
     await expect(page.locator('#btn-reshuffle')).toBeEnabled();
+    await expect(page.locator('#btn-reset')).toBeVisible();
     await expect(page.locator('#btn-retry')).toBeDisabled();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
 });
 
-test('settings close before destructive reset confirmation and restore background access', async ({
+test('quick new round action confirms destructive reset and restores background access', async ({
   page,
   baseURL,
 }) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await page.locator('#main-slot [data-opt]').first().click();
-  await page.locator('#settings-toggle').click();
   await page.locator('#btn-reset').click();
   await expect(page.locator('#header-actions')).toBeHidden();
   const confirm = page.getByRole('alertdialog');
@@ -1016,7 +1018,6 @@ test('settings close before destructive reset confirmation and restore backgroun
   await confirm.getByRole('button', { name: 'Hủy' }).click();
   await expect(confirm).toBeHidden();
   await expect(page.locator('#main-slot [data-opt][aria-pressed="true"]')).toHaveCount(1);
-  await page.locator('#settings-toggle').click();
   await page.locator('#btn-reset').click();
   await confirm.getByRole('button', { name: 'Bắt đầu lượt mới', exact: true }).click();
   await expect(confirm).toBeHidden();
