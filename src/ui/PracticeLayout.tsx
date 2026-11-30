@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 
@@ -52,7 +52,7 @@ export function Topbar({
   }, [settingsOpen]);
   return (
     <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-surface/95 backdrop-blur-[10px]">
-      <div className="topbar-in relative mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6">
+      <div className="topbar-in relative mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
         <Link
           className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary sm:size-9"
           id="btn-home"
@@ -63,7 +63,7 @@ export function Topbar({
           <Icon name="back" />
         </Link>
         <div
-          className="brand flex min-w-0 flex-1 items-center gap-2 [&_b]:block [&_b]:truncate [&_b]:text-sm [&_b]:leading-tight [&_small]:text-xs [&_small]:text-muted max-[760px]:[&>div:last-child]:hidden"
+          className="brand flex min-w-0 flex-1 items-center gap-2 [&_b]:block [&_b]:truncate [&_b]:text-sm [&_b]:leading-tight [&_small]:text-xs [&_small]:text-muted max-[760px]:[&>div:last-child]:hidden min-[1200px]:max-[1439px]:[&>div:last-child]:hidden"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
           <div
@@ -101,9 +101,11 @@ export function Topbar({
             ref={toggle}
             className={buttonClass(
               'default',
-              'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3',
+              'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-9 min-[1200px]:hidden',
             )}
             id="settings-toggle"
+            aria-label="Tùy chọn"
+            title="Tùy chọn"
             aria-controls="header-actions"
             aria-expanded={settingsOpen}
             onClick={() => setSettingsOpen(!settingsOpen)}
@@ -112,7 +114,6 @@ export function Topbar({
               className="size-4"
               aria-hidden="true"
             />
-            <span className="max-[760px]:sr-only">Tùy chọn</span>
           </Button>
         )}
         <div
@@ -121,8 +122,8 @@ export function Topbar({
           className={
             'actions min-w-0 empty:hidden ' +
             (mode === 'learn'
-              ? 'absolute top-[calc(100%_+_8px)] right-3 z-30 flex max-h-[min(78dvh,calc(100dvh-80px))] w-[min(360px,calc(100%_-_24px))] flex-col flex-nowrap items-stretch gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-4 shadow-xl sm:right-6 [&>*]:shrink-0 ' +
-                (settingsOpen ? '' : 'hidden!')
+              ? 'max-[1199px]:absolute max-[1199px]:top-[calc(100%_+_8px)] max-[1199px]:right-3 max-[1199px]:z-30 max-[1199px]:max-h-[min(78dvh,calc(100dvh-80px))] max-[1199px]:w-[min(360px,calc(100%_-_24px))] max-[1199px]:flex-col max-[1199px]:overflow-x-hidden max-[1199px]:overflow-y-auto max-[1199px]:overscroll-contain max-[1199px]:rounded-xl max-[1199px]:border max-[1199px]:border-border max-[1199px]:bg-card max-[1199px]:p-4 max-[1199px]:shadow-xl min-[1200px]:flex min-[1200px]:flex-none min-[1200px]:items-center min-[1200px]:gap-2 ' +
+                (settingsOpen ? 'max-[1199px]:flex max-[1199px]:gap-3' : 'max-[1199px]:hidden')
               : '')
           }
         >
@@ -138,35 +139,20 @@ export function QuestionMap({
   current = -1,
   onGo,
   title = 'Danh sách câu hỏi',
-  count,
   mode = 'learn',
   open,
   setOpen,
   sheet = false,
 }: {
-  items: { id?: string; m: number; cls?: string; flagged?: boolean }[];
+  items: { id?: string; cls?: string; flagged?: boolean }[];
   current?: number;
   onGo: (i: number) => void;
   title?: string;
-  count: string;
   mode?: 'learn' | 'run' | 'result';
   open: boolean;
   setOpen: (open: boolean) => void;
   sheet?: boolean;
 }) {
-  const legend =
-    mode === 'run'
-      ? [
-          ['primary', 'Đã chọn'],
-          ['gray', 'Chưa làm'],
-          ['warn', 'Đánh dấu'],
-        ]
-      : [
-          ['ok', 'Đúng'],
-          ['bad', 'Sai'],
-          ['gray', mode === 'result' ? 'Bỏ trống' : 'Chưa làm'],
-        ];
-
   return (
     <aside
       className={
@@ -175,37 +161,43 @@ export function QuestionMap({
           ? 'static! max-h-none! border-0 p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
           : open
             ? 'map-open max-[900px]:pb-3'
-            : 'max-[900px]:[&_.legend]:hidden max-[900px]:[&_[id=map-slot]]:hidden')
+            : 'max-[900px]:[&_[id=map-slot]]:hidden')
       }
     >
       <h3 className="flex shrink-0 items-center justify-between text-sm max-[900px]:justify-start max-[900px]:gap-2">
-        {title}{' '}
-        <span
-          className="text-[13px] font-semibold text-muted max-[900px]:ml-auto"
-          id="side-count"
-        >
-          {count}
-        </span>
+        {title}
         <button
-          className="map-toggle hidden min-h-11 min-w-12 cursor-pointer rounded-[9px] bg-surface-alt font-semibold text-ink aria-expanded:bg-primary aria-expanded:text-primary-foreground max-[900px]:inline-block"
+          className="map-toggle ml-auto hidden size-11 cursor-pointer place-items-center rounded-lg bg-surface-alt text-ink aria-expanded:bg-primary aria-expanded:text-primary-foreground max-[900px]:grid"
+          aria-label={open ? 'Thu gọn danh sách câu hỏi' : 'Mở danh sách câu hỏi'}
+          title={open ? 'Thu gọn danh sách câu hỏi' : 'Mở danh sách câu hỏi'}
           aria-expanded={open}
           aria-controls="map-slot"
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Thu gọn' : 'Mở'}
+          {open ? (
+            <ChevronUp
+              aria-hidden="true"
+              className="size-5"
+            />
+          ) : (
+            <ChevronDown
+              aria-hidden="true"
+              className="size-5"
+            />
+          )}
         </button>
       </h3>
       <div
         id="map-slot"
         className="-mx-2 min-h-0 flex-auto overflow-x-hidden overflow-y-auto px-2 py-1 [scrollbar-width:thin] max-[900px]:max-h-40 max-[900px]:flex-none"
       >
-        <div className="map grid grid-cols-5 gap-2 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] min-[1200px]:max-[1439px]:grid-cols-4 2xl:grid-cols-6">
+        <div className="map grid grid-cols-5 gap-2 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] min-[901px]:max-[1535px]:grid-cols-4 2xl:grid-cols-6">
           {items.map((it, i) => (
             <button
               key={it.id ?? i}
               type="button"
               className={
-                'node relative grid aspect-square cursor-pointer place-items-center rounded-md border border-transparent p-0 text-[12.5px] font-bold transition-[transform,background-color] duration-150 hover:brightness-95 max-[760px]:min-h-11 ' +
+                'node relative grid aspect-square cursor-pointer place-items-center rounded-md border border-transparent p-0 text-[12.5px] font-normal transition-[transform,background-color] duration-150 hover:brightness-95 aria-[current=step]:font-bold max-[760px]:min-h-11 ' +
                 (it.cls === 'done'
                   ? mode === 'run'
                     ? 'done border-primary/40 bg-primary-soft text-primary'
@@ -222,7 +214,7 @@ export function QuestionMap({
               data-go={i}
               aria-current={i === current ? 'step' : undefined}
               data-flagged={it.flagged || undefined}
-              title={`Câu ${i + 1}${i === current ? ' • Đang xem' : ''}${it.m > 1 ? ` • chọn ${it.m} đáp án` : ''}${it.flagged ? ' • Đánh dấu' : ''}`}
+              aria-label={`Câu ${i + 1}${it.cls === 'done' ? (mode === 'run' ? ' • Đã chọn' : ' • Đúng') : it.cls === 'bad' ? ' • Sai' : ' • Chưa làm'}${it.flagged ? ' • Đánh dấu' : ''}`}
               onClick={() => onGo(i)}
             >
               {i + 1}
@@ -232,30 +224,9 @@ export function QuestionMap({
                   className="absolute -bottom-0.5 -left-0.5 size-2.5 rounded-full border border-card bg-warn"
                 />
               )}
-              {it.m > 1 && (
-                <b className="mb absolute -top-[5px] -right-[5px] h-4 min-w-4 rounded-full bg-warn px-[3px] text-center text-[10px] leading-4 font-extrabold text-warn-foreground shadow-[0_0_0_2px_var(--surface)]">
-                  {it.m}
-                </b>
-              )}
             </button>
           ))}
         </div>
-      </div>
-      <div className="legend flex shrink-0 flex-wrap gap-3 text-xs text-muted [&_i]:mr-[5px] [&_i]:inline-block [&_i]:size-2.5 [&_i]:rounded-full [&_i]:align-[-1px]">
-        {legend.map(([color, label]) => (
-          <span key={color}>
-            <i style={{ background: 'var(--' + color + ')' }} />
-            {label}
-          </span>
-        ))}
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-3 rounded-sm border-2 border-primary" />
-          Đang xem
-        </span>
-        <span>
-          <i style={{ background: 'var(--warn)', width: 12, height: 12, borderRadius: 99 }} />
-          Nhiều đáp án
-        </span>
       </div>
     </aside>
   );

@@ -112,6 +112,7 @@ export function Select({
     <div className="relative grid min-w-0 gap-1.5">
       <span
         id={id + '-label'}
+        data-select-label
         className="text-xs font-medium text-muted-foreground"
       >
         {label}
@@ -123,6 +124,7 @@ export function Select({
         role="combobox"
         aria-labelledby={id + '-label'}
         aria-expanded={open}
+        title={label + ': ' + (options[selected]?.label ?? label)}
         aria-haspopup="dialog"
         aria-controls={open ? id + '-popup' : undefined}
         className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-2 text-left text-sm shadow-xs transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/40 aria-expanded:border-primary aria-expanded:bg-primary-soft aria-expanded:ring-1 aria-expanded:ring-primary sm:min-h-9"
