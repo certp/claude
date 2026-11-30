@@ -1,8 +1,13 @@
 name: Verify Claude practice exams
+
 on:
+  push:
+    branches: [main]
   pull_request:
+
 permissions:
   contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -11,30 +16,54 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve test dependencies
-        run: npm install --no-audit --no-fund
-      - name: Format migrated test suites
-        run: npm run format
-      - name: Capture formatted files and lockfile
-        if: always()
-        run: |
-          node --input-type=module <<'JS'
-          import { execFileSync } from 'node:child_process'
-          import { readFileSync } from 'node:fs'
-          for (const path of execFileSync('git',['diff','--name-only','-z'],{encoding:'utf8'}).split('\0').filter(Boolean)) {
-            const s=readFileSync(path).toString('base64')
-            for(let i=0;i<s.length;i+=6000) console.log('SOURCE_CHUNK:'+path+':'+s.slice(i,i+6000))
-          }
-          JS
-      - name: Check code quality
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check code quality (Vite+)
         run: npm run check
-      - name: Build
+      - name: Build static production application
         env:
           APP_BASE: /claude/
         run: npm run build
-      - name: Type check
+      - name: Type-check React application
         run: npx tsc --noEmit
-      - name: Vitest
+      - name: Run Vitest unit, integration and component suites
         run: npm test
-      - name: Playwright discovery
-        run: npx playwright test --list
+
+  e2e:
+    name: Playwright E2E (${{ matrix.browser }})
+    # Keep browser dependencies on the supported Ubuntu 24.04 image.
+    # Playwright >=1.57 fixes the WebKit reload/pushState crash (microsoft/playwright#43949).
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build static production application
+        env:
+          APP_BASE: /claude/
+        run: npm run build
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Run production E2E tests
+        env:
+          APP_BASE: /claude/
+        run: npm run test:e2e -- --project=${{ matrix.browser }}
+      - name: Upload E2E failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

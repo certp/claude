@@ -45,10 +45,13 @@ const v2 = {
 const v3 = api.compactMemoryLedger(v1);
 const expected = api.validateMemoryLedger(v3).events;
 
-test('memory codec migrates V1/V2, preserves writer identity and survives reload', async ({page,baseURL})=>{
-  const pageErrors=[];
-  page.on('pageerror',error=>pageErrors.push(error.message));
-  await page.goto(new URL('/codec-fixture/',baseURL).href);
+test('memory codec migrates V1/V2, preserves writer identity and survives reload', async ({
+  page,
+  baseURL,
+}) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto(new URL('/codec-fixture/', baseURL).href);
   const result = await page.evaluate(
     async ({ v1, v2, v3 }) => {
       const api = {
@@ -102,10 +105,13 @@ test('memory codec migrates V1/V2, preserves writer identity and survives reload
   expect(pageErrors).toEqual([]);
 });
 
-test('production learning, backup, exam resume, submission and review', async ({page,baseURL})=>{
-  const appUrl=baseURL;
-  const pageErrors=[];
-  page.on('pageerror',error=>pageErrors.push(error.message));
+test('production learning, backup, exam resume, submission and review', async ({
+  page,
+  baseURL,
+}) => {
+  const appUrl = baseURL;
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.goto(appUrl);
   await page.locator('[data-cert="ccaf"]').waitFor();
   assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
@@ -343,13 +349,12 @@ test('production learning, backup, exam resume, submission and review', async ({
   assert.ok(await page.locator('#btn-start').isEnabled());
   await home();
   assert.deepEqual(pageErrors, [], 'No uncaught application errors');
-
 });
 
-test('static exam bookmark loads in a fresh browser context',async ({page,baseURL})=>{
-  const pageErrors=[];
-  page.on('pageerror',error=>pageErrors.push(error.message));
-  await page.goto(baseURL+'ccao/exam/');
+test('static exam bookmark loads in a fresh browser context', async ({ page, baseURL }) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto(baseURL + 'ccao/exam/');
   await expect(page.locator('#btn-start')).toBeVisible();
   await expect(page.locator('.memory-data')).toHaveCount(0);
   await page.reload();
