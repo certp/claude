@@ -27,4 +27,4 @@ for (const cert of Object.keys(QUESTION_COUNTS)) {
 }
 writeFileSync(join(output, '.nojekyll'), '');
 writeFileSync(join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-console.log('PASS: seven static SPA entry points, hashed question banks, no server output');
+console.log('PASS: static SPA entry points, hashed question banks, no server output');

@@ -1,6 +1,6 @@
 import type { MemoryEvent } from '../memory/types';
 
-export type CertId = 'ccaf' | 'ccao' | 'ccdf';
+export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap';
 
 export type PracticeMode = 'learn' | 'exam';
 

@@ -18,7 +18,13 @@ import { ExamReview } from './ExamReview';
 import { examReviewStatus, examReviewIds } from './review.ts';
 import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.ts';
 
-function DomainScores({ report }: { report: ExamReport }) {
+function DomainScores({
+  report,
+  practiceSets,
+}: {
+  report: ExamReport;
+  practiceSets: boolean;
+}) {
   const weak: DomainScore[] = weakestDomains(report);
 
   return (
@@ -27,7 +33,7 @@ function DomainScores({ report }: { report: ExamReport }) {
       aria-labelledby="domain-score-heading"
     >
       <div>
-        <h3 id="domain-score-heading">Kết quả theo từng domain</h3>
+        <h3 id="domain-score-heading">Kết quả theo từng {practiceSets ? 'bộ đề' : 'domain'}</h3>
         <p className="sub text-sm text-muted">
           Thống kê theo các câu thực tế trong lượt thi này, không phải scaled score của Anthropic.
           Domain không có câu hỏi sẽ không được đánh giá.
@@ -43,7 +49,7 @@ function DomainScores({ report }: { report: ExamReport }) {
             >
               <div className="domain-heading flex items-start justify-between gap-3 [&_b]:text-sm">
                 <b>
-                  D{d.id.slice(1)} · {d.vi}
+                  {practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}
                 </b>
                 <span className="domain-count text-[13px] font-bold whitespace-nowrap">
                   {d.correct}/{d.total} · {displayScorePercent(d.accuracy ?? 0)}%
@@ -63,7 +69,8 @@ function DomainScores({ report }: { report: ExamReport }) {
                 />
               </div>
               <small>
-                Trọng số blueprint: {d.weight}% · Sai hoặc bỏ trống: {d.incorrect}{' '}
+                {!practiceSets && `Trọng số blueprint: ${d.weight}% · `}
+                Sai hoặc bỏ trống: {d.incorrect}{' '}
                 {d.unanswered > 0 && `(bỏ trống ${d.unanswered})`}
               </small>
             </div>
@@ -81,7 +88,7 @@ function DomainScores({ report }: { report: ExamReport }) {
             {weak.map((d) => (
               <li key={d.id}>
                 <b>
-                  D{d.id.slice(1)} · {d.vi}
+                  {practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}
                 </b>
                 : {d.correct}/{d.total} câu đúng ({displayScorePercent(d.accuracy ?? 0)}%)
               </li>
@@ -272,7 +279,10 @@ export function ExamResult({
             </div>
           </div>
         </section>
-        <DomainScores report={report} />
+        <DomainScores
+          report={report}
+          practiceSets={c.id === 'ccap'}
+        />
         <ExamReview
           cert={c}
           bank={bank}

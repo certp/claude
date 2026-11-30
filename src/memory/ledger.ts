@@ -33,7 +33,7 @@ const invalidMemoryEvent = () => Error('File có lượt trả lời không hợ
 
 const validMemoryQuestion = (cert: unknown, id: unknown) =>
   typeof cert === 'string' &&
-  ['ccaf', 'ccao', 'ccdf'].includes(cert) &&
+  ['ccaf', 'ccao', 'ccdf', 'ccap'].includes(cert) &&
   typeof id === 'string' &&
   id.length > 0 &&
   id.length <= 128;
@@ -45,7 +45,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
 /* BEGIN MEMORY CODEC */
-const MEMORY_CERTS: CertId[] = ['ccaf', 'ccao', 'ccdf'];
+const MEMORY_CERTS: CertId[] = ['ccaf', 'ccao', 'ccdf', 'ccap'];
 const MEMORY_WRITER_ID = /^w([0-9a-f]{32})_([0-9a-z]{10})$/;
 const MEMORY_HEX_ID = /^[0-9a-f]{32}$/;
 const MEMORY_SEQUENCE_MAX = 36 ** 10 - 1;

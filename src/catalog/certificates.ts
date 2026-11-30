@@ -24,6 +24,14 @@ const CERTS: Certificate[] = [
     accent: '#ea580c',
     desc: 'Phát triển ứng dụng, agent và workflow tích hợp Claude.',
   },
+  {
+    id: 'ccap',
+    code: 'CCAR-P',
+    name: 'Claude Certified Architect',
+    sub: 'Professional',
+    accent: '#2563eb',
+    desc: 'Bộ đề luyện tập Professional từ file nguồn; chưa xác minh blueprint và đáp án.',
+  },
 ];
 
 // Exam Guide v1.1 (November 2026); only the blueprint effective BEFORE 2026-12-07.
@@ -147,6 +155,49 @@ const BLUEPRINTS: Record<CertId, ExamBlueprint> = {
       },
       { id: 'd7', en: 'Security and Safety', vi: 'Bảo mật và an toàn', weight: 8.1 },
       { id: 'd8', en: 'Tools and MCPs', vi: 'Công cụ và MCP', weight: 10.6 },
+    ],
+  },
+  // Source practice sets, not official exam domains or weights.
+  ccap: {
+    items: 20,
+    source: '',
+    domains: [
+      {
+        id: 'd1',
+        en: 'Practice Set 1',
+        vi: 'Bộ đề số 1',
+        weight: 17.7,
+      },
+      {
+        id: 'd2',
+        en: 'Practice Set 2',
+        vi: 'Bộ đề số 2',
+        weight: 17.7,
+      },
+      {
+        id: 'd3',
+        en: 'Practice Set 3',
+        vi: 'Bộ đề số 3',
+        weight: 17.7,
+      },
+      {
+        id: 'd4',
+        en: 'Practice Set 4',
+        vi: 'Bộ đề số 4',
+        weight: 17.7,
+      },
+      {
+        id: 'd5',
+        en: 'Practice Set 5',
+        vi: 'Bộ đề số 5',
+        weight: 17.7,
+      },
+      {
+        id: 'd6',
+        en: 'Practice Set 6',
+        vi: 'Bộ đề số 6',
+        weight: 11.5,
+      },
     ],
   },
 };

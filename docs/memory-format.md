@@ -10,7 +10,7 @@ The example is a legacy event with ID A, CCAF:1232, correct learning result, at 
 
 ## Dictionary and streams
 
-- `questions`: pairs [certificate index, stable question ID string]; 0=ccaf, 1=ccao, 2=ccdf. Removed question IDs are retained.
+- `questions`: pairs [certificate index, stable question ID string]; 0=ccaf, 1=ccao, 2=ccdf, 3=ccap (appended; existing indices unchanged). Removed question IDs are retained.
 - `streams`: triples [writer ID encoded as standard padded Base64 (16 bytes), or null for legacy IDs; base epoch milliseconds; packed Base64 bytes]. Each stream is nonempty; an empty ledger has empty arrays.
 - New IDs are `w<32 lowercase hex digits>_<10 lowercase base36 digits>`. A fresh random 128-bit writer is created lazily per page runtime; sequence starts at 1 and rotates writer before overflow. Old IDs that match this format retain exact identity.
 - Each row begins with a positive sequence delta (initial sequence 0), or a legacy ID for a null writer. Legacy ID is a varint length (0 means 16 raw bytes representing lowercase hex; otherwise 1–128 ASCII bytes).
