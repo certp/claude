@@ -40,6 +40,17 @@ npm run dev
 
 For production, run `npm run build`; the static site is emitted to `dist/client`. Set `APP_BASE=/claude/` for a GitHub Pages project site. The seven known routes are prerendered, so deep links and refresh work without a server or SPA fallback. GitHub Pages must use **Settings → Pages → Source: GitHub Actions**; the deploy workflow publishes only the generated client directory. Legacy hash bookmarks redirect to the corresponding route. The app origin and localStorage keys must remain unchanged to keep local progress.
 
+## Code style and quality
+
+Use the single Vite+ configuration in `vite.config.ts`. Oxfmt organizes imports and Tailwind utility classes; Oxlint enforces blank lines around functions and exports. The VS Code workspace recommends the official Vite+ extension pack and enables formatting and Oxc fix actions on save.
+
+```sh
+npm run fix    # Format and apply safe lint fixes
+npm run check  # Check formatting and lint, report all failures
+```
+
+Commit the resulting source changes. CI checks rather than silently rewriting files. Question banks, generated routes and the npm lockfile remain excluded from automatic formatting.
+
 ## Editing questions
 
 Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Every question's `topic` is now its exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.

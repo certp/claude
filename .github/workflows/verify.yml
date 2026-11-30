@@ -19,6 +19,23 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
+      # Temporary migration step: generate the real npm lockfile and Oxc output.
+      - name: Generate style migration
+        run: |
+          npm install --save-dev --save-exact @stylistic/eslint-plugin@6.0.1 --no-audit --no-fund
+          npm run fix
+          npm run format
+          npm run check
+          git diff --binary --unified=1 > /tmp/style-migration.diff
+          npm run fix
+          npm run format
+          git diff --binary --unified=1 > /tmp/style-migration-second.diff
+          cmp /tmp/style-migration.diff /tmp/style-migration-second.diff
+      - name: Report generated style migration
+        if: always()
+        run: |
+          git diff --binary --unified=1
+          git diff --exit-code
       - name: Check code quality (Vite+)
         run: npm run check
       - name: Show formatting diff on failure
