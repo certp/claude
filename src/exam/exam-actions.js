@@ -7,6 +7,7 @@ import { exSel } from './exam-session.js';
 import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.js';
 import { examMemoryEvents } from '../memory/history.js';
 
+/** @returns {import('../catalog/types').ExamRunSession | null} */
 export function startExam(bank,session){
   const cert=bank.cert;
   const scope=examSelection(bank,session.domains,session.topic);
@@ -16,6 +17,7 @@ export function startExam(bank,session){
   const ids=scopedExamIds(cert,count,scope);
   return {domains:scope.domains,size,phase:'run',ids,ans:{},idx:0,start:Date.now(),optionOrders:optionOrders(ids,bank)};
 }
+/** @returns {import('../catalog/types').ExamRunSession | null} */
 export function retryExam(bank,session,report){
   const cert=bank.cert;
   if(!session.wrong?.length)return null;
@@ -24,11 +26,13 @@ export function retryExam(bank,session,report){
   const ids=retryExamIds(bank,clean.wrong);
   return {domains:clean.domains,size:clean.size||'10',phase:'run',ids,ans:{},idx:0,start:Date.now(),practice:true,optionOrders:optionOrders(ids,bank)};
 }
+/** @returns {import('../catalog/types').ExamIntroSession | null} */
 export function retakeExam(cert,session,report){
   const clean=ensureMemorySession(KEY(cert,'exam'),session,report);
   if(!clean)return null;
   return {phase:'intro',domains:clean.domains,size:clean.size||'OFFICIAL'};
 }
+/** @returns {import('../catalog/types').ExamResultSession | null} */
 export function submitExam(bank,session,report){
   const cert=bank.cert;
   if(session.phase!=='run')return null;

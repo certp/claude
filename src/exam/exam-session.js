@@ -3,6 +3,7 @@ import { recoverMemorySession } from '../memory/session-journal.js';
 import { normalizeExamDomains } from './sampling.js';
 import { optionOrders } from '../core/question-session.js';
 
+/** @returns {import('../catalog/types').ExamSession} */
 function loadExam(bank){
   const c=bank.cert;
   const s = recoverMemorySession(KEY(c,'exam'),LS.get(KEY(c,'exam')));

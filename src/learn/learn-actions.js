@@ -14,6 +14,7 @@ export function learnStats(bank,session){
   }
   return {ok,ko,left:session.order.length-ok-ko};
 }
+/** @returns {import('../catalog/types').LearnSession | null} */
 export function checkAnswer(bank,session,reveal=false,report){
   const cert=bank.cert;
   const id=session.order[session.idx];
@@ -25,6 +26,7 @@ export function checkAnswer(bank,session,reveal=false,report){
   const next={...clean,checked:{...clean.checked,[id]:true}};
   return saveMemoryTransition(key,next,[memoryEvent(cert,id,same(selected,q.a),'learn')],report);
 }
+/** @returns {import('../catalog/types').LearnSession | null} */
 export function newRound(bank,session,filter=session.memoryFilter,report){
   const cert=bank.cert;
   const clean=ensureMemorySession(KEY(cert,'learn'),session,report);
@@ -35,6 +37,7 @@ export function newRound(bank,session,filter=session.memoryFilter,report){
   next.optionOrders=next.shuffle?optionOrders(next.order,bank):null;
   return next;
 }
+/** @returns {import('../catalog/types').LearnSession} */
 export function changeOrder(bank,session,rnd,force=false){
   const cert=bank.cert;
   if(!force&&rnd===session.shuffle&&!session.retry)return session;
@@ -43,6 +46,7 @@ export function changeOrder(bank,session,rnd,force=false){
   next.order=learnOrder(bank,next,rnd);
   return next;
 }
+/** @returns {import('../catalog/types').LearnSession} */
 export function retryWrong(bank,session){
   const cert=bank.cert;
   const wrong=session.order.filter(id=>session.checked[id]&&!same(session.ans[id]||[],bank.byId[id].a));
@@ -52,12 +56,14 @@ export function retryWrong(bank,session){
   for(const id of wrong){delete next.ans[id];delete next.checked[id];}
   return next;
 }
+/** @returns {import('../catalog/types').LearnSession} */
 export function exitRetry(session){
   if(!session.retry)return session;
   const next={...session,order:session.fullOrder,retry:false,idx:0};
   delete next.fullOrder;
   return next;
 }
+/** @returns {import('../catalog/types').LearnSession | null} */
 export function resetRound(bank,session,report){
   const cert=bank.cert;
   const clean=ensureMemorySession(KEY(cert,'learn'),session,report);

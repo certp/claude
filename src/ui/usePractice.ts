@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { KEY, LS } from '../core/storage.js'
+import { useStorageNotice } from './StorageNotice'
 import type { PracticeMode } from '../catalog/types'
 
 export function useSession<T>(cert: string, mode: PracticeMode, initial: T) {
+  const report=useStorageNotice()
   const [session,setSession]=useState(initial)
   const current=useRef(initial)
   const replace=useCallback((next:T,persist=true)=>{
     current.current=next
-    if(persist)LS.set(KEY(cert,mode),next)
+    if(persist&&!LS.set(KEY(cert,mode),next))report('Không thể lưu tiến độ. Hãy kiểm tra dung lượng bộ nhớ trước khi thoát trang.')
     setSession(next)
-  },[cert,mode])
+  },[cert,mode,report])
   return {session,current,replace}
 }
 export function useKeyboard(handler:(event:KeyboardEvent)=>void, disabled=false) {

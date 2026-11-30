@@ -6,6 +6,7 @@ import { KEY, LS } from '../core/storage.js';
 import { shuffle } from '../core/utils.js';
 import { optionOrders } from '../core/question-session.js';
 
+/** @returns {import('../catalog/types').LearnSession} */
 function loadLearn(bank){
   const c=bank.cert;
   const key=KEY(c,'learn');
