@@ -153,7 +153,6 @@ export function ExamResult({
       <QuestionMap
         items={items}
         current={review?.id ? s.ids.indexOf(review.id) : -1}
-        count={`${correct}/${n}`}
         title="Kết quả từng câu"
         mode="result"
         onGo={(i) => openReview('all', s.ids[i])}
