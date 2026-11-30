@@ -177,9 +177,6 @@ export function HomePage() {
           })}
         </div>
         <BackupPanel />
-        <footer className="border-t border-border pt-4 text-center text-xs text-muted-foreground">
-          Công cụ luyện thi độc lập, không liên kết với Anthropic.
-        </footer>
       </main>
     </>
   );

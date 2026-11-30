@@ -581,7 +581,7 @@ test('legacy appearance preferences cannot enable dark mode', async ({ page, bas
   await page.addInitScript(() => localStorage.setItem('ccprac.v1.theme', '"espresso"'));
   await page.goto(baseURL);
   await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'only light');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', /^(?:only light|light only)$/);
   await expect(page.locator('#theme-toggle')).toHaveCount(0);
   await page.locator('[data-cert="ccaf"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
@@ -590,7 +590,7 @@ test('legacy appearance preferences cannot enable dark mode', async ({ page, bas
   await page.locator('#btn-start').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   await expect(page.locator('#theme-toggle')).toHaveCount(0);
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'only light');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', /^(?:only light|light only)$/);
 });
 
 test('compact toolbar and custom selects support keyboard and narrow screens', async ({

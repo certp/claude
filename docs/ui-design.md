@@ -14,4 +14,4 @@ Verify with npm run check, npm run build, npx tsc --noEmit, npm test and Playwri
 
 ## Independent identity
 
-Use generic Lucide educational icons only (BookOpen for the app identity). Do not use Anthropic/Claude logos, stylized starbursts resembling their marks, or official brand assets. Certification names are descriptive references; the home footer clarifies that the practice app is independent and unaffiliated.
+Use generic Lucide educational icons only (BookOpen for the app identity). Do not use Anthropic/Claude logos, stylized starbursts resembling their marks, or official brand assets. Certification names are descriptive references; the practice app is independent and unaffiliated.
