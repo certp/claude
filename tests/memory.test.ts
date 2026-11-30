@@ -14,6 +14,7 @@ import {
   resetRound,
 } from '../src/learn/learn-actions.ts';
 import { loadLearn } from '../src/learn/learn-session.ts';
+import { memoryOverview } from '../src/memory/memory-overview.ts';
 import {
   readMemoryLedger,
   writeMemoryEvents,
@@ -845,4 +846,40 @@ test('expired deadline normalizes multiple memory filters without losing other s
   assert.deepEqual(expired.memoryFilters, ['focus', 'wrong']);
   assert.deepEqual(expired.order, round.order);
   assert.deepEqual(expired.ans, round.ans);
+});
+
+test('certificate memory overview partitions questions and separates projected readiness', () => {
+  const minute = 60_000;
+  const now = T + 40 * minute;
+  const bank = {
+    cert: 'ccaf',
+    qs: [
+      { id: '1', topic: 'd1' },
+      { id: '2', topic: 'd1' },
+      { id: '3', topic: 'd2' },
+      { id: '4', topic: 'd2' },
+    ],
+  };
+  const index = buildMemoryIndex(ledger([
+    event('first', true, T),
+    event('second', true, T + 10 * minute),
+    event('third', true, now),
+    event('wrong', false, now, 'ccaf', '2'),
+    event('learning', true, now, 'ccaf', '3'),
+    event('foreign', true, now, 'ccao', '4'),
+    event('removed', true, now, 'ccaf', 'removed'),
+  ]));
+  const close = memoryOverview(index, bank, now, now + 60 * minute);
+  assert.deepEqual(close.levels, { new: 1, weak: 1, learning: 1, stale: 0, good: 1 });
+  assert.deepEqual(close.readiness, { unseen: 1, review: 2, ready: 1 });
+  assert.equal(close.domains.length, 2);
+  assert.equal(close.domains[0].total, 2);
+  assert.equal(close.domains[1].levels.new, 1);
+  assert.deepEqual(memoryOverview(index, bank, now, now + 3 * MEMORY_DAY).readiness, {
+    unseen: 1,
+    review: 3,
+    ready: 0,
+  });
+  assert.equal(memoryOverview(index, bank, now).readiness, null);
+  assert.equal(memoryOverview(index, bank, now, now).readiness, null);
 });

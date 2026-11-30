@@ -4,8 +4,9 @@ import type { CSSProperties } from 'react';
 import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
 import type { SessionStore } from '../core/session-store';
 import { ExamDeadline } from '../memory/ExamDeadline';
-import { MemoryTag } from '../memory/MemoryTag';
 import { hasPriorityFilter } from '../memory/memory-view';
+import { MemoryOverviewDialog } from '../memory/MemoryOverviewDialog';
+import { MemoryTag } from '../memory/MemoryTag';
 import {
   buttonClass,
   segmentClass,
@@ -96,7 +97,10 @@ export function LearnPage({
             className={practiceMainClass + ' min-[901px]:gap-2'}
             id="main-slot"
           >
-            <LearnReviewPanel model={model} />
+            <LearnReviewPanel
+              bank={bank}
+              model={model}
+            />
             {!q ? (
               <Card className={questionPanelClass}>
                 <h3>Không có câu hỏi phù hợp</h3>
@@ -232,7 +236,7 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
-function LearnReviewPanel({ model }: { model: LearnModel }) {
+function LearnReviewPanel({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
   const { s, memoryOptions, setExamDeadline, changeFilter } = model;
   const due = memoryOptions.find((option) => option.value === 'due');
   const focus = memoryOptions.find((option) => option.value === 'focus');
@@ -247,6 +251,10 @@ function LearnReviewPanel({ model }: { model: LearnModel }) {
         onReview={() => changeFilter('exam-risk')}
       />
       <div className="flex flex-wrap gap-2">
+        <MemoryOverviewDialog
+          bank={bank}
+          deadline={s.examDeadline}
+        />
         <Button
           id="memory-review-due"
           variant="outline"

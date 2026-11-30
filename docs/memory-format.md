@@ -77,3 +77,8 @@ Domain and memory selections support unions within each group and intersection a
 Missing or expired deadlines replace only the exam-risk selection with focus, deduplicating
 other selected filters. Priority filters preserve their ordering even in randomized mode.
 New rounds include the full matching pool; legacy size-limited snapshots still resume unchanged.
+
+The certificate analytics dialog aggregates the full current bank, independently of learning
+filters. Its five display levels combine wrong and forgotten into weak; this is a presentation
+layer only, and existing filter IDs and spaced-review behavior remain unchanged. Exam readiness
+is a separate partition (unseen, needs review, ready), shown only with an active deadline.

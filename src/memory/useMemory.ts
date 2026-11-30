@@ -3,6 +3,7 @@ import { createContext, useContext, useMemo, useSyncExternalStore } from 'react'
 import type { QuestionBank } from '../catalog/types';
 import { subscribeStorage } from '../core/useStorageSnapshot';
 import { MEMORY_KEY, MEMORY_LABELS, emptyMemoryLedger, validateMemoryLedger } from './ledger';
+import { memoryOverview } from './memory-overview';
 import { memoryFilterOptions } from './memory-view';
 import {
   blankMemoryStats,
@@ -80,4 +81,11 @@ export function useMemoryFilterOptions(
     () => memoryFilterOptions(index, bank, now, topic, deadline),
     [index, bank, now, topic, deadline],
   );
+}
+
+export function useMemoryOverview(bank: QuestionBank, deadline?: number) {
+  const { index, now, error } = useMemoryIndex();
+  const overview = useMemo(() => memoryOverview(index, bank, now, deadline), [index, bank, now, deadline]);
+
+  return { overview, error };
 }

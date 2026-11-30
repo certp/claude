@@ -682,6 +682,29 @@ test('language preference and memory history update across tabs', async ({
   await other.close();
 });
 
+test('memory overview covers the full certificate and leaves learning progress unchanged', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  await waitForLearningSession(page);
+  const { stored } = productionPractice(page);
+  const before = await stored();
+  const trigger = page.locator('#memory-overview');
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Thống kê ghi nhớ' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('Phân bố mức ghi nhớ')).toBeVisible();
+  await expect(dialog.getByText('Mức ghi nhớ theo domain')).toBeVisible();
+  await expect(dialog.getByText('Sẵn sàng trước kỳ thi')).toHaveCount(0);
+  await page.setViewportSize({ width: 320, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  assert.deepEqual(await stored(), before);
+});
+
 test('question banks are loaded as independent hashed chunks on demand', async ({
   page,
   baseURL,
