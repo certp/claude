@@ -29,9 +29,18 @@ jobs:
         run: npx tsc --noEmit
       - name: Run Vitest unit, integration and component suites
         run: npm test
+      - name: Upload verified production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-static-site
+          path: dist/client/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
   e2e:
     name: Playwright E2E (${{ matrix.browser }})
+    needs: verify
     # Keep this image in sync with the exact @playwright/test version in package.json.
     # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
     runs-on: ubuntu-24.04
@@ -51,10 +60,11 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
-      - name: Build static production application
-        env:
-          APP_BASE: /claude/
-        run: npm run build
+      - name: Download verified production build
+        uses: actions/download-artifact@v4
+        with:
+          name: production-static-site
+          path: dist/client/
       - name: Run production E2E tests
         env:
           APP_BASE: /claude/
