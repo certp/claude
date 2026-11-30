@@ -26,7 +26,8 @@ test('domain modules parse, import and form an acyclic dependency graph', async 
       reportDiagnostics: true,
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
     });
-    const errors = (parsed.diagnostics ?? []).filter((d) => d.category === ts.DiagnosticCategory.Error);
+    const diagnostics = parsed.diagnostics ?? [];
+    const errors = diagnostics.filter((d) => d.category === ts.DiagnosticCategory.Error);
     assert.deepEqual(
       errors.map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n')),
       [],
