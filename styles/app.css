@@ -37,23 +37,23 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111019;
-    --surface: #1b1924;
-    --surface-2: #292634;
-    --ink: #fafafa;
-    --muted: #a1a1aa;
-    --line: #3f3f46;
-    --primary: #c7a6f1;
-    --primary-ink: #18181b;
-    --primary-soft: #352748;
-    --ok: #4ade80;
-    --ok-soft: #14532d;
-    --bad: #f87171;
-    --bad-soft: #450a0a;
-    --warn: #fbbf24;
-    --warn-soft: #422006;
-    --gray: #3f3f46;
-    --gray-ink: #a1a1aa;
+    --bg: #101214;
+    --surface: #191c20;
+    --surface-2: #24282d;
+    --ink: #e9edf1;
+    --muted: #a8b0ba;
+    --line: #343a42;
+    --primary: #b3c9ee;
+    --primary-ink: #17202d;
+    --primary-soft: #263344;
+    --ok: #8acaa5;
+    --ok-soft: #21352b;
+    --bad: #eca6a6;
+    --bad-soft: #39282c;
+    --warn: #e2c083;
+    --warn-soft: #393127;
+    --gray: #343a42;
+    --gray-ink: #b1b9c3;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
     color-scheme: dark;
   }
@@ -85,7 +85,11 @@
   --color-primary: var(--primary);
   --color-primary-ink: var(--primary-ink);
   --color-primary-soft: var(--primary-soft);
-  --color-accent: var(--accent, var(--primary));
+  --color-accent: light-dark(var(--accent, var(--primary)), color-mix(in srgb, var(--accent, var(--primary)) 42%, #e2e8f0));
+  --color-accent-foreground: light-dark(#ffffff, #17202d);
+  --color-ok-foreground: light-dark(#ffffff, #10231a);
+  --color-bad-foreground: light-dark(#ffffff, #32191b);
+  --color-warn-foreground: light-dark(#ffffff, #2d2413);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-bad: var(--bad);

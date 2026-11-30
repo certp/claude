@@ -66,7 +66,7 @@ export function QuestionCard({
   return (
     <>
       <div className="qhead mb-4 flex flex-wrap items-center gap-2.5 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5">
-        <span className="qnum rounded-md bg-accent px-3 py-[3px] text-[13px] font-extrabold text-white group-data-[status=correct]/review:bg-ok group-data-[status=incorrect]/review:bg-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
+        <span className="qnum rounded-md bg-accent/15 px-3 py-[3px] text-[13px] font-semibold text-accent group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
           Câu {number}
         </span>
         {mode === 'review' && status && (
@@ -112,8 +112,8 @@ export function QuestionCard({
             type="button"
             id="btn-peek"
             className={
-              'peek ml-auto cursor-pointer rounded-full border border-accent px-3 py-[3px] text-xs font-bold hover:bg-accent hover:text-white max-[760px]:min-h-11 max-[760px]:min-w-11 ' +
-              (peek ? 'on bg-accent text-white' : 'bg-transparent text-accent')
+              'peek ml-auto cursor-pointer rounded-full border border-accent px-3 py-[3px] text-xs font-bold hover:bg-accent hover:text-accent-foreground max-[760px]:min-h-11 max-[760px]:min-w-11 ' +
+              (peek ? 'on bg-accent text-accent-foreground' : 'bg-transparent text-accent')
             }
             onClick={onPeek}
           >
@@ -142,13 +142,13 @@ export function QuestionCard({
               ? 'sel'
               : 'default';
           const cls =
-            'opt group flex w-full items-start gap-3.5 rounded-lg border px-4 py-3.5 text-left transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:gap-2 max-[760px]:px-2.5 max-[760px]:py-3 ' +
+            'opt group flex w-full items-start gap-3.5 rounded-xl border px-4 py-3.5 text-left leading-relaxed transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:gap-2 max-[760px]:px-2.5 max-[760px]:py-3 ' +
             {
-              right: 'right border-ok bg-ok-soft',
-              wrong: 'wrong border-bad bg-bad-soft',
-              sel: 'sel border-accent bg-[color-mix(in_srgb,var(--accent)_9%,var(--surface))]',
+              right: 'right border-ok/60 bg-ok-soft',
+              wrong: 'wrong border-bad/60 bg-bad-soft',
+              sel: 'sel border-accent bg-accent/10',
               default:
-                'border-line bg-surface enabled:hover:border-accent enabled:hover:bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))]',
+                'border-line bg-surface enabled:hover:border-accent enabled:hover:bg-accent/5',
             }[state];
 
           return (
@@ -167,9 +167,9 @@ export function QuestionCard({
                   (multi ? 'rounded-md' : 'rounded-full') +
                   ' ' +
                   {
-                    right: 'border-ok bg-ok text-white',
-                    wrong: 'border-bad bg-bad text-white',
-                    sel: 'border-accent bg-accent text-white',
+                    right: 'border-ok bg-ok text-ok-foreground',
+                    wrong: 'border-bad bg-bad text-bad-foreground',
+                    sel: 'border-accent bg-accent text-accent-foreground',
                     default: 'border-line text-muted',
                   }[state]
                 }
@@ -274,10 +274,10 @@ export function Feedback({
       className={
         'feedback mt-5 rounded-[14px] border px-[18px] py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold ' +
         (none
-          ? 'info border-primary bg-primary-soft [&_h4]:text-primary'
+          ? 'info border-primary/40 bg-card [&_h4]:text-primary'
           : ok
-            ? 'ok border-ok bg-ok-soft [&_h4]:text-ok'
-            : 'ko border-bad bg-bad-soft [&_h4]:text-bad')
+            ? 'ok border-ok/40 bg-card [&_h4]:text-ok'
+            : 'ko border-bad/40 bg-card [&_h4]:text-bad')
       }
     >
       <h4>{none ? '? đáp án' : ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</h4>

@@ -223,8 +223,10 @@ test('production learning, backup, exam resume, submission and review', async ({
     'Practice has no horizontal overflow on mobile',
   );
   await page.setViewportSize(originalViewport);
+  await page.locator('#settings-toggle').click();
   await page.locator('#question-count').selectOption('10');
   await page.locator('[data-order="rnd"]').click();
+  await page.locator('#settings-toggle').click();
   const questions = JSON.parse(
     readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
   ).qs;
@@ -551,4 +553,18 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
   await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#btn-submit')).toBeInViewport();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+});
+
+test('learning focus layout keeps settings out of the reading area', async ({ page, baseURL }) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(page.locator('#header-actions')).toBeHidden();
+    await page.locator('#settings-toggle').click();
+    await expect(page.locator('#memory-filter')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#header-actions')).toBeHidden();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
 });
