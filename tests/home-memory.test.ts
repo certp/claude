@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
+import questionIds from 'virtual:question-ids';
 
-import questionIds from '../data/question-ids.json';
 import { loadQuestionBank, QUESTION_COUNTS } from '../src/catalog/question-bank';
 import type { CertId } from '../src/catalog/types';
 import { emptyMemoryLedger } from '../src/memory/ledger';
 import { memorySummary } from '../src/memory/memory-summary';
 import { buildMemoryIndex } from '../src/memory/statistics';
 
-test('home question ID manifest matches the actual lazy-loaded banks', async () => {
+test('home virtual question IDs match the actual lazy-loaded banks', async () => {
   for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
     const bank = await loadQuestionBank(cert);
     assert.deepEqual(
