@@ -173,6 +173,7 @@ export function QuestionMap({
   current = -1,
   onGo,
   title = 'Danh sách câu hỏi',
+  header,
   mode = 'learn',
   open,
   setOpen,
@@ -182,6 +183,7 @@ export function QuestionMap({
   current?: number;
   onGo: (i: number) => void;
   title?: string;
+  header?: ReactNode;
   mode?: 'learn' | 'run' | 'result';
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -198,10 +200,12 @@ export function QuestionMap({
             : 'max-[900px]:[&_[id=map-slot]]:hidden')
       }
     >
-      <h3 className="flex shrink-0 items-center justify-between text-sm max-[900px]:justify-start max-[900px]:gap-2">
-        {title}
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="min-w-0 flex-1">
+          {header ?? <h3 className="text-sm">{title}</h3>}
+        </div>
         <button
-          className="map-toggle ml-auto hidden size-11 cursor-pointer place-items-center rounded-lg bg-surface-alt text-ink aria-expanded:bg-primary aria-expanded:text-primary-foreground max-[900px]:grid"
+          className="map-toggle ml-auto hidden size-11 shrink-0 cursor-pointer place-items-center rounded-lg bg-surface-alt text-ink aria-expanded:bg-primary aria-expanded:text-primary-foreground max-[900px]:grid"
           aria-label={open ? 'Thu gọn danh sách câu hỏi' : 'Mở danh sách câu hỏi'}
           title={open ? 'Thu gọn danh sách câu hỏi' : 'Mở danh sách câu hỏi'}
           aria-expanded={open}
@@ -220,7 +224,7 @@ export function QuestionMap({
             />
           )}
         </button>
-      </h3>
+      </div>
       <div
         id="map-slot"
         className="-mx-2 min-h-0 flex-auto overflow-x-hidden overflow-y-auto px-2 py-1 [scrollbar-width:thin] max-[900px]:max-h-40 max-[900px]:flex-none"

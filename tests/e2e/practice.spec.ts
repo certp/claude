@@ -724,7 +724,8 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
     assert.ok(left && center && left.x + left.width < center.x, 'Two-column reading layout');
     await page.locator('#settings-toggle').click();
     await expect(page.getByRole('dialog', { name: 'Cài đặt ôn tập' })).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Domain' })).toBeVisible();
+    await expect(settings.getByRole('combobox', { name: 'Số câu' })).toBeVisible();
+    await expect(settings.locator('#topic-filter')).toHaveCount(0);
     await page.getByRole('button', { name: 'Xong', exact: true }).click();
     await expect(settings).toBeHidden();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -765,11 +766,11 @@ test('select overlays do not resize their containers and dialogs fit every targe
     await page.locator('#settings-toggle').click();
     await expect(panel).toBeVisible();
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
-    const trigger = page.getByRole('combobox', { name: 'Domain' });
+    const trigger = panel.getByRole('combobox', { name: 'Số câu' });
     await expect(trigger).toBeVisible();
     const before = await panel.boundingBox();
     await trigger.click();
-    const popup = page.getByRole('listbox', { name: 'Domain' });
+    const popup = page.getByRole('listbox', { name: 'Số câu' });
     await expect(popup).toBeVisible();
     await expect(page.locator('dialog[data-select-popup]')).toBeVisible();
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
@@ -864,13 +865,11 @@ test('active controls are visually distinct and expose their state', async ({ pa
   const after = await first.boundingBox();
   assert.ok(before && after && Math.abs(before.height - after.height) < 1);
   await expect(page.locator('[aria-current="step"]')).toHaveCSS('background-color', activeColor);
-  await page.locator('#settings-toggle').click();
   const select = page.getByRole('combobox', { name: 'Domain' });
   await select.click();
   await expect(page.getByRole('option', { selected: true })).toBeVisible();
   await expect(page.locator('#topic-filter')).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Xong', exact: true }).click();
   await page.locator('#btn-reveal').click();
   await expect(page.locator('#btn-reveal')).toHaveAttribute('aria-pressed', 'true');
   await exam.click();
@@ -985,7 +984,7 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
   const toolbar = page.locator('#header-actions');
   await expect(toolbar).toBeHidden();
   await page.locator('#settings-toggle').click();
-  await expect(toolbar.getByRole('combobox', { name: 'Domain' })).toBeVisible();
+  await expect(toolbar.locator('#topic-filter')).toHaveCount(0);
   await expect(toolbar.getByRole('button', { name: 'Theo đề gốc' })).toBeVisible();
   await expect(toolbar.getByRole('button', { name: 'Ngẫu nhiên' })).toBeVisible();
   await expect(toolbar.locator('#btn-reset')).toHaveCount(0);
@@ -1024,4 +1023,52 @@ test('quick new round action confirms destructive reset and restores background 
   await confirm.getByRole('button', { name: 'Bắt đầu lượt mới', exact: true }).click();
   await expect(confirm).toBeHidden();
   await expect(page.locator('#main-slot [data-opt][aria-pressed="true"]')).toHaveCount(0);
+});
+
+test('domain selector filters the question navigator outside settings on desktop and mobile', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  const navigator = page.locator('.side');
+  const domain = navigator.getByRole('combobox', { name: 'Domain' });
+  const nodes = navigator.locator('[data-go]');
+  const questions: Question[] = JSON.parse(
+    readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
+  ).qs;
+  const domainQuestions = questions.filter((question) => question.topic === 'd1');
+  assert.ok(domainQuestions.length > 0);
+  const session = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')));
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(domain).toBeVisible();
+    await expect(domain).toContainText('Tất cả domain');
+    const before = await navigator.boundingBox();
+    await domain.click();
+    const popup = page.getByRole('listbox', { name: 'Domain' });
+    await expect(popup).toBeVisible();
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+    const after = await navigator.boundingBox();
+    assert.ok(before && after && Math.abs(before.height - after.height) < 1);
+    await popup.getByRole('option', { name: /^D1 ·/ }).click();
+    await expect(domain).toContainText('D1 ·');
+    await expect(nodes).toHaveCount(domainQuestions.length);
+    assert.deepEqual((await session()).order, domainQuestions.map((question) => question.id));
+    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+    await expect(domain).toBeFocused();
+    await expect(page.locator('#header-actions')).toBeHidden();
+    if (viewport.width < 900) {
+      await expect(navigator.locator('#map-slot')).toBeHidden();
+      await navigator.getByRole('button', { name: 'Mở danh sách câu hỏi' }).click();
+      await expect(navigator.locator('#map-slot')).toBeVisible();
+    }
+    await domain.click();
+    await popup.getByRole('option', { name: 'Tất cả domain', exact: true }).click();
+    await expect(nodes).toHaveCount(questions.length);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
 });

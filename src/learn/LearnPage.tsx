@@ -53,6 +53,7 @@ export function LearnPage({
     go,
     select,
     check,
+    reorder,
     changeFilter,
     reset,
     exit,
@@ -66,10 +67,7 @@ export function LearnPage({
         mode="learn"
         actions={<LearnQuickActions model={model} />}
       >
-        <LearnSettings
-          bank={bank}
-          model={model}
-        />
+        <LearnSettings model={model} />
       </Topbar>
       <div
         className={learnLayoutClass}
@@ -81,6 +79,19 @@ export function LearnPage({
           onGo={go}
           open={mapOpen}
           setOpen={setMapOpen}
+          header={
+            <div className="[&_[data-select-label]]:sr-only">
+              <Select
+                id="topic-filter"
+                label="Domain"
+                value={s.topic || ''}
+                options={topicOptions(bank).map((option) =>
+                  option.value === '' ? { ...option, label: 'Tất cả domain' } : option,
+                )}
+                onValueChange={(topic) => reorder(s.shuffle, { topic }, true)}
+              />
+            </div>
+          }
         />
         <main className={practiceMainClass + ' mx-auto w-full max-w-[1240px] min-[901px]:gap-2'}>
           <div
@@ -302,19 +313,12 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
   );
 }
 
-function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
+function LearnSettings({ model }: { model: LearnModel }) {
   const { s, language, setLanguage, setPeek, reorder } = model;
 
   return (
     <>
-      <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:[&>*:first-child]:col-span-2">
-        <Select
-          id="topic-filter"
-          label="Domain"
-          value={s.topic || ''}
-          options={topicOptions(bank)}
-          onValueChange={(topic) => reorder(s.shuffle, { topic }, true)}
-        />
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
         <Select
           id="question-count"
           label="Số câu"
