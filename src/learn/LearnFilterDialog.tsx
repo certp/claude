@@ -15,11 +15,13 @@ export function LearnFilterDialog({
   bank,
   domains,
   memoryFilters,
+  deadline,
   onApply,
 }: {
   bank: QuestionBank;
   domains: string[];
   memoryFilters: string[];
+  deadline?: number;
   onApply: (domains: string[], memoryFilters: string[]) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -28,7 +30,7 @@ export function LearnFilterDialog({
   const [draftDomains, setDraftDomains] = useState<string[]>([]);
   const [draftMemory, setDraftMemory] = useState<string[]>([]);
   const domainOptions = topicOptions(bank).filter((option) => option.value);
-  const memoryOptions = useMemoryFilterOptions(bank, draftDomains).filter(
+  const memoryOptions = useMemoryFilterOptions(bank, draftDomains, deadline).filter(
     (option) => option.value !== 'all',
   );
   const domainSummary =
@@ -127,7 +129,20 @@ export function LearnFilterDialog({
             />
             <FilterTags
               title="Mức độ ghi nhớ"
-              options={memoryOptions}
+              options={memoryOptions.filter((option) =>
+                ['new', 'weak', 'learning', 'stale', 'good'].includes(option.value),
+              )}
+              selected={draftMemory}
+              onToggle={(value) => setDraftMemory(toggle(draftMemory, value))}
+            />
+            <FilterTags
+              title="Bộ lọc ôn tập"
+              options={memoryOptions.filter(
+                (option) =>
+                  ['focus', 'due', 'exam-risk', 'ever-wrong'].includes(option.value) ||
+                  (['wrong', 'forgotten'].includes(option.value) &&
+                    draftMemory.includes(option.value)),
+              )}
               selected={draftMemory}
               onToggle={(value) => setDraftMemory(toggle(draftMemory, value))}
             />

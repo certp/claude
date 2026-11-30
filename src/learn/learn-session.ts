@@ -3,11 +3,14 @@ import type { QuestionBank, LearnSession } from '../catalog/types';
 import { optionOrders } from '../core/question-session.ts';
 import { KEY, LS } from '../core/storage.ts';
 import { shuffle } from '../core/utils.ts';
-import { memoryFilterValue } from '../memory/ledger.ts';
-import { learnPool } from '../memory/memory-view.ts';
+import { validMemoryTime } from '../memory/ledger.ts';
+import { effectiveMemoryFilter, hasPriorityFilter, learnPool } from '../memory/memory-view.ts';
 import { recoverMemorySession } from '../memory/session-journal.ts';
 
-export function selectedDomains(bank: QuestionBank, session: LearnSession): string[] {
+export function selectedDomains(
+  bank: QuestionBank,
+  session: Pick<LearnSession, 'domains' | 'topic'>,
+): string[] {
   return [
     ...new Set(
       (session.domains ?? [session.topic ?? '']).map((id) => validTopic(bank, id)).filter(Boolean),
@@ -15,9 +18,13 @@ export function selectedDomains(bank: QuestionBank, session: LearnSession): stri
   ];
 }
 
-export function selectedMemoryFilters(session: LearnSession): string[] {
+export function selectedMemoryFilters(session: LearnSession, now = Date.now()): string[] {
   const values = [
-    ...new Set((session.memoryFilters ?? [session.memoryFilter ?? 'all']).map(memoryFilterValue)),
+    ...new Set(
+      (session.memoryFilters ?? [session.memoryFilter ?? 'all']).map((value) =>
+        effectiveMemoryFilter(value, session.examDeadline, now),
+      ),
+    ),
   ];
 
   return values.includes('all') ? [] : values;
@@ -28,7 +35,7 @@ function loadLearn(bank: QuestionBank): LearnSession {
   const key = KEY(c, 'learn');
   const s = recoverMemorySession(key, LS.get<LearnSession>(key));
   const topic = validTopic(bank, s?.topic),
-    memoryFilter = memoryFilterValue(s?.memoryFilter);
+    memoryFilter = effectiveMemoryFilter(s?.memoryFilter, s?.examDeadline);
   // A learning round is a saved snapshot, even for the "all" filter. Do not
   // regenerate it on navigation, bank growth, or a change in memory status.
   // Old size-limited snapshots can resume unchanged; newly generated rounds use the full pool.
@@ -39,6 +46,7 @@ function loadLearn(bank: QuestionBank): LearnSession {
       activeId = original[s.idx || 0];
     if (s.domains) s.domains = selectedDomains(bank, s);
     else s.topic = topic;
+    if (!validMemoryTime(s.examDeadline)) delete s.examDeadline;
     if (s.memoryFilters) s.memoryFilters = selectedMemoryFilters(s);
     else s.memoryFilter = memoryFilter;
     s.order = original.filter(exists);
@@ -56,8 +64,7 @@ function loadLearn(bank: QuestionBank): LearnSession {
     // If every saved question was removed, start from the current bank.
     // An intentionally empty filtered round stays empty until a new round.
     if (original.length && !s.order.length) {
-      const ids = learnPool(bank, selectedDomains(bank, s), selectedMemoryFilters(s));
-      s.order = s.shuffle ? shuffle(ids) : ids;
+      s.order = learnOrder(bank, s);
       s.retry = false;
       delete s.fullOrder;
     }
@@ -86,12 +93,14 @@ function loadLearn(bank: QuestionBank): LearnSession {
     LS.set(key, s);
     return s;
   }
-  const ids = learnPool(bank, topic, memoryFilter),
+  const examDeadline = validMemoryTime(s?.examDeadline) ? s.examDeadline : undefined;
+  const ids = learnPool(bank, topic, memoryFilter, examDeadline),
     random = !!s?.shuffle;
-  const order = random ? shuffle(ids) : ids;
+  const order = random && !hasPriorityFilter([memoryFilter]) ? shuffle(ids) : ids;
   const next = {
     shuffle: random,
     memoryFilter,
+    examDeadline,
     topic,
     order,
     idx: 0,
@@ -104,9 +113,10 @@ function loadLearn(bank: QuestionBank): LearnSession {
 }
 
 function learnOrder(bank: QuestionBank, session: LearnSession, rnd = session.shuffle): string[] {
-  const ids = learnPool(bank, selectedDomains(bank, session), selectedMemoryFilters(session));
+  const filters = selectedMemoryFilters(session);
+  const ids = learnPool(bank, selectedDomains(bank, session), filters, session.examDeadline);
 
-  return rnd ? shuffle(ids) : ids;
+  return rnd && !hasPriorityFilter(filters) ? shuffle(ids) : ids;
 }
 
 export { loadLearn, learnOrder };

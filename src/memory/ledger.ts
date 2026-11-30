@@ -6,14 +6,17 @@ const MEMORY_SCHEMA = 'claude-cert-practice-memory';
 const MEMORY_DAY = 86400000;
 const MEMORY_LABELS = Object.freeze({
   all: 'Tất cả câu hỏi',
-  weak: 'Hay sai hoặc hay quên',
+  focus: 'Ôn cấp tốc',
+  'exam-risk': 'Cần ôn trước thi',
+  due: 'Đến hạn ôn',
+  weak: 'Chưa nhớ',
   'ever-wrong': 'Từng trả lời sai',
-  new: 'Chưa luyện tập',
+  new: 'Chưa học',
   learning: 'Đang ghi nhớ',
-  wrong: 'Hay sai',
+  wrong: 'Cần củng cố',
   forgotten: 'Hay quên',
   good: 'Nhớ tốt',
-  stale: 'Đã lâu chưa ôn',
+  stale: 'Cần kiểm tra lại',
 });
 
 export type MemoryFilter = keyof typeof MEMORY_LABELS;

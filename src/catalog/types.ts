@@ -58,6 +58,7 @@ export type LearnSession = {
   memoryFilter?: string;
   domains?: string[];
   memoryFilters?: string[];
+  examDeadline?: number;
   shuffle: boolean;
   optionOrders?: OptionOrders;
   retry?: boolean;

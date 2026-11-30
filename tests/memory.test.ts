@@ -6,7 +6,13 @@ import { test, afterEach, vi } from 'vite-plus/test';
 import { memoryExportText, memoryImportText } from '../src/backup/backup-service.ts';
 import { KEY } from '../src/core/storage.ts';
 import { submitExam } from '../src/exam/exam-actions.ts';
-import { checkAnswer, changeOrder, newRound, resetRound } from '../src/learn/learn-actions.ts';
+import {
+  changeExamDeadline,
+  checkAnswer,
+  changeOrder,
+  newRound,
+  resetRound,
+} from '../src/learn/learn-actions.ts';
 import { loadLearn } from '../src/learn/learn-session.ts';
 import {
   readMemoryLedger,
@@ -24,10 +30,19 @@ import {
   mergeMemoryLedgers,
   compactMemoryLedger,
 } from '../src/memory/ledger.ts';
-import { learnPool, memoryFilterOptions } from '../src/memory/memory-view.ts';
+import { memoryOverview } from '../src/memory/memory-overview.ts';
+import {
+  effectiveMemoryFilter,
+  learnPool,
+  memoryFilterOptions,
+} from '../src/memory/memory-view.ts';
 import {
   buildMemoryIndex,
   memoryStatus,
+  memoryDue,
+  memoryDueLabel,
+  memoryRetention,
+  examReadiness,
   memoryMatches,
   blankMemoryStats,
 } from '../src/memory/statistics.ts';
@@ -113,29 +128,17 @@ const savedRound = {
 
 test('classification, filtering, event merging and omitted exam answers', () => {
   assert.equal(memoryStatus(get([]), T), 'new');
-  assert.equal(memoryStatus(get([event('a', false)]), T), 'learning');
-  assert.equal(memoryStatus(get([event('a', false), event('b', false)]), T), 'wrong');
-  assert.equal(
-    memoryStatus(
-      get([event('a', false), event('b', true), event('c', false), event('d', true)]),
-      T,
-    ),
-    'wrong',
-  );
-  assert.equal(memoryStatus(get(good), T + 2), 'good');
-  assert.equal(memoryStatus(get(good), T + 2 + 7 * MEMORY_DAY - 1), 'good');
-  assert.equal(memoryStatus(get(good), T + 2 + 7 * MEMORY_DAY), 'stale');
-  assert.equal(memoryStatus(get(lapse), T + 3), 'forgotten');
-  assert.equal(memoryStatus(get([...lapse, event('e', true, T + 4)]), T + 4), 'forgotten');
-  assert.equal(memoryStatus(get(recovered), T + 6), 'good');
+  assert.equal(memoryStatus(get([event('a', false)]), T), 'wrong');
+  assert.equal(memoryStatus(get(good), T + 2), 'learning');
+  assert.equal(get(good).dueAt, T + 10 * 60_000);
+  assert.equal(memoryMatches(get(lapse), 'weak', T + 3), true);
+  assert.equal(memoryMatches(get(recovered), 'weak', T + 6), true);
+  assert.equal(memoryMatches(get(recovered), 'ever-wrong', T + 6), true);
+  assert.equal(memoryMatches(get([]), 'new', T), true);
   assert.equal(get(recovered).right, 6);
   assert.equal(get(recovered).wrong, 1);
   assert.equal(get(recovered).streak, 3);
   assert.equal(get(recovered).lastWrongAt, T + 3);
-  assert.equal(memoryMatches(get(lapse), 'weak', T + 3), true);
-  assert.equal(memoryMatches(get(recovered), 'weak', T + 6), false);
-  assert.equal(memoryMatches(get(recovered), 'ever-wrong', T + 6), true);
-  assert.equal(memoryMatches(get([]), 'new', T), true);
   assert.deepEqual(
     get([...recovered].reverse()),
     get(recovered),
@@ -574,7 +577,7 @@ test('backup roundtrip, conflicts, invalid data and transactional rollback', () 
     optionOrders: { 1: [1, 0], 2: [0, 1] },
   };
   const resultRound = { ...examRound, phase: 'result', end: T + 10, correct: 1, wrong: ['2'] };
-  const learnRound = { ...savedRound, ans: { 3: ['a'], 1: ['b'] } };
+  const learnRound = { ...savedRound, ans: { 3: ['a'], 1: ['b'] }, examDeadline: T + MEMORY_DAY };
   srcStore.setItem(
     KEY('ccaf', 'learn'),
     JSON.stringify({
@@ -636,6 +639,7 @@ test('backup roundtrip, conflicts, invalid data and transactional rollback', () 
     { ...fullValue, version: 2 },
     { ...fullValue, sessions: { evil: { learn: learnRound } } },
     { ...fullValue, settings: { lang: 'xx' } },
+    { ...fullValue, sessions: { ccaf: { learn: { ...learnRound, examDeadline: -1 } } } },
     { ...fullValue, sessions: { ccaf: { learn: { ...learnRound, idx: 99 } } } },
     { ...fullValue, sessions: { ccaf: { learn: { ...learnRound, optionOrders: { 1: [0, 9] } } } } },
   ]) {
@@ -669,14 +673,18 @@ test('memory filter counts agree with the reference predicate and all skips stor
   );
   for (const topic of [undefined, 'd1', 'd2', 'missing']) {
     const ids = bank.qs.filter((q) => !topic || q.topic === topic).map((q) => q.id);
-    const expected = Object.entries(MEMORY_LABELS).map(([value, label]) => ({
-      value,
-      label,
-      count: ids.filter((id) =>
-        memoryMatches(index.get('ccaf:' + id) || blankMemoryStats(), value, now),
-      ).length,
-    }));
-    assert.deepEqual(memoryFilterOptions(index, bank, now, topic), expected);
+    for (const deadline of [undefined, now + MEMORY_DAY]) {
+      const expected = Object.entries(MEMORY_LABELS)
+        .filter(([value]) => value !== 'exam-risk' || deadline !== undefined)
+        .map(([value, label]) => {
+          const count = ids.filter((id) =>
+            memoryMatches(index.get('ccaf:' + id) || blankMemoryStats(), value, now, deadline),
+          ).length;
+
+          return { value, count, label };
+        });
+      assert.deepEqual(memoryFilterOptions(index, bank, now, topic, deadline), expected);
+    }
   }
   assert.deepEqual(
     memoryFilterOptions(index, bank, now, ['d1', 'd2']),
@@ -688,6 +696,134 @@ test('memory filter counts agree with the reference predicate and all skips stor
   vi.stubGlobal('localStorage', { getItem });
   assert.deepEqual(learnPool(bank, 'd1', 'all'), ['1', '2', '3']);
   assert.equal(getItem.mock.calls.length, 0);
+});
+
+test('short spaced reviews require elapsed time and recover from lapses', () => {
+  const minute = 60_000;
+  const first = event('first', true, T);
+  const early = event('early', true, T + 9 * minute);
+  const second = event('second', true, T + 10 * minute);
+  const third = event('third', true, T + 40 * minute, 'ccaf', '1', 'exam');
+  const spaced = [first, early, second, third];
+  assert.equal(memoryDue(get([]), T), false);
+  assert.equal(memoryDue(get([first]), T + 10 * minute - 1), false);
+  assert.equal(memoryDue(get([first]), T + 10 * minute), true);
+  assert.equal(memoryDueLabel(get([first]), T), 'Ôn lại sau 10 phút');
+  assert.equal(memoryDueLabel(get([first]), T + 10 * minute), 'Đến hạn ôn');
+  assert.equal(get([first, early]).dueAt, T + 10 * minute);
+  assert.equal(get([first, early]).stage, 0);
+  assert.equal(get([first, early, second]).dueAt, T + 40 * minute);
+  assert.equal(memoryStatus(get(spaced), T + 40 * minute), 'good');
+  assert.equal(memoryStatus(get(spaced), T + 130 * minute - 1), 'good');
+  assert.equal(memoryStatus(get(spaced), T + 130 * minute), 'good');
+  assert.equal(memoryStatus(get(spaced), T + 171 * minute), 'stale');
+  assert.equal(memoryMatches(get(spaced), 'due', T + 130 * minute), true);
+  const wrongAt = T + 130 * minute;
+  const wrong = event('wrong', false, wrongAt);
+  const lapsed = [...spaced, wrong];
+  assert.equal(memoryStatus(get(lapsed), wrongAt), 'forgotten');
+  assert.equal(get(lapsed).dueAt, wrongAt + 5 * minute);
+  assert.equal(get([...lapsed, event('retry', true, wrongAt + 1)]).stage, -1);
+  assert.equal(memoryStatus(get([wrong, event('retry', true, wrongAt + 1)]), wrongAt + 1), 'wrong');
+  const relearned = [
+    ...lapsed,
+    event('retry-due', true, wrongAt + 5 * minute),
+    event('retry-2', true, wrongAt + 15 * minute),
+    event('retry-3', true, wrongAt + 45 * minute),
+  ];
+  assert.equal(memoryStatus(get(relearned), wrongAt + 45 * minute), 'good');
+  assert.deepEqual(get([...relearned].reverse()), get(relearned));
+  const long = [...spaced];
+  let at = get(long).dueAt;
+  for (const [i, hours] of [3, 6, 6].entries()) {
+    long.push(event('later-' + i, true, at));
+    assert.equal(get(long).dueAt, at + hours * 60 * minute);
+    at = get(long).dueAt;
+  }
+});
+
+test('due review queue prioritizes oldest deadline and excludes unseen or early questions', () => {
+  const now = T + 60 * 60_000;
+  vi.spyOn(Date, 'now').mockReturnValue(now);
+  const storage = new Storage();
+  vi.stubGlobal('localStorage', storage);
+  const bank = {
+    cert: 'ccaf',
+    qs: ['1', '2', '3', '4', '5'].map((id) => ({ id, topic: id === '5' ? 'd2' : 'd1' })),
+  };
+  writeMemoryEvents([
+    event('newer', false, now - 15 * 60_000, 'ccaf', '1'),
+    event('older', true, T, 'ccaf', '2'),
+    event('early', true, now - 1, 'ccaf', '3'),
+    event('other-domain', false, T, 'ccaf', '5'),
+  ]);
+  assert.deepEqual(learnPool(bank, 'd1', 'due'), ['2', '1']);
+  assert.deepEqual(learnPool(bank, 'd1', 'focus'), ['1', '4', '2']);
+  assert.deepEqual(learnPool(bank, 'd2', 'focus'), ['5']);
+  assert.deepEqual(learnPool(bank, 'd2', 'due'), ['5']);
+  const index = buildMemoryIndex(readMemoryLedger());
+  assert.equal(
+    memoryFilterOptions(index, bank, now, 'd1').find((option) => option.value === 'due').count,
+    2,
+  );
+  assert.equal(
+    memoryFilterOptions(index, bank, now, 'd1').find((option) => option.value === 'focus').count,
+    3,
+  );
+});
+
+test('exam readiness changes with the deadline without rewriting history', () => {
+  const minute = 60_000;
+  const stats = get([
+    event('first', true, T),
+    event('second', true, T + 10 * minute),
+    event('third', true, T + 40 * minute),
+  ]);
+  const now = T + 40 * minute;
+  assert.equal(memoryStatus(stats, now), 'good');
+  assert.equal(examReadiness(stats, now, now + 60 * minute), 'ready');
+  assert.equal(examReadiness(stats, now, now + 3 * MEMORY_DAY), 'review');
+  assert.equal(examReadiness(stats, now, stats.dueAt), 'ready');
+  assert.equal(examReadiness(stats, now, now), null);
+  assert.equal(examReadiness(stats, now), null);
+  assert.equal(examReadiness(blankMemoryStats(), now, now + minute), 'unseen');
+  assert.equal(memoryMatches(stats, 'exam-risk', now, now + 3 * MEMORY_DAY), true);
+  assert.equal(memoryMatches(stats, 'exam-risk', now, now + 60 * minute), false);
+  assert.equal(memoryMatches(stats, 'focus', now, now + 3 * MEMORY_DAY), false);
+  const weak = get([event('wrong', false, now)]);
+  assert.equal(memoryMatches(weak, 'focus', now, now + 60 * minute), false);
+  const learning = get([event('first', true, now - 6 * minute)]);
+  assert.equal(memoryMatches(learning, 'focus', now, now + 60 * minute), true);
+  assert.equal(memoryMatches(learning, 'focus', now, now + 3 * MEMORY_DAY), false);
+});
+
+test('missing or expired exam deadlines fall back to focus without resetting saved progress', () => {
+  vi.spyOn(Date, 'now').mockReturnValue(T);
+  vi.stubGlobal('localStorage', new Storage());
+  const bank = {
+    cert: 'ccaf',
+    byId: Object.fromEntries(['1', '2', '3'].map((id) => [id, { id, topic: 'd1', o: [{}, {}] }])),
+  };
+  bank.qs = Object.values(bank.byId);
+  const round = {
+    ...savedRound,
+    memoryFilter: 'exam-risk',
+    examDeadline: T + MEMORY_DAY,
+    shuffle: false,
+  };
+  assert.equal(effectiveMemoryFilter('exam-risk', round.examDeadline, T), 'exam-risk');
+  assert.equal(effectiveMemoryFilter('exam-risk', T, T), 'focus');
+  assert.equal(effectiveMemoryFilter('weak', undefined, T), 'weak');
+  const cleared = changeExamDeadline(round, undefined, T);
+  assert.deepEqual(cleared, { ...round, examDeadline: undefined, memoryFilter: 'focus' });
+  const expired = { ...round, examDeadline: T };
+  localStorage.setItem(KEY('ccaf', 'learn'), JSON.stringify(expired));
+  assert.deepEqual(loadLearn(bank), { ...expired, memoryFilter: 'focus' });
+  assert.deepEqual(learnPool(bank, '', 'exam-risk'), learnPool(bank, '', 'focus'));
+  const next = newRound(bank, expired);
+  assert.equal(next.memoryFilter, 'focus');
+  assert.deepEqual(next.order, ['1', '2', '3']);
+  assert.deepEqual(next.checked, {});
 });
 
 test('multi-select learning pool combines domains and memory filters without duplicates', () => {
@@ -704,4 +840,77 @@ test('multi-select learning pool combines domains and memory filters without dup
   assert.deepEqual(learnPool(bank, ['d1', 'd2'], ['new', 'wrong', 'weak']), ['1', '2']);
   assert.deepEqual(learnPool(bank, ['d2'], ['wrong']), []);
   assert.deepEqual(learnPool(bank, [], []), ['1', '2', '3']);
+});
+
+test('expired deadline normalizes multiple memory filters without losing other selections', () => {
+  const round = { ...savedRound, memoryFilters: ['exam-risk', 'wrong', 'focus'], examDeadline: T };
+  const expired = changeExamDeadline(round, T, T);
+  assert.deepEqual(expired.memoryFilters, ['focus', 'wrong']);
+  assert.deepEqual(expired.order, round.order);
+  assert.deepEqual(expired.ans, round.ans);
+});
+
+test('certificate memory overview partitions questions and separates projected readiness', () => {
+  const minute = 60_000;
+  const now = T + 40 * minute;
+  const bank = {
+    cert: 'ccaf',
+    qs: [
+      { id: '1', topic: 'd1' },
+      { id: '2', topic: 'd1' },
+      { id: '3', topic: 'd2' },
+      { id: '4', topic: 'd2' },
+    ],
+  };
+  const index = buildMemoryIndex(
+    ledger([
+      event('first', true, T),
+      event('second', true, T + 10 * minute),
+      event('third', true, now),
+      event('wrong', false, now, 'ccaf', '2'),
+      event('learning', true, now, 'ccaf', '3'),
+      event('foreign', true, now, 'ccao', '4'),
+      event('removed', true, now, 'ccaf', 'removed'),
+    ]),
+  );
+  const close = memoryOverview(index, bank, now, now + 60 * minute);
+  assert.deepEqual(close.levels, { new: 1, weak: 1, learning: 1, stale: 0, good: 1 });
+  assert.deepEqual(close.readiness, { unseen: 1, review: 2, ready: 1 });
+  assert.equal(close.domains.length, 2);
+  assert.equal(close.domains[0].total, 2);
+  assert.equal(close.domains[0].levels.new, 1);
+  assert.equal(close.domains[0].readiness.unseen, 1);
+  assert.equal(
+    close.workload.reduce((sum, count) => sum + count, 0),
+    3,
+  );
+  assert.ok(close.forecast[0].score > close.forecast.at(-1).score);
+  assert.deepEqual(memoryOverview(index, bank, now, now + 3 * MEMORY_DAY).readiness, {
+    unseen: 1,
+    review: 3,
+    ready: 0,
+  });
+  assert.equal(memoryOverview(index, bank, now).readiness, null);
+  assert.equal(memoryOverview(index, bank, now, now).readiness, null);
+});
+
+test('retention grows beyond the review cap only after spaced correct retrievals', () => {
+  const minute = 60_000;
+  const events = [event('first', true, T)];
+  const early = event('early', true, T + minute);
+  assert.equal(get([...events, early]).stability, get(events).stability);
+  assert.equal(get([...events, early]).reinforcedAt, T);
+  for (let i = 0; i < 6; i++) {
+    events.push(event('spaced-' + i, true, get(events).dueAt));
+  }
+  const strong = get(events);
+  const now = strong.lastAt;
+  assert.equal(strong.dueAt - now, 6 * 60 * minute);
+  assert.equal(examReadiness(strong, now, now + 8 * 60 * minute), 'ready');
+  assert.equal(examReadiness(strong, now, now + 3 * MEMORY_DAY), 'ready');
+  assert.ok(memoryRetention(strong, now + MEMORY_DAY) < memoryRetention(strong, now));
+  assert.equal(memoryRetention(strong, now + strong.stability), 0.5);
+  const failed = get([...events, event('failed', false, now + minute)]);
+  assert.equal(memoryRetention(failed, now + minute), 0);
+  assert.equal(examReadiness(failed, now + minute, now + 2 * minute), 'review');
 });

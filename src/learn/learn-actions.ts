@@ -3,10 +3,23 @@ import { optionOrders } from '../core/question-session.ts';
 import { KEY } from '../core/storage.ts';
 import { same } from '../core/utils.ts';
 import { memoryEvent } from '../memory/history.ts';
-import { memoryFilterValue } from '../memory/ledger.ts';
+import { effectiveMemoryFilter } from '../memory/memory-view.ts';
 import type { ReportStorageError } from '../memory/session-journal';
 import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
-import { learnOrder } from './learn-session.ts';
+import { learnOrder, selectedMemoryFilters } from './learn-session.ts';
+
+// A deadline edit normalizes filters without changing the saved round.
+export function changeExamDeadline(
+  session: LearnSession,
+  examDeadline?: number,
+  now = Date.now(),
+): LearnSession {
+  const next = { ...session, examDeadline };
+  if (next.memoryFilters) next.memoryFilters = selectedMemoryFilters(next, now);
+  else next.memoryFilter = effectiveMemoryFilter(next.memoryFilter, examDeadline, now);
+
+  return next;
+}
 
 export function checkAnswer(
   bank: QuestionBank,
@@ -36,15 +49,14 @@ export function checkAnswer(
 export function newRound(
   bank: QuestionBank,
   session: LearnSession,
-  filter = session.memoryFilter,
+  filter?: string,
   report?: ReportStorageError,
 ): LearnSession | null {
   const cert = bank.cert;
   const clean = ensureMemorySession(KEY(cert, 'learn'), session, report);
   if (!clean) return null;
   const next = {
-    ...clean,
-    memoryFilter: memoryFilterValue(filter),
+    ...changeExamDeadline(clean, clean.examDeadline),
     retry: false,
     idx: 0,
     ans: {},
@@ -52,7 +64,11 @@ export function newRound(
   };
   delete next.fullOrder;
   delete next.size;
-  if (filter !== undefined) delete next.memoryFilters;
+  if (filter !== undefined) {
+    const selected = effectiveMemoryFilter(filter, next.examDeadline);
+    next.memoryFilters = selected === 'all' ? [] : [selected];
+    delete next.memoryFilter;
+  }
   next.order = learnOrder(bank, next);
   next.optionOrders = next.shuffle ? optionOrders(next.order, bank) : null;
   return next;
@@ -66,7 +82,7 @@ export function changeOrder(
 ): LearnSession {
   if (!force && rnd === session.shuffle && !session.retry) return session;
   const next = {
-    ...session,
+    ...changeExamDeadline(session, session.examDeadline),
     retry: false,
     shuffle: rnd,
     idx: 0,
@@ -122,8 +138,9 @@ export function resetRound(
   const next = {
     ...(clean.domains ? { domains: clean.domains } : { topic: clean.topic }),
     ...(clean.memoryFilters
-      ? { memoryFilters: clean.memoryFilters }
-      : { memoryFilter: clean.memoryFilter }),
+      ? { memoryFilters: selectedMemoryFilters(clean) }
+      : { memoryFilter: effectiveMemoryFilter(clean.memoryFilter, clean.examDeadline) }),
+    examDeadline: clean.examDeadline,
     shuffle: clean.shuffle,
     optionOrders: clean.shuffle
       ? optionOrders(
