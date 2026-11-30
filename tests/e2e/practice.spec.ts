@@ -986,6 +986,8 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
   await expect(toolbar).toBeHidden();
   await page.locator('#settings-toggle').click();
   await expect(toolbar.getByRole('combobox', { name: 'Domain' })).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: 'Theo đề gốc' })).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: 'Ngẫu nhiên' })).toBeVisible();
   await expect(toolbar.locator('#btn-reset')).toHaveCount(0);
   await expect(
     toolbar.locator('#btn-reveal, #btn-reshuffle, #btn-retry, #memory-new-round'),
@@ -998,7 +1000,7 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
     await page.setViewportSize({ width, height: 844 });
     await expect(toolbar).toBeHidden();
     await expect(page.locator('#btn-reveal')).toBeVisible();
-    await expect(page.locator('#btn-reshuffle')).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Trộn lại thứ tự' })).toBeEnabled();
     await expect(page.locator('#btn-reset')).toBeVisible();
     await expect(page.locator('#btn-retry')).toBeDisabled();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));

@@ -229,15 +229,15 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
       <Button
         className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
         id="btn-reshuffle"
-        aria-label="Trộn lại"
-        title="Xáo trộn câu hỏi và lựa chọn, giữ tiến độ"
+        aria-label="Trộn lại thứ tự"
+        title="Tạo thứ tự câu hỏi và đáp án ngẫu nhiên mới, giữ tiến độ"
         onClick={() => reorder(true, {}, true)}
       >
         <Shuffle
           className="size-4"
           aria-hidden="true"
         />
-        <span className="max-[399px]:sr-only">Trộn lại</span>
+        <span className="max-[399px]:sr-only">Trộn lại thứ tự</span>
       </Button>
       <Button
         className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
@@ -345,7 +345,7 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
           }}
         />
         <div className="grid gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground">Thứ tự</span>
+          <span className="text-xs font-medium text-muted-foreground">Thứ tự câu hỏi</span>
           <div
             className="seg grid w-full auto-cols-fr grid-flow-col gap-1 rounded-lg bg-surface-alt p-1"
             title="Thứ tự câu hỏi"
@@ -354,29 +354,29 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
               data-order="seq"
               aria-pressed={!s.shuffle}
               className={segmentClass(!s.shuffle, 'px-2')}
-              title="Thứ tự gốc"
-              aria-label="Thứ tự gốc"
+              title="Theo đề gốc"
+              aria-label="Theo đề gốc"
               onClick={() => reorder(false)}
             >
               <ListOrdered
                 className="size-4"
                 aria-hidden="true"
               />
-              <span className="ml-1">Thứ tự gốc</span>
+              <span className="ml-1">Theo đề gốc</span>
             </button>
             <button
               data-order="rnd"
               aria-pressed={s.shuffle}
               className={segmentClass(s.shuffle, 'px-2')}
-              title="Xáo trộn"
-              aria-label="Xáo trộn"
+              title="Ngẫu nhiên"
+              aria-label="Ngẫu nhiên"
               onClick={() => reorder(true)}
             >
               <Shuffle
                 className="size-4"
                 aria-hidden="true"
               />
-              <span className="ml-1">Xáo trộn</span>
+              <span className="ml-1">Ngẫu nhiên</span>
             </button>
           </div>
         </div>
