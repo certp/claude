@@ -11,25 +11,25 @@
 
 /* Application theme tokens. Component layout lives in JSX utility classes. */
 :root {
-  --bg: #f4f5fb;
+  --bg: #f7f5fa;
   --surface: #ffffff;
-  --surface-2: #f1f2f9;
-  --ink: #14172b;
-  --muted: #6a6f8a;
-  --line: #e3e5f1;
-  --primary: #4f46e5;
-  --primary-ink: #fff;
-  --primary-soft: #eceafd;
-  --ok: #12a150;
-  --ok-soft: #e3f6ec;
-  --bad: #e5484d;
-  --bad-soft: #fdeaea;
-  --warn: #d98200;
-  --warn-soft: #fff3dc;
-  --gray: #dfe1ec;
-  --gray-ink: #6a6f8a;
-  --shadow: 0 1px 2px rgba(20, 23, 43, 0.05), 0 8px 24px rgba(20, 23, 43, 0.06);
-  --radius: 16px;
+  --surface-2: #f4f4f5;
+  --ink: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --primary: #68459a;
+  --primary-ink: #fafafa;
+  --primary-soft: #eee6f8;
+  --ok: #15803d;
+  --ok-soft: #dcfce7;
+  --bad: #dc2626;
+  --bad-soft: #fee2e2;
+  --warn: #a16207;
+  --warn-soft: #fef3c7;
+  --gray: #e4e4e7;
+  --gray-ink: #52525b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  --radius: 10px;
   --font:
     'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
@@ -37,29 +37,45 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0d0f1c;
-    --surface: #161a2e;
-    --surface-2: #1d2240;
-    --ink: #e9ebfa;
-    --muted: #9298b8;
-    --line: #2a3052;
-    --primary: #7c83ff;
-    --primary-ink: #0d0f1c;
-    --primary-soft: #242a58;
-    --ok: #3ddc84;
-    --ok-soft: #10301f;
-    --bad: #ff6b70;
-    --bad-soft: #3a1519;
-    --warn: #ffb640;
-    --warn-soft: #3a2a0c;
-    --gray: #2a3052;
-    --gray-ink: #9298b8;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    --bg: #111019;
+    --surface: #1b1924;
+    --surface-2: #292634;
+    --ink: #fafafa;
+    --muted: #a1a1aa;
+    --line: #3f3f46;
+    --primary: #c7a6f1;
+    --primary-ink: #18181b;
+    --primary-soft: #352748;
+    --ok: #4ade80;
+    --ok-soft: #14532d;
+    --bad: #f87171;
+    --bad-soft: #450a0a;
+    --warn: #fbbf24;
+    --warn-soft: #422006;
+    --gray: #3f3f46;
+    --gray-ink: #a1a1aa;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
     color-scheme: dark;
   }
 }
 
 @theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-primary-foreground: var(--primary-ink);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--ink);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--muted);
+  --color-destructive: var(--bad);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
   --color-app: var(--bg);
   --color-surface: var(--surface);
   --color-surface-alt: var(--surface-2);
@@ -101,7 +117,7 @@
   h1,
   h2,
   h3 {
-    @apply leading-tight font-bold;
+    @apply leading-tight font-semibold;
   }
   code {
     @apply rounded-md bg-surface-alt px-[.4em] py-[.1em] font-mono text-[.9em];

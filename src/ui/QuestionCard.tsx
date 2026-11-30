@@ -66,7 +66,7 @@ export function QuestionCard({
   return (
     <>
       <div className="qhead mb-4 flex flex-wrap items-center gap-2.5 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5">
-        <span className="qnum rounded-[10px] bg-accent px-3 py-[3px] text-[13px] font-extrabold text-white group-data-[status=correct]/review:bg-ok group-data-[status=incorrect]/review:bg-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
+        <span className="qnum rounded-md bg-accent px-3 py-[3px] text-[13px] font-extrabold text-white group-data-[status=correct]/review:bg-ok group-data-[status=incorrect]/review:bg-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
           Câu {number}
         </span>
         {mode === 'review' && status && (
@@ -142,7 +142,7 @@ export function QuestionCard({
               ? 'sel'
               : 'default';
           const cls =
-            'opt group flex w-full items-start gap-3.5 rounded-[14px] border-[1.5px] px-4 py-3.5 text-left transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:gap-2 max-[760px]:px-2.5 max-[760px]:py-3 ' +
+            'opt group flex w-full items-start gap-3.5 rounded-lg border px-4 py-3.5 text-left transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:gap-2 max-[760px]:px-2.5 max-[760px]:py-3 ' +
             {
               right: 'right border-ok bg-ok-soft',
               wrong: 'wrong border-bad bg-bad-soft',
@@ -164,7 +164,7 @@ export function QuestionCard({
               <span
                 className={
                   'mark grid size-[30px] shrink-0 place-items-center border-2 text-[13px] font-bold transition-colors max-[760px]:size-[26px] ' +
-                  (multi ? 'rounded-[9px]' : 'rounded-full') +
+                  (multi ? 'rounded-md' : 'rounded-full') +
                   ' ' +
                   {
                     right: 'border-ok bg-ok text-white',

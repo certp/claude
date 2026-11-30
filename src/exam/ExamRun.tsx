@@ -18,6 +18,8 @@ import {
   questionPanelClass,
   questionControlsClass,
 } from '../ui/classes';
+import { Button } from '../ui/components/button';
+import { Card } from '../ui/components/card';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
@@ -85,14 +87,14 @@ export function ExamRun({
         mode="exam"
       >
         <Timer start={s.start} />
-        <button
+        <Button
           className={buttonClass('primary')}
           id="btn-submit"
           onClick={() => setConfirm(true)}
         >
           <Icon name="send" />
           Nộp bài
-        </button>
+        </Button>
       </Topbar>
       <div
         className={practiceLayoutClass}
@@ -117,7 +119,7 @@ export function ExamRun({
               <Chip color="gray-ink">Chưa làm {left}</Chip>
             </div>
             <Progress value={(answered / n) * 100} />
-            <section
+            <Card
               ref={card}
               className={questionPanelClass}
             >
@@ -134,7 +136,7 @@ export function ExamRun({
                 </div>
               )}
               <div className={questionControlsClass}>
-                <button
+                <Button
                   className={buttonClass()}
                   id="btn-prev"
                   disabled={s.idx === 0}
@@ -142,17 +144,17 @@ export function ExamRun({
                 >
                   <Icon name="arrowL" />
                   Câu trước
-                </button>
-                <button
+                </Button>
+                <Button
                   className={buttonClass('primary')}
                   id="btn-next"
                   disabled={s.idx === n - 1}
                   onClick={() => go(s.idx + 1)}
                 >
                   Câu tiếp <Icon name="arrowR" />
-                </button>
+                </Button>
               </div>
-            </section>
+            </Card>
           </div>
         </main>
       </div>

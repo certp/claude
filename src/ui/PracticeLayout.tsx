@@ -1,9 +1,13 @@
 import { Link } from '@tanstack/react-router';
+import { SlidersHorizontal } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
 
 import type { Certificate, PracticeMode } from '../catalog/types';
 import { buttonClass, segmentClass } from './classes';
+import { Badge } from './components/badge';
+import { Button } from './components/button';
+import { Progress as ProgressBar } from './components/progress';
 import { Icon } from './Icon';
 
 export function Topbar({
@@ -47,7 +51,7 @@ export function Topbar({
     };
   }, [settingsOpen]);
   return (
-    <header className="topbar sticky top-0 z-20 border-b border-line bg-surface/88 backdrop-blur-[10px] max-[760px]:static max-[760px]:bg-surface">
+    <header className="topbar sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-[10px] max-[760px]:static max-[760px]:bg-surface">
       <div className="topbar-in mx-auto flex max-w-[1400px] flex-wrap items-center gap-3.5 px-5 py-2.5 max-[760px]:gap-1.5 max-[760px]:px-2.5 max-[760px]:py-2 max-[560px]:px-3 max-[560px]:py-2 compact:relative compact:flex-nowrap compact:gap-2 compact:px-3.5 compact:py-[3px]">
         <Link
           className="back grid size-[38px] place-items-center rounded-[11px] border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary max-[760px]:min-h-11 max-[760px]:min-w-11 compact:min-h-11 compact:w-11"
@@ -76,7 +80,7 @@ export function Topbar({
           </div>
         </div>
         <div
-          className="seg ml-2 inline-flex gap-0.5 rounded-[13px] bg-surface-alt p-1 max-[900px]:ml-0 max-[760px]:ml-auto! compact:m-0 compact:px-0.5"
+          className="seg ml-2 inline-flex gap-0.5 rounded-lg bg-secondary p-1 max-[900px]:ml-0 max-[760px]:ml-auto! compact:m-0 compact:px-0.5"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
           {['learn', 'exam'].map((m) => (
@@ -93,7 +97,7 @@ export function Topbar({
         </div>
         <div className="spacer flex-1 max-[760px]:hidden" />
         {mode === 'learn' && (
-          <button
+          <Button
             ref={toggle}
             className={buttonClass(
               'default',
@@ -104,8 +108,9 @@ export function Topbar({
             aria-expanded={settingsOpen}
             onClick={() => setSettingsOpen(!settingsOpen)}
           >
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
             Tùy chọn
-          </button>
+          </Button>
         )}
         <div
           ref={settings}
@@ -113,7 +118,7 @@ export function Topbar({
           className={
             'actions flex flex-wrap items-center gap-2 empty:hidden ' +
             (mode === 'learn'
-              ? 'max-[760px]:w-full max-[760px]:border-t max-[760px]:border-line max-[760px]:pt-2.5 max-[760px]:pb-0.5 compact:absolute compact:top-[calc(100%_+_4px)] compact:right-3.5 compact:z-30 compact:max-h-[65vh] compact:w-[min(440px,calc(100%_-_28px))] compact:overflow-auto compact:overscroll-contain compact:rounded-[14px] compact:border compact:border-line compact:bg-surface compact:p-3.5 compact:shadow-panel ' +
+              ? 'max-[760px]:w-full max-[760px]:border-t max-[760px]:border-line max-[760px]:pt-2.5 max-[760px]:pb-0.5 compact:absolute compact:top-[calc(100%_+_4px)] compact:right-3.5 compact:z-30 compact:max-h-[65vh] compact:w-[min(440px,calc(100%_-_28px))] compact:overflow-auto compact:overscroll-contain compact:rounded-[14px] compact:border compact:border-line compact:bg-surface compact:p-3.5 compact:shadow-sm ' +
                 (settingsOpen ? '' : 'max-[760px]:hidden! compact:hidden!')
               : '')
           }
@@ -159,7 +164,7 @@ export function QuestionMap({
   return (
     <aside
       className={
-        'panel side sticky top-[76px] flex max-h-[calc(100vh_-_96px)] flex-col gap-3.5 rounded-[16px] border border-line bg-surface p-[18px] shadow-panel max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-2 max-[760px]:px-3 max-[760px]:py-[5px] compact:top-[60px] ' +
+        'panel side sticky top-[76px] flex max-h-[calc(100vh_-_96px)] flex-col gap-3.5 rounded-2xl border border-border bg-card p-[18px] shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-2 max-[760px]:px-3 max-[760px]:py-[5px] compact:top-[60px] ' +
         (open
           ? 'map-open max-[760px]:pb-3'
           : 'max-[760px]:[&_.legend]:hidden max-[760px]:[&_[id=map-slot]]:hidden')
@@ -192,14 +197,14 @@ export function QuestionMap({
               key={it.id ?? i}
               type="button"
               className={
-                'node relative grid aspect-square cursor-pointer place-items-center rounded-full border-2 border-transparent p-0 text-[12.5px] font-bold transition-[transform,background-color] duration-150 hover:scale-110 max-[760px]:min-h-11 ' +
+                'node relative grid aspect-square cursor-pointer place-items-center rounded-md border border-transparent p-0 text-[12.5px] font-bold transition-[transform,background-color] duration-150 hover:brightness-95 max-[760px]:min-h-11 ' +
                 (it.cls === 'done'
                   ? 'done bg-ok text-white'
                   : it.cls === 'bad'
                     ? 'bad bg-bad text-white'
-                    : 'bg-gray-ui text-gray-ink') +
+                    : 'border-line bg-surface-alt text-gray-ink') +
                 (i === current
-                  ? ' cur !border-ink shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_35%,transparent)]'
+                  ? ' cur !border-accent ring-2 ring-accent/25'
                   : '')
               }
               data-go={i}
@@ -233,18 +238,17 @@ export function QuestionMap({
 }
 
 export function Progress({ value }: { value: number }) {
-  return (
-    <div className="progress h-2 overflow-hidden rounded-[9px] bg-gray-ui [&>i]:block [&>i]:h-full [&>i]:rounded-[9px] [&>i]:bg-accent [&>i]:transition-[width]">
-      <i style={{ width: value + '%' }} />
-    </div>
-  );
+  return <ProgressBar value={value} />;
 }
 
 export function Chip({ color, children }: { color?: string; children: ReactNode }) {
   return (
-    <span className="chip inline-flex items-center gap-[7px] rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold max-[760px]:px-2 max-[760px]:py-[3px] [&_i]:size-[9px] [&_i]:rounded-full">
+    <Badge
+      variant="outline"
+      className="chip gap-2 px-3 py-1.5 text-xs max-[760px]:px-2 max-[760px]:py-[3px] [&_i]:size-2 [&_i]:rounded-full"
+    >
       {color && <i style={{ background: 'var(--' + color + ')' }} />}
       {children}
-    </span>
+    </Badge>
   );
 }

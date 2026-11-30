@@ -5,6 +5,8 @@ import { BLUEPRINTS } from '../catalog/certificates.ts';
 import { examCount, examSizeOptions } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/types';
 import { buttonClass } from '../ui/classes';
+import { Button } from '../ui/components/button';
+import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
 import { examSelection, examPools, normalizeExamDomains, examDomainQuotas } from './sampling.ts';
 import { passMark } from './scoring.ts';
@@ -37,7 +39,7 @@ export function ExamIntro({
       style={{ '--accent': c.accent } as CSSProperties}
     >
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
-        <section className="panel hero flex flex-col items-center gap-4 rounded-[16px] border border-line bg-surface p-[clamp(24px,5vw,56px)] text-center shadow-panel max-[760px]:p-[18px] [&_h2]:text-[clamp(22px,3.5vw,30px)] [&_p]:m-0 [&_p]:max-w-[560px] [&_p]:text-muted">
+        <Card className="panel hero flex flex-col items-center gap-4 rounded-xl border border-border bg-card p-[clamp(24px,5vw,56px)] text-center shadow-sm max-[760px]:p-[18px] [&_h2]:text-[clamp(22px,3.5vw,30px)] [&_p]:m-0 [&_p]:max-w-[560px] [&_p]:text-muted">
           <div
             className="badge grid h-[68px] min-w-[68px] place-items-center rounded-[20px] bg-accent px-2.5 text-[19px] font-extrabold tracking-[.02em] whitespace-nowrap text-white"
             style={{ background: c.accent }}
@@ -51,22 +53,22 @@ export function ExamIntro({
               <span>
                 {domains.length} domain đã chọn · {total} câu
               </span>
-              <button
+              <Button
                 type="button"
                 className={buttonClass()}
                 id="exam-select-all"
                 onClick={() => onDomainsChange(normalizeExamDomains(bank))}
               >
                 Chọn tất cả
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 className={buttonClass()}
                 id="exam-clear-all"
                 onClick={() => onDomainsChange([])}
               >
                 Bỏ chọn hết
-              </button>
+              </Button>
             </div>
             <div className="exam-domain-grid grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-2">
               {BLUEPRINTS[bank.cert].domains.map((d) => (
@@ -179,7 +181,7 @@ export function ExamIntro({
               <span>Mục tiêu luyện tập (không phải điểm chuẩn Anthropic)</span>
             </div>
           </div>
-          <button
+          <Button
             className={buttonClass('accent', 'lg rounded-[14px] px-[26px] py-[13px] text-[15px]')}
             id="btn-start"
             disabled={!n}
@@ -187,8 +189,8 @@ export function ExamIntro({
           >
             <Icon name="play" />
             Bắt đầu thi
-          </button>
-        </section>
+          </Button>
+        </Card>
       </main>
     </div>
   );

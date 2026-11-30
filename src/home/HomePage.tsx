@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { ArrowUpRight, Award, BookOpen, Code2, Layers3, Target } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { BackupPanel } from '../backup/BackupPanel';
@@ -6,76 +7,206 @@ import { CERTS } from '../catalog/certificates.ts';
 import { QUESTION_COUNTS } from '../catalog/question-bank';
 import { KEY } from '../core/storage.ts';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
+import { Badge } from '../ui/components/badge';
+import { buttonVariants } from '../ui/components/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '../ui/components/card';
+import { Progress } from '../ui/components/progress';
 import { Icon } from '../ui/Icon';
 
-type Progress = { checked?: Record<string, boolean>; order?: string[] };
+type ProgressSnapshot = { checked?: Record<string, boolean>; order?: string[] };
 const progressKeys = CERTS.map((cert) => KEY(cert.id, 'learn'));
 
 export function HomePage() {
-  const snapshots = useStorageSnapshot<Progress>(progressKeys);
+  const snapshots = useStorageSnapshot<ProgressSnapshot>(progressKeys);
   const progress = Object.fromEntries(CERTS.map((cert, i) => [cert.id, snapshots[i]]));
+  const total = CERTS.reduce((sum, cert) => sum + QUESTION_COUNTS[cert.id], 0);
+  const completed = CERTS.reduce(
+    (sum, cert) => sum + Object.keys(progress[cert.id]?.checked || {}).length,
+    0,
+  );
+
+  const overall = total ? Math.min(100, Math.round((completed / total) * 100)) : 0;
 
   return (
-    <main className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-[760px]:px-3.5 max-[760px]:py-6">
-      <span className="eyebrow inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-[13px] font-bold tracking-[.08em] text-primary uppercase">
-        Practice • Offline
-      </span>
-      <h1 className="mt-[18px] mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
-        Luyện thi{' '}
-        <span className="bg-linear-to-r from-[#7c3aed] via-[#4f46e5] to-[#0ea5a4] bg-clip-text text-transparent">
-          Claude Certification
-        </span>
-      </h1>
-      <p className="lead mb-10 max-w-[620px] text-[17px] text-muted max-[760px]:mb-[22px]">
-        Chọn một chứng chỉ để bắt đầu. Học từng câu với giải thích chi tiết, hoặc chọn số câu để thi
-        thử.
-      </p>
-      <div className="cards grid grid-cols-[repeat(auto-fit,minmax(290px,1fr))] gap-5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-3">
-        {CERTS.map((cert) => {
-          const count = QUESTION_COUNTS[cert.id as keyof typeof QUESTION_COUNTS];
-          const saved = progress[cert.id];
-          const done = Object.keys(saved?.checked || {}).length;
+    <>
+      <header className="border-b border-border bg-card/90">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4">
+          <Link
+            to="/"
+            className="flex min-w-0 items-center gap-3 font-semibold text-foreground no-underline"
+          >
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#43305b] text-xs text-white">
+              <BookOpen
+                className="size-5"
+                aria-hidden="true"
+              />
+            </span>
+            <span className="font-bold tracking-tight">Claude Cert Practice</span>
+          </Link>
+          <Badge variant="outline" className="gap-2 border-emerald-600/20 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            Offline
+          </Badge>
+        </div>
+      </header>
+      <main className="home mx-auto max-w-7xl space-y-7 px-5 py-8 max-[760px]:px-3.5 max-[760px]:py-6">
+        <section className="relative isolate grid overflow-hidden rounded-3xl bg-[#241a37] text-white shadow-xl shadow-violet-950/10 lg:grid-cols-[1.5fr_1fr]">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#8054ad_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,#994c45_0%,transparent_55%)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute -top-28 -right-24 -z-10 size-[420px] rounded-full border border-white/15 ring-[40px] ring-white/5" />
+          <div className="flex flex-col items-start justify-center p-7 sm:p-10 lg:p-12">
+            <Badge variant="outline" className="mb-6 gap-2 border-white/20 bg-white/10 px-3 py-1 text-white">
+              <Target className="size-3.5" />
+              Không gian luyện thi
+            </Badge>
+            <h1 className="max-w-xl text-4xl leading-[1.05] font-bold tracking-[-.045em] sm:text-5xl lg:text-6xl">
+              Từng câu hỏi.
+              <span className="mt-1 block text-[#f9bb9d]">Tiến gần mục tiêu.</span>
+            </h1>
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
+              Luyện thi Claude Certification theo từng chủ đề, theo dõi tiến độ và tự tin bước vào kỳ thi.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-5 text-sm font-medium text-white/90">
+              <span className="inline-flex items-center gap-2">
+                <BookOpen className="size-4 text-[#f9bb9d]" />
+                {total} câu hỏi
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Award className="size-4 text-[#f9bb9d]" />
+                {CERTS.length} chứng chỉ
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center justify-center p-5 pt-0 sm:p-8 lg:py-10 lg:pr-10">
+            <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm sm:p-6">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-medium text-white/85">Hành trình của bạn</p>
+                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white">Tổng quan</span>
+              </div>
+              <div className="my-5 flex items-center gap-5">
+                <div
+                  role="progressbar"
+                  aria-label="Tiến độ tổng thể"
+                  aria-valuenow={overall}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="grid size-24 shrink-0 place-items-center rounded-full p-2 sm:size-28"
+                  style={{ background: `conic-gradient(#f9bb9d ${overall}%, #ffffff22 0)` }}
+                >
+                  <div className="grid size-full place-items-center rounded-full bg-[#372746] text-2xl font-bold tabular-nums">
+                    {overall}%
+                  </div>
+                </div>
+                <div>
+                  <p className="text-3xl font-bold tabular-nums sm:text-4xl">{completed}</p>
+                  <p className="text-sm text-white/75">/ {total} câu đã học</p>
+                </div>
+              </div>
+              <div className="space-y-3 border-t border-white/15 pt-4">
+                {CERTS.map((cert) => {
+                  const count = QUESTION_COUNTS[cert.id];
+                  const done = Object.keys(progress[cert.id]?.checked || {}).length;
 
-          return (
-            <Link
-              key={cert.id}
-              to="/$cert/$mode/"
-              params={{ cert: cert.id, mode: 'learn' }}
-              data-cert={cert.id}
-              className="cert-card relative flex flex-col gap-3.5 overflow-hidden rounded-[22px] border border-line bg-surface p-[26px] text-left text-ink no-underline shadow-panel transition-[transform,border-color,box-shadow] duration-200 before:absolute before:inset-x-0 before:top-0 before:h-[5px] before:bg-accent before:content-[''] after:absolute after:-top-[60px] after:-right-[60px] after:size-[180px] after:rounded-full after:bg-accent after:opacity-[.08] after:content-[''] hover:-translate-y-1 hover:border-accent hover:shadow-[0_14px_36px_rgba(20,23,43,.14)] max-[760px]:gap-2 max-[760px]:p-[18px]"
-              style={{ '--accent': cert.accent } as CSSProperties}
-            >
-              <div className="badge grid h-[52px] min-w-[52px] place-items-center rounded-[15px] bg-accent px-2.5 text-sm font-extrabold tracking-[.02em] whitespace-nowrap text-white max-[760px]:h-[38px] max-[760px]:self-start">
-                {cert.code}
+                  return (
+                    <div key={cert.id} className="flex items-center gap-3 text-xs text-white/85">
+                      <span className="w-14 shrink-0 font-medium">{cert.code}</span>
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
+                        <div className="h-full rounded-full bg-[#f9bb9d]" style={{ width: `${Math.min(100, (done / count) * 100)}%` }} />
+                      </div>
+                      <span className="w-12 text-right tabular-nums">{done}/{count}</span>
+                    </div>
+                  );
+                })}
               </div>
-              <div>
-                <h2 className="text-xl">{cert.name}</h2>
-              </div>
-              <div className="sub -mt-1.5 text-sm text-muted">{cert.sub}</div>
-              <div className="desc flex-1 text-sm text-muted">{cert.desc}</div>
-              <div className="bar h-1.5 overflow-hidden rounded-[9px] bg-gray-ui [&>i]:block [&>i]:h-full [&>i]:rounded-[9px] [&>i]:bg-accent [&>i]:transition-[width]">
-                <i style={{ width: `${Math.round((done / count) * 100)}%` }} />
-              </div>
-              <div className="meta flex flex-wrap items-center justify-between gap-2.5 border-t border-dashed border-line pt-3.5 text-[13px] text-muted [&_b]:text-ink">
-                <span>
-                  <b>{count}</b> câu hỏi
-                  {done > 0 && (
-                    <>
-                      {' '}
-                      • Đã học <b>{done}</b>
-                    </>
-                  )}
-                </span>
-                <span className="go inline-flex items-center gap-1.5 font-bold text-accent">
-                  {saved?.order?.length ? 'Tiếp tục' : 'Bắt đầu'}
-                  <Icon name="arrowR" />
-                </span>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-      <BackupPanel />
-    </main>
+            </div>
+          </div>
+        </section>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="mb-1 text-xs font-semibold tracking-widest text-primary uppercase">Chọn lộ trình</p>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Chứng chỉ của bạn</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Học theo tốc độ của bạn hoặc thử sức với bài thi mô phỏng.</p>
+          </div>
+          <Badge variant="outline">{CERTS.length} lộ trình</Badge>
+        </div>
+        <div className="cards grid grid-cols-1 gap-4 min-[761px]:grid-cols-2 xl:grid-cols-4">
+          {CERTS.map((cert) => {
+            const count = QUESTION_COUNTS[cert.id];
+            const saved = progress[cert.id];
+            const done = Object.keys(saved?.checked || {}).length;
+            const percent = count ? Math.round((done / count) * 100) : 0;
+            const CertIcon = cert.id === 'ccaf' || cert.id === 'ccap' ? Layers3 : cert.id === 'ccao' ? Award : Code2;
+            const track = cert.name.replace('Claude Certified ', '');
+            const cover = `linear-gradient(135deg, color-mix(in srgb, ${cert.accent} 45%, #111827), ${cert.accent})`;
+
+            return (
+              <Card
+                key={cert.id}
+                className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-xl motion-reduce:transform-none"
+                style={{ '--accent': cert.accent } as CSSProperties}
+              >
+                <div className="relative isolate overflow-hidden p-5 text-white" style={{ background: cover }}>
+                  <div aria-hidden="true" className="pointer-events-none absolute -right-9 -bottom-14 -z-10 size-44 rotate-12 rounded-[2rem] border border-white/20 bg-white/10" />
+                  <div aria-hidden="true" className="pointer-events-none absolute -right-2 -bottom-10 -z-10 size-32 rotate-12 rounded-[1.5rem] border border-white/20" />
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="grid size-11 place-items-center rounded-xl border border-white/20 bg-white/15">
+                      <CertIcon className="size-6" aria-hidden="true" />
+                    </span>
+                    <Badge variant="outline" className="border-white/30 bg-white/10 text-white">{cert.code}</Badge>
+                  </div>
+                  <p className="mt-7 text-xs font-medium tracking-wide text-white/80">{cert.sub}</p>
+                  <h3 className="mt-1 text-3xl font-bold tracking-tight">{track}</h3>
+                </div>
+                <CardHeader className="flex-1 gap-2">
+                  <CardTitle className="text-base">{cert.name}</CardTitle>
+                  <CardDescription>{cert.desc}</CardDescription>
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <BookOpen className="size-3.5" aria-hidden="true" />
+                    {count} câu hỏi
+                  </span>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div className="flex justify-between gap-2 text-sm text-muted-foreground">
+                    <span>
+                      {done}/{count} câu đã học
+                    </span>
+                    <span className="font-medium tabular-nums">{percent}%</span>
+                  </div>
+                  <Progress value={percent} className="bg-accent/10" />
+                </CardContent>
+                <CardFooter className="flex-wrap">
+                  <Link
+                    to="/$cert/$mode/"
+                    params={{ cert: cert.id, mode: 'learn' }}
+                    data-cert={cert.id}
+                    className={buttonVariants({ variant: 'cert', className: 'flex-1' })}
+                  >
+                    {saved?.order?.length ? 'Tiếp tục' : 'Bắt đầu học'}
+                    <Icon name="arrowR" />
+                  </Link>
+                  <Link
+                    to="/$cert/$mode/"
+                    params={{ cert: cert.id, mode: 'exam' }}
+                    className={buttonVariants({ variant: 'outline', className: 'flex-1' })}
+                  >
+                    Thi thử <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </CardFooter>
+              </Card>
+            );
+          })}
+        </div>
+        <BackupPanel />
+        <footer className="border-t border-border pt-4 text-center text-xs text-muted-foreground">
+          Công cụ luyện thi độc lập, không liên kết với Anthropic.
+        </footer>
+      </main>
+    </>
   );
 }

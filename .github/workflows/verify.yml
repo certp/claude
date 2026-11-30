@@ -73,6 +73,63 @@ jobs:
         with:
           name: production-static-site
           path: dist/
+
+      - name: Capture production UI screenshots
+        if: matrix.browser == 'chromium'
+        env:
+          APP_BASE: /claude/
+        run: |
+          node tests/e2e/server.ts &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { mkdir } from 'node:fs/promises';
+          const base = 'http://127.0.0.1:4173/claude/';
+          for (let i = 0; i < 50; i++) {
+            try { if ((await fetch(base)).ok) break; } catch {}
+            await new Promise(resolve => setTimeout(resolve, 200));
+          }
+          await mkdir('ui-screenshots', { recursive: true });
+          const browser = await chromium.launch();
+          try {
+            const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, colorScheme: 'light' });
+            const shot = async (name) => {
+              await page.evaluate(() => document.fonts.ready);
+              await page.screenshot({ path: 'ui-screenshots/' + name + '.png', fullPage: true, animations: 'disabled' });
+            };
+            await page.goto(base);
+            await page.locator('[data-cert="ccaf"]').waitFor();
+            await shot('home-light');
+            await page.emulateMedia({ colorScheme: 'dark' });
+            await shot('home-dark');
+            await page.emulateMedia({ colorScheme: 'light' });
+            await page.locator('[data-cert="ccaf"]').click();
+            await page.locator('#main-slot .qcard').waitFor();
+            await shot('learning');
+            await page.locator('[data-mode="exam"]').click();
+            await page.locator('#btn-start').waitFor();
+            await shot('exam-setup');
+            await page.locator('#btn-start').click();
+            await page.locator('#main-slot .qcard').waitFor();
+            await shot('exam-running');
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.goto(base);
+            await page.locator('[data-cert="ccaf"]').waitFor();
+            await shot('home-mobile');
+          } finally {
+            await browser.close();
+          }
+          JS
+      - name: Upload production UI screenshots
+        if: matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-ui-screenshots
+          path: ui-screenshots/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Run production E2E tests
         env:
           APP_BASE: /claude/

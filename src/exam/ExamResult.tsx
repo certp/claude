@@ -11,6 +11,8 @@ import type {
 } from '../catalog/types';
 import { same, fmtTime } from '../core/utils.ts';
 import { buttonClass, practiceLayoutClass, practiceMainClass } from '../ui/classes';
+import { Button } from '../ui/components/button';
+import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
 import { QuestionMap } from '../ui/PracticeLayout';
 import { exSel } from './exam-session.ts';
@@ -22,8 +24,8 @@ function DomainScores({ report }: { report: ExamReport }) {
   const weak: DomainScore[] = weakestDomains(report);
 
   return (
-    <section
-      className="panel domain-scoreboard flex flex-col gap-[18px] rounded-[16px] border border-line bg-surface p-[clamp(18px,3vw,30px)] shadow-panel [&_.sub]:text-[13px] [&_h3]:text-[19px]"
+    <Card
+      className="panel domain-scoreboard flex flex-col gap-[18px] rounded-xl border border-border bg-card p-[clamp(18px,3vw,30px)] shadow-sm [&_.sub]:text-[13px] [&_h3]:text-[19px]"
       aria-labelledby="domain-score-heading"
     >
       <div>
@@ -95,7 +97,7 @@ function DomainScores({ report }: { report: ExamReport }) {
           Hãy luyện thêm trước khi đánh giá tiến bộ.
         </p>
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -158,7 +160,7 @@ export function ExamResult({
         setOpen={setMapOpen}
       />
       <main className={practiceMainClass}>
-        <section className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-[16px] border border-line bg-surface p-[clamp(24px,4vw,44px)] shadow-panel max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
+        <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-xl border border-border bg-card p-[clamp(24px,4vw,44px)] shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
           <div className="relative size-[176px] ring [&_svg]:-rotate-90">
             <svg
               width="176"
@@ -235,15 +237,15 @@ export function ExamResult({
               </div>
             </div>
             <div className="actions flex flex-wrap items-center gap-2 empty:hidden">
-              <button
+              <Button
                 className={buttonClass()}
                 id="btn-review-all"
                 onClick={() => (review ? setReview(null) : openReview('all'))}
               >
                 <Icon name="list" />
                 <span>{review ? 'Ẩn xem lại' : `Xem lại bài thi (${n})`}</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 className={buttonClass()}
                 id="btn-wrong"
                 disabled={!wrongIds.length}
@@ -251,8 +253,8 @@ export function ExamResult({
               >
                 <Icon name="list" />
                 <span>Xem câu chưa đúng ({wrongIds.length})</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 className={buttonClass()}
                 id="btn-retrywrong"
                 disabled={!wrongIds.length}
@@ -260,18 +262,18 @@ export function ExamResult({
               >
                 <Icon name="reset" />
                 <span>Làm lại câu sai</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 className={buttonClass('accent')}
                 id="btn-retake"
                 onClick={onRetake}
               >
                 <Icon name="reset" />
                 Thi lại
-              </button>
+              </Button>
             </div>
           </div>
-        </section>
+        </Card>
         <DomainScores report={report} />
         <ExamReview
           cert={c}
