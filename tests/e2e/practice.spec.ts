@@ -136,7 +136,11 @@ test('production learning, backup, exam resume, submission and review', async ({
   const darkBackground = await page
     .locator('body')
     .evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.equal(darkBackground, lightBackground, 'Appearance remains light regardless of system preference');
+  assert.equal(
+    darkBackground,
+    lightBackground,
+    'Appearance remains light regardless of system preference',
+  );
   await page.emulateMedia({ colorScheme: 'light' });
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(

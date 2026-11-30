@@ -81,9 +81,7 @@ export function HomePage() {
             </Badge>
             <h1 className="max-w-xl text-2xl leading-[1.1] font-bold tracking-[-.035em] sm:text-4xl lg:text-6xl">
               Từng câu hỏi.
-              <span className="mt-1 block text-[#f9bb9d]">
-                Tiến gần mục tiêu.
-              </span>
+              <span className="mt-1 block text-[#f9bb9d]">Tiến gần mục tiêu.</span>
             </h1>
             <p className="mt-5 hidden max-w-md text-sm leading-relaxed text-white/75 lg:block lg:text-base">
               Luyện thi Claude Certification theo từng chủ đề, theo dõi tiến độ và tự tin bước vào
@@ -124,9 +122,7 @@ export function HomePage() {
           <div className="hidden items-center justify-center p-5 pt-0 lg:flex lg:py-10 lg:pr-10">
             <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm sm:p-6">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-medium text-white/85">
-                  Hành trình của bạn
-                </p>
+                <p className="text-sm font-medium text-white/85">Hành trình của bạn</p>
                 <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white">
                   Tổng quan
                 </span>
@@ -149,9 +145,7 @@ export function HomePage() {
                 </div>
                 <div>
                   <p className="text-3xl font-bold tabular-nums sm:text-4xl">{completed}</p>
-                  <p className="text-sm text-white/75">
-                    / {total} câu đã học
-                  </p>
+                  <p className="text-sm text-white/75">/ {total} câu đã học</p>
                 </div>
               </div>
               <div className="space-y-3 border-t border-white/15 pt-4">
