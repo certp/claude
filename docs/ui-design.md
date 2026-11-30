@@ -7,7 +7,7 @@ The application uses locally owned shadcn/ui-style primitives, adapted to the ex
 - Home dashboard contains independent learning and exam actions; backup stays home-only.
 - Existing session, memory, scoring, routing and question-bank logic is unchanged.
 - Preserve responsive question navigation, keyboard interactions, and stable E2E selectors.
-- At 1440px and above, learning uses a three-column workspace with persistent settings; exams show a dedicated session overview. The dashboard uses horizontal certificate cards and exam setup separates domain selection from configuration. At 901–1439px, prioritize the reading area with a compact two-column laptop workspace and a scrollable settings popover. At 900px and below, use the single-column mobile layout with collapsible navigation. Select menus use the browser top layer, reposition within the viewport, and do not resize their parent. Dialogs fit available width and height. Target viewport checks: 1280×720, 1366×768, 1440×900, 1920×1080, 390×844 and 320×568.
+- At 1200px and above, learning uses a three-column workspace with persistent settings; exams show a dedicated session overview. The dashboard uses horizontal certificate cards and exam setup separates domain selection from configuration. At 901–1199px, prioritize the reading area with a compact two-column laptop workspace and a scrollable settings popover. At 900px and below, use the single-column mobile layout with collapsible navigation. Select opens a centered native modal dialog with an inert background and scroll locking, and does not resize its parent. Dialogs fit available width and height. Target viewport checks: 1280×720, 1366×768, 1440×900, 1920×1080, 390×844 and 320×568.
 
 Reference: https://ui.shadcn.com/docs/installation/vite
 
@@ -19,8 +19,12 @@ Use generic Lucide educational icons only (BookOpen for the app identity). Do no
 
 ## Interaction states
 
-Use the shared primary color for current selections: filled segments, primary-soft answer/domain surfaces with strong borders, a visible selected label, and solid or outlined current-question markers. Exam answered state is purple rather than green (not graded); correct/incorrect and flagged states retain green/red/amber. Keyboard focus remains separately visible. Selection does not change control dimensions except the answer's explicit selected label.
+Use the current certificate's contrast-safe primary color for current selections: filled segments, primary-soft answer/domain surfaces with strong borders, a visible selected label, and solid or outlined current-question markers. Exam answered state uses the certificate's primary rather than green (not graded); correct/incorrect and flagged states retain green/red/amber. Keyboard focus remains separately visible. Selection does not change control dimensions except the answer's explicit selected label.
 
 ## E2E performance
 
 CI keeps Chromium, Firefox and WebKit coverage, using two workers per browser and a fresh browser context per test. The 45-second test budget also bounds fixture teardown; action/navigation limits are 10/15 seconds. Trace and failure screenshots remain available; video is opt-in via `E2E_VIDEO=1 npm run test:e2e` (or the equivalent environment setting on Windows). To compare worker counts, override with `npm run test:e2e -- --project=webkit --workers=1`. Superseded pull request runs are cancelled; main runs are not interrupted. Compare actual Playwright durations before increasing worker count further.
+
+The laptop workspace (1200–1439 CSS px) uses compact three-column widths, a viewport-height shell, independently scrolling question content and persistent action controls. The certificate scope provides a single primary/accent color, including confirmation dialogs; correct/incorrect/warning colors remain semantic.
+
+Reserve green for verified correct answers and passing results; red for incorrect answers/errors and amber for warnings/flags. Certificate identities use violet, slate, magenta and blue, never semantic grading hues. Before grading, selections use a circle-dot and an explicit selected label; after grading, correct and incorrect answers have explicit labels in both practice and review. Offline status is neutral.

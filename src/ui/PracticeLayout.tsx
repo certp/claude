@@ -51,7 +51,7 @@ export function Topbar({
     };
   }, [settingsOpen]);
   return (
-    <header className="topbar sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-[10px]">
+    <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-surface/95 backdrop-blur-[10px]">
       <div className="topbar-in relative mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6">
         <Link
           className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary sm:size-9"
@@ -199,7 +199,7 @@ export function QuestionMap({
         id="map-slot"
         className="-mx-2 min-h-0 flex-auto overflow-x-hidden overflow-y-auto px-2 py-1 [scrollbar-width:thin] max-[900px]:max-h-40 max-[900px]:flex-none"
       >
-        <div className="map grid grid-cols-5 gap-2 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] 2xl:grid-cols-6">
+        <div className="map grid grid-cols-5 gap-2 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] min-[1200px]:max-[1439px]:grid-cols-4 2xl:grid-cols-6">
           {items.map((it, i) => (
             <button
               key={it.id ?? i}

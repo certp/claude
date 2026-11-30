@@ -28,7 +28,9 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
         e.metaKey ||
         e.altKey ||
         (e.target instanceof Element &&
-          e.target.closest('input,select,textarea,button,a,[contenteditable]'))
+          e.target.closest(
+            'input,select,textarea,button,a,[contenteditable],dialog,[role="dialog"]',
+          ))
       )
         return;
       onKey(e);
@@ -60,7 +62,12 @@ export function useQuestionNavigation<T extends LearnSession | ExamSession>(
       return;
     onNavigate?.();
     setMapOpen(false);
-    if (window.matchMedia('(max-width:760px)').matches)
+    if (
+      window.matchMedia('(min-width:1200px)').matches &&
+      card.current?.hasAttribute('data-question-scroll')
+    )
+      card.current.scrollTo({ top: 0 });
+    else if (window.matchMedia('(max-width:760px)').matches)
       card.current?.scrollIntoView({ block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   }

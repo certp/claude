@@ -1,5 +1,11 @@
 import { Link } from '@tanstack/react-router';
-import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 
 import type {
   PracticeMode,
@@ -73,6 +79,8 @@ export function PracticePage({
       <MemoryProvider>
         <div
           id="app"
+          data-cert-theme={cert.id}
+          style={{ '--primary': cert.accent } as CSSProperties}
           className="min-h-screen"
         >
           {session.mode === 'learn' ? (

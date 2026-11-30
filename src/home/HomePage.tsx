@@ -47,9 +47,9 @@ export function HomePage() {
           </Link>
           <Badge
             variant="outline"
-            className="gap-2 border-emerald-600/20 bg-emerald-500/10 text-emerald-800"
+            className="gap-2 border-border bg-secondary text-muted-foreground"
           >
-            <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span className="size-1.5 rounded-full bg-gray-ink" />
             Offline
           </Badge>
         </div>
@@ -67,7 +67,7 @@ export function HomePage() {
           </div>
           <Badge variant="outline">{CERTS.length} lộ trình</Badge>
         </div>
-        <div className="cards grid grid-cols-1 gap-3 min-[761px]:grid-cols-2 min-[1440px]:gap-5 lg:gap-4 xl:grid-cols-2">
+        <div className="cards grid grid-cols-1 gap-3 min-[761px]:grid-cols-2 min-[1200px]:grid-cols-2 min-[1440px]:gap-5 lg:gap-4">
           {CERTS.map((cert) => {
             const count = QUESTION_COUNTS[cert.id];
             const saved = progress[cert.id];
@@ -85,11 +85,12 @@ export function HomePage() {
             return (
               <Card
                 key={cert.id}
-                className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl transition-[transform,box-shadow] duration-200 motion-reduce:transform-none lg:hover:-translate-y-1 lg:hover:shadow-lg xl:grid xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] xl:grid-rows-[1fr_auto_auto]"
-                style={{ '--accent': cert.accent } as CSSProperties}
+                className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl transition-[transform,box-shadow] duration-200 motion-reduce:transform-none min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] min-[1200px]:grid-rows-[1fr_auto_auto] lg:hover:-translate-y-1 lg:hover:shadow-lg"
+                data-cert-theme={cert.id}
+                style={{ '--primary': cert.accent } as CSSProperties}
               >
                 <div
-                  className="relative isolate flex items-center gap-3 overflow-hidden p-3 text-white min-[1440px]:p-6 lg:block lg:p-4 xl:row-span-3 xl:flex xl:flex-col xl:items-stretch xl:justify-between xl:p-4"
+                  className="relative isolate flex items-center gap-3 overflow-hidden p-3 text-white min-[1200px]:row-span-3 min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-4 min-[1440px]:p-6 lg:block lg:p-4"
                   style={{ background: cover }}
                 >
                   <div
@@ -116,13 +117,15 @@ export function HomePage() {
                   </div>
                   <div className="min-w-0 flex-1 lg:mt-7">
                     <p className="text-xs font-medium tracking-wide text-white/80">{cert.sub}</p>
-                    <h3 className="text-lg font-bold tracking-tight lg:mt-1 lg:text-3xl xl:text-2xl">
+                    <h3 className="text-lg font-bold tracking-tight min-[1200px]:text-2xl lg:mt-1 lg:text-3xl">
                       {track}
                     </h3>
                   </div>
                 </div>
-                <CardHeader className="flex-1 gap-2 px-3 py-3 min-[1440px]:p-6 lg:p-4 xl:col-start-2 xl:row-start-1">
-                  <CardTitle className="hidden text-base lg:block xl:hidden">{cert.name}</CardTitle>
+                <CardHeader className="flex-1 gap-2 px-3 py-3 min-[1200px]:col-start-2 min-[1200px]:row-start-1 min-[1440px]:p-6 lg:p-4">
+                  <CardTitle className="hidden text-base min-[1200px]:hidden lg:block">
+                    {cert.name}
+                  </CardTitle>
                   <CardDescription className="text-xs lg:text-sm">{cert.desc}</CardDescription>
                   <span className="mt-2 hidden items-center gap-1.5 text-xs font-medium text-muted-foreground lg:inline-flex">
                     <BookOpen
@@ -132,7 +135,7 @@ export function HomePage() {
                     {count} câu hỏi
                   </span>
                 </CardHeader>
-                <CardContent className="space-y-1.5 px-3 pb-3 min-[1440px]:px-6 min-[1440px]:pb-6 lg:px-4 lg:pb-4 xl:col-start-2 xl:row-start-2">
+                <CardContent className="space-y-1.5 px-3 pb-3 min-[1200px]:col-start-2 min-[1200px]:row-start-2 min-[1440px]:px-6 min-[1440px]:pb-6 lg:px-4 lg:pb-4">
                   <div className="flex justify-between gap-2 text-xs text-muted-foreground lg:text-sm">
                     <span>
                       {done}/{count} câu đã học
@@ -144,7 +147,7 @@ export function HomePage() {
                     className="bg-accent/10"
                   />
                 </CardContent>
-                <CardFooter className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] gap-2 px-3 pb-3 min-[1440px]:px-6 min-[1440px]:pb-6 lg:flex lg:flex-wrap lg:px-4 lg:pb-4 xl:col-start-2 xl:row-start-3">
+                <CardFooter className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] gap-2 px-3 pb-3 min-[1200px]:col-start-2 min-[1200px]:row-start-3 min-[1440px]:px-6 min-[1440px]:pb-6 lg:flex lg:flex-wrap lg:px-4 lg:pb-4">
                   <Link
                     to="/$cert/$mode/"
                     params={{ cert: cert.id, mode: 'learn' }}
