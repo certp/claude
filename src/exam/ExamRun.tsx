@@ -18,9 +18,9 @@ import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { ThemePicker } from '../ui/ThemePicker';
 import { QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard } from '../ui/QuestionCard';
+import { ThemePicker } from '../ui/ThemePicker';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import { exSel } from './exam-session.ts';
 

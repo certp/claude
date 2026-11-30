@@ -87,11 +87,11 @@ export function HomePage() {
                 Tiến gần mục tiêu.
               </span>
             </h1>
-            <p className="mt-5 hidden max-w-md text-sm leading-relaxed text-white/75 dark:text-muted-foreground lg:block lg:text-base">
+            <p className="mt-5 hidden max-w-md text-sm leading-relaxed text-white/75 lg:block lg:text-base dark:text-muted-foreground">
               Luyện thi Claude Certification theo từng chủ đề, theo dõi tiến độ và tự tin bước vào
               kỳ thi.
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-white/90 dark:text-foreground lg:mt-7 lg:text-sm">
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-white/90 lg:mt-7 lg:text-sm dark:text-foreground">
               <span className="inline-flex items-center gap-2">
                 <BookOpen className="size-4 text-[#f9bb9d] dark:text-primary" />
                 {total} câu hỏi
@@ -126,7 +126,9 @@ export function HomePage() {
           <div className="hidden items-center justify-center p-5 pt-0 lg:flex lg:py-10 lg:pr-10">
             <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm sm:p-6 dark:border-border dark:bg-background">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-medium text-white/85 dark:text-muted-foreground">Hành trình của bạn</p>
+                <p className="text-sm font-medium text-white/85 dark:text-muted-foreground">
+                  Hành trình của bạn
+                </p>
                 <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white dark:bg-primary-soft dark:text-primary">
                   Tổng quan
                 </span>
@@ -149,7 +151,9 @@ export function HomePage() {
                 </div>
                 <div>
                   <p className="text-3xl font-bold tabular-nums sm:text-4xl">{completed}</p>
-                  <p className="text-sm text-white/75 dark:text-muted-foreground">/ {total} câu đã học</p>
+                  <p className="text-sm text-white/75 dark:text-muted-foreground">
+                    / {total} câu đã học
+                  </p>
                 </div>
               </div>
               <div className="space-y-3 border-t border-white/15 pt-4">
@@ -225,7 +229,7 @@ export function HomePage() {
                     className="pointer-events-none absolute -right-2 -bottom-10 -z-10 hidden size-32 rotate-12 rounded-[1.5rem] border border-white/20 lg:block"
                   />
                   <div className="contents lg:flex lg:items-start lg:justify-between lg:gap-2">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/15 dark:bg-surface-alt lg:size-11">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/15 lg:size-11 dark:bg-surface-alt">
                       <CertIcon
                         className="size-6"
                         aria-hidden="true"

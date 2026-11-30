@@ -11,7 +11,10 @@ function readTheme(): Theme {
 }
 
 function applyTheme() {
-  const resolved = resolveTheme(readTheme(), window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const resolved = resolveTheme(
+    readTheme(),
+    window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
   const root = document.documentElement;
   const palette = DARK_THEMES.find((theme) => theme.id === resolved);
   root.dataset.theme = resolved;

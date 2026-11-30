@@ -197,7 +197,11 @@ function backupSnapshot(storage: BackupStorage) {
   if (lang !== null && !isLanguage(lang)) throw backupError();
   const theme = backupRead(storage, THEME_KEY);
   if (theme !== null && !isTheme(theme)) throw backupError();
-  return { sessions, settings: { ...(lang === null ? {} : { lang }), ...(theme === null ? {} : { theme }) }, pending };
+  return {
+    sessions,
+    settings: { ...(lang === null ? {} : { lang }), ...(theme === null ? {} : { theme }) },
+    pending,
+  };
 }
 
 function backupValidate(value: unknown) {
