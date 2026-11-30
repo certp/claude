@@ -223,7 +223,15 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
-function LearnSettings({ bank, model, close }: { bank: QuestionBank; model: LearnModel; close: () => void }) {
+function LearnSettings({
+  bank,
+  model,
+  close,
+}: {
+  bank: QuestionBank;
+  model: LearnModel;
+  close: () => void;
+}) {
   const { s, language, setLanguage, reveal, setReveal, setPeek, setConfirmReset, reorder, reset } =
     model;
   const { st, retry } = model;
@@ -252,9 +260,7 @@ function LearnSettings({ bank, model, close }: { bank: QuestionBank; model: Lear
       </div>
       <div className="grid min-w-0 gap-3 border-t border-border pt-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground">
-            Ngôn ngữ
-          </span>
+          <span className="text-xs font-medium text-muted-foreground">Ngôn ngữ</span>
           <div
             className="seg grid w-full auto-cols-fr grid-flow-col gap-0.5 rounded-lg bg-surface-alt p-1"
             title="Ngôn ngữ câu hỏi"
@@ -276,9 +282,7 @@ function LearnSettings({ bank, model, close }: { bank: QuestionBank; model: Lear
           </div>
         </div>
         <div className="grid gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground">
-            Thứ tự
-          </span>
+          <span className="text-xs font-medium text-muted-foreground">Thứ tự</span>
           <div
             className="seg grid w-full auto-cols-fr grid-flow-col gap-1 rounded-lg bg-surface-alt p-1"
             title="Thứ tự câu hỏi"
@@ -316,10 +320,7 @@ function LearnSettings({ bank, model, close }: { bank: QuestionBank; model: Lear
       </div>
       <div className="grid grid-cols-2 gap-2 border-t border-border pt-4 sm:grid-cols-3 [&>button]:min-w-0 [&>button]:whitespace-normal">
         <Button
-          className={buttonClass(
-            reveal ? 'primary' : 'default',
-            'min-h-11 w-full px-2',
-          )}
+          className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 w-full px-2')}
           id="btn-reveal"
           aria-pressed={reveal}
           aria-label={reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}

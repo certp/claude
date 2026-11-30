@@ -23,10 +23,12 @@ export function Topbar({
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settings = useRef<HTMLDialogElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   function closeSettings() {
     settings.current?.close();
     setSettingsOpen(false);
+    toggle.current?.focus({ preventScroll: true });
   }
 
   return (
@@ -81,6 +83,7 @@ export function Topbar({
               'default',
               'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3',
             )}
+            ref={toggle}
             id="settings-toggle"
             aria-label="Tùy chọn"
             title="Tùy chọn"
@@ -88,6 +91,7 @@ export function Topbar({
             aria-controls="header-actions"
             aria-expanded={settingsOpen}
             onClick={() => {
+              toggle.current?.focus({ preventScroll: true });
               settings.current?.showModal();
               setSettingsOpen(true);
             }}
@@ -120,16 +124,34 @@ export function Topbar({
           >
             <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
               <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-                <h2 id="settings-title" className="text-base font-semibold">Cài đặt ôn tập</h2>
-                <Button variant="ghost" size="icon" aria-label="Đóng cài đặt" onClick={closeSettings}>
-                  <X className="size-5" aria-hidden="true" />
+                <h2
+                  id="settings-title"
+                  className="text-base font-semibold"
+                >
+                  Cài đặt ôn tập
+                </h2>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Đóng cài đặt"
+                  onClick={closeSettings}
+                >
+                  <X
+                    className="size-5"
+                    aria-hidden="true"
+                  />
                 </Button>
               </div>
               <div className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-5">
                 {children(closeSettings)}
               </div>
               <div className="flex justify-end border-t border-border px-4 py-3 sm:px-5">
-                <Button className="min-h-11 w-full sm:min-h-9 sm:w-auto" onClick={closeSettings}>Xong</Button>
+                <Button
+                  className="min-h-11 w-full sm:min-h-9 sm:w-auto"
+                  onClick={closeSettings}
+                >
+                  Xong
+                </Button>
               </div>
             </div>
           </dialog>
