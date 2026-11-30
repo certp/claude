@@ -85,7 +85,10 @@ export function LearnPage({
         )}
       </Topbar>
       <div
-        className={practiceLayoutClass + ' xl:grid-cols-[240px_minmax(0,1fr)_300px] 2xl:grid-cols-[270px_minmax(0,1fr)_320px]'}
+        className={
+          practiceLayoutClass +
+          ' xl:grid-cols-[240px_minmax(0,1fr)_300px] 2xl:grid-cols-[270px_minmax(0,1fr)_320px]'
+        }
         style={{ '--accent': cert.accent } as CSSProperties}
       >
         <QuestionMap
@@ -214,12 +217,20 @@ export function LearnPage({
           </div>
         </main>
         {desktop && (
-          <aside id="desktop-learn-settings" aria-label="Cài đặt ôn tập" className="sticky top-[76px] grid max-h-[calc(100dvh-96px)] min-w-0 gap-4 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <aside
+            id="desktop-learn-settings"
+            aria-label="Cài đặt ôn tập"
+            className="sticky top-[76px] grid max-h-[calc(100dvh-96px)] min-w-0 gap-4 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-4 shadow-sm"
+          >
             <div>
               <h2 className="text-sm font-semibold">Cài đặt ôn tập</h2>
               <p className="mt-1 text-xs text-muted-foreground">Tùy chỉnh lượt học hiện tại</p>
             </div>
-            <LearnSettings cert={cert} bank={bank} model={model} />
+            <LearnSettings
+              cert={cert}
+              bank={bank}
+              model={model}
+            />
           </aside>
         )}
       </div>

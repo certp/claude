@@ -286,14 +286,18 @@ export function ExamRun({
             </Button>
           </nav>
         </main>
-        <aside id="exam-desktop-overview" aria-label="Tổng quan bài thi" className="sticky top-[108px] hidden min-w-0 gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm xl:grid">
+        <aside
+          id="exam-desktop-overview"
+          aria-label="Tổng quan bài thi"
+          className="sticky top-[108px] hidden min-w-0 gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm xl:grid"
+        >
           <div>
             <h2 className="text-sm font-semibold">Tổng quan bài thi</h2>
             <p className="mt-1 text-xs text-muted-foreground">Theo dõi tiến độ trực tiếp</p>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg bg-ok-soft p-3">
-              <p className="text-xl font-bold tabular-nums text-ok">{answered}</p>
+              <p className="text-xl font-bold text-ok tabular-nums">{answered}</p>
               <p className="text-xs text-muted-foreground">Đã làm</p>
             </div>
             <div className="rounded-lg bg-secondary p-3">
@@ -302,18 +306,36 @@ export function ExamRun({
             </div>
             <div className="col-span-2 flex items-center justify-between rounded-lg bg-warn-soft p-3">
               <span className="text-sm font-medium text-warn">Đã đánh dấu</span>
-              <span className="font-bold tabular-nums text-warn">{flagged.length}</span>
+              <span className="font-bold text-warn tabular-nums">{flagged.length}</span>
             </div>
           </div>
           <Progress value={(answered / n) * 100} />
           <div className="grid gap-2 border-t border-border pt-4">
-            <Button variant="outline" disabled={nextUnanswered < 0} onClick={() => go(nextUnanswered)}>Đến câu chưa làm</Button>
-            <Button variant="outline" disabled={nextFlagged < 0} onClick={() => go(nextFlagged)}>Đến câu đánh dấu</Button>
+            <Button
+              variant="outline"
+              disabled={nextUnanswered < 0}
+              onClick={() => go(nextUnanswered)}
+            >
+              Đến câu chưa làm
+            </Button>
+            <Button
+              variant="outline"
+              disabled={nextFlagged < 0}
+              onClick={() => go(nextFlagged)}
+            >
+              Đến câu đánh dấu
+            </Button>
           </div>
           <div className="grid gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
             <h3 className="font-semibold text-foreground">Phím tắt</h3>
-            <div className="flex justify-between gap-2"><span>Chọn đáp án</span><kbd className="rounded border border-border px-2">1–9</kbd></div>
-            <div className="flex justify-between gap-2"><span>Đổi câu hỏi</span><kbd className="rounded border border-border px-2">← →</kbd></div>
+            <div className="flex justify-between gap-2">
+              <span>Chọn đáp án</span>
+              <kbd className="rounded border border-border px-2">1–9</kbd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span>Đổi câu hỏi</span>
+              <kbd className="rounded border border-border px-2">← →</kbd>
+            </div>
           </div>
         </aside>
       </div>

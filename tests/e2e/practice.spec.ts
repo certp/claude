@@ -624,7 +624,10 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
   await expect(page.locator('select')).toHaveCount(0);
 });
 
-test('large screens use dedicated desktop workspaces without horizontal overflow', async ({ page, baseURL }) => {
+test('large screens use dedicated desktop workspaces without horizontal overflow', async ({
+  page,
+  baseURL,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(baseURL);
   await expect(page.locator('.cert-card').first()).toBeVisible();
@@ -638,8 +641,18 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
     await expect(settings).toBeVisible();
     await expect(page.locator('#settings-toggle')).toHaveCount(0);
     await expect(page.getByRole('combobox', { name: 'Domain' })).toBeVisible();
-    const [left, center, right] = await Promise.all([navigator.boundingBox(), question.boundingBox(), settings.boundingBox()]);
-    assert.ok(left && center && right && left.x + left.width < center.x && center.x + center.width < right.x);
+    const [left, center, right] = await Promise.all([
+      navigator.boundingBox(),
+      question.boundingBox(),
+      settings.boundingBox(),
+    ]);
+    assert.ok(
+      left &&
+        center &&
+        right &&
+        left.x + left.width < center.x &&
+        center.x + center.width < right.x,
+    );
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
   await page.setViewportSize({ width: 390, height: 844 });
