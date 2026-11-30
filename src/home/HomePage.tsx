@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { Award, BookOpen, ChevronRight, Code2, Layers3 } from 'lucide-react';
 import type { CSSProperties } from 'react';
+import questionIds from 'virtual:question-ids';
 
-import questionIds from '../../data/question-ids.json';
 import { BackupPanel } from '../backup/BackupPanel';
 import { CERTS } from '../catalog/certificates.ts';
 import { KEY } from '../core/storage.ts';
