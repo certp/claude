@@ -830,16 +830,14 @@ test('certificate identity drives all primary controls across tracks', async ({
     await option.click();
     await expect(option.getByText('Đã chọn', { exact: true })).toBeVisible();
     await expect(question.locator('.right, .wrong')).toHaveCount(0);
-    const selectedMark = await option
-      .locator('.mark')
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    await expect(option.locator('.mark')).toHaveCSS('background-color', primary);
     await page.locator('#btn-reveal').click();
     const correct = question.locator('.right').first();
     await expect(correct.getByText('Đáp án đúng', { exact: true })).toBeVisible();
-    const correctMark = await correct
-      .locator('.mark')
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-    assert.notEqual(selectedMark, correctMark, 'Selection must not share the correct answer color');
+    // Wait for the CSS color transition to finish, not just for the result label.
+    const correctMark = correct.locator('.mark');
+    await expect(correctMark).toHaveCSS('background-color', 'rgb(21, 128, 61)');
+    await expect(correctMark).not.toHaveCSS('background-color', primary);
   }
 });
 
