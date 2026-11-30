@@ -1,12 +1,13 @@
 # Claude Cert UI
 
-The application uses locally owned shadcn/ui-style primitives, adapted to the existing React 19, Vite and Tailwind v4 SPA. The Button, Card and Badge follow shadcn New York composition; Progress is an accessible native implementation and confirmation dialogs retain Radix Alert Dialog. No new runtime dependency is needed for this set.
+The application uses locally owned shadcn/ui-style primitives, adapted to the existing React 19, Vite and Tailwind v4 SPA. The Button, Card and Badge follow shadcn New York composition; Progress is an accessible native implementation and confirmation dialogs retain Radix Alert Dialog. No new runtime dependency is needed for this set. The shared Select is a locally owned shadcn-style combobox/listbox with keyboard navigation; native select elements are not used.
 
 - The application uses a single light appearance with shared semantic tokens. OS dark-mode preferences do not change the UI.
 - Certificate colors identify tracks and practice controls. Grading colors remain semantic.
 - Home dashboard contains independent learning and exam actions; backup stays home-only.
 - Existing session, memory, scoring, routing and question-bank logic is unchanged.
 - Preserve responsive question navigation, keyboard interactions, and stable E2E selectors.
+- At 1280px and above, learning uses a three-column workspace with persistent settings; exams show a dedicated session overview. The dashboard uses horizontal certificate cards and exam setup separates domain selection from configuration. At smaller widths, keep compact controls and mobile question navigation.
 
 Reference: https://ui.shadcn.com/docs/installation/vite
 
@@ -14,4 +15,4 @@ Verify with npm run check, npm run build, npx tsc --noEmit, npm test and Playwri
 
 ## Independent identity
 
-Use generic Lucide educational icons only (BookOpen for the app identity). Do not use Anthropic/Claude logos, stylized starbursts resembling their marks, or official brand assets. Certification names are descriptive references; the home footer clarifies that the practice app is independent and unaffiliated.
+Use generic Lucide educational icons only (BookOpen for the app identity). Do not use Anthropic/Claude logos, stylized starbursts resembling their marks, or official brand assets. Certification names are descriptive references; the practice app is independent and unaffiliated.

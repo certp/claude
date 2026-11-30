@@ -86,6 +86,8 @@ export function ExamRun({
 
   const answered = items.filter((item) => item.cls === 'done').length;
   const left = n - answered;
+  const nextUnanswered = items.findIndex((item, index) => index !== s.idx && item.cls !== 'done');
+  const nextFlagged = items.findIndex((item, index) => index !== s.idx && item.flagged);
 
   useEffect(() => {
     const dialog = sheet.current;
@@ -147,12 +149,12 @@ export function ExamRun({
       style={{ '--accent': cert.accent } as CSSProperties}
     >
       <header className="sticky top-0 z-30 border-b border-border bg-card shadow-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-3 py-2 sm:px-6 sm:py-3">
+        <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6">
           <Link
             id="btn-home"
             to="/"
             aria-label="Về trang chọn chứng chỉ"
-            className="grid size-11 shrink-0 place-items-center rounded-lg border border-border"
+            className="grid size-11 shrink-0 place-items-center rounded-lg border border-border sm:size-9"
           >
             <Icon name="back" />
           </Link>
@@ -162,7 +164,7 @@ export function ExamRun({
             </p>
             <p className="truncate text-sm font-bold">{cert.name}</p>
           </div>
-          <div className="hidden rounded-lg bg-secondary p-1 sm:flex">
+          <div className="hidden gap-1 rounded-lg bg-secondary p-1 sm:flex">
             {['learn', 'exam'].map((mode) => (
               <Link
                 key={mode}
@@ -177,14 +179,14 @@ export function ExamRun({
           </div>
           <Timer start={s.start} />
           <Button
-            className={buttonClass('primary', 'min-h-11 px-3')}
+            className={buttonClass('primary', 'min-h-11 px-3 sm:min-h-9')}
             id="btn-submit"
             onClick={() => setConfirm(true)}
           >
             Nộp bài
           </Button>
         </div>
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-3 pb-2 text-xs sm:px-6">
+        <div className="mx-auto flex max-w-[1760px] items-center gap-3 px-3 pb-2 text-xs sm:px-6">
           <span className="shrink-0 font-semibold tabular-nums">
             Câu {s.idx + 1}/{n}
           </span>
@@ -196,10 +198,10 @@ export function ExamRun({
           </span>
         </div>
       </header>
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[280px_minmax(0,1fr)] min-[901px]:gap-6 min-[901px]:p-6">
+      <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[260px_minmax(0,1fr)] min-[901px]:gap-6 min-[901px]:p-6 xl:grid-cols-[240px_minmax(0,1fr)_280px] 2xl:grid-cols-[270px_minmax(0,1fr)_300px]">
         {!mobile && navigator}
         <main
-          className="min-w-0 pb-24 min-[901px]:pb-0"
+          className="w-full min-w-0 pb-24 min-[901px]:pb-0 xl:mx-auto xl:max-w-[1000px]"
           id="main-slot"
         >
           <Card
@@ -284,6 +286,58 @@ export function ExamRun({
             </Button>
           </nav>
         </main>
+        <aside
+          id="exam-desktop-overview"
+          aria-label="Tổng quan bài thi"
+          className="sticky top-[108px] hidden min-w-0 gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm xl:grid"
+        >
+          <div>
+            <h2 className="text-sm font-semibold">Tổng quan bài thi</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Theo dõi tiến độ trực tiếp</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-lg bg-ok-soft p-3">
+              <p className="text-xl font-bold text-ok tabular-nums">{answered}</p>
+              <p className="text-xs text-muted-foreground">Đã làm</p>
+            </div>
+            <div className="rounded-lg bg-secondary p-3">
+              <p className="text-xl font-bold tabular-nums">{left}</p>
+              <p className="text-xs text-muted-foreground">Chưa làm</p>
+            </div>
+            <div className="col-span-2 flex items-center justify-between rounded-lg bg-warn-soft p-3">
+              <span className="text-sm font-medium text-warn">Đã đánh dấu</span>
+              <span className="font-bold text-warn tabular-nums">{flagged.length}</span>
+            </div>
+          </div>
+          <Progress value={(answered / n) * 100} />
+          <div className="grid gap-2 border-t border-border pt-4">
+            <Button
+              variant="outline"
+              disabled={nextUnanswered < 0}
+              onClick={() => go(nextUnanswered)}
+            >
+              Đến câu chưa làm
+            </Button>
+            <Button
+              variant="outline"
+              disabled={nextFlagged < 0}
+              onClick={() => go(nextFlagged)}
+            >
+              Đến câu đánh dấu
+            </Button>
+          </div>
+          <div className="grid gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+            <h3 className="font-semibold text-foreground">Phím tắt</h3>
+            <div className="flex justify-between gap-2">
+              <span>Chọn đáp án</span>
+              <kbd className="rounded border border-border px-2">1–9</kbd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span>Đổi câu hỏi</span>
+              <kbd className="rounded border border-border px-2">← →</kbd>
+            </div>
+          </div>
+        </aside>
       </div>
       {mobile && (
         <dialog

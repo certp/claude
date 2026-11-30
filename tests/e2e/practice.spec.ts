@@ -227,10 +227,11 @@ test('production learning, backup, exam resume, submission and review', async ({
     'Practice has no horizontal overflow on mobile',
   );
   await page.setViewportSize(originalViewport);
-  await page.locator('#settings-toggle').click();
-  await page.locator('#question-count').selectOption('10');
+  if (originalViewport.width < 1280) await page.locator('#settings-toggle').click();
+  await page.locator('#question-count').click();
+  await page.getByRole('option', { name: '10 câu', exact: true }).click();
   await page.locator('[data-order="rnd"]').click();
-  await page.locator('#settings-toggle').click();
+  if (originalViewport.width < 1280) await page.locator('#settings-toggle').click();
   const questions = JSON.parse(
     readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
   ).qs;
@@ -322,13 +323,15 @@ test('production learning, backup, exam resume, submission and review', async ({
   full.settings = { lang: 'vi' };
   await page.locator('#memory-import').click();
   await page.locator('#memory-text').fill(JSON.stringify(full));
-  await page.locator('#backup-policy').selectOption('keep');
+  await page.locator('#backup-policy').click();
+  await page.getByRole('option', { name: 'Giữ dữ liệu thiết bị này (mặc định)' }).click();
   await page.locator('#memory-transfer-action').click();
   await page.locator('#memory-message').filter({ hasText: 'giữ 1 mục' }).waitFor();
   assert.deepEqual(await stored(), snapshot);
   await page.locator('#memory-import').click();
   await page.locator('#memory-text').fill(JSON.stringify(full));
-  await page.locator('#backup-policy').selectOption('restore');
+  await page.locator('#backup-policy').click();
+  await page.getByRole('option', { name: 'Ưu tiên dữ liệu từ backup' }).click();
   await page.locator('#memory-transfer-action').click();
   await page.locator('#memory-message').filter({ hasText: 'Khôi phục 1 mục' }).waitFor();
   assert.equal((await stored()).idx, 0);
@@ -562,7 +565,7 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
 test('learning focus layout keeps settings out of the reading area', async ({ page, baseURL }) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  for (const width of [1440, 390, 320]) {
+  for (const width of [1024, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator('#header-actions')).toBeHidden();
     await page.locator('#settings-toggle').click();
@@ -578,7 +581,7 @@ test('legacy appearance preferences cannot enable dark mode', async ({ page, bas
   await page.addInitScript(() => localStorage.setItem('ccprac.v1.theme', '"espresso"'));
   await page.goto(baseURL);
   await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'only light');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', /^(?:only light|light only)$/);
   await expect(page.locator('#theme-toggle')).toHaveCount(0);
   await page.locator('[data-cert="ccaf"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
@@ -587,5 +590,84 @@ test('legacy appearance preferences cannot enable dark mode', async ({ page, bas
   await page.locator('#btn-start').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   await expect(page.locator('#theme-toggle')).toHaveCount(0);
-  await expect(page.locator('html')).toHaveCSS('color-scheme', 'only light');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', /^(?:only light|light only)$/);
+});
+
+test('compact toolbar and custom selects support keyboard and narrow screens', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  for (const width of [320, 390, 1024]) {
+    await page.setViewportSize({ width, height: 844 });
+    const header = await page.locator('.topbar').boundingBox();
+    assert.ok(header && header.height <= 70, 'Compact toolbar stays on one row');
+    await page.locator('#settings-toggle').click();
+    const count = page.getByRole('combobox', { name: 'Số câu' });
+    await count.focus();
+    await count.press('ArrowDown');
+    await expect(count).toHaveAttribute('aria-expanded', 'true');
+    await count.press('Home');
+    await count.press('Enter');
+    await expect(count).toContainText('10 câu');
+    await count.press('ArrowDown');
+    await count.press('Escape');
+    await expect(count).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#header-actions')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#header-actions')).toBeHidden();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+  await page.locator('[data-mode="exam"]').click();
+  await expect(page.getByRole('combobox', { name: 'Số câu' })).toBeVisible();
+  await expect(page.locator('select')).toHaveCount(0);
+});
+
+test('large screens use dedicated desktop workspaces without horizontal overflow', async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(baseURL);
+  await expect(page.locator('.cert-card').first()).toBeVisible();
+  await expect(page.locator('.cert-card').first()).toHaveCSS('display', 'grid');
+  await page.locator('[data-cert="ccaf"]').click();
+  const settings = page.locator('#desktop-learn-settings');
+  const question = page.locator('#main-slot .qcard');
+  const navigator = page.locator('.side');
+  for (const width of [1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(settings).toBeVisible();
+    await expect(page.locator('#settings-toggle')).toHaveCount(0);
+    await expect(page.getByRole('combobox', { name: 'Domain' })).toBeVisible();
+    const [left, center, right] = await Promise.all([
+      navigator.boundingBox(),
+      question.boundingBox(),
+      settings.boundingBox(),
+    ]);
+    assert.ok(
+      left &&
+        center &&
+        right &&
+        left.x + left.width < center.x &&
+        center.x + center.width < right.x,
+    );
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(settings).toHaveCount(0);
+  await expect(page.locator('#settings-toggle')).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('[data-mode="exam"]').click();
+  const domains = await page.locator('#exam-setup-domains').boundingBox();
+  const summary = await page.locator('#exam-setup-summary').boundingBox();
+  assert.ok(domains && summary && domains.x + domains.width < summary.x);
+  await page.locator('#btn-start').click();
+  await expect(page.locator('#exam-desktop-overview')).toBeVisible();
+  await page.getByRole('button', { name: 'Đến câu chưa làm' }).click();
+  await expect(page.locator('[aria-current="step"]')).toHaveAttribute('data-go', '1');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#exam-desktop-overview')).toBeHidden();
+  await expect(page.locator('#exam-map-open')).toBeVisible();
 });

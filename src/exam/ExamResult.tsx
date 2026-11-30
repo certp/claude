@@ -160,121 +160,126 @@ export function ExamResult({
         setOpen={setMapOpen}
       />
       <main className={practiceMainClass}>
-        <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-2xl border border-border bg-card p-[clamp(24px,4vw,44px)] shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
-          <div className="relative size-[176px] ring [&_svg]:-rotate-90">
-            <svg
-              width="176"
-              height="176"
-              viewBox="0 0 176 176"
-            >
-              <circle
-                cx="88"
-                cy="88"
-                r={R}
-                fill="none"
-                stroke="var(--gray)"
-                strokeWidth="14"
-              />
-              <circle
-                cx="88"
-                cy="88"
-                r={R}
-                fill="none"
-                stroke={col}
-                strokeWidth="14"
-                strokeLinecap="round"
-                strokeDasharray={C}
-                strokeDashoffset={C * (1 - report.accuracy / 100)}
-              />
-            </svg>
-            <div className="c absolute inset-0 grid place-content-center text-center [&_b]:text-[38px] [&_b]:leading-none [&_span]:text-[13px] [&_span]:text-muted">
-              <b>
-                {correct}/{n}
-              </b>
-              <span>{displayScorePercent(report.accuracy)}% đúng</span>
-            </div>
-          </div>
-          <div>
-            <div
-              className={
-                'verdict mb-2 inline-block rounded-lg px-3 py-1.5 text-[clamp(16px,2.5vw,24px)] font-bold tracking-tight ' +
-                (passed ? 'pass bg-ok-soft text-ok' : 'fail bg-bad-soft text-bad')
-              }
-            >
-              {practice
-                ? passed
-                  ? 'Đã làm đúng tất cả'
-                  : 'Tiếp tục ôn tập'
-                : passed
-                  ? 'Đạt mục tiêu luyện tập'
-                  : 'Chưa đạt mục tiêu luyện tập'}
-            </div>
-            <p className="sub text-sm text-muted">
-              {practice
-                ? `Lượt ôn lại câu sai: ${correct}/${n} câu đúng, không dùng để kết luận đạt hay trượt.`
-                : passed
-                  ? `Bạn đạt mục tiêu của ứng dụng: ${correct}/${n} câu đúng (tối thiểu ${passMark(n)}/${n}).`
-                  : `Bạn đúng ${correct}/${n} câu, còn thiếu ${passMark(n) - correct} câu để đạt mục tiêu luyện tập ${passMark(n)}/${n}.`}
-            </p>
-            <p className="score-note text-[13px] leading-[1.65] text-muted">
-              <b>Lưu ý:</b> Ngưỡng 80% là mục tiêu luyện tập riêng của ứng dụng, không phải chuẩn
-              đạt kỳ thi Claude. Anthropic sử dụng điểm quy đổi (scaled score) và ngưỡng 720; không
-              có công thức quy đổi từ % câu đúng sang điểm chính thức được công bố. Câu nhiều đáp án
-              phải chọn đúng toàn bộ mới được tính đúng trong ứng dụng.
-            </p>
-            <div className="kpis my-5 grid grid-cols-3 gap-2">
-              <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
-                <b style={{ color: 'var(--ok)' }}>{correct}</b>
-                <span>Câu Đúng</span>
-              </div>
-              <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
-                <b style={{ color: 'var(--bad)' }}>{n - correct}</b>
-                <span>Câu sai{un > 0 && ` (${un} bỏ trống)`}</span>
-              </div>
-              <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
-                <b>{fmtTime((s.end - s.start) / 1000)}</b>
-                <span>Thời gian</span>
+        <div
+          id="exam-result-summary"
+          className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+        >
+          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-2xl border border-border bg-card p-[clamp(24px,4vw,44px)] shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] 2xl:grid-cols-1 2xl:justify-items-center max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
+            <div className="relative size-[176px] ring [&_svg]:-rotate-90">
+              <svg
+                width="176"
+                height="176"
+                viewBox="0 0 176 176"
+              >
+                <circle
+                  cx="88"
+                  cy="88"
+                  r={R}
+                  fill="none"
+                  stroke="var(--gray)"
+                  strokeWidth="14"
+                />
+                <circle
+                  cx="88"
+                  cy="88"
+                  r={R}
+                  fill="none"
+                  stroke={col}
+                  strokeWidth="14"
+                  strokeLinecap="round"
+                  strokeDasharray={C}
+                  strokeDashoffset={C * (1 - report.accuracy / 100)}
+                />
+              </svg>
+              <div className="c absolute inset-0 grid place-content-center text-center [&_b]:text-[38px] [&_b]:leading-none [&_span]:text-[13px] [&_span]:text-muted">
+                <b>
+                  {correct}/{n}
+                </b>
+                <span>{displayScorePercent(report.accuracy)}% đúng</span>
               </div>
             </div>
-            <div className="actions grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
-              <Button
-                className={buttonClass()}
-                id="btn-review-all"
-                onClick={() => (review ? setReview(null) : openReview('all'))}
+            <div>
+              <div
+                className={
+                  'verdict mb-2 inline-block rounded-lg px-3 py-1.5 text-[clamp(16px,2.5vw,24px)] font-bold tracking-tight ' +
+                  (passed ? 'pass bg-ok-soft text-ok' : 'fail bg-bad-soft text-bad')
+                }
               >
-                <Icon name="list" />
-                <span>{review ? 'Ẩn xem lại' : `Xem lại bài thi (${n})`}</span>
-              </Button>
-              <Button
-                className={buttonClass()}
-                id="btn-wrong"
-                disabled={!wrongIds.length}
-                onClick={() => openReview('missed')}
-              >
-                <Icon name="list" />
-                <span>Xem câu chưa đúng ({wrongIds.length})</span>
-              </Button>
-              <Button
-                className={buttonClass()}
-                id="btn-retrywrong"
-                disabled={!wrongIds.length}
-                onClick={onRetry}
-              >
-                <Icon name="reset" />
-                <span>Làm lại câu sai</span>
-              </Button>
-              <Button
-                className={buttonClass('accent')}
-                id="btn-retake"
-                onClick={onRetake}
-              >
-                <Icon name="reset" />
-                Thi lại
-              </Button>
+                {practice
+                  ? passed
+                    ? 'Đã làm đúng tất cả'
+                    : 'Tiếp tục ôn tập'
+                  : passed
+                    ? 'Đạt mục tiêu luyện tập'
+                    : 'Chưa đạt mục tiêu luyện tập'}
+              </div>
+              <p className="sub text-sm text-muted">
+                {practice
+                  ? `Lượt ôn lại câu sai: ${correct}/${n} câu đúng, không dùng để kết luận đạt hay trượt.`
+                  : passed
+                    ? `Bạn đạt mục tiêu của ứng dụng: ${correct}/${n} câu đúng (tối thiểu ${passMark(n)}/${n}).`
+                    : `Bạn đúng ${correct}/${n} câu, còn thiếu ${passMark(n) - correct} câu để đạt mục tiêu luyện tập ${passMark(n)}/${n}.`}
+              </p>
+              <p className="score-note text-[13px] leading-[1.65] text-muted">
+                <b>Lưu ý:</b> Ngưỡng 80% là mục tiêu luyện tập riêng của ứng dụng, không phải chuẩn
+                đạt kỳ thi Claude. Anthropic sử dụng điểm quy đổi (scaled score) và ngưỡng 720;
+                không có công thức quy đổi từ % câu đúng sang điểm chính thức được công bố. Câu
+                nhiều đáp án phải chọn đúng toàn bộ mới được tính đúng trong ứng dụng.
+              </p>
+              <div className="kpis my-5 grid grid-cols-3 gap-2">
+                <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
+                  <b style={{ color: 'var(--ok)' }}>{correct}</b>
+                  <span>Câu Đúng</span>
+                </div>
+                <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
+                  <b style={{ color: 'var(--bad)' }}>{n - correct}</b>
+                  <span>Câu sai{un > 0 && ` (${un} bỏ trống)`}</span>
+                </div>
+                <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
+                  <b>{fmtTime((s.end - s.start) / 1000)}</b>
+                  <span>Thời gian</span>
+                </div>
+              </div>
+              <div className="actions grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
+                <Button
+                  className={buttonClass()}
+                  id="btn-review-all"
+                  onClick={() => (review ? setReview(null) : openReview('all'))}
+                >
+                  <Icon name="list" />
+                  <span>{review ? 'Ẩn xem lại' : `Xem lại bài thi (${n})`}</span>
+                </Button>
+                <Button
+                  className={buttonClass()}
+                  id="btn-wrong"
+                  disabled={!wrongIds.length}
+                  onClick={() => openReview('missed')}
+                >
+                  <Icon name="list" />
+                  <span>Xem câu chưa đúng ({wrongIds.length})</span>
+                </Button>
+                <Button
+                  className={buttonClass()}
+                  id="btn-retrywrong"
+                  disabled={!wrongIds.length}
+                  onClick={onRetry}
+                >
+                  <Icon name="reset" />
+                  <span>Làm lại câu sai</span>
+                </Button>
+                <Button
+                  className={buttonClass('accent')}
+                  id="btn-retake"
+                  onClick={onRetake}
+                >
+                  <Icon name="reset" />
+                  Thi lại
+                </Button>
+              </div>
             </div>
-          </div>
-        </Card>
-        <DomainScores report={report} />
+          </Card>
+          <DomainScores report={report} />
+        </div>
         <ExamReview
           cert={c}
           bank={bank}

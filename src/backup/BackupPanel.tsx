@@ -6,6 +6,7 @@ import { useStorageSnapshot } from '../core/useStorageSnapshot';
 import { buttonClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
+import { Select } from '../ui/components/select';
 import { memoryExportText, memoryImportText } from './backup-service.ts';
 
 type Mode = 'export' | 'import' | null;
@@ -161,7 +162,7 @@ export function BackupPanel() {
   }
 
   return (
-    <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card px-[18px] py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
+    <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card px-[18px] py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
       <div>
         <h3>Sao lưu toàn bộ dữ liệu</h3>
         <p className="sub text-sm text-muted">
@@ -197,7 +198,7 @@ export function BackupPanel() {
         </Button>
       </div>
       <div
-        className="memory-transfer flex min-w-0 flex-col gap-2"
+        className="memory-transfer flex min-w-0 flex-col gap-3"
         id="memory-transfer"
         hidden={mode === null}
       >
@@ -223,21 +224,23 @@ export function BackupPanel() {
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
-        <label
-          id="backup-policy-wrap"
-          hidden={mode !== 'import'}
-        >
-          Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng:{' '}
-          <select
-            className="max-w-full min-w-0 rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base"
-            id="backup-policy"
-            value={policy}
-            onChange={(event) => setPolicy(event.target.value as Policy)}
+        {mode === 'import' && (
+          <div
+            id="backup-policy-wrap"
+            className="max-w-lg"
           >
-            <option value="keep">Giữ dữ liệu thiết bị này (mặc định)</option>
-            <option value="restore">Ưu tiên dữ liệu từ backup</option>
-          </select>
-        </label>
+            <Select
+              id="backup-policy"
+              label="Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng"
+              value={policy}
+              options={[
+                { value: 'keep', label: 'Giữ dữ liệu thiết bị này (mặc định)' },
+                { value: 'restore', label: 'Ưu tiên dữ liệu từ backup' },
+              ]}
+              onValueChange={(value) => setPolicy(value as Policy)}
+            />
+          </div>
+        )}
         <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
           <Button
             type="button"
