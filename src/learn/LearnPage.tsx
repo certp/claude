@@ -1,5 +1,5 @@
 import { Eye, EyeOff, ListOrdered, ListRestart, RefreshCw, RotateCcw, Shuffle } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import { useContext, type CSSProperties } from 'react';
 
 import { sizes, topicOptions } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
@@ -19,6 +19,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
+import { SettingsDialogContext } from '../ui/settings-dialog-context';
 import { useLearnSession } from './useLearnSession';
 
 export function LearnPage({
@@ -65,13 +66,10 @@ export function LearnPage({
         count={bank.qs.length}
         mode="learn"
       >
-        {(close) => (
-          <LearnSettings
-            bank={bank}
-            model={model}
-            close={close}
-          />
-        )}
+        <LearnSettings
+          bank={bank}
+          model={model}
+        />
       </Topbar>
       <div
         className={learnLayoutClass}
@@ -223,15 +221,8 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
-function LearnSettings({
-  bank,
-  model,
-  close,
-}: {
-  bank: QuestionBank;
-  model: LearnModel;
-  close: () => void;
-}) {
+function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
+  const close = useContext(SettingsDialogContext);
   const { s, language, setLanguage, reveal, setReveal, setPeek, setConfirmReset, reorder, reset } =
     model;
   const { st, retry } = model;

@@ -9,6 +9,7 @@ import { Badge } from './components/badge';
 import { Button } from './components/button';
 import { Progress as ProgressBar } from './components/progress';
 import { Icon } from './Icon';
+import { SettingsDialogContext } from './settings-dialog-context';
 
 export function Topbar({
   cert,
@@ -19,7 +20,7 @@ export function Topbar({
   cert: Certificate;
   count: number;
   mode: PracticeMode;
-  children?: (close: () => void) => ReactNode;
+  children?: ReactNode;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settings = useRef<HTMLDialogElement>(null);
@@ -143,7 +144,7 @@ export function Topbar({
                 </Button>
               </div>
               <div className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-5">
-                {children(closeSettings)}
+                <SettingsDialogContext value={closeSettings}>{children}</SettingsDialogContext>
               </div>
               <div className="flex justify-end border-t border-border px-4 py-3 sm:px-5">
                 <Button
