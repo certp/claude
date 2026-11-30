@@ -1,3 +1,4 @@
+import { StorageNoticeProvider } from './StorageNotice'
 import { buttonClass } from './classes'
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
@@ -35,5 +36,5 @@ function PracticeSession({cert,bank,mode}:{cert:Certificate;bank:QuestionBank;mo
     setReady(mode==='learn'?{mode,initial:loadLearn(bank)}:{mode,initial:loadExam(bank)})
   },[bank,mode])
   if(!ready)return <LoadingPractice/>
-  return <div id="app" className="min-h-screen">{ready.mode==='learn'?<LearnPage cert={cert} bank={bank} initial={ready.initial}/>:<ExamPage cert={cert} bank={bank} initial={ready.initial}/>}</div>
+  return <StorageNoticeProvider><div id="app" className="min-h-screen">{ready.mode==='learn'?<LearnPage cert={cert} bank={bank} initial={ready.initial}/>:<ExamPage cert={cert} bank={bank} initial={ready.initial}/>}</div></StorageNoticeProvider>
 }

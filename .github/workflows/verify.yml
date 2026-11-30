@@ -18,6 +18,8 @@ jobs:
           node-version: '22'
       - name: Install project dependencies
         run: npm install --no-audit --no-fund
+      - name: Generate dependency lock snapshot
+        run: node -e 'const s=require("fs").readFileSync("package-lock.json","utf8"); for(let i=0;i<s.length;i+=2000)console.log("LOCKFILE_CHUNK:"+Buffer.from(s.slice(i,i+2000)).toString("base64"))'
       - name: Build static production application
         env:
           APP_BASE: /claude/

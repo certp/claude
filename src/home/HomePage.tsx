@@ -1,20 +1,18 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect, useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
+import { useStorageSnapshot } from '../core/useStorageSnapshot'
 import { CERTS } from '../catalog/certificates.js'
 import { QUESTION_COUNTS } from '../catalog/question-bank'
-import { KEY, LS } from '../core/storage.js'
+import { KEY } from '../core/storage.js'
 import { Icon } from '../ui/Icon'
 import { BackupPanel } from '../backup/BackupPanel'
 
 type Progress = { checked?: Record<string, boolean>; order?: string[] }
-type ProgressByCert = Record<string, Progress | null>
+const progressKeys=CERTS.map(cert=>KEY(cert.id,'learn'))
 
 export function HomePage() {
-  const [progress, setProgress] = useState<ProgressByCert>({})
-  function refreshProgress() {
-    setProgress(Object.fromEntries(CERTS.map(cert => [cert.id, LS.get(KEY(cert.id, 'learn'))])))
-  }
-  useEffect(() => { refreshProgress() }, [])
+  const snapshots=useStorageSnapshot<Progress>(progressKeys)
+  const progress=Object.fromEntries(CERTS.map((cert,i)=>[cert.id,snapshots[i]]))
   return (
     <main className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-[760px]:px-3.5 max-[760px]:py-6">
       <span className="eyebrow inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-[13px] font-bold uppercase tracking-[.08em] text-primary">Practice • Offline</span>
@@ -43,7 +41,7 @@ export function HomePage() {
           )
         })}
       </div>
-      <BackupPanel onImported={refreshProgress} />
+      <BackupPanel />
     </main>
   )
 }

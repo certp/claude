@@ -10,13 +10,14 @@ type Message = { text: string; error?: boolean }
 const pendingMessage = 'Có thống kê chưa ghi được vào bộ nhớ. Hãy kiểm tra dung lượng rồi tải lại trang hoặc export để thử lưu lại.'
 const errorText = (error: unknown) => error instanceof Error ? error.message : String(error)
 
-export function BackupPanel({ onImported }: { onImported: () => void }) {
+export function BackupPanel() {
   const [mode, setMode] = useState<Mode>(null)
   const [text, setText] = useState('')
   const [policy, setPolicy] = useState<Policy>('keep')
   const [message, setMessage] = useState<Message>({ text: '' })
   const textarea = useRef<HTMLTextAreaElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const [downloadUrl,setDownloadUrl]=useState<string|null>(null)
   const exportButton = useRef<HTMLButtonElement>(null)
   const importButton = useRef<HTMLButtonElement>(null)
   const transferGeneration = useRef(0)
@@ -34,6 +35,13 @@ export function BackupPanel({ onImported }: { onImported: () => void }) {
       if (mode === 'export') textarea.current?.select()
     }
   }, [mode])
+
+  useEffect(()=>{
+    if(mode!=='export'){setDownloadUrl(null);return}
+    const url=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+    setDownloadUrl(url)
+    return ()=>URL.revokeObjectURL(url)
+  },[mode,text])
 
   function open(next: Exclude<Mode, null>, value = '') {
     transferGeneration.current++
@@ -60,7 +68,6 @@ export function BackupPanel({ onImported }: { onImported: () => void }) {
     try {
       const result = memoryImportText(value, policy)
       hide()
-      onImported()
       setMessage({ text: 'Đã hợp nhất ' + result.added + ' lượt mới; ' + result.existing + ' lượt đã tồn tại.' +
         ('full' in result && result.full ? ' Khôi phục ' + result.restored + ' mục; giữ ' + result.kept + ' mục trên thiết bị này.' : '') })
     } catch (error) {
@@ -81,23 +88,6 @@ export function BackupPanel({ onImported }: { onImported: () => void }) {
     if (generation !== transferGeneration.current) return
     setMessage({ text: copied ? 'Đã sao chép JSON.' :
       'Không thể tự động sao chép. Hãy dùng Cmd+C / Ctrl+C hoặc menu Sao chép trên thiết bị.', error: !copied })
-  }
-  function transferFile() {
-    if (mode === 'import') { input.current?.click(); return }
-    if (mode !== 'export') return
-    try {
-      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
-      const anchor = document.createElement('a')
-      anchor.href = url
-      anchor.download = 'claude-backup-' + new Date().toISOString().slice(0, 10) + '.json'
-      document.body.append(anchor)
-      anchor.click()
-      anchor.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setMessage({ text: 'Đã tạo file JSON.' })
-    } catch (error) {
-      setMessage({ text: 'Không thể export: ' + errorText(error), error: true })
-    }
   }
   async function readFile(file?: File) {
     if (!file || mode !== 'import') return
@@ -133,7 +123,9 @@ export function BackupPanel({ onImported }: { onImported: () => void }) {
         </select></label>
         <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
           <button type="button" className={buttonClass('primary')} id="memory-transfer-action" onClick={() => void transfer()}>{mode === 'export' ? 'Sao chép' : 'Hợp nhất dữ liệu'}</button>
-          <button type="button" className={buttonClass()} id="memory-transfer-file" onClick={transferFile}>{mode === 'export' ? 'Tải file JSON' : 'Chọn file JSON'}</button>
+          {mode==='export'
+            ? <a className={buttonClass()} id="memory-transfer-file" href={downloadUrl??undefined} download={'claude-backup-'+new Date().toISOString().slice(0,10)+'.json'} aria-disabled={!downloadUrl}>Tải file JSON</a>
+            : <button type="button" className={buttonClass()} id="memory-transfer-file" onClick={()=>input.current?.click()}>Chọn file JSON</button>}
           <button type="button" className={buttonClass()} id="memory-transfer-close" onClick={() => { const trigger = mode === 'export' ? exportButton : importButton; hide(); trigger.current?.focus() }}>Đóng</button>
         </div>
         <input ref={input} type="file" id="memory-file" accept=".json,application/json" hidden onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; void readFile(file) }} />

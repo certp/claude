@@ -46,7 +46,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try{
   browser=await ({chromium,firefox,webkit}[engine]).launch();
-  const context=await browser.newContext(),page=await context.newPage();
+  let context=await browser.newContext(),page=await context.newPage();
   const pageErrors=[];
   page.on('pageerror',error=>pageErrors.push(error.message));
   const origin='http://127.0.0.1:'+server.address().port;
@@ -82,7 +82,10 @@ try{
   assert.equal(after,expected.length+2);
   // Actual UI: verify course navigation, selected/checked answers, shuffled order,
   // retries, pasted legacy exports and clipboard denial fallback.
-  await page.evaluate(()=>localStorage.clear());
+  await context.close();
+  context=await browser.newContext();
+  page=await context.newPage();
+  page.on('pageerror',error=>pageErrors.push(error.message));
   await page.goto(appUrl);
   await page.locator('[data-cert="ccaf"]').waitFor();
   assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'noindex');

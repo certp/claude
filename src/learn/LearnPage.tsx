@@ -1,3 +1,4 @@
+import { useStorageNotice } from '../ui/StorageNotice'
 import type { Certificate, QuestionBank, LearnSession, Language, Question } from '../catalog/types'
 import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { buttonClass, segmentClass } from '../ui/classes'
@@ -17,6 +18,7 @@ import { useSession, useKeyboard, useQuestionNavigation } from '../ui/usePractic
 import { learnStats, checkAnswer, newRound, changeOrder, retryWrong, exitRetry, resetRound } from './learn-actions.js'
 
 export function LearnPage({ cert, bank, initial }: { cert: Certificate; bank: QuestionBank; initial: LearnSession }) {
+  const report=useStorageNotice()
   const {session:s,current,replace}=useSession(cert.id,'learn',initial)
   const [language,setLanguage]=useState<Language>(()=>LS.get('ccprac.v1.lang')||'en')
   const [reveal,setReveal]=useState(false)
@@ -40,7 +42,7 @@ export function LearnPage({ cert, bank, initial }: { cert: Certificate; bank: Qu
     replace({...state,ans:{...state.ans,[active]:toggleSel(questions[active],state.ans[active]||[],key)}})
   }
   function check(){
-    const next=checkAnswer(bank,current.current,reveal)
+    const next=checkAnswer(bank,current.current,reveal,report)
     if(next)replace(next,false)
   }
   function reorder(rnd: boolean,patch: Partial<LearnSession>={},force=false){
@@ -49,11 +51,11 @@ export function LearnPage({ cert, bank, initial }: { cert: Certificate; bank: Qu
     setMapOpen(false)
   }
   function changeFilter(value?: string){
-    const next=newRound(bank,current.current,value)
+    const next=newRound(bank,current.current,value,report)
     if(next){replace(next);setReveal(false);setPeek(null);setMapOpen(false)}
   }
   function reset(){
-    const next=resetRound(bank,current.current)
+    const next=resetRound(bank,current.current,report)
     if(next){replace(next);setPeek(null);setMapOpen(false)}
     setConfirmReset(false)
   }

@@ -1,4 +1,4 @@
-import { KEY } from '../core/storage.js';
+import { KEY, notifyStorageChange } from '../core/storage.js';
 import { MEMORY_KEY, MEMORY_CERTS, memoryFilterValue, emptyMemoryLedger, validMemoryTime, compactMemoryLedger, validateMemoryLedger, mergeMemoryLedgers } from '../memory/ledger.js';
 import { readMemoryLedger, writeMemoryEvents } from '../memory/history.js';
 
@@ -127,6 +127,7 @@ function memoryImportText(text,policy='keep',storage=localStorage){
   if(value?.schema!==BACKUP_SCHEMA){
     const incoming=validateMemoryLedger(value);
     const added=writeMemoryEvents(incoming.events,storage);
+    if(typeof window!=='undefined' && storage===window.localStorage)notifyStorageChange();
     return {added,existing:incoming.events.length-added};
   }
   if(!['keep','restore'].includes(policy))throw backupError();
@@ -152,6 +153,7 @@ function memoryImportText(text,policy='keep',storage=localStorage){
   }
   changes.set(MEMORY_KEY,JSON.stringify(compactMemoryLedger(merged.ledger)));
   backupApply(storage,changes);
+  if(typeof window!=='undefined' && storage===window.localStorage)notifyStorageChange();
   return {full:true,added:merged.added,existing:incoming.memory.events.length-merged.added,restored,kept};
 }
 /* END FULL BACKUP */
