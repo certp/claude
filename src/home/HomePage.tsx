@@ -62,10 +62,10 @@ export function HomePage() {
         </div>
       </header>
       <main className="home mx-auto max-w-7xl space-y-4 px-3 py-4 sm:space-y-7 sm:px-5 sm:py-8">
-        <section className="relative isolate grid overflow-hidden rounded-2xl bg-[#241a37] text-white shadow-md shadow-violet-950/10 sm:rounded-3xl sm:shadow-xl lg:grid-cols-[1.5fr_1fr] dark:bg-[#20262f]">
+        <section className="relative isolate grid overflow-hidden rounded-2xl bg-[#241a37] text-white shadow-md shadow-violet-950/10 sm:rounded-3xl sm:shadow-xl lg:grid-cols-[1.5fr_1fr] dark:bg-[#252b50]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#8054ad_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,#994c45_0%,transparent_55%)] dark:opacity-20"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#8054ad_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,#994c45_0%,transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top_right,#067a9270_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,#7c3aed70_0%,transparent_60%)]"
           />
           <div
             aria-hidden="true"
@@ -81,7 +81,7 @@ export function HomePage() {
             </Badge>
             <h1 className="max-w-xl text-2xl leading-[1.1] font-bold tracking-[-.035em] sm:text-4xl lg:text-6xl">
               Từng câu hỏi.
-              <span className="mt-1 block text-[#f9bb9d] dark:text-[#b3c9ee]">
+              <span className="mt-1 block text-[#f9bb9d] dark:text-[#a5f3fc]">
                 Tiến gần mục tiêu.
               </span>
             </h1>
@@ -91,11 +91,11 @@ export function HomePage() {
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-white/90 lg:mt-7 lg:text-sm">
               <span className="inline-flex items-center gap-2">
-                <BookOpen className="size-4 text-[#f9bb9d] dark:text-[#b3c9ee]" />
+                <BookOpen className="size-4 text-[#f9bb9d] dark:text-[#a5f3fc]" />
                 {total} câu hỏi
               </span>
               <span className="inline-flex items-center gap-2">
-                <Award className="size-4 text-[#f9bb9d] dark:text-[#b3c9ee]" />
+                <Award className="size-4 text-[#f9bb9d] dark:text-[#a5f3fc]" />
                 {CERTS.length} chứng chỉ
               </span>
             </div>
@@ -116,7 +116,7 @@ export function HomePage() {
               className="h-1.5 overflow-hidden rounded-full bg-white/20"
             >
               <div
-                className="h-full rounded-full bg-[#f9bb9d] dark:bg-[#b3c9ee]"
+                className="h-full rounded-full bg-[#f9bb9d] dark:bg-[#8de8f5]"
                 style={{ width: `${overall}%` }}
               />
             </div>
@@ -138,10 +138,10 @@ export function HomePage() {
                   aria-valuemax={100}
                   className="grid size-24 shrink-0 place-items-center rounded-full p-2 sm:size-28"
                   style={{
-                    background: `conic-gradient(light-dark(#f9bb9d, #b3c9ee) ${overall}%, #ffffff22 0)`,
+                    background: `conic-gradient(light-dark(#f9bb9d, #8de8f5) ${overall}%, #ffffff22 0)`,
                   }}
                 >
-                  <div className="grid size-full place-items-center rounded-full bg-[#372746] text-2xl font-bold tabular-nums dark:bg-[#29323e]">
+                  <div className="grid size-full place-items-center rounded-full bg-[#372746] text-2xl font-bold tabular-nums dark:bg-[#293453]">
                     {overall}%
                   </div>
                 </div>
@@ -163,7 +163,7 @@ export function HomePage() {
                       <span className="w-14 shrink-0 font-medium">{cert.code}</span>
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
                         <div
-                          className="h-full rounded-full bg-[#f9bb9d] dark:bg-[#b3c9ee]"
+                          className="h-full rounded-full bg-[#f9bb9d] dark:bg-[#8de8f5]"
                           style={{ width: `${Math.min(100, (done / count) * 100)}%` }}
                         />
                       </div>
@@ -202,7 +202,7 @@ export function HomePage() {
                   ? Award
                   : Code2;
             const track = cert.name.replace('Claude Certified ', '');
-            const cover = `linear-gradient(135deg, color-mix(in srgb, ${cert.accent} 45%, #111827), light-dark(${cert.accent}, color-mix(in srgb, ${cert.accent} 50%, #24282d)))`;
+            const cover = `linear-gradient(135deg, color-mix(in srgb, ${cert.accent} 45%, #111827), light-dark(${cert.accent}, color-mix(in srgb, ${cert.accent} 78%, #26304f)))`;
 
             return (
               <Card
