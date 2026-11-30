@@ -1,6 +1,6 @@
 # Claude Cert UI
 
-The application uses locally owned shadcn/ui-style primitives, adapted to the existing React 19, Vite and Tailwind v4 SPA. The Button, Card and Badge follow shadcn New York composition; Progress is an accessible native implementation and confirmation dialogs retain Radix Alert Dialog. No new runtime dependency is needed for this set.
+The application uses locally owned shadcn/ui-style primitives, adapted to the existing React 19, Vite and Tailwind v4 SPA. The Button, Card and Badge follow shadcn New York composition; Progress is an accessible native implementation and confirmation dialogs retain Radix Alert Dialog. No new runtime dependency is needed for this set. The shared Select is a locally owned shadcn-style combobox/listbox with keyboard navigation; native select elements are not used.
 
 - The application uses a single light appearance with shared semantic tokens. OS dark-mode preferences do not change the UI.
 - Certificate colors identify tracks and practice controls. Grading colors remain semantic.

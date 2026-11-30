@@ -228,7 +228,8 @@ test('production learning, backup, exam resume, submission and review', async ({
   );
   await page.setViewportSize(originalViewport);
   await page.locator('#settings-toggle').click();
-  await page.locator('#question-count').selectOption('10');
+  await page.locator('#question-count').click();
+  await page.getByRole('option', { name: '10 câu', exact: true }).click();
   await page.locator('[data-order="rnd"]').click();
   await page.locator('#settings-toggle').click();
   const questions = JSON.parse(
@@ -322,13 +323,15 @@ test('production learning, backup, exam resume, submission and review', async ({
   full.settings = { lang: 'vi' };
   await page.locator('#memory-import').click();
   await page.locator('#memory-text').fill(JSON.stringify(full));
-  await page.locator('#backup-policy').selectOption('keep');
+  await page.locator('#backup-policy').click();
+  await page.getByRole('option', { name: 'Giữ dữ liệu thiết bị này (mặc định)' }).click();
   await page.locator('#memory-transfer-action').click();
   await page.locator('#memory-message').filter({ hasText: 'giữ 1 mục' }).waitFor();
   assert.deepEqual(await stored(), snapshot);
   await page.locator('#memory-import').click();
   await page.locator('#memory-text').fill(JSON.stringify(full));
-  await page.locator('#backup-policy').selectOption('restore');
+  await page.locator('#backup-policy').click();
+  await page.getByRole('option', { name: 'Ưu tiên dữ liệu từ backup' }).click();
   await page.locator('#memory-transfer-action').click();
   await page.locator('#memory-message').filter({ hasText: 'Khôi phục 1 mục' }).waitFor();
   assert.equal((await stored()).idx, 0);
@@ -588,4 +591,32 @@ test('legacy appearance preferences cannot enable dark mode', async ({ page, bas
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   await expect(page.locator('#theme-toggle')).toHaveCount(0);
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'only light');
+});
+
+test('compact toolbar and custom selects support keyboard and narrow screens', async ({ page, baseURL }) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const header = await page.locator('.topbar').boundingBox();
+    assert.ok(header && header.height <= 70, 'Compact toolbar stays on one row');
+    await page.locator('#settings-toggle').click();
+    const count = page.getByRole('combobox', { name: 'Số câu' });
+    await count.focus();
+    await count.press('ArrowDown');
+    await expect(count).toHaveAttribute('aria-expanded', 'true');
+    await count.press('Home');
+    await count.press('Enter');
+    await expect(count).toContainText('10 câu');
+    await count.press('ArrowDown');
+    await count.press('Escape');
+    await expect(count).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#header-actions')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#header-actions')).toBeHidden();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+  await page.locator('[data-mode="exam"]').click();
+  await expect(page.getByRole('combobox', { name: 'Số câu' })).toBeVisible();
+  await expect(page.locator('select')).toHaveCount(0);
 });

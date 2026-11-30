@@ -13,6 +13,7 @@ import {
 } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
+import { Select } from '../ui/components/select';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
@@ -96,7 +97,7 @@ export function LearnPage({
               </Card>
             ) : (
               <>
-                <div className="stats flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3 sm:px-4">
+                <div className="stats flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-semibold tabular-nums">
                       {st.ok + st.ko}/{n} đã học
@@ -153,7 +154,7 @@ export function LearnPage({
                       </div>
                     )
                   )}
-                  <div className="qfoot sticky bottom-0 z-10 -mx-3.5 mt-5 flex items-center justify-between gap-2 border-t border-border bg-card/95 px-3.5 py-3 backdrop-blur-sm sm:static sm:mx-0 sm:px-0">
+                  <div className="qfoot sticky bottom-0 z-10 mt-5 flex items-center justify-between gap-3 border-t border-border bg-card/95 py-3 backdrop-blur-sm sm:static">
                     <Button
                       className={buttonClass('default', 'min-h-11 px-3')}
                       id="btn-prev"
@@ -230,37 +231,14 @@ function LearnToolbar({
       count={bank.qs.length}
       mode="learn"
     >
-      <label className="topic-label grid w-full gap-1.5 text-xs font-semibold text-muted">
-        Domain
-        <select
-          className="min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm text-ink"
-          id="topic-filter"
-          value={s.topic || ''}
-          onChange={(e) => reorder(s.shuffle, { topic: e.target.value }, true)}
-        >
-          {topicOptions(bank).map((o: { value: string; label: string }) => (
-            <option
-              key={o.value}
-              value={o.value}
-            >
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="grid w-full gap-1.5 text-xs font-semibold text-muted">
-        Số câu
-        <select
-          className="min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm text-ink"
-          id="question-count"
-          value={s.size || 'ALL'}
-          onChange={(e) => reorder(s.shuffle, { size: e.target.value }, true)}
-        >
-          {sizes.map((size) => (
-            <option key={size}>{size}</option>
-          ))}
-        </select>
-      </label>
+      <div className="grid min-w-0 gap-3">
+        <Select id="topic-filter" label="Domain" value={s.topic || ''} options={topicOptions(bank)} onValueChange={(topic) => reorder(s.shuffle, { topic }, true)} />
+        <Select id="question-count" label="Số câu" value={s.size || 'ALL'} options={sizes.map((size) => ({ value: size, label: size === 'ALL' ? 'Tất cả' : size + ' câu' }))} onValueChange={(size) => reorder(s.shuffle, { size }, true)} />
+        <LearnMemoryFilter model={model} />
+      </div>
+      <div className="grid min-w-0 gap-3 border-t border-border pt-3">
+        <div className="grid gap-1.5">
+          <span className="text-xs font-medium text-muted-foreground">Ngôn ngữ</span>
       <div
         className="seg grid w-full auto-cols-fr grid-flow-col gap-0.5 rounded-lg bg-surface-alt p-1"
         title="Ngôn ngữ câu hỏi"
@@ -280,8 +258,11 @@ function LearnToolbar({
           </button>
         ))}
       </div>
+        </div>
+        <div className="grid gap-1.5">
+          <span className="text-xs font-medium text-muted-foreground">Thứ tự</span>
       <div
-        className="seg ml-2 inline-flex gap-0.5 rounded-[13px] bg-surface-alt p-1 max-[900px]:ml-0 compact:ml-0"
+        className="seg grid w-full auto-cols-fr grid-flow-col gap-1 rounded-lg bg-surface-alt p-1"
         title="Thứ tự câu hỏi"
         style={{ '--accent': cert.accent } as CSSProperties}
       >
@@ -300,9 +281,11 @@ function LearnToolbar({
           Xáo trộn
         </button>
       </div>
-      <LearnMemoryFilter model={model} />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
       <Button
-        className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 w-full')}
+        className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 w-full px-2 sm:min-h-9')}
         id="btn-reveal"
         title="Hiện đáp án và giải thích cho toàn bộ câu hỏi"
         onClick={() => {
@@ -344,6 +327,7 @@ function LearnToolbar({
         <Icon name="reset" />
         Làm lại câu sai ({st.ko})
       </Button>
+      </div>
     </Topbar>
   );
 }
@@ -352,39 +336,14 @@ function LearnMemoryFilter({ model }: { model: LearnModel }) {
   const { s, memoryOptions, changeFilter } = model;
 
   return (
-    <Card className="memory-practice flex w-full min-w-0 flex-col gap-2 border-y border-border py-3">
-      <div className="memory-practice-head flex flex-col gap-2">
-        <label htmlFor="memory-filter">
-          <span className="text-xs font-semibold text-muted">Mức độ ghi nhớ</span>
-        </label>
-        <select
-          className="min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-sm text-ink"
-          id="memory-filter"
-          value={s.memoryFilter || 'all'}
-          onChange={(e) => changeFilter(e.target.value)}
-        >
-          {memoryOptions.map((o) => (
-            <option
-              key={o.value}
-              value={o.value}
-            >
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <Button
-          type="button"
-          className={buttonClass()}
-          id="memory-new-round"
-          onClick={() => changeFilter(s.memoryFilter)}
-        >
+    <div className="grid min-w-0 gap-2">
+      <Select id="memory-filter" label="Mức độ ghi nhớ" value={s.memoryFilter || 'all'} options={memoryOptions} onValueChange={changeFilter} />
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">Lịch sử ghi nhớ luôn được giữ.</p>
+        <Button type="button" variant="outline" size="sm" id="memory-new-round" onClick={() => changeFilter(s.memoryFilter)}>
           Lượt mới
         </Button>
       </div>
-      <p className="sub text-sm text-muted">
-        Kết hợp với Domain và Số câu. Đổi bộ lọc hoặc chọn Lượt mới để cập nhật danh sách; lịch sử
-        vẫn được giữ.
-      </p>
-    </Card>
+    </div>
   );
 }

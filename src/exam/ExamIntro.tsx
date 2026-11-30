@@ -7,6 +7,7 @@ import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/typ
 import { buttonClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
+import { Select } from '../ui/components/select';
 import { Icon } from '../ui/Icon';
 import { examSelection, examPools, normalizeExamDomains, examDomainQuotas } from './sampling.ts';
 import { passMark } from './scoring.ts';
@@ -49,7 +50,7 @@ export function ExamIntro({
           <h2>Thi thử {c.name}</h2>
           <fieldset className="exam-domains w-full max-w-[760px] min-w-0 rounded-[14px] border border-line p-3.5 text-left [&_legend]:px-1.5 [&_legend]:font-bold">
             <legend>Domain thi</legend>
-            <div className="exam-domain-toolbar mb-3 flex flex-wrap items-center gap-2 [&>span]:flex-[1_1_160px] [&>span]:text-[13px] [&>span]:text-muted">
+            <div className="exam-domain-toolbar mb-4 flex flex-wrap items-center gap-3 [&>span]:flex-[1_1_160px] [&>span]:text-[13px] [&>span]:text-muted">
               <span>
                 {domains.length} domain đã chọn · {total} câu
               </span>
@@ -70,7 +71,7 @@ export function ExamIntro({
                 Bỏ chọn hết
               </Button>
             </div>
-            <div className="exam-domain-grid grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-2">
+            <div className="exam-domain-grid grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-3">
               {BLUEPRINTS[bank.cert].domains.map((d) => (
                 <label
                   key={d.id}
@@ -101,24 +102,9 @@ export function ExamIntro({
               ))}
             </div>
           </fieldset>
-          <label className={buttonClass()}>
-            Số câu{' '}
-            <select
-              className="max-w-full min-w-0 rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base"
-              id="question-count"
-              value={choice}
-              onChange={(e) => onSizeChange(e.target.value)}
-            >
-              {examSizeOptions(c.id, all).map((o) => (
-                <option
-                  key={o.value}
-                  value={o.value}
-                >
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="w-full max-w-[760px] text-left">
+            <Select id="question-count" label="Số câu" value={choice} options={examSizeOptions(c.id, all)} onValueChange={onSizeChange} />
+          </div>
           <p role="status">
             {!n
               ? 'Chọn ít nhất một domain có câu hỏi để bắt đầu thi.'

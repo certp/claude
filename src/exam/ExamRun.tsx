@@ -147,12 +147,12 @@ export function ExamRun({
       style={{ '--accent': cert.accent } as CSSProperties}
     >
       <header className="sticky top-0 z-30 border-b border-border bg-card shadow-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-3 py-2 sm:px-6 sm:py-3">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6">
           <Link
             id="btn-home"
             to="/"
             aria-label="Về trang chọn chứng chỉ"
-            className="grid size-11 shrink-0 place-items-center rounded-lg border border-border"
+            className="grid size-11 shrink-0 place-items-center rounded-lg border border-border sm:size-9"
           >
             <Icon name="back" />
           </Link>
@@ -162,7 +162,7 @@ export function ExamRun({
             </p>
             <p className="truncate text-sm font-bold">{cert.name}</p>
           </div>
-          <div className="hidden rounded-lg bg-secondary p-1 sm:flex">
+          <div className="hidden gap-1 rounded-lg bg-secondary p-1 sm:flex">
             {['learn', 'exam'].map((mode) => (
               <Link
                 key={mode}
@@ -177,7 +177,7 @@ export function ExamRun({
           </div>
           <Timer start={s.start} />
           <Button
-            className={buttonClass('primary', 'min-h-11 px-3')}
+            className={buttonClass('primary', 'min-h-11 px-3 sm:min-h-9')}
             id="btn-submit"
             onClick={() => setConfirm(true)}
           >

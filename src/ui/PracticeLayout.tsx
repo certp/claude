@@ -52,9 +52,9 @@ export function Topbar({
   }, [settingsOpen]);
   return (
     <header className="topbar sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-[10px]">
-      <div className="topbar-in relative mx-auto flex max-w-[1400px] flex-wrap items-center gap-3.5 px-5 py-2.5 max-[760px]:gap-1.5 max-[760px]:px-2.5 max-[760px]:py-2 max-[560px]:px-3 max-[560px]:py-2 compact:relative compact:flex-nowrap compact:gap-2 compact:px-3.5 compact:py-[3px]">
+      <div className="topbar-in relative mx-auto flex max-w-[1400px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6">
         <Link
-          className="back grid size-[38px] place-items-center rounded-[11px] border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary max-[760px]:min-h-11 max-[760px]:min-w-11 compact:min-h-11 compact:w-11"
+          className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary sm:size-9"
           id="btn-home"
           title="Chọn chứng chỉ"
           aria-label="Về trang chọn chứng chỉ"
@@ -63,16 +63,16 @@ export function Topbar({
           <Icon name="back" />
         </Link>
         <div
-          className="brand flex min-w-0 items-center gap-2.5 [&_b]:block [&_b]:text-[15px] [&_b]:leading-[1.2] [&_small]:text-xs [&_small]:text-muted compact:[&_small]:hidden max-[760px]:[&>div:last-child]:hidden"
+          className="brand flex min-w-0 flex-1 items-center gap-2 [&_b]:block [&_b]:truncate [&_b]:text-sm [&_b]:leading-tight [&_small]:text-xs [&_small]:text-muted max-[760px]:[&>div:last-child]:hidden"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
           <div
-            className="badge grid h-[38px] min-w-[38px] place-items-center rounded-[11px] bg-accent px-2 text-[11px] font-extrabold tracking-[.02em] whitespace-nowrap text-white"
+            className="badge grid h-9 shrink-0 place-items-center rounded-lg bg-accent px-2 text-[11px] font-bold whitespace-nowrap text-white"
             style={{ background: cert.accent }}
           >
             {cert.code}
           </div>
-          <div>
+          <div className="min-w-0">
             <b>{cert.name}</b>
             <small>
               {cert.sub} • {count} câu
@@ -80,7 +80,7 @@ export function Topbar({
           </div>
         </div>
         <div
-          className="seg ml-2 inline-flex gap-0.5 rounded-lg bg-secondary p-1 max-[900px]:ml-0 max-[760px]:ml-auto! compact:m-0 compact:px-0.5"
+          className="seg inline-flex shrink-0 gap-1 rounded-lg bg-secondary p-1"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
           {['learn', 'exam'].map((m) => (
@@ -89,17 +89,16 @@ export function Topbar({
               to="/$cert/$mode/"
               params={{ cert: cert.id, mode: m }}
               data-mode={m}
-              className={segmentClass(mode === m, 'compact:min-h-11')}
+              className={segmentClass(mode === m, 'px-2.5 sm:px-3')}
             >
               {m === 'learn' ? 'Học' : 'Thi'}
             </Link>
           ))}
         </div>
-        <div className="spacer flex-1 max-[760px]:hidden" />
         {mode === 'learn' && (
           <Button
             ref={toggle}
-            className={buttonClass('default', 'mobile-toggle min-h-11 px-3')}
+            className={buttonClass('default', 'mobile-toggle size-11 px-0 sm:size-auto sm:min-h-9 sm:px-3')}
             id="settings-toggle"
             aria-controls="header-actions"
             aria-expanded={settingsOpen}
@@ -109,16 +108,16 @@ export function Topbar({
               className="size-4"
               aria-hidden="true"
             />
-            <span className="max-[360px]:sr-only">Tùy chọn</span>
+            <span className="max-[760px]:sr-only">Tùy chọn</span>
           </Button>
         )}
         <div
           ref={settings}
           id="header-actions"
           className={
-            'actions flex flex-wrap items-center gap-2 empty:hidden ' +
+            'actions flex min-w-0 flex-wrap items-center gap-3 empty:hidden ' +
             (mode === 'learn'
-              ? 'absolute top-[calc(100%_+_4px)] right-2 z-30 max-h-[75dvh] w-[min(360px,calc(100%_-_16px))] flex-col items-stretch overflow-auto overscroll-contain rounded-2xl border border-border bg-card p-4 shadow-xl ' +
+              ? 'absolute top-[calc(100%_+_8px)] right-3 z-30 max-h-[78dvh] w-[min(400px,calc(100%_-_24px))] flex-col items-stretch gap-4 overflow-auto overscroll-contain rounded-xl border border-border bg-card p-4 shadow-xl sm:right-6 ' +
                 (settingsOpen ? '' : 'hidden!')
               : '')
           }
@@ -167,7 +166,7 @@ export function QuestionMap({
   return (
     <aside
       className={
-        'panel side sticky top-[84px] flex max-h-[calc(100vh_-_104px)] flex-col gap-3.5 rounded-2xl border border-border bg-card p-[18px] shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-2 max-[760px]:px-3 max-[760px]:py-[5px] compact:top-[60px] ' +
+        'panel side sticky top-[76px] flex max-h-[calc(100vh_-_96px)] flex-col gap-3.5 rounded-2xl border border-border bg-card p-[18px] shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-3 max-[760px]:p-3 ' +
         (sheet
           ? 'static! max-h-none! border-0 p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
           : open
@@ -196,7 +195,7 @@ export function QuestionMap({
         id="map-slot"
         className="-mx-2 min-h-0 flex-auto overflow-x-hidden overflow-y-auto px-2 py-1 [scrollbar-width:thin] max-[900px]:max-h-40 max-[900px]:flex-none"
       >
-        <div className="map grid grid-cols-5 gap-2 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))]">
+        <div className="map grid grid-cols-5 gap-2.5 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))]">
           {items.map((it, i) => (
             <button
               key={it.id ?? i}
