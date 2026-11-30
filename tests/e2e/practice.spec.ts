@@ -647,7 +647,11 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
       settings.boundingBox(),
     ]);
     assert.ok(
-      left && center && toolbar && left.x + left.width < center.x && toolbar.y + toolbar.height < center.y,
+      left &&
+        center &&
+        toolbar &&
+        left.x + left.width < center.x &&
+        toolbar.y + toolbar.height < center.y,
       'Settings belong in the toolbar, not in a third reading column',
     );
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));

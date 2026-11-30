@@ -196,34 +196,34 @@ export function ExamRun({
           <span className="shrink-0 text-muted-foreground tabular-nums">
             {answered}/{n} đã làm
           </span>
-              <Button
-                id="btn-flag"
-                variant="outline"
-                aria-label={marked ? 'Bỏ đánh dấu' : 'Đánh dấu'}
-                title={marked ? 'Bỏ đánh dấu' : 'Đánh dấu'}
-                size="icon"
-                aria-pressed={marked}
-                onClick={toggleFlag}
-                className={
-                  marked
-                    ? 'size-11 border-warn sm:size-9 bg-warn text-warn-foreground hover:bg-warn hover:text-warn-foreground'
-                    : 'size-11 text-muted-foreground sm:size-9'
-                }
-              >
-                <Bookmark className={marked ? 'size-4 fill-current' : 'size-4'} />
-              </Button>
-              <Button
-                id="btn-clear-answer"
-                variant="outline"
-                size="icon"
-                aria-label="Xóa chọn"
-                title="Xóa chọn"
-                className="size-11 text-muted-foreground sm:size-9"
-                disabled={!selected.length}
-                onClick={clearAnswer}
-              >
-                <Eraser className="size-4" />
-              </Button>
+          <Button
+            id="btn-flag"
+            variant="outline"
+            aria-label={marked ? 'Bỏ đánh dấu' : 'Đánh dấu'}
+            title={marked ? 'Bỏ đánh dấu' : 'Đánh dấu'}
+            size="icon"
+            aria-pressed={marked}
+            onClick={toggleFlag}
+            className={
+              marked
+                ? 'size-11 border-warn bg-warn text-warn-foreground hover:bg-warn hover:text-warn-foreground sm:size-9'
+                : 'size-11 text-muted-foreground sm:size-9'
+            }
+          >
+            <Bookmark className={marked ? 'size-4 fill-current' : 'size-4'} />
+          </Button>
+          <Button
+            id="btn-clear-answer"
+            variant="outline"
+            size="icon"
+            aria-label="Xóa chọn"
+            title="Xóa chọn"
+            className="size-11 text-muted-foreground sm:size-9"
+            disabled={!selected.length}
+            onClick={clearAnswer}
+          >
+            <Eraser className="size-4" />
+          </Button>
         </div>
       </header>
       <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[901px]:[&>.side]:top-[108px]">
@@ -236,7 +236,6 @@ export function ExamRun({
             ref={card}
             className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1536px]:p-6"
           >
-
             <QuestionCard
               question={q}
               number={s.idx + 1}
@@ -251,7 +250,6 @@ export function ExamRun({
               >
                 Đã chọn {selected.length}/{q.m} đáp án
               </span>
-
             </div>
           </Card>
           <nav

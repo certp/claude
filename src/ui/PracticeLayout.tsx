@@ -174,7 +174,17 @@ export function QuestionMap({
           aria-controls="map-slot"
           onClick={() => setOpen(!open)}
         >
-          {open ? <ChevronUp aria-hidden="true" className="size-5" /> : <ChevronDown aria-hidden="true" className="size-5" />}
+          {open ? (
+            <ChevronUp
+              aria-hidden="true"
+              className="size-5"
+            />
+          ) : (
+            <ChevronDown
+              aria-hidden="true"
+              className="size-5"
+            />
+          )}
         </button>
       </h3>
       <div
@@ -187,7 +197,7 @@ export function QuestionMap({
               key={it.id ?? i}
               type="button"
               className={
-                'node relative grid aspect-square cursor-pointer place-items-center rounded-md border border-transparent p-0 text-[12.5px] font-normal aria-[current=step]:font-bold transition-[transform,background-color] duration-150 hover:brightness-95 max-[760px]:min-h-11 ' +
+                'node relative grid aspect-square cursor-pointer place-items-center rounded-md border border-transparent p-0 text-[12.5px] font-normal transition-[transform,background-color] duration-150 hover:brightness-95 aria-[current=step]:font-bold max-[760px]:min-h-11 ' +
                 (it.cls === 'done'
                   ? mode === 'run'
                     ? 'done border-primary/40 bg-primary-soft text-primary'
