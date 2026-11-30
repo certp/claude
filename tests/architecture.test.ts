@@ -68,9 +68,7 @@ test('domain modules parse, import and form an acyclic dependency graph', async 
 });
 
 test('React UI does not use legacy DOM controllers', () => {
-  for (const path of walk(join(root, 'src')).filter(
-    (path) => /\.tsx?$/.test(path),
-  )) {
+  for (const path of walk(join(root, 'src')).filter((path) => /\.tsx?$/.test(path))) {
     const source = readFileSync(path, 'utf8');
     assert.doesNotMatch(
       source,
@@ -115,7 +113,7 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   assert.match(config, /tailwindcss\(\)/);
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   const entry = readFileSync(join(root, 'src/main.tsx'), 'utf8');
-  assert.match(html, /name="robots" content="noindex"/);
+  assert.match(html, /<meta[^>]+name="robots"[^>]+content="noindex"/i);
   assert.match(entry, /RouterProvider/);
   assert.match(entry, /createRoot/);
   assert.doesNotMatch(rootRoute, /<html|<body|<Scripts/);

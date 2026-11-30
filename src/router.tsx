@@ -1,7 +1,7 @@
 import { createRouter } from '@tanstack/react-router';
 
-import { Route as rootRoute } from './routes/__root';
 import { Route as practiceRoute } from './routes/$cert.$mode';
+import { Route as rootRoute } from './routes/__root';
 import { Route as homeRoute } from './routes/index';
 
 export const router = createRouter({

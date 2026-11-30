@@ -17,18 +17,8 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
-      - name: Generate migration lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
-      - name: Generate migration formatting
-        run: |
-          npm run fix
-          npm run format
-          npm run check
-      - name: Report migration diff
-        if: always()
-        run: git diff --unified=1
       - name: Check code quality (Vite+)
         run: npm run check
       - name: Build static application at root path

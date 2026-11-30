@@ -15,12 +15,7 @@ export default defineConfig({
   },
   lint: {
     plugins: ['oxc', 'typescript', 'unicorn', 'react'],
-    ignorePatterns: [
-      'dist/**',
-      'test-results/**',
-      'playwright-report/**',
-      '.vite/**',
-    ],
+    ignorePatterns: ['dist/**', 'test-results/**', 'playwright-report/**', '.vite/**'],
     jsPlugins: [{ name: 'stylistic', specifier: '@stylistic/eslint-plugin' }],
     rules: {
       'react/rules-of-hooks': 'error',
