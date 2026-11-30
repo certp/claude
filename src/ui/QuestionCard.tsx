@@ -1,20 +1,22 @@
+import type { Question, Language, ReviewStatus } from '../catalog/types'
+import type { CSSProperties, ReactNode, RefObject } from 'react'
 import React from 'react'
 import { L, same } from '../core/utils.js'
 import { formatQuestionStem } from './question-card.js'
-import { Icon } from './Icon.jsx'
+import { Icon } from './Icon'
 
 // Only the curated question bank contains rich HTML. All application controls
 // and labels are React elements; data is never used as executable event markup.
-function Rich({ html, className }) {
+function Rich({ html, className }: { html: string; className?: string }) {
   return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />
 }
-function LocalizedRich({ en, vi, language }) {
+function LocalizedRich({ en, vi, language }: {en:string;vi:string;language:Language}) {
   return <>
     <Rich html={language === 'vi' || language === 'both' ? vi : en} />
     {language === 'both' && <Rich className="en mt-2 border-t border-dashed border-line pt-2 text-[.92em] font-normal text-muted" html={en} />}
   </>
 }
-export function QuestionCard({ question: q, number, mode, selected = [], checked = false, showResult = false, status, memoryTag, language = 'en', peek = false, onPeek, onSelect }) {
+export function QuestionCard({ question: q, number, mode, selected = [], checked = false, showResult = false, status, memoryTag, language = 'en', peek = false, onPeek, onSelect }: { question: Question; number: number; mode: 'learn'|'exam'|'review'; selected?:string[]; checked?:boolean; showResult?:boolean; status?:ReviewStatus; memoryTag?:ReactNode; language?:Language; peek?:boolean; onPeek?:()=>void; onSelect?:(key:string)=>void }) {
   const multi = q.m > 1
   const lang = mode === 'learn' && q.v ? (peek ? 'both' : language) : 'en'
   const locked = checked || mode === 'review'
@@ -51,7 +53,7 @@ export function QuestionCard({ question: q, number, mode, selected = [], checked
     </div>
   </>
 }
-export function AnswerTip({ question: q }) {
+export function AnswerTip({ question: q }: { question: Question }) {
   const tip=q.tip
   if (!tip || typeof tip.text!=='string') return null
   const caution=tip.kind==='caution'
@@ -63,10 +65,10 @@ export function AnswerTip({ question: q }) {
     {cues.length>0 && <div className="tip-keywords mt-2 text-[13px] text-muted"><b>Cụm từ cần nhận diện (chỉ trong ngữ cảnh câu này):</b> {cues.map((cue,i)=><React.Fragment key={i}>{i>0?' · ':''}<code>{cue.label||cue.phrase}</code></React.Fragment>)}</div>}
   </aside>
 }
-export function Explanation({ question: q }) {
+export function Explanation({ question: q }: { question: Question }) {
   return <>{q.e && <div className="why rich min-w-0 [overflow-wrap:anywhere] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-primary [&_a]:underline max-[760px]:[&_pre]:max-w-full max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto text-sm text-ink opacity-92"><b>Giải thích:</b> <Rich html={q.e}/></div>}<AnswerTip question={q}/></>
 }
-export function Feedback({ question: q, selected, reveal=false }) {
+export function Feedback({ question: q, selected, reveal=false }: { question: Question; selected:string[]; reveal?:boolean }) {
   const ok=same(selected,q.a), none=!selected.length&&reveal
   const letters=q.a.map(k=>L(q.o.findIndex(o=>o.k===k))).sort().join(', ')
   return <div className={'feedback mt-5 rounded-[14px] border px-[18px] py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold '+(none?'info border-primary bg-primary-soft [&_h4]:text-primary':ok?'ok border-ok bg-ok-soft [&_h4]:text-ok':'ko border-bad bg-bad-soft [&_h4]:text-bad')}>

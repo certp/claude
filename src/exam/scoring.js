@@ -1,16 +1,16 @@
-import { BY_ID } from '../catalog/question-bank.js';
 import { BLUEPRINTS } from '../catalog/certificates.js';
 import { same } from '../core/utils.js';
 
 const passMark = n => Math.ceil(n * 4 / 5);
 /* BEGIN SCORING */
 // App-specific training metrics. Never map raw accuracy to Anthropic's scaled score.
-function scoreExam(cert, ids, answers){
+function scoreExam(bank, ids, answers){
+  const cert=bank.cert;
   const domains = BLUEPRINTS[cert].domains.map(d => ({...d, total:0, correct:0, unanswered:0}));
   const byDomain = new Map(domains.map(d => [d.id, d]));
   let correct = 0, unanswered = 0, unclassified = 0;
   for(const id of ids){
-    const question = BY_ID[cert][id];
+    const question = bank.byId[id];
     if(!question) throw new Error('Question missing from scoring bank: ' + id);
     const selected = Array.isArray(answers?.[id]) ? answers[id] : [];
     // Multiple-answer questions require the exact answer set (no partial credit).

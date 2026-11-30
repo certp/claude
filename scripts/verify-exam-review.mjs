@@ -1,9 +1,8 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { QuestionCard, Feedback, AnswerTip } from '../src/ui/QuestionCard.jsx';
-import { ExamReview } from '../src/exam/ExamReview.jsx';
+import { QuestionCard, Feedback, AnswerTip } from '../src/ui/QuestionCard.tsx';
+import { ExamReview } from '../src/exam/ExamReview.tsx';
 import { examReviewStatus, examReviewIds, answerLetters } from '../src/exam/review.js';
-import { BY_ID } from '../src/catalog/question-bank.js';
 import { displayedQuestion } from '../src/core/question-session.js';
 import { formatQuestionStem } from '../src/ui/question-card.js';
 import assert from 'node:assert/strict';
@@ -26,7 +25,7 @@ const questions = [
   { id:'blank', m:1, q:'Unanswered', a:['f'],
     o:[{k:'f',h:'Foxtrot'}], qualityFlags:['answer'], tip:{kind:'caution',text:'Uncertain source answer',cues:[]} }
 ];
-BY_ID.mock = Object.fromEntries(questions.map(q => [q.id, q]));
+const bank={cert:'mock',qs:questions,byId:Object.fromEntries(questions.map(q=>[q.id,q]))};
 const EXM = {
   ids: questions.map(q => q.id),
   ans: { multi:['a'], single:['d'] },
@@ -35,7 +34,7 @@ const EXM = {
 const snapshot = JSON.stringify(EXM);
 const makeReview=filter=>({
   examReviewStatus,examReviewIds,answerLetters,
-  examReviewHTML:(cert,n,correct,un,ids,activeId)=>render(ExamReview,{cert,session:ids.length?EXM:{...EXM,ids:[]},report:{total:n,correct,unanswered:un},filter,activeId,memoryTagFor:()=>null})
+  examReviewHTML:(cert,n,correct,un,ids,activeId)=>render(ExamReview,{cert,bank,session:ids.length?EXM:{...EXM,ids:[]},report:{total:n,correct,unanswered:un},filter,activeId,memoryTagFor:()=>null})
 });
 const review = makeReview('all');
 
@@ -44,11 +43,11 @@ assert.equal(review.examReviewStatus(questions[0], ['a']), 'incorrect',
 assert.equal(review.examReviewStatus(questions[0], ['c','a']), 'correct',
   'Exact multi-answer set is correct regardless of selection order');
 assert.equal(review.examReviewStatus(questions[2], []), 'unanswered');
-assert.deepEqual(review.examReviewIds('mock', EXM.ids, EXM.ans, 'all'), EXM.ids);
-assert.deepEqual(review.examReviewIds('mock', EXM.ids, EXM.ans, 'correct'), ['single']);
-assert.deepEqual(review.examReviewIds('mock', EXM.ids, EXM.ans, 'incorrect'), ['multi']);
-assert.deepEqual(review.examReviewIds('mock', EXM.ids, EXM.ans, 'unanswered'), ['blank']);
-assert.deepEqual(review.examReviewIds('mock', EXM.ids, EXM.ans, 'missed'), ['multi','blank']);
+assert.deepEqual(review.examReviewIds(bank, EXM.ids, EXM.ans, 'all'), EXM.ids);
+assert.deepEqual(review.examReviewIds(bank, EXM.ids, EXM.ans, 'correct'), ['single']);
+assert.deepEqual(review.examReviewIds(bank, EXM.ids, EXM.ans, 'incorrect'), ['multi']);
+assert.deepEqual(review.examReviewIds(bank, EXM.ids, EXM.ans, 'unanswered'), ['blank']);
+assert.deepEqual(review.examReviewIds(bank, EXM.ids, EXM.ans, 'missed'), ['multi','blank']);
 
 const shuffled = displayedQuestion(questions[0], EXM);
 assert.equal(review.answerLetters(shuffled, ['a']), 'C',

@@ -1,6 +1,6 @@
-import { buttonClass } from '../ui/classes.js'
+import { buttonClass } from '../ui/classes'
 import { useEffect, useRef, useState } from 'react'
-import { QUESTION_COUNTS } from '../catalog/question-bank.js'
+import { QUESTION_COUNTS } from '../catalog/question-bank'
 import { KEY, LS } from '../core/storage.js'
 import { memoryExportText, memoryImportText } from './backup-service.js'
 

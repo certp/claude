@@ -1,23 +1,24 @@
-import { buttonClass } from '../ui/classes.js'
+import type { Certificate, QuestionBank, ExamResultSession, ExamReport, ReviewFilter, ReviewStatus, Question } from '../catalog/types'
+import type { CSSProperties, ReactNode, RefObject } from 'react'
+import { buttonClass } from '../ui/classes'
 import React from 'react'
-import { BY_ID } from '../catalog/question-bank.js'
 import { displayedQuestion } from '../core/question-session.js'
 import { exSel } from './exam-session.js'
 import { examReviewStatus, examReviewIds, answerLetters } from './review.js'
-import { QuestionCard, Explanation } from '../ui/QuestionCard.jsx'
-import { MemoryTag } from '../memory/MemoryTag.jsx'
-import { Icon } from '../ui/Icon.jsx'
+import { QuestionCard, Explanation } from '../ui/QuestionCard'
+import { MemoryTag } from '../memory/MemoryTag'
+import { Icon } from '../ui/Icon'
 
-export function ExamReview({ cert, session, report, filter, activeId, onReview, sectionRef, memoryTagFor }) {
+export function ExamReview({ cert, bank, session, report, filter, activeId, onReview, sectionRef, memoryTagFor }: { cert: Certificate; bank: QuestionBank; session: ExamResultSession; report: Pick<ExamReport,'total'|'correct'|'unanswered'>; filter?: ReviewFilter|null; activeId?: string; onReview: (filter: ReviewFilter,id?: string)=>void; sectionRef?: RefObject<HTMLElement|null>; memoryTagFor?: (id:string)=>ReactNode }) {
   if(!filter)return null
-  const reviewedIds=examReviewIds(cert.id,session.ids,session.ans,filter)
-  const id=reviewedIds.includes(activeId)?activeId:reviewedIds[0]
+  const reviewedIds: string[]=examReviewIds(bank,session.ids,session.ans,filter)
+  const id=activeId && reviewedIds.includes(activeId)?activeId:reviewedIds[0]
   const pos=reviewedIds.indexOf(id)
-  const question=id?displayedQuestion(BY_ID[cert.id][id],session):null
+  const question: Question|null=id?displayedQuestion(bank.byId[id],session):null
   const selected=id?exSel(session,id):[]
-  const status=question?examReviewStatus(question,selected):null
+  const status: ReviewStatus|undefined=question?examReviewStatus(question,selected):undefined
   const {total:n,correct,unanswered:un}=report
-  const filters=[['all',`Tất cả (${n})`],['correct',`Đúng (${correct})`],['incorrect',`Sai (${n-correct-un})`],['unanswered',`Bỏ trống (${un})`],['missed',`Chưa đúng (${n-correct})`]]
+  const filters: [ReviewFilter,string][]=[['all',`Tất cả (${n})`],['correct',`Đúng (${correct})`],['incorrect',`Sai (${n-correct-un})`],['unanswered',`Bỏ trống (${un})`],['missed',`Chưa đúng (${n-correct})`]]
   return <section ref={sectionRef} className="review flex scroll-mt-[90px] flex-col gap-4 [&_h3]:text-lg" id="exam-review" aria-labelledby="review-heading">
     <h3 id="review-heading">Xem lại câu trả lời</h3>
     <div className="review-filters flex flex-wrap gap-2" role="group" aria-label="Lọc câu hỏi theo kết quả">{filters.map(([value,label])=><button key={value} type="button" className="review-filter cursor-pointer rounded-full border border-line bg-surface px-[13px] py-[9px] text-[13px] font-bold text-muted aria-pressed:border-accent aria-pressed:bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface))] aria-pressed:text-accent max-[760px]:min-h-11" data-review-filter={value} aria-pressed={filter===value} onClick={()=>onReview(value)}>{label}</button>)}</div>

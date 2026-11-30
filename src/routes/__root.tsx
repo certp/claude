@@ -1,5 +1,7 @@
-import { buttonClass } from '../ui/classes.js'
+import { buttonClass } from '../ui/classes'
 import { createRootRoute, HeadContent, Outlet, Scripts, Link } from '@tanstack/react-router'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useState } from 'react'
 import appStyles from '../../styles/app.css?url'
 
 export const Route = createRootRoute({
@@ -22,11 +24,12 @@ export const Route = createRootRoute({
 })
 
 function RootDocument() {
+  const [queryClient]=useState(()=>new QueryClient())
   return (
     <html lang="vi">
       <head><HeadContent /></head>
       <body className="min-h-screen bg-app font-sans text-[15px] leading-[1.6] text-ink antialiased">
-        <Outlet />
+        <QueryClientProvider client={queryClient}><Outlet /></QueryClientProvider>
         <Scripts />
       </body>
     </html>

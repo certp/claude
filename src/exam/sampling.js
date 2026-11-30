@@ -1,14 +1,15 @@
-import { DATA } from '../catalog/question-bank.js';
 import { BLUEPRINTS } from '../catalog/certificates.js';
 import { shuffle } from '../core/utils.js';
 
 /* BEGIN WEIGHTED EXAM */
-function examPools(cert){
-  return Object.fromEntries(BLUEPRINTS[cert].domains.map(d=>[d.id,DATA[cert].qs
+function examPools(bank){
+  const cert=bank.cert;
+  return Object.fromEntries(BLUEPRINTS[cert].domains.map(d=>[d.id,bank.qs
     .filter(q=>q.topic===d.id).map(q=>q.id)]));
 }
-function normalizeExamDomains(cert, selection, legacyTopic){
-  const pools = examPools(cert);
+function normalizeExamDomains(bank, selection, legacyTopic){
+  const cert=bank.cert;
+  const pools = examPools(bank);
   const available = BLUEPRINTS[cert].domains.map(d=>d.id).filter(id=>pools[id].length);
   if(Array.isArray(selection)){
     const valid = available.filter(id=>selection.includes(id));
@@ -17,9 +18,10 @@ function normalizeExamDomains(cert, selection, legacyTopic){
   }
   return available.includes(legacyTopic) ? [legacyTopic] : available;
 }
-function examSelection(cert, selection, legacyTopic){
-  const allPools = examPools(cert);
-  const domains = normalizeExamDomains(cert,selection,legacyTopic);
+function examSelection(bank, selection, legacyTopic){
+  const cert=bank.cert;
+  const allPools = examPools(bank);
+  const domains = normalizeExamDomains(bank,selection,legacyTopic);
   const pools = Object.fromEntries(BLUEPRINTS[cert].domains.map(d=>[d.id,domains.includes(d.id)?allPools[d.id]:[]]));
   const total = Object.values(pools).reduce((sum,ids)=>sum+ids.length,0);
   const all = domains.length===Object.values(allPools).filter(ids=>ids.length).length;
@@ -78,8 +80,8 @@ function scopedExamIds(cert, number, scope){
   const quotas = examDomainQuotas(cert,number,scope);
   return balancedExamOrder(scope.domains.map(id=>shuffle(scope.pools[id]).slice(0,quotas[id])));
 }
-function retryExamIds(cert, ids){
-  const topics = new Map(DATA[cert].qs.map(q=>[q.id,q.topic]));
+function retryExamIds(bank, ids){
+  const topics = new Map(bank.qs.map(q=>[q.id,q.topic]));
   const groups = new Map();
   for(const id of ids){
     const topic = topics.get(id)||'review';
@@ -108,8 +110,8 @@ function weightedExamQuotas(cert, number, pools){
   }
   return quotas;
 }
-function weightedExamIds(cert, number){
-  return scopedExamIds(cert,number,examSelection(cert));
+function weightedExamIds(bank, number){
+  return scopedExamIds(bank.cert,number,examSelection(bank));
 }
 /* END WEIGHTED EXAM */
 

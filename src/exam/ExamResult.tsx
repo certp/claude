@@ -1,46 +1,48 @@
-import { buttonClass } from '../ui/classes.js'
+import type { Certificate, QuestionBank, ExamResultSession, ExamReport, ReviewFilter, DomainScore } from '../catalog/types'
+import type { CSSProperties, ReactNode, RefObject } from 'react'
+import { buttonClass } from '../ui/classes'
 import React, { useEffect, useRef, useState } from 'react'
-import { BY_ID } from '../catalog/question-bank.js'
 import { same, fmtTime } from '../core/utils.js'
 import { exSel } from './exam-session.js'
 import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.js'
 import { examReviewStatus, examReviewIds } from './review.js'
-import { ExamReview } from './ExamReview.jsx'
-import { QuestionMap } from '../ui/PracticeLayout.jsx'
-import { Icon } from '../ui/Icon.jsx'
+import { ExamReview } from './ExamReview'
+import { QuestionMap } from '../ui/PracticeLayout'
+import { Icon } from '../ui/Icon'
 
-function DomainScores({ report }) {
-  const weak=weakestDomains(report)
+function DomainScores({ report }: { report: ExamReport }) {
+  const weak: DomainScore[]=weakestDomains(report)
   return <section className="panel domain-scoreboard rounded-[16px] border border-line bg-surface shadow-panel flex flex-col gap-[18px] p-[clamp(18px,3vw,30px)] [&_h3]:text-[19px] [&_.sub]:text-[13px]" aria-labelledby="domain-score-heading">
     <div><h3 id="domain-score-heading">Kết quả theo từng domain</h3><p className="sub text-muted text-sm">Thống kê theo các câu thực tế trong lượt thi này, không phải scaled score của Anthropic. Domain không có câu hỏi sẽ không được đánh giá.</p></div>
     <div className="domain-scores grid grid-cols-[repeat(auto-fit,minmax(min(100%,285px),1fr))] gap-3">{report.domains.filter(d=>d.total>0).map(d=><div className="domain-score flex min-w-0 flex-col gap-[9px] rounded-xl border border-line p-3.5 [&_small]:text-xs [&_small]:text-muted" key={d.id}>
-      <div className="domain-heading flex items-start justify-between gap-3 [&_b]:text-sm"><b>D{d.id.slice(1)} · {d.vi}</b><span className="domain-count whitespace-nowrap text-[13px] font-bold">{d.correct}/{d.total} · {displayScorePercent(d.accuracy)}%</span></div>
-      <div className="domain-track h-[7px] overflow-hidden rounded-full bg-gray-ui" role="progressbar" aria-label={`D${d.id.slice(1)}: ${d.vi}`} aria-valuenow={Math.round(d.accuracy)} aria-valuemin={0} aria-valuemax={100}><div className="domain-fill h-full rounded-full bg-accent" style={{width:d.accuracy+'%'}}/></div>
+      <div className="domain-heading flex items-start justify-between gap-3 [&_b]:text-sm"><b>D{d.id.slice(1)} · {d.vi}</b><span className="domain-count whitespace-nowrap text-[13px] font-bold">{d.correct}/{d.total} · {displayScorePercent(d.accuracy ?? 0)}%</span></div>
+      <div className="domain-track h-[7px] overflow-hidden rounded-full bg-gray-ui" role="progressbar" aria-label={`D${d.id.slice(1)}: ${d.vi}`} aria-valuenow={Math.round(d.accuracy ?? 0)} aria-valuemin={0} aria-valuemax={100}><div className="domain-fill h-full rounded-full bg-accent" style={{width:(d.accuracy ?? 0)+'%'}}/></div>
       <small>Trọng số blueprint: {d.weight}% · Sai hoặc bỏ trống: {d.incorrect} {d.unanswered>0&&`(bỏ trống ${d.unanswered})`}</small>
     </div>)}</div>
     {report.unclassified>0&&<p className="sub text-muted text-sm">{report.unclassified} câu từ lượt thi đã lưu chưa được ánh xạ vào domain chính thức.</p>}
     <div className="domain-priorities border-t border-line pt-4 [&_p]:mt-2 [&_p]:text-muted [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-[22px] [&_li]:my-1.5"><h3>Ưu tiên ôn thêm</h3>
-      {weak.length?<ol>{weak.map(d=><li key={d.id}><b>D{d.id.slice(1)} · {d.vi}</b>: {d.correct}/{d.total} câu đúng ({displayScorePercent(d.accuracy)}%)</li>)}</ol>:<p>Không có domain nào dưới mục tiêu luyện tập 80% trong các câu đã làm.</p>}
+      {weak.length?<ol>{weak.map(d=><li key={d.id}><b>D{d.id.slice(1)} · {d.vi}</b>: {d.correct}/{d.total} câu đúng ({displayScorePercent(d.accuracy ?? 0)}%)</li>)}</ol>:<p>Không có domain nào dưới mục tiêu luyện tập 80% trong các câu đã làm.</p>}
       <p className="sub text-muted text-sm">Các domain được sắp xếp theo tỷ lệ đúng thấp nhất; kết quả ít câu chỉ mang tính tham khảo. Hãy luyện thêm trước khi đánh giá tiến bộ.</p>
     </div>
   </section>
 }
-export function ExamResult({ cert:c, session:s, onRetry, onRetake }) {
-  const report=scoreExam(c.id,s.ids,s.ans),{total:n,correct,unanswered:un}=report,practice=!!s.practice
+export function ExamResult({ cert:c, bank, session:s, onRetry, onRetake }: { cert: Certificate; bank: QuestionBank; session: ExamResultSession; onRetry: ()=>void; onRetake: ()=>void }) {
+  const report: ExamReport=scoreExam(bank,s.ids,s.ans)
+  const {total:n,correct,unanswered:un}=report,practice=!!s.practice
   const passed=practice?correct===n:report.targetReached
-  const wrongIds=s.ids.filter(id=>!same(exSel(s,id),BY_ID[c.id][id].a))
-  const [review,setReview]=useState(null)
+  const wrongIds=s.ids.filter(id=>!same(exSel(s,id),bank.byId[id].a))
+  const [review,setReview]=useState<{filter:ReviewFilter;id?:string}|null>(null)
   const [mapOpen,setMapOpen]=useState(false)
-  const reviewSection=useRef(null)
-  function openReview(filter,id){
-    const ids=examReviewIds(c.id,s.ids,s.ans,filter)
+  const reviewSection=useRef<HTMLElement>(null)
+  function openReview(filter: ReviewFilter,id?: string){
+    const ids: string[]=examReviewIds(bank,s.ids,s.ans,filter)
     setReview({filter,id:id&&ids.includes(id)?id:ids[0]})
     setMapOpen(false)
   }
   useEffect(()=>{if(review)reviewSection.current?.scrollIntoView({behavior:'smooth',block:'start'})},[review])
-  const items=s.ids.map(id=>{const status=examReviewStatus(BY_ID[c.id][id],exSel(s,id));return {id,m:BY_ID[c.id][id].m,cls:status==='unanswered'?'':status==='correct'?'done':'bad'}})
+  const items=s.ids.map(id=>{const status=examReviewStatus(bank.byId[id],exSel(s,id));return {id,m:bank.byId[id].m,cls:status==='unanswered'?'':status==='correct'?'done':'bad'}})
   const R=76,C=2*Math.PI*R,col=passed?'var(--ok)':'var(--bad)'
-  return <div className="layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5" style={{'--accent':c.accent}}>
+  return <div className="layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5" style={{'--accent':c.accent} as CSSProperties}>
     <QuestionMap items={items} count={`${correct}/${n}`} title="Kết quả từng câu" mode="result" onGo={i=>openReview('all',s.ids[i])} open={mapOpen} setOpen={setMapOpen}/>
     <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
       <section className="panel result rounded-[16px] border border-line bg-surface shadow-panel grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] p-[clamp(24px,4vw,44px)] max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&>div]:min-w-0 max-[760px]:[&>div]:max-w-full [&_.sub]:mb-4 max-[760px]:[&_.actions]:justify-center">
@@ -59,7 +61,7 @@ export function ExamResult({ cert:c, session:s, onRetry, onRetake }) {
         </div>
       </section>
       <DomainScores report={report}/>
-      <ExamReview cert={c} session={s} report={report} filter={review?.filter} activeId={review?.id} onReview={openReview} sectionRef={reviewSection}/>
+      <ExamReview cert={c} bank={bank} session={s} report={report} filter={review?.filter} activeId={review?.id} onReview={openReview} sectionRef={reviewSection}/>
     </main>
   </div>
 }

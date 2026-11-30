@@ -22,12 +22,12 @@ jobs:
         env:
           APP_BASE: /claude/
         run: npm run build
-      - name: Type-check React routes
+      - name: Type-check React application
         run: npx tsc --noEmit
       - name: Verify module architecture
         run: node scripts/verify-architecture.mjs
       - name: Verify question banks and English content
-        run: node scripts/verify-data.mjs
+        run: npx tsx scripts/verify-data.mjs
       - name: Verify official weighted exam sampling
         run: npx tsx scripts/verify-weighted-exam.mjs
       - name: Verify practice scoring and domain reports

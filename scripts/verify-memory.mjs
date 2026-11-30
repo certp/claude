@@ -1,4 +1,3 @@
-import { BY_ID, DATA } from '../src/catalog/question-bank.js';
 import { checkAnswer } from '../src/learn/learn-actions.js';
 import { submitExam } from '../src/exam/exam-actions.js';
 import { loadLearn } from '../src/learn/learn-session.js';
@@ -198,21 +197,21 @@ console.log('PASS: memory classification, cert isolation, exam omissions, idempo
 // Execute production domain transitions directly; browser coverage verifies
 // confirmation, event handlers and duplicate submissions in React.
 globalThis.localStorage=new Storage();
-BY_ID.ccaf={'1':{m:1,a:['a']},'2':{m:1,a:['b']},'3':{m:2,a:['a','c']}};
+const bank={cert:'ccaf',byId:{'1':{m:1,a:['a']},'2':{m:1,a:['b']},'3':{m:2,a:['a','c']}}};
 let learned={order:['1','2','3'],idx:0,ans:{'1':['a']},checked:{}};
-learned=checkAnswer('ccaf',learned);
-assert.equal(checkAnswer('ccaf',learned),null,'double click / restored checked round must not count again');
+learned=checkAnswer(bank,learned);
+assert.equal(checkAnswer(bank,learned),null,'double click / restored checked round must not count again');
 assert.equal(learned.checked['1'],true);
 assert.equal(readMemoryLedger().events.length,1);
-assert.equal(checkAnswer('ccaf',{order:['1'],idx:0,ans:{'1':['a']},checked:{}},true),null);
+assert.equal(checkAnswer(bank,{order:['1'],idx:0,ans:{'1':['a']},checked:{}},true),null);
 assert.equal(readMemoryLedger().events.length,1);
-assert.ok(checkAnswer('ccaf',{order:['1'],idx:0,ans:{'1':['b']},checked:{}}));
+assert.ok(checkAnswer(bank,{order:['1'],idx:0,ans:{'1':['b']},checked:{}}));
 assert.equal(readMemoryLedger().events.length,2,'retry may count again');
 const examState={phase:'run',ids:['1','2','3'],ans:{'1':['a'],'3':['a']},start:T};
-const submitted=submitExam('ccaf',examState);
+const submitted=submitExam(bank,examState);
 assert.equal(submitted.phase,'result');
 assert.equal(submitted.correct,1);
-assert.equal(submitExam('ccaf',submitted),null);
+assert.equal(submitExam(bank,submitted),null);
 const recorded=readMemoryLedger().events;
 assert.equal(recorded.length,4,'only answered items recorded once');
 assert.equal(new Set(recorded.map(e=>e.id)).size,4);
@@ -222,24 +221,24 @@ assert.deepEqual(recorded.filter(e=>e.mode==='exam').map(e=>[e.questionId,e.corr
 console.log('PASS: actual learning and exam transitions, retries, reveal and duplicate submission');
 
 globalThis.localStorage=new Storage();
-BY_ID.ccaf=Object.fromEntries(['1','2','3','4'].map(id=>[id,{id,topic:'d1',o:[{},{}]}]));
-DATA.ccaf={qs:Object.values(BY_ID.ccaf)};
+const sessionBank={cert:'ccaf',byId:Object.fromEntries(['1','2','3','4'].map(id=>[id,{id,topic:'d1',o:[{},{}]}]))};
+sessionBank.qs=Object.values(sessionBank.byId);
 const savedRound={topic:'',memoryFilter:'all',size:'ALL',shuffle:true,order:['3','1','2'],idx:1,
   ans:{'3':['A'],'1':['B']},checked:{'3':true},optionOrders:{'3':[1,0],'1':[0,1],'2':[1,0]}};
 localStorage.setItem(KEY('ccaf','learn'),JSON.stringify(savedRound));
-assert.deepEqual(loadLearn('ccaf'),savedRound,'bank growth must not reset a round');
-assert.deepEqual(loadLearn('ccaf'),savedRound,'reopening retains order and selections');
+assert.deepEqual(loadLearn(sessionBank),savedRound,'bank growth must not reset a round');
+assert.deepEqual(loadLearn(sessionBank),savedRound,'reopening retains order and selections');
 const retryRound={...savedRound,retry:true,order:['1'],fullOrder:['3','1','2'],idx:0};
 localStorage.setItem(KEY('ccaf','learn'),JSON.stringify(retryRound));
-assert.deepEqual(loadLearn('ccaf'),retryRound);
-delete BY_ID.ccaf['3'];
-DATA.ccaf.qs=Object.values(BY_ID.ccaf);
-const pruned=loadLearn('ccaf');
+assert.deepEqual(loadLearn(sessionBank),retryRound);
+delete sessionBank.byId['3'];
+sessionBank.qs=Object.values(sessionBank.byId);
+const pruned=loadLearn(sessionBank);
 assert.deepEqual(pruned.order,['1']);assert.deepEqual(pruned.fullOrder,['1','2']);
 assert.deepEqual(pruned.ans,{'1':['B']});
 const emptyRound={...savedRound,memoryFilter:'weak',order:[],idx:0,ans:{},checked:{}};
 localStorage.setItem(KEY('ccaf','learn'),JSON.stringify(emptyRound));
-assert.deepEqual(loadLearn('ccaf'),emptyRound,'empty filtered round stays empty');
+assert.deepEqual(loadLearn(sessionBank),emptyRound,'empty filtered round stays empty');
 const transferStorage=new Storage();
 const transfer={memoryImportText:(text,policy)=>memoryImportText(text,policy,transferStorage),memoryExportText:()=>memoryExportText(transferStorage)};
 const text1=JSON.stringify(ledger(history)),text2=JSON.stringify(packV2(history));

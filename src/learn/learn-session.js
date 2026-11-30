@@ -1,4 +1,3 @@
-import { BY_ID } from '../catalog/question-bank.js';
 import { validTopic, countFor } from '../catalog/selectors.js';
 import { memoryFilterValue } from '../memory/ledger.js';
 import { learnPool } from '../memory/memory-view.js';
@@ -7,14 +6,15 @@ import { KEY, LS } from '../core/storage.js';
 import { shuffle } from '../core/utils.js';
 import { optionOrders } from '../core/question-session.js';
 
-function loadLearn(c){
+function loadLearn(bank){
+  const c=bank.cert;
   const key=KEY(c,'learn');
   const s=recoverMemorySession(key,LS.get(key));
-  const topic=validTopic(c,s?.topic),memoryFilter=memoryFilterValue(s?.memoryFilter);
+  const topic=validTopic(bank,s?.topic),memoryFilter=memoryFilterValue(s?.memoryFilter);
   // A learning round is a saved snapshot, even for the "all" filter. Do not
   // regenerate it on navigation, bank growth, or a change in memory status.
   if(s&&Array.isArray(s.order)){
-    const exists=id=>Object.prototype.hasOwnProperty.call(BY_ID[c],id);
+    const exists=id=>Object.prototype.hasOwnProperty.call(bank.byId,id);
     const original=s.order,activeId=original[s.idx||0];
     s.topic=topic;s.memoryFilter=memoryFilter;
     s.order=original.filter(exists);
@@ -25,7 +25,7 @@ function loadLearn(c){
     // If every saved question was removed, start from the current bank.
     // An intentionally empty filtered round stays empty until "Lượt mới".
     if(original.length&&!s.order.length){
-      const ids=learnPool(c,topic,memoryFilter);
+      const ids=learnPool(bank,topic,memoryFilter);
       s.order=(s.shuffle?shuffle(ids):ids).slice(0,countFor(s.size,ids.length));
       s.retry=false;delete s.fullOrder;
     }
@@ -37,24 +37,24 @@ function loadLearn(c){
     if(s.shuffle){
       const orders=s.optionOrders||{};
       for(const id of new Set([...s.order,...(s.fullOrder||[])])){
-        const n=BY_ID[c][id].o.length,order=orders[id];
+        const n=bank.byId[id].o.length,order=orders[id];
         if(!Array.isArray(order)||order.length!==n||new Set(order).size!==n||!order.every(i=>Number.isInteger(i)&&i>=0&&i<n))
-          orders[id]=optionOrders([id],c)[id];
+          orders[id]=optionOrders([id],bank)[id];
       }
       s.optionOrders=orders;
     }
     LS.set(key,s);
     return s;
   }
-  const ids=learnPool(c,topic,memoryFilter),random=!!s?.shuffle;
+  const ids=learnPool(bank,topic,memoryFilter),random=!!s?.shuffle;
   const order=(random?shuffle(ids):ids).slice(0,countFor(s?.size,ids.length));
   const next={shuffle:random,memoryFilter,topic,size:s?.size,order,idx:0,ans:{},checked:{},
-    optionOrders:random?optionOrders(order,c):null};
+    optionOrders:random?optionOrders(order,bank):null};
   LS.set(key,next);
   return next;
 }
-function learnOrder(cert,session,rnd=session.shuffle){
-  const ids=learnPool(cert,session.topic,session.memoryFilter);
+function learnOrder(bank,session,rnd=session.shuffle){
+  const ids=learnPool(bank,session.topic,session.memoryFilter);
   return (rnd?shuffle(ids):ids).slice(0,countFor(session.size,ids.length));
 }
 export { loadLearn, learnOrder };

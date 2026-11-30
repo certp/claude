@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { CERTS } from '../catalog/certificates.js'
-import { QUESTION_COUNTS } from '../catalog/question-bank.js'
+import { QUESTION_COUNTS } from '../catalog/question-bank'
 import { KEY, LS } from '../core/storage.js'
+import { Icon } from '../ui/Icon'
 import { BackupPanel } from '../backup/BackupPanel'
 
 type Progress = { checked?: Record<string, boolean>; order?: string[] }
@@ -35,7 +36,7 @@ export function HomePage() {
               <div className="meta flex flex-wrap items-center justify-between gap-2.5 border-t border-dashed border-line pt-3.5 text-[13px] text-muted [&_b]:text-ink">
                 <span><b>{count}</b> câu hỏi{done > 0 && <> • Đã học <b>{done}</b></>}</span>
                 <span className="go inline-flex items-center gap-1.5 font-bold text-accent">{saved?.order?.length ? 'Tiếp tục' : 'Bắt đầu'}
-                  <svg className="i size-[18px] shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                  <Icon name="arrowR" />
                 </span>
               </div>
             </Link>

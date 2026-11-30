@@ -1,17 +1,18 @@
-import { buttonClass } from '../ui/classes.js'
+import type { Certificate, QuestionBank, Question, ExamRunSession, ExamSession } from '../catalog/types'
+import type { CSSProperties, ReactNode, RefObject } from 'react'
+import { buttonClass } from '../ui/classes'
 import React, { useEffect, useState } from 'react'
-import { BY_ID } from '../catalog/question-bank.js'
 import { displayedQuestion } from '../core/question-session.js'
 import { fmtTime } from '../core/utils.js'
 import { exSel, exAnswered } from './exam-session.js'
-import { QuestionCard } from '../ui/QuestionCard.jsx'
-import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout.jsx'
-import { ConfirmDialog } from '../ui/ConfirmDialog.jsx'
-import { useKeyboard, useQuestionNavigation } from '../ui/usePractice.jsx'
+import { QuestionCard } from '../ui/QuestionCard'
+import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
+import { useKeyboard, useQuestionNavigation } from '../ui/usePractice'
 import { toggleSel } from '../ui/question-card.js'
-import { Icon } from '../ui/Icon.jsx'
+import { Icon } from '../ui/Icon'
 
-function Timer({ start }) {
+function Timer({ start }: { start: number }) {
   const [elapsed,setElapsed]=useState(()=>fmtTime((Date.now()-start)/1000))
   useEffect(()=>{
     const tick=()=>setElapsed(fmtTime((Date.now()-start)/1000))
@@ -21,21 +22,23 @@ function Timer({ start }) {
   },[start])
   return <span className="timer inline-flex items-center gap-1.5 rounded-[11px] bg-surface-alt px-3.5 py-2 font-bold tabular-nums"><Icon name="clock"/><span id="timer">{elapsed}</span></span>
 }
-export function ExamRun({ cert, session:s, current, replace, onSubmit }) {
+export function ExamRun({ cert, bank, session:s, current, replace, onSubmit }: { cert: Certificate; bank: QuestionBank; session: ExamRunSession; current: RefObject<ExamSession>; replace: (state: ExamSession)=>void; onSubmit: ()=>void }) {
   const [confirm,setConfirm]=useState(false)
   const {mapOpen,setMapOpen,card,scroll}=useQuestionNavigation()
-  const bank=BY_ID[cert.id], id=s.ids[s.idx],q=displayedQuestion(bank[id],s),n=s.ids.length
+  const questions=bank.byId, id=s.ids[s.idx],q: Question=displayedQuestion(questions[id],s),n=s.ids.length
   const selected=exSel(s,id),answered=exAnswered(s),left=n-answered
-  const items=s.ids.map(id=>({id,m:bank[id].m,cls:exSel(s,id).length?'done':''}))
-  function go(idx){
-    if(idx<0||idx>=current.current.ids.length)return
-    replace({...current.current,idx})
+  const items=s.ids.map(id=>({id,m:questions[id].m,cls:exSel(s,id).length?'done':''}))
+  function go(idx: number){
+    const state=current.current
+    if(state.phase!=='run'||idx<0||idx>=state.ids.length)return
+    replace({...state,idx})
     scroll()
   }
-  function select(key){
-    const state=current.current,active=state.ids[state.idx]
+  function select(key: string){
+    const state=current.current
     if(state.phase!=='run')return
-    replace({...state,ans:{...state.ans,[active]:toggleSel(bank[active],exSel(state,active),key)}})
+    const active=state.ids[state.idx]
+    replace({...state,ans:{...state.ans,[active]:toggleSel(questions[active],exSel(state,active),key)}})
   }
   useKeyboard(e=>{
     if(e.key==='ArrowRight')go(s.idx+1)
@@ -43,8 +46,8 @@ export function ExamRun({ cert, session:s, current, replace, onSubmit }) {
     else if(/^[1-9]$/.test(e.key)&&q.o[+e.key-1])select(q.o[+e.key-1].k)
   },confirm)
   return <>
-    <Topbar cert={cert} mode="exam"><Timer start={s.start}/><button className={buttonClass('primary')} id="btn-submit" onClick={()=>setConfirm(true)}><Icon name="send"/>Nộp bài</button></Topbar>
-    <div className="layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5" style={{'--accent':cert.accent}}>
+    <Topbar cert={cert} count={bank.qs.length} mode="exam"><Timer start={s.start}/><button className={buttonClass('primary')} id="btn-submit" onClick={()=>setConfirm(true)}><Icon name="send"/>Nộp bài</button></Topbar>
+    <div className="layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5" style={{'--accent':cert.accent} as CSSProperties}>
       <QuestionMap items={items} current={s.idx} count={`${answered}/${n}`} onGo={go} mode="run" open={mapOpen} setOpen={setMapOpen}/>
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5"><div className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5" id="main-slot">
         <div className="stats flex flex-wrap items-center gap-2.5 max-[760px]:gap-[5px] max-[760px]:[&_button:disabled]:hidden"><Chip color="ok">Đã làm {answered}</Chip><Chip color="gray-ink">Chưa làm {left}</Chip></div>

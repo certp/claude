@@ -1,8 +1,7 @@
-import { BY_ID } from '../catalog/question-bank.js';
 import { shuffle } from './utils.js';
 
-function optionOrders(ids, cert){
-  return Object.fromEntries(ids.map(id => [id, shuffle(BY_ID[cert][id].o.map((_, i) => i))]));
+function optionOrders(ids, bank){
+  return Object.fromEntries(ids.map(id => [id, shuffle(bank.byId[id].o.map((_, i) => i))]));
 }
 function displayedQuestion(q, state){
   const order = state.optionOrders?.[q.id];

@@ -1,4 +1,4 @@
-import { loadQuestionBank } from '../src/catalog/question-bank.js';
+import { loadQuestionBank } from '../src/catalog/question-bank.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

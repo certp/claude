@@ -1,21 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { KEY, LS } from '../core/storage.js'
+import type { PracticeMode } from '../catalog/types'
 
-export function useSession(cert, mode, initial) {
+export function useSession<T>(cert: string, mode: PracticeMode, initial: T) {
   const [session,setSession]=useState(initial)
   const current=useRef(initial)
-  function replace(next, persist=true) {
+  const replace=useCallback((next:T,persist=true)=>{
     current.current=next
     if(persist)LS.set(KEY(cert,mode),next)
     setSession(next)
-  }
+  },[cert,mode])
   return {session,current,replace}
 }
-export function useKeyboard(handler, disabled=false) {
+export function useKeyboard(handler:(event:KeyboardEvent)=>void, disabled=false) {
   useEffect(()=>{
     if(disabled)return
-    const key=e=>{
-      if(e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,select,textarea,button,a,[contenteditable]'))return
+    const key=(e:KeyboardEvent)=>{
+      if(e.ctrlKey||e.metaKey||e.altKey||(e.target instanceof Element && e.target.closest('input,select,textarea,button,a,[contenteditable]')))return
       handler(e)
     }
     document.addEventListener('keydown',key)
@@ -24,11 +25,11 @@ export function useKeyboard(handler, disabled=false) {
 }
 export function useQuestionNavigation() {
   const [mapOpen,setMapOpen]=useState(false)
-  const card=useRef(null)
-  const scroll=()=>{
+  const card=useRef<HTMLElement>(null)
+  const scroll=useCallback(()=>{
     setMapOpen(false)
     if(window.matchMedia('(max-width:760px)').matches)card.current?.scrollIntoView({block:'start'})
     else window.scrollTo({top:0,behavior:'smooth'})
-  }
+  },[])
   return {mapOpen,setMapOpen,card,scroll}
 }

@@ -1,9 +1,9 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ExamIntro } from '../src/exam/ExamIntro.jsx';
+import { ExamIntro } from '../src/exam/ExamIntro.tsx';
 import { certById } from '../src/catalog/certificates.js';
 import { startExam, retakeExam } from '../src/exam/exam-actions.js';
-import { DATA } from '../src/catalog/question-bank.js';
+import { createQuestionBank } from '../src/catalog/question-bank.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.js';
 import { weightedExamQuotas, weightedExamIds, normalizeExamDomains, examSelection, examDomainQuotas, scopedExamIds, balancedExamOrder, retryExamIds } from '../src/exam/sampling.js';
 import assert from 'node:assert/strict';
@@ -13,9 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 globalThis.localStorage={getItem:()=>null};
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-Object.assign(DATA,Object.fromEntries(Object.keys(BLUEPRINTS).map(cert =>
-  [cert, JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8'))]
-)));
+const DATA=Object.fromEntries(Object.keys(BLUEPRINTS).map(cert => [cert, createQuestionBank(cert, JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8')).qs)]));
 
 // For counts c_i, the minimum number of equal adjacent pairs is
 // max(0, 2*max(c_i)-n-1). An evenly spread dominant domain also
@@ -55,7 +53,7 @@ for(const [cert, blueprint] of Object.entries(BLUEPRINTS)){
   for(const n of [10,20,30,blueprint.items,bank.length]){
     const expected=weightedExamQuotas(cert,n,pools);
     for(let run=0;run<25;run++){
-      const ids=weightedExamIds(cert,n);
+      const ids=weightedExamIds(DATA[cert],n);
       assert.equal(ids.length,n,cert+': incorrect sample size');
       assert.equal(new Set(ids).size,n,cert+': duplicate questions');
       assert.ok(ids.every(id=>byId.has(id)),cert+': out-of-scope or nonexistent question was sampled');
@@ -77,26 +75,26 @@ assert.equal(Object.values(quotas).reduce((sum,n)=>sum+n,0),20);
 console.log('PASS: capacity-aware redistribution');
 
 for(const [cert, blueprint] of Object.entries(BLUEPRINTS)){
-  const all = normalizeExamDomains(cert);
+  const all = normalizeExamDomains(DATA[cert]);
   const bank = DATA[cert].qs;
   const byId = new Map(bank.map(q=>[q.id,q]));
-  assert.deepEqual(normalizeExamDomains(cert,undefined,all[0]),[all[0]],'legacy single-domain migration');
-  assert.deepEqual(normalizeExamDomains(cert,undefined,''),all,'legacy all-domain migration');
-  assert.deepEqual(normalizeExamDomains(cert,[]),[],'explicit empty selection');
-  assert.deepEqual(normalizeExamDomains(cert,['invalid']),all,'stale domain migration');
-  assert.deepEqual(normalizeExamDomains(cert,[all[1],all[0],all[1],'invalid']),all.slice(0,2));
-  const empty = examSelection(cert,[]);
+  assert.deepEqual(normalizeExamDomains(DATA[cert],undefined,all[0]),[all[0]],'legacy single-domain migration');
+  assert.deepEqual(normalizeExamDomains(DATA[cert],undefined,''),all,'legacy all-domain migration');
+  assert.deepEqual(normalizeExamDomains(DATA[cert],[]),[],'explicit empty selection');
+  assert.deepEqual(normalizeExamDomains(DATA[cert],['invalid']),all,'stale domain migration');
+  assert.deepEqual(normalizeExamDomains(DATA[cert],[all[1],all[0],all[1],'invalid']),all.slice(0,2));
+  const empty = examSelection(DATA[cert],[]);
   assert.equal(empty.total,0);
   assert.deepEqual(scopedExamIds(cert,10,empty),[]);
-  const renderIntro=domains=>renderToStaticMarkup(React.createElement(ExamIntro,{cert:certById(cert),session:{phase:'intro',domains}}));
+  const renderIntro=domains=>renderToStaticMarkup(React.createElement(ExamIntro,{cert:certById(cert),bank:DATA[cert],session:{phase:'intro',domains}}));
   const emptyMarkup=renderIntro([]);
   assert.doesNotMatch(emptyMarkup,/\bchecked="/);
   assert.match(emptyMarkup,/id="btn-start" disabled=""/);
-  assert.equal(startExam(cert,{phase:'intro',domains:[]}),null);
+  assert.equal(startExam(DATA[cert],{phase:'intro',domains:[]}),null);
   assert.deepEqual(retakeExam(cert,{phase:'result',domains:[all[0]],size:'10'}),{phase:'intro',domains:[all[0]],size:'10'});
   for(let mask=1;mask<(1<<all.length);mask++){
     const selected=all.filter((_,i)=>mask & (1<<i));
-    const scope=examSelection(cert,selected);
+    const scope=examSelection(DATA[cert],selected);
     const markup=renderIntro(scope.domains);
     assert.equal((markup.match(/\bchecked=""/g)||[]).length,selected.length);
     for(const requested of [10,20,30,blueprint.items,scope.total]){
@@ -107,7 +105,7 @@ for(const [cert, blueprint] of Object.entries(BLUEPRINTS)){
       assert.equal(new Set(ids).size,n);
       assert.ok(ids.every(id=>selected.includes(byId.get(id).topic)));
       assertBalanced(ids.map(id=>byId.get(id).topic),cert+' mixed '+selected.join('/')+' '+n);
-      const retry=retryExamIds(cert,ids);
+      const retry=retryExamIds(DATA[cert],ids);
       assert.deepEqual(new Set(retry),new Set(ids));
       assert.equal(retry.length,ids.length);
       assertBalanced(retry.map(id=>byId.get(id).topic),cert+' retry');

@@ -1,13 +1,12 @@
-import { BY_ID } from '../catalog/question-bank.js';
 import { same, L } from '../core/utils.js';
 
 function examReviewStatus(q, selected){
   return !selected.length ? 'unanswered' : same(selected, q.a) ? 'correct' : 'incorrect';
 }
-function examReviewIds(cert, ids, answers, filter){
+function examReviewIds(bank, ids, answers, filter){
   return ids.filter(id => {
     const selected = Array.isArray(answers?.[id]) ? answers[id] : [];
-    const status = examReviewStatus(BY_ID[cert][id], selected);
+    const status = examReviewStatus(bank.byId[id], selected);
     return filter==='all' || (filter==='missed' ? status!=='correct' : status===filter);
   });
 }

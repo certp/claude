@@ -1,4 +1,3 @@
-import { BY_ID, ALL_IDS } from '../catalog/question-bank.js';
 import { KEY } from '../core/storage.js';
 import { same } from '../core/utils.js';
 import { optionOrders } from '../core/question-session.js';
@@ -7,41 +6,46 @@ import { memoryEvent } from '../memory/history.js';
 import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.js';
 import { learnOrder } from './learn-session.js';
 
-export function learnStats(cert,session){
+export function learnStats(bank,session){
+  const cert=bank.cert;
   let ok=0,ko=0;
   for(const id of session.order)if(session.checked[id]){
-    if(same(session.ans[id]||[],BY_ID[cert][id].a))ok++;else ko++;
+    if(same(session.ans[id]||[],bank.byId[id].a))ok++;else ko++;
   }
   return {ok,ko,left:session.order.length-ok-ko};
 }
-export function checkAnswer(cert,session,reveal=false){
+export function checkAnswer(bank,session,reveal=false){
+  const cert=bank.cert;
   const id=session.order[session.idx];
   if(!id||session.checked[id]||reveal)return null;
-  const q=BY_ID[cert][id],selected=session.ans[id]||[];
+  const q=bank.byId[id],selected=session.ans[id]||[];
   if(selected.length!==q.m)return null;
   const key=KEY(cert,'learn'),clean=ensureMemorySession(key,session);
   if(!clean)return null;
   const next={...clean,checked:{...clean.checked,[id]:true}};
   return saveMemoryTransition(key,next,[memoryEvent(cert,id,same(selected,q.a),'learn')]);
 }
-export function newRound(cert,session,filter=session.memoryFilter){
+export function newRound(bank,session,filter=session.memoryFilter){
+  const cert=bank.cert;
   const clean=ensureMemorySession(KEY(cert,'learn'),session);
   if(!clean)return null;
   const next={...clean,memoryFilter:memoryFilterValue(filter),retry:false,idx:0,ans:{},checked:{}};
   delete next.fullOrder;
-  next.order=learnOrder(cert,next);
-  next.optionOrders=next.shuffle?optionOrders(next.order,cert):null;
+  next.order=learnOrder(bank,next);
+  next.optionOrders=next.shuffle?optionOrders(next.order,bank):null;
   return next;
 }
-export function changeOrder(cert,session,rnd,force=false){
+export function changeOrder(bank,session,rnd,force=false){
+  const cert=bank.cert;
   if(!force&&rnd===session.shuffle&&!session.retry)return session;
-  const next={...session,retry:false,shuffle:rnd,idx:0,optionOrders:rnd?optionOrders(ALL_IDS(cert),cert):null};
+  const next={...session,retry:false,shuffle:rnd,idx:0,optionOrders:rnd?optionOrders(bank.qs.map(q=>q.id),bank):null};
   delete next.fullOrder;
-  next.order=learnOrder(cert,next,rnd);
+  next.order=learnOrder(bank,next,rnd);
   return next;
 }
-export function retryWrong(cert,session){
-  const wrong=session.order.filter(id=>session.checked[id]&&!same(session.ans[id]||[],BY_ID[cert][id].a));
+export function retryWrong(bank,session){
+  const cert=bank.cert;
+  const wrong=session.order.filter(id=>session.checked[id]&&!same(session.ans[id]||[],bank.byId[id].a));
   if(!wrong.length)return session;
   const next={...session,ans:{...session.ans},checked:{...session.checked},retry:true,order:wrong,idx:0};
   if(!session.retry)next.fullOrder=session.order.slice();
@@ -54,10 +58,11 @@ export function exitRetry(session){
   delete next.fullOrder;
   return next;
 }
-export function resetRound(cert,session){
+export function resetRound(bank,session){
+  const cert=bank.cert;
   const clean=ensureMemorySession(KEY(cert,'learn'),session);
   if(!clean)return null;
   const next={topic:clean.topic,size:clean.size,memoryFilter:clean.memoryFilter,shuffle:clean.shuffle,
-    optionOrders:clean.shuffle?optionOrders(ALL_IDS(cert),cert):null,order:learnOrder(cert,clean),idx:0,ans:{},checked:{}};
+    optionOrders:clean.shuffle?optionOrders(bank.qs.map(q=>q.id),bank):null,order:learnOrder(bank,clean),idx:0,ans:{},checked:{}};
   return next;
 }

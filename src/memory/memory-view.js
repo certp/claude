@@ -23,13 +23,15 @@ function memoryTag(cert,id){
   const status=memoryStatus(stats);
   return {error:memoryReadError,status,label:MEMORY_LABELS[status],right:stats.right,wrong:stats.wrong};
 }
-function learnPool(cert,topic,filter){
-  const ids=topicIds(cert,topic), index=currentMemoryIndex(), now=Date.now();
+function learnPool(bank,topic,filter){
+  const cert=bank.cert;
+  const ids=topicIds(bank,topic), index=currentMemoryIndex(), now=Date.now();
   const selected=memoryFilterValue(filter);
   return ids.filter(id=>memoryMatches(index.get(cert+':'+id)||blankMemoryStats(),selected,now));
 }
-function memoryFilterOptions(cert,topic){
-  const ids=topicIds(cert,topic),index=currentMemoryIndex(),now=Date.now();
+function memoryFilterOptions(bank,topic){
+  const cert=bank.cert;
+  const ids=topicIds(bank,topic),index=currentMemoryIndex(),now=Date.now();
   return Object.entries(MEMORY_LABELS).map(([value,label])=>{
     const count=ids.filter(id=>memoryMatches(index.get(cert+':'+id)||blankMemoryStats(),value,now)).length;
     return {value,label:label+' ('+count+')'};

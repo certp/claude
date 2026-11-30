@@ -1,9 +1,9 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ExamResult } from '../src/exam/ExamResult.jsx';
+import { ExamResult } from '../src/exam/ExamResult.tsx';
 import { certById } from '../src/catalog/certificates.js';
 import { KEY } from '../src/core/storage.js';
-import { DATA, BY_ID } from '../src/catalog/question-bank.js';
+import { createQuestionBank } from '../src/catalog/question-bank.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.js';
 import { validTopic, topicIds, topicOptions } from '../src/catalog/selectors.js';
 import { examSelection } from '../src/exam/sampling.js';
@@ -19,19 +19,17 @@ const banks = Object.fromEntries(Object.keys(BLUEPRINTS).map(cert => [
 ]));
 // Regression: an old persisted `review` filter must migrate to all domains now
 // that all 193 Associate questions have been assigned a primary domain.
-Object.assign(DATA,Object.fromEntries(Object.entries(banks).map(([cert, qs]) => [cert, { qs }])));
-assert.equal(validTopic('ccao', 'review'), '', 'Old review filter should migrate to all domains');
-assert.equal(validTopic('ccao', 'd4'), 'd4', 'Valid domain filter must remain intact');
-assert.equal(validTopic('ccao', 'missing'), '', 'Invalid topic must reset');
-assert.equal(topicIds('ccao').length, 193, 'Learning mode must retain all Associate questions');
-assert.equal(examSelection('ccao').total,193,'Exam mode must include every Associate question');
-assert.equal(examSelection('ccao',undefined,'review').total,193,'Legacy exam review scope must migrate to all domains');
-assert.ok(!topicOptions('ccao').some(option=>option.value==='review'),
+const DATA=Object.fromEntries(Object.entries(banks).map(([cert,qs])=>[cert,createQuestionBank(cert,qs)]));
+assert.equal(validTopic(DATA.ccao, 'review'), '', 'Old review filter should migrate to all domains');
+assert.equal(validTopic(DATA.ccao, 'd4'), 'd4', 'Valid domain filter must remain intact');
+assert.equal(validTopic(DATA.ccao, 'missing'), '', 'Invalid topic must reset');
+assert.equal(topicIds(DATA.ccao).length, 193, 'Learning mode must retain all Associate questions');
+assert.equal(examSelection(DATA.ccao).total,193,'Exam mode must include every Associate question');
+assert.equal(examSelection(DATA.ccao,undefined,'review').total,193,'Legacy exam review scope must migrate to all domains');
+assert.ok(!topicOptions(DATA.ccao).some(option=>option.value==='review'),
   'Learning UI must not offer an empty review filter');
 console.log('PASS: all Associate questions eligible and stale review topic migrated');
-Object.assign(BY_ID,Object.fromEntries(Object.entries(banks).map(([cert, qs]) =>
-  [cert, Object.fromEntries(qs.map(q => [q.id, q]))]
-)));
+
 
 for (const [cert, questions] of Object.entries(banks)) {
   const valid = questions.filter(q => q.topic !== 'review');
@@ -43,7 +41,7 @@ for (const [cert, questions] of Object.entries(banks)) {
   const ids = [multi.id, single.id, skipped.id];
   const answers = { [multi.id]: multi.a.slice(0, -1), [single.id]: [...single.a] };
   const snapshot = JSON.stringify(answers);
-  const report = scoreExam(cert, ids, answers);
+  const report = scoreExam(DATA[cert], ids, answers);
   assert.equal(JSON.stringify(answers), snapshot, 'Scoring must not mutate submitted answers');
   assert.equal(report.total, 3);
   assert.equal(report.correct, 1, cert + ': multi-choice partial response incorrectly credited');
@@ -58,7 +56,7 @@ for (const [cert, questions] of Object.entries(banks)) {
   assert.ok(report.domains.filter(d => d.total === 0).every(d => d.accuracy === null),
     cert + ': untested domain must have null accuracy, not a fabricated zero');
 
-  const full = scoreExam(cert, ids, {
+  const full = scoreExam(DATA[cert], ids, {
     [multi.id]: [...multi.a].reverse(), [single.id]: [...single.a], [skipped.id]: [...skipped.a]
   });
   assert.equal(full.correct, 3, cert + ': exact multi-answer set in reverse order must earn credit');
@@ -73,7 +71,7 @@ for (const [cert, questions] of Object.entries(banks)) {
   assert.ok(weak.every((d, i) => i === 0 || weak[i - 1].accuracy <= d.accuracy),
     'Weak domains must be ordered by ascending accuracy');
 
-  const zero = scoreExam(cert, [], {});
+  const zero = scoreExam(DATA[cert], [], {});
   assert.equal(zero.total, 0);
   assert.equal(zero.accuracy, 0);
   assert.equal(zero.targetReached, false);
@@ -82,7 +80,7 @@ for (const [cert, questions] of Object.entries(banks)) {
   // Persisted exams from an earlier release can contain questions marked review.
   const outOfScope = questions.find(q => q.topic === 'review');
   if (outOfScope) {
-    const oldResult = scoreExam(cert, [outOfScope.id], { [outOfScope.id]: outOfScope.a });
+    const oldResult = scoreExam(DATA[cert], [outOfScope.id], { [outOfScope.id]: outOfScope.a });
     assert.equal(oldResult.correct, 1);
     assert.equal(oldResult.unclassified, 1);
     assert.equal(oldResult.domains.reduce((sum, d) => sum + d.total, 0), 0);
@@ -92,8 +90,8 @@ for (const [cert, questions] of Object.entries(banks)) {
   const passingAnswers = Object.fromEntries(thresholdQs.slice(0, 4).map(q => [q.id, q.a]));
   const failingAnswers = Object.fromEntries(thresholdQs.slice(0, 3).map(q => [q.id, q.a]));
   assert.equal(passMark(5), 4);
-  assert.equal(scoreExam(cert, thresholdQs.map(q => q.id), passingAnswers).targetReached, true);
-  assert.equal(scoreExam(cert, thresholdQs.map(q => q.id), failingAnswers).targetReached, false);
+  assert.equal(scoreExam(DATA[cert], thresholdQs.map(q => q.id), passingAnswers).targetReached, true);
+  assert.equal(scoreExam(DATA[cert], thresholdQs.map(q => q.id), failingAnswers).targetReached, false);
   console.log('PASS ' + cert + ': exact multi-answer scoring, domain breakdown and practice threshold');
 }
 
@@ -102,13 +100,13 @@ assert.equal(displayScorePercent(100/3), '33.3');
 assert.equal(displayScorePercent(0), '0');
 const cert=certById('ccaf'),question=banks.ccaf[0];
 const session={phase:'result',ids:[question.id],ans:{},idx:0,start:1700000000000,end:1700000001000};
-const html=renderToStaticMarkup(React.createElement(ExamResult,{cert,session}));
+const html=renderToStaticMarkup(React.createElement(ExamResult,{cert,bank:DATA.ccaf,session}));
 assert.match(html,/Kết quả theo từng domain/);
 assert.match(html,/Ưu tiên ôn thêm/);
 assert.match(html,/Chưa đạt mục tiêu luyện tập/);
 assert.match(html,/không phải chuẩn đạt kỳ thi Claude/);
 assert.match(html,/role="progressbar"/);
-const passed=renderToStaticMarkup(React.createElement(ExamResult,{cert,session:{...session,ans:{[question.id]:question.a}}}));
+const passed=renderToStaticMarkup(React.createElement(ExamResult,{cert,bank:DATA.ccaf,session:{...session,ans:{[question.id]:question.a}}}));
 assert.match(passed,/Đạt mục tiêu luyện tập/);
 assert.doesNotMatch(html,/\b(?:Passed|Failed)\b/);
 assert.equal(KEY('ccaf','learn'),'ccprac.v1.ccaf.learn');
