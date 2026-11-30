@@ -1,7 +1,6 @@
 import { Eye, EyeOff, ListOrdered, ListRestart, RefreshCw, Shuffle } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
-import { sizes, topicOptions } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
 import type { SessionStore } from '../core/session-store';
 import { MemoryTag } from '../memory/MemoryTag';
@@ -19,6 +18,8 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
+import { selectedDomains, selectedMemoryFilters } from './learn-session';
+import { LearnFilterDialog } from './LearnFilterDialog';
 import { useLearnSession } from './useLearnSession';
 
 export function LearnPage({
@@ -53,7 +54,7 @@ export function LearnPage({
     go,
     select,
     check,
-    changeFilter,
+    applyFilters,
     reset,
     exit,
   } = model;
@@ -66,10 +67,7 @@ export function LearnPage({
         mode="learn"
         actions={<LearnQuickActions model={model} />}
       >
-        <LearnSettings
-          bank={bank}
-          model={model}
-        />
+        <LearnSettings model={model} />
       </Topbar>
       <div
         className={learnLayoutClass}
@@ -81,6 +79,14 @@ export function LearnPage({
           onGo={go}
           open={mapOpen}
           setOpen={setMapOpen}
+          header={
+            <LearnFilterDialog
+              bank={bank}
+              domains={selectedDomains(bank, s)}
+              memoryFilters={selectedMemoryFilters(s)}
+              onApply={applyFilters}
+            />
+          }
         />
         <main className={practiceMainClass + ' mx-auto w-full max-w-[1240px] min-[901px]:gap-2'}>
           <div
@@ -96,7 +102,7 @@ export function LearnPage({
                 <Button
                   className={buttonClass()}
                   id="memory-all"
-                  onClick={() => changeFilter('all')}
+                  onClick={() => applyFilters([], [])}
                 >
                   Tất cả câu hỏi
                 </Button>
@@ -211,8 +217,8 @@ export function LearnPage({
           onCancel={() => setConfirmReset(false)}
           onConfirm={reset}
         >
-          Đáp án và kết quả của lượt hiện tại sẽ bị xóa. Danh sách câu hỏi được tạo lại theo domain,
-          số câu và bộ lọc ghi nhớ hiện tại. Lịch sử ghi nhớ vẫn được giữ.
+          Đáp án và kết quả của lượt hiện tại sẽ bị xóa. Danh sách câu hỏi được tạo lại theo domain
+          và bộ lọc ghi nhớ hiện tại. Lịch sử ghi nhớ vẫn được giữ.
         </ConfirmDialog>
       )}
     </div>
@@ -302,32 +308,12 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
   );
 }
 
-function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
+function LearnSettings({ model }: { model: LearnModel }) {
   const { s, language, setLanguage, setPeek, reorder } = model;
 
   return (
     <>
-      <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:[&>*:first-child]:col-span-2">
-        <Select
-          id="topic-filter"
-          label="Domain"
-          value={s.topic || ''}
-          options={topicOptions(bank)}
-          onValueChange={(topic) => reorder(s.shuffle, { topic }, true)}
-        />
-        <Select
-          id="question-count"
-          label="Số câu"
-          value={s.size || 'ALL'}
-          options={sizes.map((size) => ({
-            value: size,
-            label: size === 'ALL' ? 'Tất cả' : size + ' câu',
-          }))}
-          onValueChange={(size) => reorder(s.shuffle, { size }, true)}
-        />
-        <LearnMemoryFilter model={model} />
-      </div>
-      <div className="grid min-w-0 gap-3 border-t border-border pt-4 sm:grid-cols-2">
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
         <Select
           id="language-select"
           label="Ngôn ngữ"
@@ -382,21 +368,5 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
         </div>
       </div>
     </>
-  );
-}
-
-function LearnMemoryFilter({ model }: { model: LearnModel }) {
-  const { s, memoryOptions, changeFilter } = model;
-
-  return (
-    <div className="min-w-0">
-      <Select
-        id="memory-filter"
-        label="Mức độ ghi nhớ"
-        value={s.memoryFilter || 'all'}
-        options={memoryOptions}
-        onValueChange={changeFilter}
-      />
-    </div>
   );
 }

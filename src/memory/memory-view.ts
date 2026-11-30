@@ -5,19 +5,25 @@ import { MEMORY_LABELS, memoryFilterValue, type MemoryFilter } from './ledger.ts
 import type { MemoryStats } from './statistics';
 import { blankMemoryStats, buildMemoryIndex, memoryStatus, memoryMatches } from './statistics.ts';
 
-function learnPool(bank: QuestionBank, topic?: string, filter?: string) {
+function learnPool(
+  bank: QuestionBank,
+  topic?: string | readonly string[],
+  filter?: string | readonly string[],
+) {
   const ids = topicIds(bank, topic);
-  const selected = memoryFilterValue(filter);
-  if (selected === 'all') return ids;
+  const selected = (typeof filter === 'string' ? [filter] : (filter ?? [])).map(memoryFilterValue);
+  if (!selected.length || selected.includes('all')) return ids;
   const now = Date.now();
   try {
     const index = buildMemoryIndex(readMemoryLedger(localStorage, false));
 
     return ids.filter((id) =>
-      memoryMatches(index.get(bank.cert + ':' + id) || blankMemoryStats(), selected, now),
+      selected.some((value) =>
+        memoryMatches(index.get(bank.cert + ':' + id) || blankMemoryStats(), value, now),
+      ),
     );
   } catch {
-    return memoryMatches(blankMemoryStats(), selected, now) ? ids : [];
+    return selected.some((value) => memoryMatches(blankMemoryStats(), value, now)) ? ids : [];
   }
 }
 
@@ -25,7 +31,7 @@ function memoryFilterOptions(
   index: ReadonlyMap<string, MemoryStats>,
   bank: QuestionBank,
   now: number,
-  topic?: string,
+  topic?: string | readonly string[],
 ) {
   const ids = topicIds(bank, topic);
   const counts: Record<MemoryFilter, number> = {
@@ -48,7 +54,8 @@ function memoryFilterOptions(
   }
   return (Object.keys(MEMORY_LABELS) as MemoryFilter[]).map((value) => ({
     value,
-    label: MEMORY_LABELS[value] + ' (' + counts[value] + ')',
+    label: MEMORY_LABELS[value],
+    count: counts[value],
   }));
 }
 

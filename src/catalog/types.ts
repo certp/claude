@@ -53,8 +53,11 @@ export type LearnSession = {
   ans: Answers;
   checked: Record<string, boolean>;
   topic?: string;
+  /** Legacy saved-round metadata; new learning rounds are not size-limited. */
   size?: string;
   memoryFilter?: string;
+  domains?: string[];
+  memoryFilters?: string[];
   shuffle: boolean;
   optionOrders?: OptionOrders;
   retry?: boolean;

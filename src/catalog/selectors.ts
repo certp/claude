@@ -14,8 +14,10 @@ const validTopic = (bank: QuestionBank, topic?: string): string =>
     ? (topic ?? '')
     : '';
 
-function topicIds(bank: QuestionBank, topic?: string) {
-  return bank.qs.filter((q) => !topic || q.topic === topic).map((q) => q.id);
+function topicIds(bank: QuestionBank, topic?: string | readonly string[]) {
+  const topics = typeof topic === 'string' ? (topic ? [topic] : []) : (topic ?? []);
+
+  return bank.qs.filter((q) => !topics.length || topics.includes(q.topic)).map((q) => q.id);
 }
 
 function topicOptions(bank: QuestionBank) {

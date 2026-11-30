@@ -275,8 +275,7 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   );
   await page.setViewportSize(originalViewport);
   await page.locator('#settings-toggle').click();
-  await page.locator('#question-count').click();
-  await page.getByRole('option', { name: '10 câu', exact: true }).click();
+  await expect(page.locator('#question-count')).toHaveCount(0);
   await page.locator('[data-order="rnd"]').click();
   await page.getByRole('button', { name: 'Xong', exact: true }).click();
   const questions = JSON.parse(
@@ -284,6 +283,7 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   ).qs;
   const byQuestion = new Map(questions.map((q) => [q.id, q]));
   const initial = await stored();
+  assert.equal(initial.order.length, questions.length);
   const first = byQuestion.get(initial.order[0]);
   for (const k of first.a) await page.locator('#main-slot [data-opt="' + k + '"]').click();
   await page.locator('#btn-check').click();
@@ -648,8 +648,10 @@ test('learning focus layout keeps settings out of the reading area', async ({ pa
   for (const width of [1920, 1366, 1100, 1024, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator('#header-actions')).toBeHidden();
+    await expect(page.locator('#learn-filter')).toBeVisible();
     await page.locator('#settings-toggle').click();
-    await expect(page.locator('#memory-filter')).toBeVisible();
+    await expect(page.locator('#language-select')).toBeVisible();
+    await expect(page.locator('#header-actions #memory-filter')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(page.locator('#header-actions')).toBeHidden();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -684,16 +686,16 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
     const header = await page.locator('.topbar').boundingBox();
     assert.ok(header && header.height <= (width < 1024 ? 120 : 72), 'Compact responsive toolbar');
     await page.locator('#settings-toggle').click();
-    const count = page.getByRole('combobox', { name: 'Số câu' });
-    await count.focus();
-    await count.press('ArrowDown');
-    await expect(page.locator('#question-count')).toHaveAttribute('aria-expanded', 'true');
+    const language = page.getByRole('combobox', { name: 'Ngôn ngữ' });
+    await language.focus();
+    await language.press('ArrowDown');
+    await expect(language).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Home');
     await page.keyboard.press('Enter');
-    await expect(count).toContainText('10 câu');
-    await count.press('ArrowDown');
+    await expect(language).toContainText('English');
+    await language.press('ArrowDown');
     await page.keyboard.press('Escape');
-    await expect(count).toHaveAttribute('aria-expanded', 'false');
+    await expect(language).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#header-actions')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#header-actions')).toBeHidden();
@@ -724,7 +726,9 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
     assert.ok(left && center && left.x + left.width < center.x, 'Two-column reading layout');
     await page.locator('#settings-toggle').click();
     await expect(page.getByRole('dialog', { name: 'Cài đặt ôn tập' })).toBeVisible();
-    await expect(page.getByRole('combobox', { name: 'Domain' })).toBeVisible();
+    await expect(settings.getByRole('combobox', { name: 'Ngôn ngữ' })).toBeVisible();
+    await expect(settings.locator('#question-count, #memory-filter')).toHaveCount(0);
+    await expect(settings.locator('#topic-filter')).toHaveCount(0);
     await page.getByRole('button', { name: 'Xong', exact: true }).click();
     await expect(settings).toBeHidden();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -765,11 +769,11 @@ test('select overlays do not resize their containers and dialogs fit every targe
     await page.locator('#settings-toggle').click();
     await expect(panel).toBeVisible();
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
-    const trigger = page.getByRole('combobox', { name: 'Domain' });
+    const trigger = panel.getByRole('combobox', { name: 'Ngôn ngữ' });
     await expect(trigger).toBeVisible();
     const before = await panel.boundingBox();
     await trigger.click();
-    const popup = page.getByRole('listbox', { name: 'Domain' });
+    const popup = page.getByRole('listbox', { name: 'Ngôn ngữ' });
     await expect(popup).toBeVisible();
     await expect(page.locator('dialog[data-select-popup]')).toBeVisible();
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
@@ -864,13 +868,10 @@ test('active controls are visually distinct and expose their state', async ({ pa
   const after = await first.boundingBox();
   assert.ok(before && after && Math.abs(before.height - after.height) < 1);
   await expect(page.locator('[aria-current="step"]')).toHaveCSS('background-color', activeColor);
-  await page.locator('#settings-toggle').click();
-  const select = page.getByRole('combobox', { name: 'Domain' });
-  await select.click();
-  await expect(page.getByRole('option', { selected: true })).toBeVisible();
-  await expect(page.locator('#topic-filter')).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#learn-filter').click();
+  await expect(page.getByRole('dialog', { name: 'Lọc câu hỏi' })).toBeVisible();
+  await expect(page.locator('#learn-filter')).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Xong', exact: true }).click();
   await page.locator('#btn-reveal').click();
   await expect(page.locator('#btn-reveal')).toHaveAttribute('aria-pressed', 'true');
   await exam.click();
@@ -985,7 +986,7 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
   const toolbar = page.locator('#header-actions');
   await expect(toolbar).toBeHidden();
   await page.locator('#settings-toggle').click();
-  await expect(toolbar.getByRole('combobox', { name: 'Domain' })).toBeVisible();
+  await expect(toolbar.locator('#topic-filter, #memory-filter, #question-count')).toHaveCount(0);
   await expect(toolbar.getByRole('button', { name: 'Theo đề gốc' })).toBeVisible();
   await expect(toolbar.getByRole('button', { name: 'Ngẫu nhiên' })).toBeVisible();
   await expect(toolbar.locator('#btn-reset')).toHaveCount(0);
@@ -1024,4 +1025,77 @@ test('quick new round action confirms destructive reset and restores background 
   await confirm.getByRole('button', { name: 'Bắt đầu lượt mới', exact: true }).click();
   await expect(confirm).toBeHidden();
   await expect(page.locator('#main-slot [data-opt][aria-pressed="true"]')).toHaveCount(0);
+});
+
+test('combined multi-select filters preserve progress and apply union within each group', async ({
+  page,
+  baseURL,
+}) => {
+  const { snapshot, first } = await seedBackupRound(page, baseURL);
+  await page.goto(baseURL + 'ccaf/learn/');
+  const navigator = page.locator('.side');
+  const trigger = navigator.getByRole('button', { name: 'Lọc câu hỏi' });
+  const popup = page.getByRole('dialog', { name: 'Lọc câu hỏi' });
+  const nodes = navigator.locator('[data-go]');
+  const questions: Question[] = JSON.parse(
+    readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
+  ).qs;
+  const { stored } = productionPractice(page);
+  const selectedTopics = ['d1', 'd2'];
+
+  await expect(nodes).toHaveCount(snapshot.order.length);
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await trigger.click();
+    await expect(popup).toBeVisible();
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+    await popup.getByRole('button', { name: /^D1 ·/ }).click();
+    await popup.getByRole('button', { name: /^D2 ·/ }).click();
+    const newTag = popup.getByRole('button', { name: /^Chưa luyện tập/ });
+    const wrongTag = popup.getByRole('button', { name: /^Hay sai \(/ });
+    const matchingCount = questions.filter(
+      (question) => selectedTopics.includes(question.topic) && question.id !== first.id,
+    ).length;
+
+    await expect(newTag.locator('[data-filter-count]')).toHaveText(String(matchingCount));
+    await expect(wrongTag.locator('[data-filter-count]')).toHaveText('0');
+    await newTag.click();
+    await wrongTag.click();
+    await expect(popup.getByRole('checkbox')).toHaveCount(0);
+    await expect(popup.getByRole('button', { name: /^D2 ·/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(nodes).toHaveCount((await stored()).order.length);
+    await popup.getByRole('button', { name: 'Áp dụng' }).click();
+    const expectedIds = questions
+      .filter((question) => selectedTopics.includes(question.topic) && question.id !== first.id)
+      .map((question) => question.id);
+
+    await expect(nodes).toHaveCount(expectedIds.length);
+    const filtered = await stored();
+
+    assert.deepEqual(filtered.domains, selectedTopics);
+    assert.deepEqual(filtered.memoryFilters, ['new', 'wrong']);
+    assert.deepEqual(filtered.order, expectedIds);
+    assert.deepEqual(filtered.ans, snapshot.ans);
+    assert.deepEqual(filtered.checked, snapshot.checked);
+    await expect(trigger).toBeFocused();
+    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+    await trigger.click();
+    await expect(popup.getByRole('button', { name: /^D1 ·/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
+    await page.keyboard.press('Escape');
+    await expect(nodes).toHaveCount(expectedIds.length);
+    await trigger.click();
+    await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
+    await popup.getByRole('button', { name: 'Áp dụng' }).click();
+    await expect(nodes).toHaveCount(questions.length);
+  }
 });
