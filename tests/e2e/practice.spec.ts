@@ -698,6 +698,7 @@ test('memory overview covers the full certificate and leaves learning progress u
   const { stored } = productionPractice(page);
   const before = await stored();
   const trigger = page.locator('#memory-overview');
+
   const loadedChartChunk = () =>
     page.evaluate(() =>
       performance
