@@ -15,11 +15,13 @@ export function Topbar({
   cert,
   count,
   mode,
+  actions,
   children,
 }: {
   cert: Certificate;
   count: number;
   mode: PracticeMode;
+  actions?: ReactNode;
   children?: ReactNode;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -34,7 +36,7 @@ export function Topbar({
 
   return (
     <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-surface/95 backdrop-blur-[10px]">
-      <div className="topbar-in relative mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
+      <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
         <Link
           className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary sm:size-9"
           id="btn-home"
@@ -103,6 +105,11 @@ export function Topbar({
             />
             <span className="max-[760px]:sr-only">Cài đặt</span>
           </Button>
+        )}
+        {actions && (
+          <div className="order-last flex w-full items-center justify-end gap-1 sm:order-none sm:w-auto sm:shrink-0">
+            {actions}
+          </div>
         )}
         {mode === 'learn' && children && (
           <dialog

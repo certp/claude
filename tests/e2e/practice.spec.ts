@@ -418,9 +418,7 @@ test('production full backup restore, exam resume, submission and review', async
   await page.locator('#memory-message').filter({ hasText: 'Khôi phục 1 mục' }).waitFor();
   assert.equal((await stored()).idx, 0);
   await enter('ccaf');
-  assert.ok(
-    (await page.locator('[data-lang="vi"]').getAttribute('class')).split(' ').includes('on'),
-  );
+  await expect(page.locator('#language-select')).toContainText('Tiếng Việt');
   // Keep this real navigation after the earlier SPA navigation and reload.
   // Playwright 1.56.1 crashed WebKit here; fixed in 1.57.0 (upstream #43949).
   await page.goto(appUrl + 'ccao/exam/');
@@ -541,7 +539,7 @@ test('language preference and memory history update across tabs', async ({
     );
   });
   await expect(tag).toContainText('Đúng 1');
-  await expect(page.locator('[data-lang="vi"]')).toHaveClass(/\bon\b/);
+  await expect(page.locator('#language-select')).toContainText('Tiếng Việt');
   await other.close();
 });
 
@@ -684,7 +682,7 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
   for (const width of [320, 390, 1024, 1100]) {
     await page.setViewportSize({ width, height: 844 });
     const header = await page.locator('.topbar').boundingBox();
-    assert.ok(header && header.height <= 70, 'Compact toolbar stays on one row');
+    assert.ok(header && header.height <= (width < 640 ? 120 : 72), 'Compact responsive toolbar');
     await page.locator('#settings-toggle').click();
     const count = page.getByRole('combobox', { name: 'Số câu' });
     await count.focus();
@@ -846,18 +844,25 @@ test('active controls are visually distinct and expose their state', async ({ pa
   const activeColor = await learn.evaluate((el) => getComputedStyle(el).backgroundColor);
   const inactiveColor = await exam.evaluate((el) => getComputedStyle(el).backgroundColor);
   assert.notEqual(activeColor, inactiveColor);
-  const vietnamese = page.locator('[data-lang="vi"]');
-  await vietnamese.click();
-  await expect(vietnamese).toHaveAttribute('aria-pressed', 'true');
-  await expect(vietnamese).toHaveCSS('background-color', activeColor);
-  await expect(page.locator('[data-lang="en"]')).toHaveAttribute('aria-pressed', 'false');
+  const language = page.getByRole('combobox', { name: 'Ngôn ngữ' });
+  await language.click();
+  await page.getByRole('option', { name: 'Tiếng Việt', exact: true }).click();
+  await expect(language).toContainText('Tiếng Việt');
+  await language.click();
+  await expect(page.getByRole('option', { name: 'Tiếng Việt', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Xong', exact: true }).click();
   const first = page.locator('#main-slot [data-opt]').first();
-  const before = await first.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const before = await first.boundingBox();
   await first.click();
   await expect(first).toHaveAttribute('aria-pressed', 'true');
-  await expect(first.getByText('Đã chọn', { exact: true })).toBeVisible();
-  assert.notEqual(await first.evaluate((el) => getComputedStyle(el).backgroundColor), before);
+  await expect(first.getByText('Đã chọn', { exact: true })).toHaveCount(0);
+  await expect(first.locator('.mark')).toHaveCSS('background-color', activeColor);
+  const after = await first.boundingBox();
+  assert.ok(before && after && Math.abs(before.height - after.height) < 1);
   await expect(page.locator('[aria-current="step"]')).toHaveCSS('background-color', activeColor);
   await page.locator('#settings-toggle').click();
   const select = page.getByRole('combobox', { name: 'Domain' });
@@ -865,9 +870,9 @@ test('active controls are visually distinct and expose their state', async ({ pa
   await expect(page.getByRole('option', { selected: true })).toBeVisible();
   await expect(page.locator('#topic-filter')).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Xong', exact: true }).click();
   await page.locator('#btn-reveal').click();
   await expect(page.locator('#btn-reveal')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Xong', exact: true }).click();
   await exam.click();
   const domain = page.locator('.exam-domain-option').first();
   const checkbox = domain.getByRole('checkbox');
@@ -912,12 +917,11 @@ test('certificate identity drives all primary controls across tracks', async ({
     );
     const option = question.locator('[data-opt]').first();
     await option.click();
-    await expect(option.getByText('Đã chọn', { exact: true })).toBeVisible();
+    await expect(option.getByText('Đã chọn', { exact: true })).toHaveCount(0);
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
     await expect(question.locator('.right, .wrong')).toHaveCount(0);
     await expect(option.locator('.mark')).toHaveCSS('background-color', primary);
-    await page.locator('#settings-toggle').click();
     await page.locator('#btn-reveal').click();
-    await page.getByRole('button', { name: 'Xong', exact: true }).click();
     const correct = question.locator('.right').first();
     await expect(correct.getByText('Đáp án đúng', { exact: true })).toBeVisible();
     // Wait for the CSS color transition to finish, not just for the result label.
@@ -982,16 +986,20 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
   await expect(toolbar).toBeHidden();
   await page.locator('#settings-toggle').click();
   await expect(toolbar.getByRole('combobox', { name: 'Domain' })).toBeVisible();
-  await expect(toolbar.getByRole('button', { name: 'Hiện đáp án', exact: true })).toBeVisible();
-  await expect(toolbar.getByRole('button', { name: 'Làm lại từ đầu' })).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: 'Bắt đầu lượt học mới' })).toBeVisible();
+  await expect(toolbar.locator('#btn-reveal, #btn-reshuffle, #btn-retry, #memory-new-round')).toHaveCount(0);
   const header = await page.locator('.topbar').boundingBox();
   assert.ok(header && header.height <= 72, 'Desktop toolbar remains compact');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await page.getByRole('button', { name: 'Xong', exact: true }).click();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(toolbar).toBeHidden();
-  await page.locator('#settings-toggle').click();
-  await expect(toolbar.getByRole('button', { name: 'Hiện đáp án', exact: true })).toBeVisible();
+  for (const width of [1366, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(toolbar).toBeHidden();
+    await expect(page.locator('#btn-reveal')).toBeVisible();
+    await expect(page.locator('#btn-reshuffle')).toBeEnabled();
+    await expect(page.locator('#btn-retry')).toBeDisabled();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
 });
 
 test('settings close before destructive reset confirmation and restore background access', async ({
@@ -1010,7 +1018,7 @@ test('settings close before destructive reset confirmation and restore backgroun
   await expect(page.locator('#main-slot [data-opt][aria-pressed="true"]')).toHaveCount(1);
   await page.locator('#settings-toggle').click();
   await page.locator('#btn-reset').click();
-  await confirm.getByRole('button', { name: 'Làm lại', exact: true }).click();
+  await confirm.getByRole('button', { name: 'Bắt đầu lượt mới', exact: true }).click();
   await expect(confirm).toBeHidden();
   await expect(page.locator('#main-slot [data-opt][aria-pressed="true"]')).toHaveCount(0);
 });

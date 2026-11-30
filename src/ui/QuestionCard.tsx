@@ -1,4 +1,3 @@
-import { CircleDot } from 'lucide-react';
 import type { ReactNode } from 'react';
 import React from 'react';
 
@@ -205,15 +204,7 @@ export function QuestionCard({
                     )}
                   </span>
                 )}
-                {!showResult && chosen && (
-                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                    <CircleDot
-                      className="size-3.5"
-                      aria-hidden="true"
-                    />{' '}
-                    Đã chọn
-                  </span>
-                )}
+
               </div>
             </button>
           );
