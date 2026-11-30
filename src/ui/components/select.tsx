@@ -179,7 +179,7 @@ export function Select({
         aria-haspopup="listbox"
         aria-controls={id + '-options'}
         aria-activedescendant={open ? id + '-option-' + active : undefined}
-        className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-2 text-left text-sm shadow-xs transition-colors hover:bg-secondary aria-expanded:border-primary aria-expanded:bg-primary-soft aria-expanded:ring-1 aria-expanded:ring-primary focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-9"
+        className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-2 text-left text-sm shadow-xs transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/40 aria-expanded:border-primary aria-expanded:bg-primary-soft aria-expanded:ring-1 aria-expanded:ring-primary sm:min-h-9"
         onClick={() => {
           setActive(Math.max(selected, 0));
           setOpen(!open);
@@ -188,7 +188,10 @@ export function Select({
       >
         <span className="min-w-0 flex-1 truncate">{options[selected]?.label ?? label}</span>
         <ChevronDown
-          className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180 text-primary")}
+          className={cn(
+            'size-4 shrink-0 text-muted-foreground transition-transform',
+            open && 'rotate-180 text-primary',
+          )}
           aria-hidden="true"
         />
       </button>
@@ -211,8 +214,10 @@ export function Select({
               tabIndex={-1}
               className={cn(
                 'flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm leading-snug sm:min-h-8',
-                selected === index ? 'bg-primary-soft font-semibold text-primary' : 'hover:bg-secondary',
-                active === index && 'ring-1 ring-inset ring-primary',
+                selected === index
+                  ? 'bg-primary-soft font-semibold text-primary'
+                  : 'hover:bg-secondary',
+                active === index && 'ring-1 ring-primary ring-inset',
               )}
               onPointerEnter={(event) => {
                 if (event.pointerType === 'mouse') setActive(index);

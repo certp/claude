@@ -114,7 +114,9 @@ export function QuestionCard({
             id="btn-peek"
             className={
               'peek ml-auto cursor-pointer rounded-full border border-accent px-3 py-[3px] text-xs font-bold hover:bg-accent hover:text-accent-foreground max-[760px]:min-h-11 max-[760px]:min-w-11 ' +
-              (peek ? 'on border-primary bg-primary text-primary-foreground' : 'bg-transparent text-primary')
+              (peek
+                ? 'on border-primary bg-primary text-primary-foreground'
+                : 'bg-transparent text-primary')
             }
             aria-pressed={peek}
             onClick={onPeek}
@@ -200,7 +202,11 @@ export function QuestionCard({
                 )}
                 {!showResult && chosen && (
                   <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                    <Check className="size-3.5" aria-hidden="true" /> Đã chọn
+                    <Check
+                      className="size-3.5"
+                      aria-hidden="true"
+                    />{' '}
+                    Đã chọn
                   </span>
                 )}
               </div>

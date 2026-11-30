@@ -784,7 +784,10 @@ test('active controls are visually distinct and expose their state', async ({ pa
   await expect(checkbox).toBeChecked();
   const checkedColor = await domain.evaluate((el) => getComputedStyle(el).backgroundColor);
   await checkbox.uncheck();
-  assert.notEqual(await domain.evaluate((el) => getComputedStyle(el).backgroundColor), checkedColor);
+  assert.notEqual(
+    await domain.evaluate((el) => getComputedStyle(el).backgroundColor),
+    checkedColor,
+  );
   await checkbox.check();
   await page.locator('#btn-start').click();
   await page.locator('#btn-flag').click();
