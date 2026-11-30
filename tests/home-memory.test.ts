@@ -12,7 +12,10 @@ import { buildMemoryIndex } from '../src/memory/statistics';
 test('home question ID manifest matches the actual lazy-loaded banks', async () => {
   for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
     const bank = await loadQuestionBank(cert);
-    assert.deepEqual(questionIds[cert], bank.qs.map((question) => question.id));
+    assert.deepEqual(
+      questionIds[cert],
+      bank.qs.map((question) => question.id),
+    );
   }
 });
 
