@@ -108,7 +108,10 @@ export function Topbar({
             aria-expanded={settingsOpen}
             onClick={() => setSettingsOpen(!settingsOpen)}
           >
-            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            <SlidersHorizontal
+              className="size-4"
+              aria-hidden="true"
+            />
             Tùy chọn
           </Button>
         )}
@@ -203,9 +206,7 @@ export function QuestionMap({
                   : it.cls === 'bad'
                     ? 'bad bg-bad text-white'
                     : 'border-line bg-surface-alt text-gray-ink') +
-                (i === current
-                  ? ' cur !border-accent ring-2 ring-accent/25'
-                  : '')
+                (i === current ? ' cur !border-accent ring-2 ring-accent/25' : '')
               }
               data-go={i}
               title={`Câu ${i + 1}${it.m > 1 ? ` • chọn ${it.m} đáp án` : ''}`}

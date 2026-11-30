@@ -50,7 +50,10 @@ export function HomePage() {
             </span>
             <span className="font-bold tracking-tight">Claude Cert Practice</span>
           </Link>
-          <Badge variant="outline" className="gap-2 border-emerald-600/20 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+          <Badge
+            variant="outline"
+            className="gap-2 border-emerald-600/20 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
+          >
             <span className="size-1.5 rounded-full bg-emerald-500" />
             Offline
           </Badge>
@@ -58,10 +61,19 @@ export function HomePage() {
       </header>
       <main className="home mx-auto max-w-7xl space-y-7 px-5 py-8 max-[760px]:px-3.5 max-[760px]:py-6">
         <section className="relative isolate grid overflow-hidden rounded-3xl bg-[#241a37] text-white shadow-xl shadow-violet-950/10 lg:grid-cols-[1.5fr_1fr]">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#8054ad_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,#994c45_0%,transparent_55%)]" />
-          <div aria-hidden="true" className="pointer-events-none absolute -top-28 -right-24 -z-10 size-[420px] rounded-full border border-white/15 ring-[40px] ring-white/5" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#8054ad_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,#994c45_0%,transparent_55%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-28 -right-24 -z-10 size-[420px] rounded-full border border-white/15 ring-[40px] ring-white/5"
+          />
           <div className="flex flex-col items-start justify-center p-7 sm:p-10 lg:p-12">
-            <Badge variant="outline" className="mb-6 gap-2 border-white/20 bg-white/10 px-3 py-1 text-white">
+            <Badge
+              variant="outline"
+              className="mb-6 gap-2 border-white/20 bg-white/10 px-3 py-1 text-white"
+            >
               <Target className="size-3.5" />
               Không gian luyện thi
             </Badge>
@@ -70,7 +82,8 @@ export function HomePage() {
               <span className="mt-1 block text-[#f9bb9d]">Tiến gần mục tiêu.</span>
             </h1>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
-              Luyện thi Claude Certification theo từng chủ đề, theo dõi tiến độ và tự tin bước vào kỳ thi.
+              Luyện thi Claude Certification theo từng chủ đề, theo dõi tiến độ và tự tin bước vào
+              kỳ thi.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-5 text-sm font-medium text-white/90">
               <span className="inline-flex items-center gap-2">
@@ -87,7 +100,9 @@ export function HomePage() {
             <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm sm:p-6">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-medium text-white/85">Hành trình của bạn</p>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white">Tổng quan</span>
+                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white">
+                  Tổng quan
+                </span>
               </div>
               <div className="my-5 flex items-center gap-5">
                 <div
@@ -114,12 +129,20 @@ export function HomePage() {
                   const done = Object.keys(progress[cert.id]?.checked || {}).length;
 
                   return (
-                    <div key={cert.id} className="flex items-center gap-3 text-xs text-white/85">
+                    <div
+                      key={cert.id}
+                      className="flex items-center gap-3 text-xs text-white/85"
+                    >
                       <span className="w-14 shrink-0 font-medium">{cert.code}</span>
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
-                        <div className="h-full rounded-full bg-[#f9bb9d]" style={{ width: `${Math.min(100, (done / count) * 100)}%` }} />
+                        <div
+                          className="h-full rounded-full bg-[#f9bb9d]"
+                          style={{ width: `${Math.min(100, (done / count) * 100)}%` }}
+                        />
                       </div>
-                      <span className="w-12 text-right tabular-nums">{done}/{count}</span>
+                      <span className="w-12 text-right tabular-nums">
+                        {done}/{count}
+                      </span>
                     </div>
                   );
                 })}
@@ -129,9 +152,13 @@ export function HomePage() {
         </section>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="mb-1 text-xs font-semibold tracking-widest text-primary uppercase">Chọn lộ trình</p>
+            <p className="mb-1 text-xs font-semibold tracking-widest text-primary uppercase">
+              Chọn lộ trình
+            </p>
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Chứng chỉ của bạn</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Học theo tốc độ của bạn hoặc thử sức với bài thi mô phỏng.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Học theo tốc độ của bạn hoặc thử sức với bài thi mô phỏng.
+            </p>
           </div>
           <Badge variant="outline">{CERTS.length} lộ trình</Badge>
         </div>
@@ -141,7 +168,12 @@ export function HomePage() {
             const saved = progress[cert.id];
             const done = Object.keys(saved?.checked || {}).length;
             const percent = count ? Math.round((done / count) * 100) : 0;
-            const CertIcon = cert.id === 'ccaf' || cert.id === 'ccap' ? Layers3 : cert.id === 'ccao' ? Award : Code2;
+            const CertIcon =
+              cert.id === 'ccaf' || cert.id === 'ccap'
+                ? Layers3
+                : cert.id === 'ccao'
+                  ? Award
+                  : Code2;
             const track = cert.name.replace('Claude Certified ', '');
             const cover = `linear-gradient(135deg, color-mix(in srgb, ${cert.accent} 45%, #111827), ${cert.accent})`;
 
@@ -151,14 +183,31 @@ export function HomePage() {
                 className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-xl motion-reduce:transform-none"
                 style={{ '--accent': cert.accent } as CSSProperties}
               >
-                <div className="relative isolate overflow-hidden p-5 text-white" style={{ background: cover }}>
-                  <div aria-hidden="true" className="pointer-events-none absolute -right-9 -bottom-14 -z-10 size-44 rotate-12 rounded-[2rem] border border-white/20 bg-white/10" />
-                  <div aria-hidden="true" className="pointer-events-none absolute -right-2 -bottom-10 -z-10 size-32 rotate-12 rounded-[1.5rem] border border-white/20" />
+                <div
+                  className="relative isolate overflow-hidden p-5 text-white"
+                  style={{ background: cover }}
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-9 -bottom-14 -z-10 size-44 rotate-12 rounded-[2rem] border border-white/20 bg-white/10"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-2 -bottom-10 -z-10 size-32 rotate-12 rounded-[1.5rem] border border-white/20"
+                  />
                   <div className="flex items-start justify-between gap-2">
                     <span className="grid size-11 place-items-center rounded-xl border border-white/20 bg-white/15">
-                      <CertIcon className="size-6" aria-hidden="true" />
+                      <CertIcon
+                        className="size-6"
+                        aria-hidden="true"
+                      />
                     </span>
-                    <Badge variant="outline" className="border-white/30 bg-white/10 text-white">{cert.code}</Badge>
+                    <Badge
+                      variant="outline"
+                      className="border-white/30 bg-white/10 text-white"
+                    >
+                      {cert.code}
+                    </Badge>
                   </div>
                   <p className="mt-7 text-xs font-medium tracking-wide text-white/80">{cert.sub}</p>
                   <h3 className="mt-1 text-3xl font-bold tracking-tight">{track}</h3>
@@ -167,7 +216,10 @@ export function HomePage() {
                   <CardTitle className="text-base">{cert.name}</CardTitle>
                   <CardDescription>{cert.desc}</CardDescription>
                   <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                    <BookOpen className="size-3.5" aria-hidden="true" />
+                    <BookOpen
+                      className="size-3.5"
+                      aria-hidden="true"
+                    />
                     {count} câu hỏi
                   </span>
                 </CardHeader>
@@ -178,7 +230,10 @@ export function HomePage() {
                     </span>
                     <span className="font-medium tabular-nums">{percent}%</span>
                   </div>
-                  <Progress value={percent} className="bg-accent/10" />
+                  <Progress
+                    value={percent}
+                    className="bg-accent/10"
+                  />
                 </CardContent>
                 <CardFooter className="flex-wrap">
                   <Link
@@ -195,7 +250,11 @@ export function HomePage() {
                     params={{ cert: cert.id, mode: 'exam' }}
                     className={buttonVariants({ variant: 'outline', className: 'flex-1' })}
                   >
-                    Thi thử <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    Thi thử{' '}
+                    <ArrowUpRight
+                      className="size-3.5"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </CardFooter>
               </Card>
