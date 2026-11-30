@@ -107,6 +107,16 @@ jobs:
             await page.locator('[data-cert="ccaf"]').click();
             await page.locator('#main-slot .qcard').waitFor();
             await shot('learning');
+            await page.emulateMedia({ colorScheme: 'dark' });
+            await shot('learning-dark');
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.screenshot({ path: 'ui-screenshots/learning-mobile-dark.png', animations: 'disabled' });
+            await page.emulateMedia({ colorScheme: 'light' });
+            await page.screenshot({ path: 'ui-screenshots/learning-mobile.png', animations: 'disabled' });
+            await page.locator('#settings-toggle').click();
+            await page.screenshot({ path: 'ui-screenshots/learning-mobile-settings.png', animations: 'disabled' });
+            await page.keyboard.press('Escape');
+            await page.setViewportSize({ width: 1440, height: 1050 });
             await page.locator('[data-mode="exam"]').click();
             await page.locator('#btn-start').waitFor();
             await shot('exam-setup');

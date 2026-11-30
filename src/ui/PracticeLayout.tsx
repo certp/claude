@@ -51,8 +51,8 @@ export function Topbar({
     };
   }, [settingsOpen]);
   return (
-    <header className="topbar sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-[10px] max-[760px]:static max-[760px]:bg-surface">
-      <div className="topbar-in mx-auto flex max-w-[1400px] flex-wrap items-center gap-3.5 px-5 py-2.5 max-[760px]:gap-1.5 max-[760px]:px-2.5 max-[760px]:py-2 max-[560px]:px-3 max-[560px]:py-2 compact:relative compact:flex-nowrap compact:gap-2 compact:px-3.5 compact:py-[3px]">
+    <header className="topbar sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-[10px]">
+      <div className="topbar-in relative mx-auto flex max-w-[1400px] flex-wrap items-center gap-3.5 px-5 py-2.5 max-[760px]:gap-1.5 max-[760px]:px-2.5 max-[760px]:py-2 max-[560px]:px-3 max-[560px]:py-2 compact:relative compact:flex-nowrap compact:gap-2 compact:px-3.5 compact:py-[3px]">
         <Link
           className="back grid size-[38px] place-items-center rounded-[11px] border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary max-[760px]:min-h-11 max-[760px]:min-w-11 compact:min-h-11 compact:w-11"
           id="btn-home"
@@ -99,10 +99,7 @@ export function Topbar({
         {mode === 'learn' && (
           <Button
             ref={toggle}
-            className={buttonClass(
-              'default',
-              'mobile-toggle hidden! max-[760px]:inline-flex! compact:inline-flex! compact:min-h-11',
-            )}
+            className={buttonClass('default', 'mobile-toggle min-h-11 px-3')}
             id="settings-toggle"
             aria-controls="header-actions"
             aria-expanded={settingsOpen}
@@ -112,7 +109,7 @@ export function Topbar({
               className="size-4"
               aria-hidden="true"
             />
-            Tùy chọn
+            <span className="max-[360px]:sr-only">Tùy chọn</span>
           </Button>
         )}
         <div
@@ -121,8 +118,8 @@ export function Topbar({
           className={
             'actions flex flex-wrap items-center gap-2 empty:hidden ' +
             (mode === 'learn'
-              ? 'max-[760px]:w-full max-[760px]:border-t max-[760px]:border-line max-[760px]:pt-2.5 max-[760px]:pb-0.5 compact:absolute compact:top-[calc(100%_+_4px)] compact:right-3.5 compact:z-30 compact:max-h-[65vh] compact:w-[min(440px,calc(100%_-_28px))] compact:overflow-auto compact:overscroll-contain compact:rounded-[14px] compact:border compact:border-line compact:bg-surface compact:p-3.5 compact:shadow-sm ' +
-                (settingsOpen ? '' : 'max-[760px]:hidden! compact:hidden!')
+              ? 'absolute top-[calc(100%_+_4px)] right-2 z-30 max-h-[75dvh] w-[min(360px,calc(100%_-_16px))] flex-col items-stretch overflow-auto overscroll-contain rounded-2xl border border-border bg-card p-4 shadow-xl ' +
+                (settingsOpen ? '' : 'hidden!')
               : '')
           }
         >
@@ -170,7 +167,7 @@ export function QuestionMap({
   return (
     <aside
       className={
-        'panel side sticky top-[76px] flex max-h-[calc(100vh_-_96px)] flex-col gap-3.5 rounded-2xl border border-border bg-card p-[18px] shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-2 max-[760px]:px-3 max-[760px]:py-[5px] compact:top-[60px] ' +
+        'panel side sticky top-[84px] flex max-h-[calc(100vh_-_104px)] flex-col gap-3.5 rounded-2xl border border-border bg-card p-[18px] shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-2 max-[760px]:px-3 max-[760px]:py-[5px] compact:top-[60px] ' +
         (sheet
           ? 'static! max-h-none! border-0 p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
           : open
@@ -207,9 +204,9 @@ export function QuestionMap({
               className={
                 'node relative grid aspect-square cursor-pointer place-items-center rounded-md border border-transparent p-0 text-[12.5px] font-bold transition-[transform,background-color] duration-150 hover:brightness-95 max-[760px]:min-h-11 ' +
                 (it.cls === 'done'
-                  ? 'done bg-ok text-white'
+                  ? 'done border-ok/30 bg-ok-soft text-ok'
                   : it.cls === 'bad'
-                    ? 'bad bg-bad text-white'
+                    ? 'bad border-bad/30 bg-bad-soft text-bad'
                     : 'border-line bg-surface-alt text-gray-ink') +
                 (i === current ? ' cur !border-accent ring-2 ring-accent/25' : '')
               }
@@ -227,7 +224,7 @@ export function QuestionMap({
                 />
               )}
               {it.m > 1 && (
-                <b className="mb absolute -top-[5px] -right-[5px] h-4 min-w-4 rounded-full bg-warn px-[3px] text-center text-[10px] leading-4 font-extrabold text-white shadow-[0_0_0_2px_var(--surface)]">
+                <b className="mb absolute -top-[5px] -right-[5px] h-4 min-w-4 rounded-full bg-warn px-[3px] text-center text-[10px] leading-4 font-extrabold text-warn-foreground shadow-[0_0_0_2px_var(--surface)]">
                   {it.m}
                 </b>
               )}
