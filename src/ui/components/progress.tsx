@@ -22,7 +22,7 @@ export function Progress({
     >
       <div
         data-slot="progress-indicator"
-        className="h-full rounded-full bg-accent transition-[width] motion-reduce:transition-none"
+        className="h-full rounded-full bg-accent transition-[width] motion-reduce:transition-none dark:bg-[image:var(--aurora-action)]"
         style={{ width: `${percent}%` }}
       />
     </div>

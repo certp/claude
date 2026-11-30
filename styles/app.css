@@ -37,24 +37,27 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #101214;
-    --surface: #191c20;
-    --surface-2: #24282d;
-    --ink: #e9edf1;
-    --muted: #a8b0ba;
-    --line: #343a42;
-    --primary: #b3c9ee;
-    --primary-ink: #17202d;
-    --primary-soft: #263344;
-    --ok: #8acaa5;
-    --ok-soft: #21352b;
-    --bad: #eca6a6;
-    --bad-soft: #39282c;
-    --warn: #e2c083;
-    --warn-soft: #393127;
-    --gray: #343a42;
-    --gray-ink: #b1b9c3;
+    --bg: #141a30;
+    --surface: #202740;
+    --surface-2: #2a3450;
+    --ink: #f5f7ff;
+    --muted: #bac5e0;
+    --line: #465477;
+    --primary: #bda8ff;
+    --primary-ink: #17152f;
+    --primary-soft: #35305d;
+    --ok: #5ee9ba;
+    --ok-soft: #173b3b;
+    --bad: #ff9db4;
+    --bad-soft: #44273e;
+    --warn: #ffd17b;
+    --warn-soft: #423449;
+    --gray: #465477;
+    --gray-ink: #c1cbe4;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    --aurora-action: linear-gradient(110deg, #bda8ff, #8ea8ff 48%, #67e8f9);
+    --aurora-page: radial-gradient(ellipse at top left, #42408070, transparent 48%),
+      radial-gradient(ellipse at top right, #164e6355, transparent 45%);
     color-scheme: dark;
   }
 }
@@ -70,7 +73,7 @@
   --color-muted-foreground: var(--muted);
   --color-border: var(--line);
   --color-input: var(--line);
-  --color-ring: var(--muted);
+  --color-ring: var(--primary);
   --color-destructive: var(--bad);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -87,9 +90,9 @@
   --color-primary-soft: var(--primary-soft);
   --color-accent: light-dark(
     var(--accent, var(--primary)),
-    color-mix(in srgb, var(--accent, var(--primary)) 42%, #e2e8f0)
+    #8de8f5
   );
-  --color-accent-foreground: light-dark(#ffffff, #17202d);
+  --color-accent-foreground: light-dark(#ffffff, #17152f);
   --color-ok-foreground: light-dark(#ffffff, #10231a);
   --color-bad-foreground: light-dark(#ffffff, #32191b);
   --color-warn-foreground: light-dark(#ffffff, #2d2413);
@@ -121,6 +124,10 @@
   }
 }
 @layer base {
+  body {
+    background-image: var(--aurora-page, none);
+    background-repeat: no-repeat;
+  }
   h1,
   h2,
   h3 {

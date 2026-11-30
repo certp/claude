@@ -208,7 +208,7 @@ export function QuestionMap({
                   : it.cls === 'bad'
                     ? 'bad border-bad/30 bg-bad-soft text-bad'
                     : 'border-line bg-surface-alt text-gray-ink') +
-                (i === current ? ' cur !border-accent ring-2 ring-accent/25' : '')
+                (i === current ? ' cur !border-accent ring-2 ring-accent/25 dark:shadow-[0_0_14px_#22d3ee40]' : '')
               }
               data-go={i}
               aria-current={i === current ? 'step' : undefined}
