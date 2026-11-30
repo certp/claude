@@ -12,7 +12,7 @@ const walk = (dir: string): string[] =>
     return entry.isDirectory() ? walk(path) : [path];
   });
 const modules = walk(join(root, 'src')).filter((path) =>
-  /(?:catalog\/certificates|catalog\/selectors|core\/(?:question-session|router|storage|utils)|exam\/(?:exam-actions|exam-session|review|sampling|scoring)|learn\/(?:learn-actions|learn-session)|memory\/(?:history|ledger|memory-view|session-journal|statistics)|backup\/backup-service|ui\/question-card)\.ts$/.test(
+  /(?:catalog\/certificates|catalog\/selectors|core\/(?:question-session|router|session-store|storage|utils)|exam\/(?:exam-actions|exam-session|review|sampling|scoring)|learn\/(?:learn-actions|learn-session)|memory\/(?:history|ledger|memory-view|session-journal|statistics)|backup\/backup-service|ui\/question-card)\.ts$/.test(
     path,
   ),
 );
@@ -119,4 +119,17 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   assert.ok(packageJson.devDependencies['vite-plus']);
   assert.ok(packageJson.devDependencies['@playwright/test']);
   assert.equal(packageJson.scripts.test, 'vp test run');
+});
+
+test('session and memory rendering use reactive snapshots rather than mirrored state', () => {
+  const sources = walk(join(root, 'src')).filter((path) => /\.tsx$/.test(path));
+  for (const path of sources) {
+    const source = readFileSync(path, 'utf8');
+    assert.doesNotMatch(source, /\b(?:LS\.(?:get|set)|localStorage\.)/, relative(root, path));
+    assert.doesNotMatch(source, /\bcurrent\.current\b/, relative(root, path));
+  }
+  const practice = readFileSync(join(root, 'src/ui/PracticePage.tsx'), 'utf8');
+  assert.doesNotMatch(practice, /react\/set-state-in-effect/);
+  const tag = readFileSync(join(root, 'src/memory/MemoryTag.tsx'), 'utf8');
+  assert.match(tag, /useMemoryStats\(/);
 });

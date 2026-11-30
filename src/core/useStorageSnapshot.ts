@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { STORAGE_CHANGE } from './storage.ts';
 
-function subscribe(listener: () => void) {
+export function subscribeStorage(listener: () => void) {
   window.addEventListener('storage', listener);
   window.addEventListener(STORAGE_CHANGE, listener);
   return () => {
@@ -18,7 +18,7 @@ function rawValues(keys: readonly string[]): string {
 }
 const serverSnapshot = () => '[]';
 export function useStorageSnapshot<T>(keys: readonly string[]) {
-  const raw = useSyncExternalStore(subscribe, () => rawValues(keys), serverSnapshot);
+  const raw = useSyncExternalStore(subscribeStorage, () => rawValues(keys), serverSnapshot);
   return useMemo(() => {
     const values: (string | null)[] = JSON.parse(raw);
     return keys.map((_, i) => {

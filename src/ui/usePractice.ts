@@ -1,22 +1,18 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { KEY, LS } from '../core/storage.ts';
+import type { SessionAction, SessionStore } from '../core/session-store';
 import { useStorageNotice } from './StorageNotice';
-import type { PracticeMode } from '../catalog/types';
 
-export function useSession<T>(cert: string, mode: PracticeMode, initial: T) {
+export function useSessionActions<T>(store: SessionStore<T>) {
   const report = useStorageNotice();
-  const [session, setSession] = useState(initial);
-  const current = useRef(initial);
-  const replace = useCallback(
-    (next: T, persist = true) => {
-      current.current = next;
-      if (persist && !LS.set(KEY(cert, mode), next))
-        report('Không thể lưu tiến độ. Hãy kiểm tra dung lượng bộ nhớ trước khi thoát trang.');
-      setSession(next);
-    },
-    [cert, mode, report],
+  const update = useCallback(
+    (action: SessionAction<T>, persist = true) =>
+      store.update(action, persist, () =>
+        report('Không thể lưu tiến độ. Hãy kiểm tra dung lượng bộ nhớ trước khi thoát trang.'),
+      ),
+    [store, report],
   );
-  return { session, current, replace };
+  const replace = useCallback((next: T) => update(() => next), [update]);
+  return { update, replace };
 }
 export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = false) {
   useEffect(() => {

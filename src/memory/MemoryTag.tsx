@@ -1,7 +1,7 @@
 import React from 'react';
-import { memoryTag } from './memory-view.ts';
+import { useMemoryStats } from './useMemory';
 export function MemoryTag({ cert, id }: { cert: string; id: string }) {
-  const tag = memoryTag(cert, id);
+  const tag = useMemoryStats(cert, id);
   if (tag.error)
     return (
       <span className="memory-tag inline-flex flex-wrap items-center gap-1 rounded-lg border border-line bg-surface-alt px-2 py-1 text-xs font-semibold text-ink">

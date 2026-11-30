@@ -5,7 +5,8 @@ import type {
   ExamRunSession,
   ExamSession,
 } from '../catalog/types';
-import type { CSSProperties, RefObject } from 'react';
+import type { CSSProperties } from 'react';
+import type { SessionAction } from '../core/session-store';
 import { buttonClass } from '../ui/classes';
 import React, { useEffect, useState } from 'react';
 import { displayedQuestion } from '../core/question-session.ts';
@@ -37,15 +38,13 @@ export function ExamRun({
   cert,
   bank,
   session: s,
-  current,
-  replace,
+  update,
   onSubmit,
 }: {
   cert: Certificate;
   bank: QuestionBank;
   session: ExamRunSession;
-  current: RefObject<ExamSession>;
-  replace: (state: ExamSession) => void;
+  update: (action: SessionAction<ExamSession>) => boolean;
   onSubmit: () => void;
 }) {
   const [confirm, setConfirm] = useState(false);
@@ -63,18 +62,21 @@ export function ExamRun({
     cls: exSel(s, id).length ? 'done' : '',
   }));
   function go(idx: number) {
-    const state = current.current;
-    if (state.phase !== 'run' || idx < 0 || idx >= state.ids.length) return;
-    replace({ ...state, idx });
-    scroll();
+    if (
+      update((state) =>
+        state.phase === 'run' && idx >= 0 && idx < state.ids.length ? { ...state, idx } : null,
+      )
+    )
+      scroll();
   }
   function select(key: string) {
-    const state = current.current;
-    if (state.phase !== 'run') return;
-    const active = state.ids[state.idx];
-    replace({
-      ...state,
-      ans: { ...state.ans, [active]: toggleSel(questions[active], exSel(state, active), key) },
+    update((state) => {
+      if (state.phase !== 'run') return null;
+      const active = state.ids[state.idx];
+      return {
+        ...state,
+        ans: { ...state.ans, [active]: toggleSel(questions[active], exSel(state, active), key) },
+      };
     });
   }
   useKeyboard((e) => {

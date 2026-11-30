@@ -1,12 +1,12 @@
 import { StorageNoticeProvider } from './StorageNotice';
 import { buttonClass } from './classes';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import type { SessionStore } from '../core/session-store';
+import { createPracticeSession } from '../core/practice-session';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { questionBankOptions } from '../catalog/queries';
 import { certById } from '../catalog/certificates.ts';
-import { loadLearn } from '../learn/learn-session.ts';
-import { loadExam } from '../exam/exam-session.ts';
 import { LearnPage } from '../learn/LearnPage';
 import { ExamPage } from '../exam/ExamPage';
 import type {
@@ -84,28 +84,34 @@ function PracticeSession({
   bank: QuestionBank;
   mode: PracticeMode;
 }) {
-  // Session recovery may write a storage journal, so run it after mount,
-  // not in a React render or an impure lazy state initializer.
-  const [ready, setReady] = useState<
-    { mode: 'learn'; initial: LearnSession } | { mode: 'exam'; initial: ExamSession } | null
-  >(null);
-  useEffect(() => {
-    // Recovery synchronizes with a persisted browser journal, which can write to storage.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setReady(
-      mode === 'learn' ? { mode, initial: loadLearn(bank) } : { mode, initial: loadExam(bank) },
-    );
-  }, [bank, mode]);
-  if (!ready) return <LoadingPractice />;
+  const session = useMemo(() => createPracticeSession(bank, mode), [bank, mode]);
   return (
     <StorageNoticeProvider>
       <div id="app" className="min-h-screen">
-        {ready.mode === 'learn' ? (
-          <LearnPage cert={cert} bank={bank} initial={ready.initial} />
+        {session.mode === 'learn' ? (
+          <SessionBoundary<LearnSession> store={session.store}>
+            {(state) => <LearnPage cert={cert} bank={bank} session={state} store={session.store} />}
+          </SessionBoundary>
         ) : (
-          <ExamPage cert={cert} bank={bank} initial={ready.initial} />
+          <SessionBoundary<ExamSession> store={session.store}>
+            {(state) => <ExamPage cert={cert} bank={bank} session={state} store={session.store} />}
+          </SessionBoundary>
         )}
       </div>
     </StorageNoticeProvider>
   );
+}
+
+function SessionBoundary<T>({
+  store,
+  children,
+}: {
+  store: SessionStore<T>;
+  children: (session: T) => ReactNode;
+}) {
+  const session = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
+  useEffect(() => {
+    store.initialize();
+  }, [store]);
+  return session === null ? <LoadingPractice /> : children(session);
 }
