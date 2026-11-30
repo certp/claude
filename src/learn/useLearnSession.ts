@@ -7,13 +7,7 @@ import { useLanguagePreference } from '../core/useLanguagePreference';
 import { same } from '../core/utils.ts';
 import { useStorageNotice } from '../ui/StorageNotice';
 import { useSessionActions, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
-import {
-  checkAnswer,
-  changeOrder,
-  resetRound,
-  retryWrong,
-  exitRetry,
-} from './learn-actions.ts';
+import { checkAnswer, changeOrder, resetRound, retryWrong, exitRetry } from './learn-actions.ts';
 
 export function useLearnSession(
   bank: QuestionBank,

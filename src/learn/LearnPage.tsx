@@ -18,9 +18,9 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
-import { useLearnSession } from './useLearnSession';
-import { LearnFilterDialog } from './LearnFilterDialog';
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
+import { LearnFilterDialog } from './LearnFilterDialog';
+import { useLearnSession } from './useLearnSession';
 
 export function LearnPage({
   cert,
@@ -370,4 +370,3 @@ function LearnSettings({ model }: { model: LearnModel }) {
     </>
   );
 }
-

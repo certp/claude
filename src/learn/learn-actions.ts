@@ -121,7 +121,9 @@ export function resetRound(
   if (!clean) return null;
   const next = {
     ...(clean.domains ? { domains: clean.domains } : { topic: clean.topic }),
-    ...(clean.memoryFilters ? { memoryFilters: clean.memoryFilters } : { memoryFilter: clean.memoryFilter }),
+    ...(clean.memoryFilters
+      ? { memoryFilters: clean.memoryFilters }
+      : { memoryFilter: clean.memoryFilter }),
     shuffle: clean.shuffle,
     optionOrders: clean.shuffle
       ? optionOrders(

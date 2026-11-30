@@ -121,7 +121,14 @@ function backupSession(value: unknown, cert: string, mode: string) {
     if (has('memoryFilter') && memoryFilterValue(value.memoryFilter) !== value.memoryFilter)
       throw backupError();
     if (has('domains') && !backupIds(value.domains)) throw backupError();
-    if (has('memoryFilters') && (!backupIds(value.memoryFilters) || value.memoryFilters.some((filter) => memoryFilterValue(filter) !== filter || filter === 'all'))) throw backupError();
+    if (
+      has('memoryFilters') &&
+      (!backupIds(value.memoryFilters) ||
+        value.memoryFilters.some(
+          (filter) => memoryFilterValue(filter) !== filter || filter === 'all',
+        ))
+    )
+      throw backupError();
     if (has('retry') && typeof value.retry !== 'boolean') throw backupError();
     if (has('fullOrder') && value.fullOrder !== null && !backupIds(value.fullOrder))
       throw backupError();

@@ -8,11 +8,18 @@ import { learnPool } from '../memory/memory-view.ts';
 import { recoverMemorySession } from '../memory/session-journal.ts';
 
 export function selectedDomains(bank: QuestionBank, session: LearnSession): string[] {
-  return [...new Set((session.domains ?? [session.topic ?? '']).map((id) => validTopic(bank, id)).filter(Boolean))];
+  return [
+    ...new Set(
+      (session.domains ?? [session.topic ?? '']).map((id) => validTopic(bank, id)).filter(Boolean),
+    ),
+  ];
 }
 
 export function selectedMemoryFilters(session: LearnSession): string[] {
-  const values = [...new Set((session.memoryFilters ?? [session.memoryFilter ?? 'all']).map(memoryFilterValue))];
+  const values = [
+    ...new Set((session.memoryFilters ?? [session.memoryFilter ?? 'all']).map(memoryFilterValue)),
+  ];
+
   return values.includes('all') ? [] : values;
 }
 

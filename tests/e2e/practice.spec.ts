@@ -1052,10 +1052,15 @@ test('combined multi-select filters preserve progress and apply union within eac
     await trigger.click();
     await expect(popup).toBeVisible();
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
-    await popup.getByRole('checkbox', { name: /^D1 ·/ }).check();
-    await popup.getByRole('checkbox', { name: /^D2 ·/ }).check();
-    await popup.getByRole('checkbox', { name: /^Chưa luyện tập/ }).check();
-    await popup.getByRole('checkbox', { name: /^Hay sai \(/ }).check();
+    await popup.getByRole('button', { name: /^D1 ·/ }).click();
+    await popup.getByRole('button', { name: /^D2 ·/ }).click();
+    await popup.getByRole('button', { name: /^Chưa luyện tập/ }).click();
+    await popup.getByRole('button', { name: /^Hay sai \(/ }).click();
+    await expect(popup.getByRole('checkbox')).toHaveCount(0);
+    await expect(popup.getByRole('button', { name: /^D2 ·/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expect(nodes).toHaveCount((await stored()).order.length);
     await popup.getByRole('button', { name: 'Áp dụng' }).click();
     const expectedIds = questions
@@ -1073,7 +1078,7 @@ test('combined multi-select filters preserve progress and apply union within eac
     await expect(trigger).toBeFocused();
     await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
     await trigger.click();
-    await expect(popup.getByRole('checkbox', { name: /^D1 ·/ })).toBeChecked();
+    await expect(popup.getByRole('button', { name: /^D1 ·/ })).toHaveAttribute('aria-pressed', 'true');
     await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
     await page.keyboard.press('Escape');
     await expect(nodes).toHaveCount(expectedIds.length);

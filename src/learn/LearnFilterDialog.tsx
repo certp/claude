@@ -28,13 +28,21 @@ export function LearnFilterDialog({
   const [draftDomains, setDraftDomains] = useState<string[]>([]);
   const [draftMemory, setDraftMemory] = useState<string[]>([]);
   const domainOptions = topicOptions(bank).filter((option) => option.value);
-  const memoryOptions = useMemoryFilterOptions(bank, draftDomains).filter((option) => option.value !== 'all');
-  const domainSummary = domains.length === 1
-    ? (domainOptions.find((option) => option.value === domains[0])?.label ?? '1 domain')
-    : domains.length ? domains.length + ' domain' : 'Tất cả domain';
-  const memorySummary = memoryFilters.length === 1
-    ? MEMORY_LABELS[memoryFilterValue(memoryFilters[0])]
-    : memoryFilters.length ? memoryFilters.length + ' mức ghi nhớ' : 'Tất cả mức ghi nhớ';
+  const memoryOptions = useMemoryFilterOptions(bank, draftDomains).filter(
+    (option) => option.value !== 'all',
+  );
+  const domainSummary =
+    domains.length === 1
+      ? (domainOptions.find((option) => option.value === domains[0])?.label ?? '1 domain')
+      : domains.length
+        ? domains.length + ' domain'
+        : 'Tất cả domain';
+  const memorySummary =
+    memoryFilters.length === 1
+      ? MEMORY_LABELS[memoryFilterValue(memoryFilters[0])]
+      : memoryFilters.length
+        ? memoryFilters.length + ' mức ghi nhớ'
+        : 'Tất cả mức ghi nhớ';
 
   function close() {
     dialog.current?.close();
@@ -61,11 +69,18 @@ export function LearnFilterDialog({
           setOpen(true);
         }}
       >
-        <ListFilter className="size-4 shrink-0" aria-hidden="true" />
+        <ListFilter
+          className="size-4 shrink-0"
+          aria-hidden="true"
+        />
         <span className="grid min-w-0 flex-1 gap-0.5">
-          <span className="truncate">{domains.length || memoryFilters.length ? domainSummary : 'Tất cả câu hỏi'}</span>
+          <span className="truncate">
+            {domains.length || memoryFilters.length ? domainSummary : 'Tất cả câu hỏi'}
+          </span>
           {(domains.length > 0 || memoryFilters.length > 0) && (
-            <span className="truncate text-xs font-normal text-muted-foreground">{memorySummary}</span>
+            <span className="truncate text-xs font-normal text-muted-foreground">
+              {memorySummary}
+            </span>
           )}
         </span>
       </Button>
@@ -85,46 +100,99 @@ export function LearnFilterDialog({
       >
         <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <h2 id="learn-filter-title" className="text-base font-semibold">Lọc câu hỏi</h2>
-            <Button variant="ghost" size="icon" aria-label="Đóng bộ lọc" onClick={close}>
-              <X className="size-5" aria-hidden="true" />
+            <h2
+              id="learn-filter-title"
+              className="text-base font-semibold"
+            >
+              Lọc câu hỏi
+            </h2>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Đóng bộ lọc"
+              onClick={close}
+            >
+              <X
+                className="size-5"
+                aria-hidden="true"
+              />
             </Button>
           </div>
-          <div className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain p-4 sm:grid-cols-2">
-            <fieldset className="grid min-w-0 content-start gap-2">
-              <legend className="mb-2 text-sm font-semibold">Domain</legend>
-              {domainOptions.map((option) => (
-                <label key={option.value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border p-2 text-sm has-checked:border-primary has-checked:bg-primary-soft">
-                  <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={draftDomains.includes(option.value)} onChange={() => setDraftDomains(toggle(draftDomains, option.value))} />
-                  <span className="min-w-0 break-words">{option.label}</span>
-                </label>
-              ))}
-            </fieldset>
-            <fieldset className="grid min-w-0 content-start gap-2">
-              <legend className="mb-2 text-sm font-semibold">Mức độ ghi nhớ</legend>
-              {memoryOptions.map((option) => (
-                <label key={option.value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border p-2 text-sm has-checked:border-primary has-checked:bg-primary-soft">
-                  <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={draftMemory.includes(option.value)} onChange={() => setDraftMemory(toggle(draftMemory, option.value))} />
-                  <span className="min-w-0 break-words">{option.label}</span>
-                </label>
-              ))}
-            </fieldset>
-            <p className="text-xs text-muted-foreground sm:col-span-2">Không chọn mục nào tương đương chọn tất cả trong nhóm đó.</p>
+          <div className="grid min-h-0 gap-5 overflow-y-auto overscroll-contain p-4">
+            <FilterTags
+              title="Domain"
+              options={domainOptions}
+              selected={draftDomains}
+              onToggle={(value) => setDraftDomains(toggle(draftDomains, value))}
+            />
+            <FilterTags
+              title="Mức độ ghi nhớ"
+              options={memoryOptions}
+              selected={draftMemory}
+              onToggle={(value) => setDraftMemory(toggle(draftMemory, value))}
+            />
+            <p className="text-xs text-muted-foreground">
+              Không chọn mục nào tương đương chọn tất cả trong nhóm đó.
+            </p>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-border p-4">
-            <Button variant="outline" onClick={() => {
-              setDraftDomains([]);
-              setDraftMemory([]);
-            }}>Xóa bộ lọc</Button>
-            <Button onClick={() => {
-              if (JSON.stringify([...domains].sort()) !== JSON.stringify([...draftDomains].sort()) ||
-                  JSON.stringify([...memoryFilters].sort()) !== JSON.stringify([...draftMemory].sort()))
-                onApply(draftDomains, draftMemory);
-              close();
-            }}>Áp dụng</Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDraftDomains([]);
+                setDraftMemory([]);
+              }}
+            >
+              Xóa bộ lọc
+            </Button>
+            <Button
+              onClick={() => {
+                if (
+                  JSON.stringify([...domains].sort()) !==
+                    JSON.stringify([...draftDomains].sort()) ||
+                  JSON.stringify([...memoryFilters].sort()) !==
+                    JSON.stringify([...draftMemory].sort())
+                )
+                  onApply(draftDomains, draftMemory);
+                close();
+              }}
+            >
+              Áp dụng
+            </Button>
           </div>
         </div>
       </dialog>
     </>
+  );
+}
+
+function FilterTags({
+  title,
+  options,
+  selected,
+  onToggle,
+}: {
+  title: string;
+  options: { value: string; label: string }[];
+  selected: string[];
+  onToggle: (value: string) => void;
+}) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 text-sm font-semibold">{title}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={selected.includes(option.value)}
+            onClick={() => onToggle(option.value)}
+            className="min-h-11 max-w-full cursor-pointer rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }
