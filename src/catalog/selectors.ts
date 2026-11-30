@@ -24,7 +24,7 @@ function topicOptions(bank: QuestionBank) {
   for (const q of bank.qs) counts.set(q.topic, (counts.get(q.topic) || 0) + 1);
   const options = BLUEPRINTS[cert].domains.map((d) => ({
     value: d.id,
-    label: `${cert === 'ccap' ? '' : `D${d.id.slice(1)} · `}${d.vi} (${counts.get(d.id) || 0})`,
+    label: `D${d.id.slice(1)} · ${d.vi} (${counts.get(d.id) || 0})`,
   }));
   if (counts.has('review'))
     options.push({ value: 'review', label: `Cần kiểm tra phạm vi (${counts.get('review')})` });
@@ -32,11 +32,11 @@ function topicOptions(bank: QuestionBank) {
 }
 
 function examSizeOptions(cert: CertId, allDomains: boolean) {
-  const label =
-    cert === 'ccap' ? 'Đề luyện tập' : allDomains ? 'Đề mô phỏng' : 'Số câu theo đề thi';
-
   return [
-    ['OFFICIAL', `${label} (${BLUEPRINTS[cert].items})`],
+    [
+      'OFFICIAL',
+      `${allDomains ? 'Đề mô phỏng' : 'Số câu theo đề thi'} (${BLUEPRINTS[cert].items})`,
+    ],
     ['10', '10 câu'],
     ['20', '20 câu'],
     ['30', '30 câu'],

@@ -24,7 +24,6 @@ export function ExamIntro({
   onSizeChange: (size: string) => void;
   onStart: () => void;
 }) {
-  const practiceSets = c.id === 'ccap';
   const choice = s.size || 'OFFICIAL',
     scope = examSelection(bank, s.domains, s.topic);
   const { total, domains, all } = scope;
@@ -47,10 +46,10 @@ export function ExamIntro({
           </div>
           <h2>Thi thử {c.name}</h2>
           <fieldset className="exam-domains w-full max-w-[760px] min-w-0 rounded-[14px] border border-line p-3.5 text-left [&_legend]:px-1.5 [&_legend]:font-bold">
-            <legend>{practiceSets ? 'Bộ đề luyện tập' : 'Domain thi'}</legend>
+            <legend>Domain thi</legend>
             <div className="exam-domain-toolbar mb-3 flex flex-wrap items-center gap-2 [&>span]:flex-[1_1_160px] [&>span]:text-[13px] [&>span]:text-muted">
               <span>
-                {domains.length} {practiceSets ? 'bộ đề' : 'domain'} đã chọn · {total} câu
+                {domains.length} domain đã chọn · {total} câu
               </span>
               <button
                 type="button"
@@ -89,10 +88,11 @@ export function ExamIntro({
                     }
                   />
                   <span>
-                    <b>{practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}</b>
+                    <b>
+                      D{d.id.slice(1)} · {d.vi}
+                    </b>
                     <small>
-                      {pools[d.id].length} câu
-                      {!practiceSets && ` · ${d.weight}% blueprint`}
+                      {pools[d.id].length} câu · {d.weight}% blueprint
                     </small>
                   </span>
                 </label>
@@ -119,31 +119,33 @@ export function ExamIntro({
           </label>
           <p role="status">
             {!n
-              ? 'Chọn ít nhất một nhóm có câu hỏi để bắt đầu thi.'
-              : practiceSets
-                ? 'Bài luyện tập từ các bộ đề trong file nguồn; không mô phỏng blueprint chính thức của Anthropic.'
-                : n === total
-                  ? `Dùng toàn bộ ${total} câu trong các domain đã chọn; tỷ lệ theo ngân hàng câu hỏi.`
-                  : domains.length === 1
-                    ? `Thi riêng domain đã chọn: ${n}/${total} câu ngẫu nhiên.`
-                    : all
-                      ? `Chọn ngẫu nhiên ${n} câu theo trọng số của Anthropic (blueprint trước 07/12/2026).`
-                      : `Trộn ${n} câu từ ${domains.length} domain theo trọng số tương đối; mỗi domain có ít nhất một câu khi đủ số lượng. Đây là bài luyện tập tùy chỉnh.`}
+              ? 'Chọn ít nhất một domain có câu hỏi để bắt đầu thi.'
+              : n === total
+                ? `Dùng toàn bộ ${total} câu trong các domain đã chọn; tỷ lệ theo ngân hàng câu hỏi.`
+                : domains.length === 1
+                  ? `Thi riêng domain đã chọn: ${n}/${total} câu ngẫu nhiên.`
+                  : all
+                    ? `Chọn ngẫu nhiên ${n} câu theo trọng số của Anthropic (blueprint trước 07/12/2026).`
+                    : `Trộn ${n} câu từ ${domains.length} domain theo trọng số tương đối; mỗi domain có ít nhất một câu khi đủ số lượng. Đây là bài luyện tập tùy chỉnh.`}
           </p>
+          {c.id === 'ccap' && (
+            <p className="sub text-sm text-muted">
+              Đáp án từ nguồn chưa được kiểm chứng. Nếu domain thiếu câu hỏi, số câu còn thiếu được
+              phân bổ sang các domain khác; đề mô phỏng có thể lệch trọng số chính thức.
+            </p>
+          )}
           {n > 0 && (
             <details
               className="blueprint-distribution max-w-full text-left [&_summary]:cursor-pointer [&_ul]:list-disc [&_ul]:pl-6"
               open={!all}
             >
-              <summary>
-                Phân bổ {n} câu theo {practiceSets ? 'bộ đề' : 'domain'}
-              </summary>
+              <summary>Phân bổ {n} câu theo domain</summary>
               <ul>
                 {BLUEPRINTS[bank.cert].domains
                   .filter((d) => domains.includes(d.id))
                   .map((d) => (
                     <li key={d.id}>
-                      {practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}: {quota[d.id]} câu
+                      D{d.id.slice(1)} · {d.vi}: {quota[d.id]} câu
                     </li>
                   ))}
               </ul>
@@ -153,18 +155,16 @@ export function ExamIntro({
             Mục tiêu 80% chỉ dùng để tự đánh giá khi luyện tập. Anthropic chấm theo scaled score và
             không công bố công thức quy đổi từ tỷ lệ đúng.
           </p>
-          {BLUEPRINTS[bank.cert].source && (
-            <p className="sub text-sm text-muted">
-              <a
-                className="text-primary underline"
-                href={BLUEPRINTS[bank.cert].source}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Exam Guide chính thức (November 2026)
-              </a>
-            </p>
-          )}
+          <p className="sub text-sm text-muted">
+            <a
+              className="text-primary underline"
+              href={BLUEPRINTS[bank.cert].source}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Exam Guide chính thức (November 2026)
+            </a>
+          </p>
           <div className="rules my-2 grid w-full max-w-[640px] grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3 max-[760px]:grid-cols-3 max-[760px]:gap-[5px]">
             <div className="rule rounded-[14px] bg-surface-alt p-3.5 max-[760px]:px-[3px] max-[760px]:py-2 [&_b]:block [&_b]:text-2xl [&_b]:text-accent [&_span]:text-[13px] [&_span]:text-muted max-[760px]:[&_span]:text-xs">
               <b>{n}</b>

@@ -6,7 +6,7 @@ import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import { loadQuestionBank } from '../src/catalog/question-bank.ts';
 import { MEMORY_CERTS } from '../src/memory/ledger.ts';
 
-test('Professional practice bank preserves source IDs, choice keys and set membership', async () => {
+test('Professional practice bank preserves source IDs, choice keys and domain membership', async () => {
   const bank = await loadQuestionBank('ccap');
   assert.equal(bank.qs.length, 113);
   assert.equal(Object.keys(bank.byId).length, 113);
@@ -14,10 +14,17 @@ test('Professional practice bank preserves source IDs, choice keys and set membe
   assert.equal(bank.qs.filter((q) => q.m === 1).length, 68);
   assert.deepEqual(
     BLUEPRINTS.ccap.domains.map((d) => bank.qs.filter((q) => q.topic === d.id).length),
-    [20, 20, 20, 20, 20, 13],
+    [9, 9, 15, 16, 25, 21, 18],
   );
   assert.equal(bank.qs.filter((q) => q.e?.includes('bị cắt ngắn')).length, 112);
-  assert.equal(BLUEPRINTS.ccap.source, '');
+  assert.equal(BLUEPRINTS.ccap.items, 63);
+  assert.deepEqual(
+    BLUEPRINTS.ccap.domains.map((d) => d.weight),
+    [17, 13, 19, 16, 14, 14, 7],
+  );
+  assert.match(BLUEPRINTS.ccap.source, /1794946331/);
+  assert.equal(bank.qs.filter((q) => q.qualityFlags?.includes('content')).length, 9);
+  assert.ok(bank.qs.every((q) => BLUEPRINTS.ccap.domains.some((d) => d.id === q.topic)));
   assert.deepEqual(MEMORY_CERTS, ['ccaf', 'ccao', 'ccdf', 'ccap']);
   for (const q of bank.qs) {
     assert.equal(q.a.length, q.m);

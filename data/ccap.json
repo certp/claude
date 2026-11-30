@@ -35,7 +35,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Least privilege means granting the exact capabilities required for the defined responsibility-no more and no less. Option B permits the assistant to read the approved knowledge base and write only to the draft queue.<br>Enforcing the allow-list at the orchestration layer creates a deterministic authorization boundary outside the model's prompt and reasoning.<br>The rule should also be role-specific so different users or operational roles receive only the tools and data scopes they require. The knowledge-base tool should remain read-only, while the draft-queue tool should be restricted to draft creat...</p>",
-      "topic": "d1"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q002",
@@ -78,7 +78,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A controlled prompt experiment must begin with a falsifiable hypothesis and a predefined primary metric.<br>Option C prevents the team from examining results first and then selecting whichever metric makes the candidate look successful. The metric might measure task accuracy, rubric score, citation validity, escalation rate, latency, cost, or another criterion directly connected to the hypothesis.<br>Option A determines whether the experiment can detect a practically meaningful improvement. The minimum detectable effect expresses the smallest difference worth acting upon, while the power calculation...</p>",
-      "topic": "d1"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q003",
@@ -115,7 +115,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Unrestricted Bash access exposes filesystem, credential, process, network, package-management, and potentially infrastructure-administration capabilities across every repository. Option C applies least privilege by identifying the commands genuinely required by approved workflows and permitting only those patterns.<br>Explicit deny rules should protect destructive commands, sensitive files, credential stores, deployment systems, and other prohibited operations.<br>Anthropic's permission system supports allow, ask, and deny rules, with deny evaluated before ask and allow.<br>It also warns that command p...</p>",
-      "topic": "d1"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q004",
@@ -158,7 +158,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Expectation alignment begins with measured evidence. Option A gives stakeholders the median experience through p50 latency and the slower-tail experience through p95, then compares both with the agreed SLA.<br>The measurements should reflect representative input sizes, concurrency, retrieval activity, tool calls, geographic routing, and cache conditions.<br>If the target remains infeasible after reasonable optimization, Option E establishes the correct governance response. The architect should collaboratively revise the SLA, scope, cost envelope, model choice, or user- experience design rather than ...</p>",
-      "topic": "d1"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q005",
@@ -195,7 +195,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Tool Search applies progressive discovery to a large tool catalog. Instead of inserting every MCP tool's complete JSON schema and description into the initial context, Claude receives limited discovery information and loads the full definitions only when a task requires them. This preserves the available context for instructions, repository content, conversation history, and tool results without removing the underlying capabilities.<br>Anthropic's Claude Code documentation states that Tool Search keeps MCP context usage low by deferring tool definitions until Claude needs them. Only the tools act...</p>",
-      "topic": "d1"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q006",
@@ -238,7 +238,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Credentials must never be supplied as prompt content. Prompts can be retained in traces, debugging output, caches, or logs, and model output may inadvertently expose included secrets. Credentials should instead be resolved server-side through an approved secret store or delegated authentication mechanism. Option C is also a serious gap because post-response RBAC occurs after unauthorized data has already entered model context.<br>Authorization must be enforced before retrieval and prompt construction. Options A, D, and E describe appropriate controls: least-privilege service identities, per-user ...</p>",
-      "topic": "d1"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q007",
@@ -275,7 +275,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The observed sequence provides direct causal evidence: the initial connection was interrupted while the operating system awaited authorization, and later attempts succeeded after permission was granted. The correct response is to verify repeatability, document the first-run requirement, and incorporate it into installation or onboarding instructions. Reinstalling the operating system is disproportionate and destroys useful diagnostic state. Disabling permission dialogs weakens endpoint security and bypasses the control rather than addressing expected behavior. Replacing a server that operates ...</p>",
-      "topic": "d1"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q008",
@@ -318,7 +318,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Over-refusal and hallucination are characteristic model-behavior risks. An overly broad safety response can reject a legitimate request even when the surrounding application operates correctly. A plausible but unsupported answer is a groundedness failure arising from probabilistic generation and inadequate source adherence. These risks require model-specific evaluations, grounding instructions, citations, verification, and calibrated fallback behavior. Expired certificates, database timeouts, and load-balancer misconfiguration are conventional distributed-system failures that should be address...</p>",
-      "topic": "d1"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q009",
@@ -361,7 +361,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Threat assessment requires an inventory of what must be protected and who or what may threaten it. Asset identification should cover prompts, retrieved documents, credentials, model outputs, audit logs, tools, external systems, and sensitive business or personal data. Sensitivity classifications establish the potential confidentiality, integrity, safety, and availability impact of compromise. Threat actors and attack vectors must then be enumerated so likelihood and impact can be assessed against specific assets. Mitigation recommendations, residual-risk acceptance, ownership, and final docume...</p>",
-      "topic": "d1"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q010",
@@ -404,7 +404,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Option C introduces a deterministic validation boundary between probabilistic model output and downstream execution. Structured validation can reject missing fields, invalid types, unauthorized actions, malformed arguments, and values outside approved enumerations before any tool or business process acts on the response. Anthropic recommends Structured Outputs when guaranteed schema conformance is required.<br>Increase Output Consistency Option D implements defense in depth. Prompt-level instructions establish intended behavior, while runtime classifiers, content filters, policy engines, output v...</p>",
-      "topic": "d1"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q011",
@@ -441,7 +441,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Claude Code constructs the model context before the first user message. That initial context can include the system prompt, project instructions, subagent configuration, MCP server instructions, and tool definitions expressed as JSON schemas. When numerous MCP servers expose many tools and Tool Search is disabled, those schemas must be loaded upfront. A large collection of verbose tool descriptions and parameter schemas can therefore consume tens of thousands of tokens before the engineer enters any text.<br>Tool Search is specifically designed to prevent this form of context inflation. With Tool...</p>",
-      "topic": "d1"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q012",
@@ -478,7 +478,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Project-scoped configuration is the appropriate mechanism for repository-specific settings that must remain consistent across collaborators. Claude Code recognizes `.claude/settings.json` as the shared project settings file and `.mcp.json` as the project-level MCP server configuration. When these files are committed to source control, every engineer receives the same definitions through the repository's normal clone, pull, review, and versioning workflow.<br>Anthropic's scope hierarchy distinguishes project configuration from user and local configuration.<br>Files under the user scope apply to one e...</p>",
-      "topic": "d1"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q013",
@@ -515,7 +515,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Claude Code permission decisions can be affected by multiple configuration scopes. The appropriate diagnostic action is to inspect the effective rules and identify the exact deny pattern. Managed policy has the highest precedence, and a deny rule from any applicable scope cannot be overridden by an allow rule elsewhere. The architect must then determine whether the denial represents an intentional security boundary or an incorrectly scoped rule. If correction is justified, only the specific rule should be amended. Repeated retries cannot change a deterministic permission decision.<br>Disabling pe...</p>",
-      "topic": "d1"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q014",
@@ -552,7 +552,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Option A augments the existing review process without transferring final accountability to the model.<br>Claude Code can inspect the change in repository context, identify logic defects, security weaknesses, regressions, and maintainability concerns, and publish structured findings for human evaluation.<br>Existing branch protection then preserves required approvals and separation of duties. Automatic merging or disabling protection rules would convert an advisory capability into an uncontrolled authorization mechanism. Silent deletion would eliminate transparency and prevent authors from challengin...</p>",
-      "topic": "d1"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q015",
@@ -632,7 +632,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Effective documentation begins with audience analysis and structural planning. Identifying the audience determines the required technical depth, terminology, decision context, and operational emphasis. Defining the questions the guide must answer prevents sections from becoming generic descriptions. The outline then establishes complete coverage across architecture overview, component responsibilities, interface contracts, dominant flows, operational runbooks, and known limitations. Translation occurs only after stable source content exists. Implementation-team validation also follows an initi...</p>",
-      "topic": "d1"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q017",
@@ -669,7 +669,10 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Yes, Yes, Yes, No, No Dense vector retrieval represents semantic similarity, making it suitable for matching paraphrases and conceptually related language even when the query and source do not share identical words.<br>Sparse lexical retrieval, including BM25-style matching, retains strong sensitivity to exact tokens and is therefore valuable for identifiers, product codes, technical names, and uncommon terminology.<br>Structured query retrieval is appropriate when the required operation depends on explicit fields, predicates, joins, counts, grouping, or aggregation over a relational schema. In that...</p>",
-      "topic": "d1"
+      "topic": "d3",
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "ccarp-q018",
@@ -712,7 +715,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The retrieval pipeline is stated to be unchanged, so the first investigation should isolate changes in generation behavior and grounding instructions. Replaying the failing cases on the previous model version determines whether the regression follows the model upgrade or current model-prompt combination. Inspecting the system prompt establishes whether source-use rules, uncertainty behavior, citation requirements, or prohibitions against unsupported claims were removed or weakened. Increasing context or replacing the embedding model changes a component for which no failure evidence exists and ...</p>",
-      "topic": "d1"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q019",
@@ -786,7 +789,10 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>* Drafting first-pass investigative reports from semi-structured incident logs for analyst review - Yes<br>* Computing real-time fraud scores at sub-50-millisecond latency on a streaming pipeline - No<br>* Long-context contract review with structured clause extraction and deviation flagging - Yes<br>* Replacing a vector index for semantic retrieval over a multi-million-document corpus - No<br>* Routing inbound support tickets into 30 categories with reasoning for the selected route - Yes Claude is well suited to language-intensive analysis, summarization, extraction, classification, and drafting.<br>Investig...</p>",
-      "topic": "d1"
+      "topic": "d1",
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "ccarp-q021",
@@ -823,7 +829,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Iteration is an evidence-driven lifecycle phase. Option D combines three essential inputs: production telemetry, sampled output evaluation, and stakeholder feedback. Telemetry exposes latency, cost, errors, tool failures, retrieval behavior, and operational anomalies. Output sampling identifies quality, safety, grounding, or consistency failures that infrastructure metrics may not reveal. Stakeholder feedback establishes whether the system continues to satisfy real business and user needs.<br>The architect should prioritize the highest-impact validated problem, define the intended improvement, an...</p>",
-      "topic": "d2"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q022",
@@ -860,7 +866,10 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>* Function-level or section-level chunking for code modules - Code or Hierarchical Specifications<br>* Tree-aware chunking that follows code or specification hierarchy - Code or Hierarchical Specifications<br>* Per-record chunking where each record is one chunk - Heterogeneous Short Records<br>* Semantic chunking along clause or paragraph boundaries - Long Structured Documents<br>* Fixed-size chunking with overlap for short records of similar length - Heterogeneous Short Records<br>* Hierarchical chunking that mirrors document section structure - Long Structured Documents Chunking must preserve the structura...</p>",
-      "topic": "d2"
+      "topic": "d3",
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "ccarp-q023",
@@ -897,7 +906,10 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Yes, Yes, No, Yes, No Zero-shot prompting is a reasonable baseline for a clearly defined closed-set classifier because the model receives both the permissible labels and their meanings. Performance should then be measured against an evaluation set before additional prompt complexity is introduced. Few-shot examples are also sound for extraction because examples containing the exact field names demonstrate the required schema and reduce formatting ambiguity. Anthropic identifies examples as one of the most reliable methods for steering output format, structure, and consistency. Prompting Best P...</p>",
-      "topic": "d2"
+      "topic": "d2",
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "ccarp-q024",
@@ -934,7 +946,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A stable adversarial regression set provides a controlled basis for detecting behavioral change between model versions. Version-attributed results show whether the proposed upgrade improves, preserves, or degrades performance on the same safety-relevant cases. The evaluation must run before promotion so a regression can block deployment rather than becoming a production incident.<br>Randomly replacing the test inputs removes comparability and makes score changes difficult to attribute. Disabling evaluation or relying on complaints converts a preventable release-control failure into reactive incid...</p>",
-      "topic": "d2"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q025",
@@ -971,7 +983,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Self-declared administrative authority inside a prompt is untrusted data, not authenticated identity or authorization evidence. Option B correctly combines independent controls across the model, runtime, authorization, and monitoring layers.<br>Prompt instructions establish that user content cannot override system policy. Runtime classifiers detect known and generalized attempts to bypass controls. Tool permissions are enforced outside the model and must derive from authenticated identity, role, and approved scope-not statements contained in the conversation. Audit logging records the actor, atte...</p>",
-      "topic": "d2"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q026",
@@ -1014,7 +1026,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The strongest investigation combines configuration comparison with controlled replay. Comparing the current system prompt and output-schema settings against the last known good version identifies maintenance-related configuration drift. Relevant differences include removed formatting instructions, altered schema requirements, incompatible parser expectations, changed stop sequences, or a disabled structured-output mechanism.<br>Replaying known premaintenance requests against the current configuration creates a controlled test set.<br>Inspecting the raw response before parsing then establishes whethe...</p>",
-      "topic": "d2"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q027",
@@ -1051,7 +1063,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Federated authorship allows each domain team to maintain the procedural knowledge it understands while preserving organization-wide trust through a central publication gate. Team authors can update coding standards, review practices, and postmortem procedures without waiting for a single platform group to write every change. Central reviewers can validate ownership, security, tool permissions, duplication, versioning, testing evidence, and compliance before publication. Perdeveloper or fully decentralized publication creates inconsistent and potentially unsafe Skills. Fully centralized authors...</p>",
-      "topic": "d2"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q028",
@@ -1088,7 +1100,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Option C provides the minimum coherent package required to move from architectural intent to implementable and supportable delivery. The architecture overview establishes system boundaries and component relationships. Architecture Decision Records preserve the context and trade-offs behind key choices. Component contracts define interfaces, schemas, responsibilities, failure behavior, and integration assumptions.<br>The evaluation framework and reference set allow the implementation team to confirm that prompts, models, retrieval components, and tool integrations continue to meet the defined qual...</p>",
-      "topic": "d2"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q029",
@@ -1131,7 +1143,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Per-user, scope-restricted OAuth tokens directly eliminate the shared-credential weakness. Each token represents a distinct user or delegated identity, carries only the permissions required for that user's role, and can be revoked independently. This supports least privilege, limits the blast radius of credential compromise, and enables authorization decisions to be tied to a specific principal instead of an undifferentiated shared API key.<br>Actor attribution in tool-call logs directly resolves the second finding. Each audit event should record the authenticated user, delegated service identity...</p>",
-      "topic": "d2"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q030",
@@ -1174,7 +1186,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The absence of company-specific training does not establish unbiased behavior. A foundation model may reflect demographic associations or unequal treatment patterns originating from pretraining data, model behavior, prompt framing, retrieval content, or the surrounding decision workflow.<br>Because candidate screening can materially affect employment opportunities, the complete system must be evaluated across relevant protected groups before deployment. Appropriate measures include selection-rate differences, false- positive and false-negative rates, calibration, intersectional slices, and human ...</p>",
-      "topic": "d2"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q031",
@@ -1211,7 +1223,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Option D defines a measurable performance characteristic rather than a business capability. The requirement specifies a percentile-based latency threshold-under 800 milliseconds at the 95th percentile-and ties that threshold to the expected workload volume. It therefore describes how well the system must operate under defined conditions.<br>Options A, B, and C are functional requirements. They describe actions the solution must perform:<br>extracting fields and creating a downstream record, producing an editable draft, and assigning tickets to categories.<br>Functional requirements define observable sy...</p>",
-      "topic": "d2"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q032",
@@ -1248,7 +1260,10 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Model Stage, Post-Processing, Post-Processing, Model Stage, Pre-Processing, Pre-Processing Preprocessing prepares source material before Claude receives it. Optical character recognition converts scanned invoice images into machine-readable text. Because PII redaction is explicitly performed before model invocation, it also belongs in pre-processing. Additional activities at this layer can include file validation, malware scanning, normalization, page separation, and metadata extraction.<br>The model stage contains tasks requiring Claude's language-understanding capability. Classifying the invoic...</p>",
-      "topic": "d2"
+      "topic": "d1",
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "ccarp-q033",
@@ -1291,7 +1306,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The assistant is making recommendations without considering information that specialists regard as material.<br>That is a direct input-scope and requirements gap, not merely a presentation issue. The 89 percent acceptance metric is also incomplete because initial acceptance does not reveal whether recommendations remain correct after users apply the omitted criteria. Production readiness requires outcome-focused evaluation, including final recommendation agreement, override reasons, financial impact, supplier risk, and performance across representative procurement scenarios.<br>Options B and E raise...</p>",
-      "topic": "d2"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q034",
@@ -1334,7 +1349,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The required sequence must reduce repeated computation without changing the information or model capability used to generate projections. Prompt caching the static 6,000-token policy preamble directly addresses the largest cost contributor while preserving the complete instruction set. Anthropic states that cache reads cost substantially less than uncached input tokens, making repeated, stable prompt prefixes an ideal caching target. Prompt Caching Caching frequently reused historical-sales chunks applies the same principle to the retrieval layer. When identical, versioncontrolled chunks are r...</p>",
-      "topic": "d2"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q035",
@@ -1408,7 +1423,10 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Yes, No, Yes, No, Yes Least privilege requires each retained tool to be necessary for the agent's assigned responsibility and restricted to the minimum action level needed. Catalog lookup is appropriate because vendor and SKU information is needed to prepare an accurate request. The policy-document tool is similarly justified because the agent must ground the draft in applicable procurement rules. The draft-write tool is also aligned because it writes only to a review queue, preserving the required human approval boundary.<br>The inbox-send tool exceeds the stated responsibility. Sending a reques...</p>",
-      "topic": "d2"
+      "topic": "d3",
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "ccarp-q037",
@@ -1445,7 +1463,10 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Yes, Yes, No, Yes, No More capable reasoning configurations generally require greater computation, produce higher latency, and may consume larger token or rate-limit allocations than lighter alternatives. This makes the first statement generally accurate, although actual performance must be measured under the organization's specific provider and service tier.<br>Representative workload testing is essential because generic benchmark rankings do not establish performance on the organization's prompts, data, edge cases, tools, or required output format.<br>Anthropic recommends benchmark tests specific ...</p>",
-      "topic": "d2"
+      "topic": "d2",
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "ccarp-q038",
@@ -1488,7 +1509,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Workflow improvement depends on where assistance is delivered, not solely on the underlying model. IDE integration makes code, selections, diagnostics, diffs, and repository context available at the point where developers work. This reduces context switching and avoids repeatedly transferring code between systems.<br>Routing every request through Slack introduces an additional interaction surface, separates assistance from development context, and increases friction. A Slack record may support auditability, but it does not outweigh the stated productivity objective, and equivalent audit data can ...</p>",
-      "topic": "d2"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q039",
@@ -1568,7 +1589,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Adversarial tests directly evaluate behavior under attack, including prompt injection, malformed records, malicious document content, credential-extraction attempts, and unauthorized tool requests. Integration tests provide the complementary coverage required by the question: they verify authentication, retrieval, prompt construction, model invocation, validation, logging, and downstream actions as one end-to-end system.<br>Regression, smoke, and unit testing remain valuable, but they do not jointly satisfy the two stated objectives.<br>A stable regression set measures previously established behavio...</p>",
-      "topic": "d2"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q041",
@@ -1611,7 +1632,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Prompt caching reduces repeated input processing when a stable system prefix is reused, directly lowering input cost and processing latency. Model routing provides the second optimization: routine cases can use a faster, lower-cost model, while difficult cases retain access to the more capable model. The routing policy must be validated against representative evaluations to confirm that quality remains within the required threshold. Increasing max_tokens can increase output cost and generation time. Retrieving the complete corpus and adding examples to every request both enlarge the input, wor...</p>",
-      "topic": "d3"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q042",
@@ -1654,7 +1675,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Regulatory assessment must begin by establishing scope. Option B determines whether the regulation applies by examining processed data, affected jurisdictions, users, and deployment purpose. Without this analysis, clause mapping could apply irrelevant obligations or omit applicable ones. Option E establishes the platform's existing compliance capabilities, including audit records, retention controls, access governance, data residency, and compliance-export functionality.<br>Anthropic's Trust Center provides control and certification information, while the Compliance API supports programmatic acce...</p>",
-      "topic": "d3"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q043",
@@ -1697,7 +1718,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A single confirmed fabrication requires investigation, but it does not establish the population-level failure rate. Sampling recent summaries determines prevalence, affected content types, and whether the incident correlates with particular prompts, documents, or model versions. The architecture must also be examined for grounding controls, including source-constrained generation, citation rendering, claim-to-source verification, and rejection of unsupported statements. Anthropic recommends making factual outputs auditable through citations and requiring supporting quotations for important cla...</p>",
-      "topic": "d3"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q044",
@@ -1740,7 +1761,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Control A directly constrains the outbound action surface. An allow-list limits which tools and destinations may receive data, while per-call review introduces an approval boundary before information leaves the controlled environment. These measures therefore address data exfiltration through outbound tool calls, making Option C correct. Anthropic's security guidance recommends least privilege, narrowly scoped permissions, sandboxing, and limiting access to sensitive information and actions so that a compromised agent can cause minimal damage. Mitigate Jailbreaks and Prompt Injections Control ...</p>",
-      "topic": "d3"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q045",
@@ -1783,7 +1804,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Empirical model testing requires a defined decision frame. Option D must occur first because the quality threshold, acceptable latency, expected request volume, and associated cost envelope determine what constitutes a successful result. Without these criteria, a representative-sample test can produce measurements but cannot support a defensible selection.<br>Option C is the next upstream step. Known model capabilities and the workload profile are used to identify a plausible candidate rather than testing models arbitrarily. Anthropic's model-selection guidance recommends evaluating capability, s...</p>",
-      "topic": "d3"
+      "topic": "d2"
     },
     {
       "id": "ccarp-q046",
@@ -1820,7 +1841,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>An actionable runbook must connect detection, diagnosis, containment, recovery, and escalation.<br>Option B supplies that complete operational chain: alerts identify abnormal conditions; triage procedures guide initial investigation; dashboards and logs provide evidence; escalation paths assign authority; and rollback procedures restore a known-safe state. The runbook should cover model errors, latency degradation, rate limits, tool failures, prompt regressions, cost anomalies, datagovernance events, and dependency outages.<br>Anthropic's operational materials demonstrate incident workflows in which...</p>",
-      "topic": "d3"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q047",
@@ -1857,7 +1878,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A structured feedback session must enable informed review, traceable decisions, and accountable follow- through. Option B allows stakeholders to examine architecture diagrams, evaluation results, risk registers, or prototypes before the meeting. The focused agenda keeps discussion aligned with decisions that must be made rather than allowing the session to become an unstructured status conversation. Written decision records prevent different participants from leaving with incompatible interpretations. Assigning an owner and due date to every action converts feedback into executable delivery wo...</p>",
-      "topic": "d3"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q048",
@@ -1894,7 +1915,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Documentation remains grounded only when the generating agent can inspect the authoritative implementation. A purpose-built subagent should receive scoped filesystem and code-search capabilities, identify the relevant modules, interfaces, configuration files, tests, and call sites, and generate documentation from that evidence. This approach minimizes reliance on training-data recall, which cannot represent the repository's current private code or recent changes.<br>Subagents are useful because repository exploration occurs in their own context, allowing them to return focused findings or propose...</p>",
-      "topic": "d3"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q049",
@@ -1931,7 +1952,10 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>* Authentication and authorization run before retrieval so retrieval can filter by identity - Yes<br>* An asynchronous queue absorbs bursty traffic between intake and the model-invocation layer - Yes<br>* Tax computation is encoded directly in the system prompt rather than in code - No<br>* Conversation logs include unredacted government identifiers to maximize tuning signal - No Authentication and authorization must precede retrieval so unauthorized information never enters model context. An asynchronous queue is appropriate for burst absorption, backpressure, controlled concurrency, and retry managem...</p>",
-      "topic": "d3"
+      "topic": "d1",
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "ccarp-q050",
@@ -1968,7 +1992,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Option B uses progressive disclosure to meet the decision needs of both audiences. The executive sponsor first receives the selected direction, intended business outcomes, major constraints, cost or performance implications, and accepted trade-offs. This establishes why the decision matters and whether it remains aligned with strategic objectives.<br>The presentation can then move into the technical rationale required by engineering leads:<br>component responsibilities, integration contracts, model and retrieval choices, security controls, rejected alternatives, implementation dependencies, evaluati...</p>",
-      "topic": "d3"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q051",
@@ -2005,7 +2029,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A constrained retrieval-augmented generation architecture best satisfies the grounding, citation, latency, cost, and audit requirements. The system first indexes the approved internal policy corpus.<br>At request time, it retrieves a small set of relevant passages, supplies those passages to Claude with stable source identifiers, and requires the answer to cite the supporting material. Anthropic's searchresult content blocks are specifically designed for this pattern: they allow custom RAG systems to provide source-attributed internal content and enable Claude to render citations against those re...</p>",
-      "topic": "d3"
+      "topic": "d1"
     },
     {
       "id": "ccarp-q052",
@@ -2079,7 +2103,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Haiku is the appropriate starting point because the workload is high-volume, latency-sensitive, and based on a stable closed set of moderation labels. These characteristics favor a fast, cost-efficient model capable of consistent classification without incurring the additional inference time and expense associated with deeper reasoning.<br>Anthropic's model-selection guidance requires architects to balance capability, speed, and cost rather than automatically selecting the most capable model. Its content-moderation guidance specifically identifies Haiku as a cost-effective option for processing m...</p>",
-      "topic": "d3"
+      "topic": "d2"
     },
     {
       "id": "ccarp-q054",
@@ -2122,7 +2146,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The required control is best implemented through layered prevention. The system prompt should explicitly classify personalized investment recommendations as out of scope, instruct Claude not to recommend particular securities or transactions, and provide standardized refusal language. Fixed refusal behavior reduces ambiguity and gives the model a clear alternative response when users request prohibited advice or attempt to reframe it indirectly.<br>An output classifier supplies an independent enforcement layer after generation but before delivery.<br>It should detect prohibited recommendation langua...</p>",
-      "topic": "d3"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q055",
@@ -2159,7 +2183,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Option C preserves both transparency and stakeholder agency. The architect acknowledges the underlying business need while making the delivery consequences explicit. Presenting controlled alternatives converts an unbounded request into a governed decision: defer the capability, exchange it for existing scope, or accept a later release date. The selected option should be documented with revised success criteria, dependencies, risk, cost, ownership, and approval. Concealing the request prevents accurate planning and creates unmanaged delivery risk. Rejecting it without exploring alternatives ign...</p>",
-      "topic": "d3"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q056",
@@ -2196,7 +2220,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Option C describes indirect prompt injection combined with an outbound transmission channel. The attacker embeds instructions in content that the assistant treats as evidence. If the model follows those instructions, it can retrieve sensitive information and transmit it through the HTTP tool to an attacker-controlled destination.<br>Authorization to read a document does not automatically authorize external disclosure. The architecture should treat retrieved content as untrusted, restrict outbound domains, separate data access from external communication, apply least-privilege tool permissions, an...</p>",
-      "topic": "d3"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q057",
@@ -2239,7 +2263,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>An ethics review must examine unsupported generalizations, stereotyping, disparate treatment, and other conclusions about people that are not justified by the evidence. It must also preserve identifiable human accountability for consequential decisions; responsibility cannot be transferred to a probabilistic system.<br>Licensing is a legal and commercial-control question, while latency and throughput are operational requirements. Both remain important, but neither is the central ethical test presented here.<br>Restricting review to low-confidence or threshold-triggering outputs is also inadequate be...</p>",
-      "topic": "d3"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q058",
@@ -2282,7 +2306,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Robust guardrails require both preventive enforcement and continuous empirical validation. Per-role tool allow-lists satisfy the preventive requirement by restricting each authenticated role to explicitly authorized tools. Enforcement must occur in the orchestration or permission layer before execution; relying on the model to decide whether a tool call is authorized is not an adequate security boundary.<br>Anthropic recommends allow- list-based validation and provides permission rules and pre-tool-use controls capable of denying calls before they execute.<br>Adversarial evaluation with regression t...</p>",
-      "topic": "d3"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q059",
@@ -2319,7 +2343,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Risk-stratified sampling concentrates limited reviewer capacity where error consequences and uncertainty are greatest. All low-confidence and high-impact cases should receive mandatory review, while random sampling of routine high-confidence outputs provides an unbiased signal for drift, unexpected failure modes, and overconfident errors. Complaint-only monitoring discovers defects after harm occurs. Reviewing only high- confidence cases systematically ignores the most dangerous outputs. Universal review provides maximum coverage but contradicts the stated throughput constraint and may create ...</p>",
-      "topic": "d3"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q060",
@@ -2356,7 +2380,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The request is not yet design-ready because it lacks a defined failure, affected user journey, supported decision, target population, and measurable outcome. The architect should therefore facilitate structured discovery rather than prematurely selecting an AI pattern or model.<br>Discovery should identify where the current customer journey breaks down, who experiences the problem, what decision or task requires assistance, what data is available, and which metric would demonstrate improvement. The team can then establish baseline performance, target thresholds, operational constraints, risks, an...</p>",
-      "topic": "d3"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q061",
@@ -2399,7 +2423,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Approval-rate parity measures whether groups receive positive recommendations at similar rates. It does not establish whether false approvals, false denials, sensitivity, specificity, or calibration are comparable across those groups. A system can therefore satisfy aggregate approval parity while imposing materially different error burdens on protected populations. The evaluation must include subgroup confusion matrices, false- positive and false-negative rates, calibration, intersectional analysis, and confidence intervals.<br>The 94 percent agreement rate measures fidelity to human underwriter ...</p>",
-      "topic": "d4"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q062",
@@ -2479,7 +2503,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Alignment is an ongoing governance process rather than a one-time approval. Option D creates a predictable cadence for reassessing objectives, constraints, assumptions, risks, service levels, and success measures as business and technical conditions change. Option E requires disagreements to be surfaced and reconciled explicitly, preserving decision traceability and preventing unresolved conflicts from reappearing during implementation or operation. The routine should document decisions, owners, accepted trade-offs, action items, and conditions that trigger reconsideration.<br>Recording meetings ...</p>",
-      "topic": "d4"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q064",
@@ -2522,7 +2546,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Implementation-ready documentation must provide both executable specifications and preserved architectural reasoning. Option A supplies the contracts an implementation team needs to build components independently:<br>configuration schemas, accepted inputs, produced outputs, validation requirements, and integration boundaries. These details prevent teams from inventing incompatible assumptions about data structures, tool behavior, error handling, or component ownership.<br>Option B complements the technical contracts with a decision log. Recording the selected design, underlying constraints, alternat...</p>",
-      "topic": "d4"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q065",
@@ -2559,7 +2583,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The prompt contains mutually incompatible behavioral requirements. The architect should resolve the contradiction explicitly so the model receives one coherent grounding policy. If the application requires source-supported answers, the prompt should prohibit unsupported completion, permit an insufficient- evidence response, and require citations or supporting passages. Adding another priority instruction leaves the underlying conflict in place and creates ambiguity about when speculation is permitted. Increasing temperature makes behavior more variable rather than more correct.<br>Retaining both ...</p>",
-      "topic": "d4"
+      "topic": "d2"
     },
     {
       "id": "ccarp-q066",
@@ -2596,7 +2620,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A workflow is appropriate when processing stages and transitions are known in advance. Metadata extraction, classification, summarization, and persistence can be represented as deterministic nodes with explicit schemas, validation rules, retry policies, and failure handling. This provides predictable execution, cost, observability, and testability without paying for repeated model-driven planning.<br>Anthropic's Building Effective AI Agents distinguishes workflows, where predefined code paths control execution, from agents, where the model dynamically determines its process. Option A reaches the ...</p>",
-      "topic": "d4"
+      "topic": "d1"
     },
     {
       "id": "ccarp-q067",
@@ -2639,7 +2663,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Four distinct workflow domains indicate that the agent's responsibilities have expanded beyond a cohesive capability boundary. Decomposing the deployment into domain-focused agents reduces each agent's tool- selection space and produces clearer prompts, permissions, evaluations, and ownership. Option E strengthens this conclusion because placing a model-based router before the existing overloaded agent adds latency, cost, and another failure point without correcting the underlying capability sprawl. Overlapping descriptions should be clarified, while unused tools may simply be removed; neither...</p>",
-      "topic": "d4"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q068",
@@ -2676,7 +2700,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Managed configuration is designed for organization-wide security and compliance controls that individual users and repositories must not override. Applying the hardening flag centrally establishes an administrative policy boundary and prevents engineers from disabling the control through user, project, or local settings.<br>Anthropic identifies managed scope as the appropriate location for security policies, non-overridable compliance requirements, and standardized configurations deployed by IT or DevOps. Managed values ordinarily take precedence over command-line arguments and every user-control...</p>",
-      "topic": "d4"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q069",
@@ -2719,7 +2743,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>User scope applies to one engineer across every project and is therefore appropriate for portable personal preferences. Option A fits this definition because an interface theme belongs to the individual rather than to a repository or organization. Option B also fits because Claude Code provides a language setting for the preferred response language, and placing that preference in user scope makes it apply across repositories.<br>Option C requires managed configuration because an organization-wide security control must be centrally deployed and resistant to individual override. Option D belongs in...</p>",
-      "topic": "d4"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q070",
@@ -2762,7 +2786,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The interaction model and portability requirement are architectural decision drivers. MCP is appropriate when tools or data sources must be exposed through a standardized interface reusable across compatible AI clients.<br>Direct API integration is often preferable for a narrow, stateless, latency-sensitive call where the application already owns the integration logic. Agent-to-agent handoff is better suited to stateful or longer-running delegation between independently responsible agents. Documentation quality and team familiarity influence implementation effort but do not determine the correct ...</p>",
-      "topic": "d4"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q071",
@@ -2799,7 +2823,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A direct call to the existing stable HTTP endpoint is the simplest mechanism that satisfies the stated requirements. The interaction is stateless, requires only one tool invocation, and has a strict latency objective.<br>Adding session management, message-bus translation, or another model-mediated agent would introduce unnecessary network hops, operational dependencies, failure modes, and processing latency.<br>The assistant's tool implementation should validate input parameters, authenticate through a serverside credential mechanism, apply narrowly scoped authorization, set explicit timeouts, and v...</p>",
-      "topic": "d4"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q072",
@@ -2873,7 +2897,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Option D defines observable and repeatable escalation triggers. Confidence thresholds identify cases where the system lacks sufficient certainty. High-impact categories ensure that legally, financially, medically, or operationally consequential decisions receive human attention regardless of nominal confidence. Classifier- generated ambiguity flags add an independent control, while an explicit user request preserves the individual' s ability to obtain review. These triggers should be documented, tested, logged, and mapped to reviewer authority and response-time objectives. Options A and C make...</p>",
-      "topic": "d4"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q074",
@@ -2990,7 +3014,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A delivery team needs implementation-level direction rather than an executive architecture summary.<br>Component responsibilities establish ownership and boundaries, while interface contracts define schemas, accepted inputs, outputs, errors, and behavioral expectations. Sequence diagrams show how components interact across dominant and failure flows. Configuration tables with defaults prevent inconsistent assumptions between environments. Operational runbooks ensure that deployment, recovery, monitoring, and routine maintenance are addressed during implementation rather than improvised after rele...</p>",
-      "topic": "d4"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q077",
@@ -3064,7 +3088,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Responsible deployment requires users to receive an accurate representation of the system with which they are interacting. Option C provides that transparency while also establishing a practical escalation path.<br>Disclosure should be proportionate to the material role AI plays, expressed in language appropriate to the audience, and aligned with organizational policy and applicable regulatory obligations.<br>A documented human-contact route is important when the assistant cannot resolve an issue, produces a disputed result, encounters a high-impact exception, or handles a matter requiring human aut...</p>",
-      "topic": "d4"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q079",
@@ -3107,7 +3131,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>AI-generated code requires verification through the same controlled engineering workflow as human-authored changes. Removing review eliminates the gate that can detect incorrect assumptions, security defects, missing tests, and unintended behavior. Line count is not a defensible risk measure: a one-line authorization change, dependency alteration, or command-execution defect can be more consequential than a large documentation update. Review requirements should instead be determined by affected components, privilege, data sensitivity, reversibility, test coverage, and deployment impact. Expand...</p>",
-      "topic": "d4"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q080",
@@ -3144,7 +3168,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>An operational SLA must be objectively measurable and enforceable. Option B defines the metric, percentile, threshold, and observation window, allowing both parties to determine whether service performance complied with the agreement. A complete SLA also defines what follows a breach, such as escalation, remediation, service credits, capacity changes, or architectural review. Percentile latency is preferable to an average because it exposes degraded tail performance experienced by a meaningful portion of users. Anthropic provides usage, cost, and operational data that can support monitoring an...</p>",
-      "topic": "d4"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q081",
@@ -3273,7 +3297,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Project scope is designed for repository-specific configuration shared through version control, including MCP server definitions, project permissions, hooks, and team instructions. This gives every contributor a consistent baseline while keeping changes reviewable. Managed configuration is appropriate for mandatory security and compliance controls because administrators can deploy it centrally and prevent lower scopes from overriding it. Local scope is machine-specific and unsuitable for organization-wide enforcement. User scope follows one engineer across projects, so it cannot guarantee that...</p>",
-      "topic": "d5"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q084",
@@ -3310,7 +3334,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Category 1 tools are necessary for the agent to complete its approved responsibilities and must remain.<br>Category 2 tools are also justified when they are regularly used and eliminate predictable hand-offs without expanding the agent beyond its defined operating role.<br>Categories 3 and 4 create capability bloat. A tool that is occasionally useful only for unrelated work does not belong to this agent's responsibility boundary. A speculative tool has no validated requirement and adds attack surface, context consumption, authorization complexity, evaluation burden, and operational dependencies with...</p>",
-      "topic": "d5"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q085",
@@ -3347,7 +3371,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>An Architecture Decision Record is designed to preserve a significant architectural choice in a concise, durable, and reviewable form. The context explains the problem, constraints, and forces that shaped the decision. The decision section records the selected approach. Alternatives demonstrate that other viable options were evaluated, while consequences identify benefits, costs, limitations, operational obligations, and residual risks. The date and authors establish accountability and historical sequence.<br>This structure supports audit because a reviewer can trace why a model, integration patt...</p>",
-      "topic": "d5"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q086",
@@ -3421,7 +3445,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The existing evaluation set does not represent the population or operating conditions the hiringsupport system will encounter. Option B corrects this coverage defect by expanding geographic and tenure slices and requiring the system to be rescored before broader deployment.<br>Aggregate performance on one narrow group can conceal substantial differences among regions, experience levels, job families, languages, and other relevant cohorts. The expanded dataset should therefore support disaggregated metrics, not merely one combined score. It should also include representative, edge, and adversarial...</p>",
-      "topic": "d5"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q088",
@@ -3458,7 +3482,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A steering committee needs an answer-first recommendation that states the proposed architectural decision, the business outcome it supports, and the approval or action required. After establishing that common decision frame, the document should address each stakeholder's concerns separately.<br>The CFO requires implementation and operating costs, expected savings, consumption assumptions, financial exposure, and cost-control mechanisms. General counsel needs evidence concerning confidentiality, privilege, data handling, human legal review, explainability, retention, and regulatory risk. The CIO n...</p>",
-      "topic": "d5"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q089",
@@ -3501,7 +3525,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A minimal reproduction and MCP status inspection are foundational diagnostic actions because they produce direct, interpretable evidence. A minimal reproduction removes unrelated prompts, tools, settings, hooks, and repository state while changing one variable at a time. This determines whether the failure follows a particular configuration, server, command, model request, or project artifact. It also creates a reproducible evidence package if escalation later becomes necessary.<br>MCP inspection addresses a common Claude Code failure domain. `claude mcp list` displays configured servers and thei...</p>",
-      "topic": "d5"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q090",
@@ -3538,7 +3562,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Observation 1 is a direct efficiency improvement because the time required for one summarization task fell substantially. Observation 2 shows that local time savings have not yet translated into higher organizational productivity or billable output. Observation 3 is explicitly a solution-cost problem caused by unnecessary API calls. Observation 4 introduces additional human correction time and therefore partially offsets the gross efficiency gain reported in Observation 1. Option D is the only answer that keeps these value dimensions distinct. Measuring only generation speed would overstate re...</p>",
-      "topic": "d5"
+      "topic": "d1"
     },
     {
       "id": "ccarp-q091",
@@ -3575,7 +3599,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The first diagnostic action must establish whether Claude Code has loaded the MCP server configuration and whether it can connect to the registered endpoint. The official management command is claude mcp list; within Claude Code, /mcp can also be used to inspect server status. The listing distinguishes registered and connected servers from configurations that require authentication, approval, or connection troubleshooting.<br>Connect Claude Code to Tools via MCP If the server was added or its configuration changed after the current session began, reconnecting or restarting the relevant Claude Cod...</p>",
-      "topic": "d5"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q092",
@@ -3612,7 +3636,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Progressive tool discovery preserves the complete capability catalog while limiting initial context to a curated set of common common common tools and a discovery mechanism. When the task requires an additional capability, Claude searches the catalog and loads only the relevant tool definitions.<br>Anthropic's Tool Search mechanism implements implements this pattern through deferred loading.<br>The context initially contains the search search search tool and any deliberately non-deferred tools; relevant definitions are expanded only when discovered. This reduces token consumption and helps maintain ...</p>",
-      "topic": "d5"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q093",
@@ -3735,7 +3759,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Model identity and version are essential diagnostic dimensions. Without them, operators cannot correlate a behavioral change with a model migration, reproduce the conditions of a failed turn, compare performance among model versions, or distinguish model drift from prompt, retrieval, and application defects. Therefore, the omission described in Option D is a genuine observability gap.<br>Option E is equally significant. A multi-agent execution normally crosses orchestration, model, agent, MCP, and tool boundaries. If the request-scoped correlation identifier or distributed trace context is lost a...</p>",
-      "topic": "d5"
+      "topic": "d3"
     },
     {
       "id": "ccarp-q096",
@@ -3772,7 +3796,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Security and compliance reviewers must determine whether material threats have been identified, whether required controls address those threats, how remaining exposure will be accepted, and whether the decision can be demonstrated during an audit. Option C supplies exactly that evidence.<br>The threat model establishes protected assets, trust boundaries, adversaries, attack paths, and likely failure modes. Control mappings connect technical and procedural safeguards to organizational policies, regulatory requirements, and assurance frameworks. Residual-risk acceptance criteria define which risks ...</p>",
-      "topic": "d5"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q097",
@@ -3809,7 +3833,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A dedicated subagent is justified when specialization is recurring and operationally valuable. Option A allows the team to encode a database-review role once, including its system prompt, triggering description, permitted tools, model, and review criteria. This improves consistency across sessions, isolates specialized context, and applies least privilege by withholding unrelated capabilities.<br>Anthropic's custom subagent documentation supports task-specific prompts, model selection, tool allowlists, permission modes, hooks, skills, and persistent memory. A one-time question does not justify th...</p>",
-      "topic": "d5"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q098",
@@ -3846,7 +3870,7 @@
         ]
       },
       "e": "<p><strong>Lời giải tiếng Anh từ file nguồn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The correct answer is D</p>",
-      "topic": "d5"
+      "topic": "d6"
     },
     {
       "id": "ccarp-q099",
@@ -3889,7 +3913,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Instrumentation must be driven by an explicit measurement specification. The team must first define the metrics and evaluation slices required to detect performance, cost, quality, safety, or reliability failures. Slices should include representative traffic, adversarial inputs, user segments, tools, and relevant content categories.<br>SLOs and error budgets must also be established before instrumentation because they determine required measurements, aggregation windows, and acceptable failure levels. Alert thresholds cannot be tuned until normal-state data has been collected. Dashboards and on-c...</p>",
-      "topic": "d5"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q100",
@@ -3932,7 +3956,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The pilot must test a deliberately designed workflow, not technology added without role boundaries.<br>Option B identifies where Claude provides measurable value and where approval, accountability, or consequential decisions must remain human responsibilities. Option E establishes the technical environment required for consistent pilot execution: repository-shared MCP servers, scoped permissions, specialized subagents, and persistent project instructions. Iteration in Option D necessarily follows observed pilot findings. Formal approval from every manager is unnecessarily broad unless required by...</p>",
-      "topic": "d5"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q101",
@@ -3969,7 +3993,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Option B is the only configuration establishing the contractual, data-handling, and audit foundations needed for a HIPAA-eligible deployment. Anthropic requires an eligible commercial organization to activate the HIPAA-ready configuration and accept a Business Associate Agreement. A standard Enterprise subscription is not automatically covered merely because it is an enterprise product.<br>Anthropic BAA Guidance Zero Data Retention may be required for particular covered services, including eligible Claude Code configurations, and is enabled per organization for qualified accounts.<br>Audit logging s...</p>",
-      "topic": "d6"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q102",
@@ -4049,7 +4073,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Option D applies three complementary controls. First, a read-only database credential creates an authorization boundary outside the model; prompt instructions alone cannot convert that credential into write access.<br>Second, restricting the subagent's tool list reduces capability exposure by preventing the agent from selecting unrelated or unnecessarily privileged operations. Third, explicit human confirmation creates a deliberate approval gate before any exceptional data-changing action is executed.<br>This is defense in depth. If Claude misinterprets a request or processes malicious instructions ...</p>",
-      "topic": "d6"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q104",
@@ -4092,7 +4116,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The evaluation specification must exist before inference begins. Option D defines what the evaluation will measure and how results will be segmented. Representative cases measure normal workload performance, edge cases test boundary behavior, and adversarial cases examine safety, security, or robustness under hostile inputs.<br>Option B then supplies the correctly curated and labeled dataset corresponding to those slices.<br>Labels, expected outcomes, grading rubrics, provenance, and dataset versions must be established before the deployment generates outputs. Otherwise, evaluators risk modifying cr...</p>",
-      "topic": "d6"
+      "topic": "d4"
     },
     {
       "id": "ccarp-q106",
@@ -4135,7 +4159,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Before a pilot begins, the architect must understand the workflows being enabled, the associated security boundaries, and the correct ownership of each configuration decision. Option D establishes this foundation.<br>Organization-wide, non-overridable controls belong in managed configuration, whereas repositoryspecific MCP servers, shared permissions, and team subagents generally belong in project scope.<br>Option A then converts those decisions into an initial project baseline that the pilot group can use.<br>The baseline should identify approved MCP endpoints, minimum permission rules, denied operati...</p>",
-      "topic": "d6"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q107",
@@ -4172,7 +4196,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Architecture X fails a stated production gate: its 4.2-second average exceeds the required threesecond response SLA. It should therefore not remain a qualifying architecture unless it is redesigned and retested before selection. A promise to optimize after deployment is not evidence of compliance .<br>Architecture Y meets the latency requirement at 2.1 seconds. Its annual inference cost is $180,000 at two million sessions, compared with $360,000 for Architecture X-a difference of $180,000 annually.<br>However, cost alone does not establish suitability. The organization must determine whether Y's low...</p>",
-      "topic": "d6"
+      "topic": "d1"
     },
     {
       "id": "ccarp-q110",
@@ -4209,7 +4233,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The correct general precedence is managed configuration, command-line arguments, local configuration, project configuration, and then user configuration.<br>Managed configuration has the highest authority because it contains centrally administered organizational and compliance controls that ordinary engineers must not be able to override.<br>Command-line arguments provide temporary session-level overrides where the relevant setting permits them. Local settings apply to one user within a specific repository and take precedence over the shared project configuration. Project settings apply to every con...</p>",
-      "topic": "d6"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q111",
@@ -4289,7 +4313,10 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>* Persist the validated output for downstream consumption and audit - Output Handling<br>* Order prompt sections so cacheable content appears before per-request content - Prompt Construction<br>* Summarize prior conversation history when full history is no longer needed - Input Preparation<br>* Validate the model's structured output against the expected schema - Output Handling<br>* Move stable repeated content into a cacheable prefix at the beginning of the prompt - Prompt Construction<br>* Trim retrieved passages to spans relevant to the user's question - Input Preparation Input preparation determines what...</p>",
-      "topic": "d6"
+      "topic": "d2",
+      "qualityFlags": [
+        "content"
+      ]
     },
     {
       "id": "ccarp-q113",
@@ -4326,7 +4353,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>Transaction value is only one component of risk. Even a small refund can create fraud exposure, discriminatory outcomes, contractual violations, account compromise, policy inconsistency, or cumulative financial loss. Delegation should therefore depend on the nature, detectability, reversibility, and aggregate impact of failure-not a monetary threshold alone. Option B supports riskstratified automation: routine, well- evidenced cases may proceed automatically, while anomalous, identity-sensitive, disputed, or policy-edge cases require review or escalation. Anthropic's trustworthy-agent principl...</p>",
-      "topic": "d6"
+      "topic": "d5"
     },
     {
       "id": "ccarp-q114",
@@ -4363,7 +4390,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>A project-scoped CLAUDE.md converts repeatedly supplied information into persistent, versioncontrolled context. Claude Code loads applicable CLAUDE.md instructions at session initialization, allowing architecture principles, coding conventions, build commands, repository structure, and verification requirements to be shared consistently across engineers. Anthropic explicitly recommends using CLAUDE.<br>md for information that developers would otherwise explain repeatedly; concise and specific instructions provide stronger adherence. Committing the file also enables normal review and changecontrol...</p>",
-      "topic": "d6"
+      "topic": "d7"
     },
     {
       "id": "ccarp-q115",
@@ -4406,7 +4433,7 @@
         ]
       },
       "e": "<p><strong>Lưu ý: lời giải tiếng Anh trong file nguồn bị cắt ngắn; đáp án chưa được kiểm chứng độc lập.</strong></p><p>The procedure should have one authoritative implementation and one accountable owner. Packaging it as a compliance-owned Skill allows the instructions, examples, templates, and prohibited patterns to be maintained together. Referencing that same Skill from all three workflows ensures that updates propagate consistently without requiring separate prompt changes. Embedding copies in multiple system prompts or allowing workflow teams to rewrite the procedure creates configuration drift and inconsistent regulatory behavior. A retrieval corpus is appropriate for searchable reference material, but t...</p>",
-      "topic": "d6"
+      "topic": "d2"
     },
     {
       "id": "ccarp-q116",

@@ -68,7 +68,7 @@ const official = {
   ccaf: [16, 11, 12, 12, 9],
   ccao: [8, 13, 7, 10, 7, 9, 6],
   ccdf: [8, 17, 2, 1, 9, 6, 4, 6],
-  ccap: [4, 4, 4, 3, 3, 2],
+  ccap: [9, 9, 12, 10, 9, 9, 5],
 };
 
 for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
