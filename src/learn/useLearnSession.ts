@@ -6,11 +6,9 @@ import type { SessionStore } from '../core/session-store';
 import { useLanguagePreference } from '../core/useLanguagePreference';
 import { same } from '../core/utils.ts';
 import { useMemoryFilterOptions } from '../memory/useMemory';
-import { toggleSel } from '../ui/question-card.ts';
 import { useStorageNotice } from '../ui/StorageNotice';
 import { useSessionActions, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import {
-  learnStats,
   checkAnswer,
   newRound,
   changeOrder,
@@ -25,19 +23,18 @@ export function useLearnSession(
   store: SessionStore<LearnSession>,
 ) {
   const report = useStorageNotice();
-  const { update } = useSessionActions(store);
+  const update = useSessionActions(store);
   const [language, setLanguage] = useLanguagePreference();
   const [reveal, setReveal] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  const { mapOpen, setMapOpen, card, scroll } = useQuestionNavigation();
+  const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update, reveal, () => setPeek(null));
   const questions = bank.byId,
     n = s.order.length;
   const id = s.order[s.idx],
     q: Question | null = id ? displayedQuestion(questions[id], s) : null;
   const selected = s.ans[id] || [],
     checked = !!s.checked[id] || reveal;
-  const st = learnStats(bank, s);
   const memoryOptions = useMemoryFilterOptions(bank, s.topic);
   const items = s.order.map((id) => ({
     id,
@@ -45,22 +42,12 @@ export function useLearnSession(
     cls: s.checked[id] ? (same(s.ans[id] || [], questions[id].a) ? 'done' : 'bad') : '',
   }));
 
-  function go(idx: number) {
-    if (update((state) => (idx >= 0 && idx < state.order.length ? { ...state, idx } : null))) {
-      setPeek(null);
-      scroll();
-    }
-  }
-
-  function select(key: string) {
-    update((state) => {
-      const active = state.order[state.idx];
-      if (!active || state.checked[active] || reveal) return null;
-      return {
-        ...state,
-        ans: { ...state.ans, [active]: toggleSel(questions[active], state.ans[active] || [], key) },
-      };
-    });
+  const st = { ok: 0, ko: 0, left: n };
+  for (const item of items) {
+    if (item.cls === 'done') st.ok++;
+    else if (item.cls === 'bad') st.ko++;
+    else continue;
+    st.left--;
   }
 
   function check() {

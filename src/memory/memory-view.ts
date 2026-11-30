@@ -1,51 +1,23 @@
 import { topicIds } from '../catalog/selectors.ts';
 import type { QuestionBank } from '../catalog/types';
 import { readMemoryLedger } from './history.ts';
-import { MEMORY_LABELS, memoryFilterValue } from './ledger.ts';
+import { MEMORY_LABELS, memoryFilterValue, type MemoryFilter } from './ledger.ts';
 import type { MemoryStats } from './statistics';
 import { blankMemoryStats, buildMemoryIndex, memoryStatus, memoryMatches } from './statistics.ts';
 
-function questionMemory(index: ReadonlyMap<string, MemoryStats>, cert: string, id: string) {
-  return index.get(cert + ':' + id) || blankMemoryStats();
-}
-
-function memoryTag(
-  index: ReadonlyMap<string, MemoryStats>,
-  cert: string,
-  id: string,
-  error: boolean,
-  now: number,
-) {
-  const stats = questionMemory(index, cert, id);
-  const status = memoryStatus(stats, now);
-
-  return {
-    error,
-    status,
-    label: MEMORY_LABELS[status],
-    right: stats.right,
-    wrong: stats.wrong,
-  };
-}
-
-function readMemoryIndex() {
-  try {
-    return buildMemoryIndex(readMemoryLedger(localStorage, false));
-  } catch {
-    return new Map<string, MemoryStats>();
-  }
-}
-
 function learnPool(bank: QuestionBank, topic?: string, filter?: string) {
-  const cert = bank.cert;
-  const ids = topicIds(bank, topic),
-    index = readMemoryIndex(),
-    now = Date.now();
+  const ids = topicIds(bank, topic);
   const selected = memoryFilterValue(filter);
-
-  return ids.filter((id) =>
-    memoryMatches(index.get(cert + ':' + id) || blankMemoryStats(), selected, now),
-  );
+  if (selected === 'all') return ids;
+  const now = Date.now();
+  try {
+    const index = buildMemoryIndex(readMemoryLedger(localStorage, false));
+    return ids.filter((id) =>
+      memoryMatches(index.get(bank.cert + ':' + id) || blankMemoryStats(), selected, now),
+    );
+  } catch {
+    return memoryMatches(blankMemoryStats(), selected, now) ? ids : [];
+  }
 }
 
 function memoryFilterOptions(
@@ -54,16 +26,29 @@ function memoryFilterOptions(
   now: number,
   topic?: string,
 ) {
-  const cert = bank.cert;
   const ids = topicIds(bank, topic);
-
-  return Object.entries(MEMORY_LABELS).map(([value, label]) => {
-    const count = ids.filter((id) =>
-      memoryMatches(index.get(cert + ':' + id) || blankMemoryStats(), value, now),
-    ).length;
-
-    return { value, label: label + ' (' + count + ')' };
-  });
+  const counts: Record<MemoryFilter, number> = {
+    all: ids.length,
+    weak: 0,
+    'ever-wrong': 0,
+    new: 0,
+    learning: 0,
+    wrong: 0,
+    forgotten: 0,
+    good: 0,
+    stale: 0,
+  };
+  for (const id of ids) {
+    const stats = index.get(bank.cert + ':' + id) || blankMemoryStats();
+    const status = memoryStatus(stats, now);
+    counts[status]++;
+    if (status === 'wrong' || status === 'forgotten') counts.weak++;
+    if (stats.wrong > 0) counts['ever-wrong']++;
+  }
+  return (Object.keys(MEMORY_LABELS) as MemoryFilter[]).map((value) => ({
+    value,
+    label: MEMORY_LABELS[value] + ' (' + counts[value] + ')',
+  }));
 }
 
-export { questionMemory, memoryTag, learnPool, memoryFilterOptions };
+export { learnPool, memoryFilterOptions };

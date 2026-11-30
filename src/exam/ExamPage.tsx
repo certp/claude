@@ -19,7 +19,7 @@ export function ExamPage({
   session: ExamSession;
   store: SessionStore<ExamSession>;
 }) {
-  const actions = useExamSession(cert.id, bank, store);
+  const actions = useExamSession(bank, store);
   if (session.phase === 'run')
     return (
       <ExamRun

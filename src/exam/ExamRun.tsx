@@ -11,14 +11,13 @@ import type {
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionAction } from '../core/session-store';
 import { fmtTime } from '../core/utils.ts';
-import { buttonClass } from '../ui/classes';
+import { buttonClass, practiceLayoutClass, practiceMainClass, questionPanelClass, questionControlsClass } from '../ui/classes';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
-import { toggleSel } from '../ui/question-card.ts';
 import { QuestionCard } from '../ui/QuestionCard';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
-import { exSel, exAnswered } from './exam-session.ts';
+import { exSel } from './exam-session.ts';
 
 function Timer({ start }: { start: number }) {
   const [elapsed, setElapsed] = useState(() => fmtTime((Date.now() - start) / 1000));
@@ -52,40 +51,20 @@ export function ExamRun({
   onSubmit: () => void;
 }) {
   const [confirm, setConfirm] = useState(false);
-  const { mapOpen, setMapOpen, card, scroll } = useQuestionNavigation();
+  const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update);
   const questions = bank.byId,
     id = s.ids[s.idx],
     q: Question = displayedQuestion(questions[id], s),
     n = s.ids.length;
-  const selected = exSel(s, id),
-    answered = exAnswered(s),
-    left = n - answered;
+  const selected = exSel(s, id);
   const items = s.ids.map((id) => ({
     id,
     m: questions[id].m,
     cls: exSel(s, id).length ? 'done' : '',
   }));
 
-  function go(idx: number) {
-    if (
-      update((state) =>
-        state.phase === 'run' && idx >= 0 && idx < state.ids.length ? { ...state, idx } : null,
-      )
-    )
-      scroll();
-  }
-
-  function select(key: string) {
-    update((state) => {
-      if (state.phase !== 'run') return null;
-      const active = state.ids[state.idx];
-
-      return {
-        ...state,
-        ans: { ...state.ans, [active]: toggleSel(questions[active], exSel(state, active), key) },
-      };
-    });
-  }
+  const answered = items.filter((item) => item.cls === 'done').length;
+  const left = n - answered;
 
   useKeyboard((e) => {
     if (e.key === 'ArrowRight') go(s.idx + 1);
@@ -110,7 +89,7 @@ export function ExamRun({
         </button>
       </Topbar>
       <div
-        className="layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5"
+        className={practiceLayoutClass}
         style={{ '--accent': cert.accent } as CSSProperties}
       >
         <QuestionMap
@@ -122,9 +101,9 @@ export function ExamRun({
           open={mapOpen}
           setOpen={setMapOpen}
         />
-        <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
+        <main className={practiceMainClass}>
           <div
-            className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5"
+            className={practiceMainClass}
             id="main-slot"
           >
             <div className="stats flex flex-wrap items-center gap-2.5 max-[760px]:gap-[5px] max-[760px]:[&_button:disabled]:hidden">
@@ -134,7 +113,7 @@ export function ExamRun({
             <Progress value={(answered / n) * 100} />
             <section
               ref={card}
-              className="panel qcard rounded-[16px] border border-line bg-surface p-[clamp(18px,3vw,32px)] shadow-panel max-[760px]:p-[15px]"
+              className={questionPanelClass}
             >
               <QuestionCard
                 question={q}
@@ -148,7 +127,7 @@ export function ExamRun({
                   Đã chọn {selected.length}/{q.m}
                 </div>
               )}
-              <div className="qfoot mt-[26px] flex flex-wrap justify-between gap-2.5 border-t border-line pt-5 max-[760px]:mt-[18px] max-[760px]:gap-1.5 max-[760px]:pt-[13px] max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:px-1.5 max-[760px]:[&>button]:whitespace-normal">
+              <div className={questionControlsClass}>
                 <button
                   className={buttonClass()}
                   id="btn-prev"

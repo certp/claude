@@ -8,17 +8,6 @@ import type { ReportStorageError } from '../memory/session-journal';
 import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
 import { learnOrder } from './learn-session.ts';
 
-export function learnStats(bank: QuestionBank, session: LearnSession) {
-  let ok = 0,
-    ko = 0;
-  for (const id of session.order)
-    if (session.checked[id]) {
-      if (same(session.ans[id] || [], bank.byId[id].a)) ok++;
-      else ko++;
-    }
-  return { ok, ko, left: session.order.length - ok - ko };
-}
-
 export function checkAnswer(
   bank: QuestionBank,
   session: LearnSession,

@@ -10,7 +10,7 @@ import type {
   DomainScore,
 } from '../catalog/types';
 import { same, fmtTime } from '../core/utils.ts';
-import { buttonClass } from '../ui/classes';
+import { buttonClass, practiceLayoutClass, practiceMainClass } from '../ui/classes';
 import { Icon } from '../ui/Icon';
 import { QuestionMap } from '../ui/PracticeLayout';
 import { exSel } from './exam-session.ts';
@@ -145,7 +145,7 @@ export function ExamResult({
 
   return (
     <div
-      className="layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5"
+      className={practiceLayoutClass}
       style={{ '--accent': c.accent } as CSSProperties}
     >
       <QuestionMap
@@ -157,7 +157,7 @@ export function ExamResult({
         open={mapOpen}
         setOpen={setMapOpen}
       />
-      <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
+      <main className={practiceMainClass}>
         <section className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-[16px] border border-line bg-surface p-[clamp(24px,4vw,44px)] shadow-panel max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
           <div className="relative size-[176px] ring [&_svg]:-rotate-90">
             <svg

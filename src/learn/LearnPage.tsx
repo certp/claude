@@ -4,7 +4,7 @@ import { sizes, topicOptions } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
 import type { SessionStore } from '../core/session-store';
 import { MemoryTag } from '../memory/MemoryTag';
-import { buttonClass, segmentClass } from '../ui/classes';
+import { buttonClass, segmentClass, practiceLayoutClass, practiceMainClass, questionPanelClass, questionControlsClass } from '../ui/classes';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
@@ -57,7 +57,7 @@ export function LearnPage({
         model={model}
       />
       <div
-        className="layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5"
+        className={practiceLayoutClass}
         style={{ '--accent': cert.accent } as CSSProperties}
       >
         <QuestionMap
@@ -68,14 +68,14 @@ export function LearnPage({
           open={mapOpen}
           setOpen={setMapOpen}
         />
-        <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
+        <main className={practiceMainClass}>
           <LearnMemoryFilter model={model} />
           <div
-            className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5"
+            className={practiceMainClass}
             id="main-slot"
           >
             {!q ? (
-              <section className="panel qcard rounded-[16px] border border-line bg-surface p-[clamp(18px,3vw,32px)] shadow-panel max-[760px]:p-[15px]">
+              <section className={questionPanelClass}>
                 <h3>Không có câu hỏi phù hợp</h3>
                 <p className="sub text-sm text-muted">
                   Hãy đổi domain hoặc bộ lọc ghi nhớ để tiếp tục.
@@ -125,7 +125,7 @@ export function LearnPage({
                 <Progress value={((st.ok + st.ko) / n) * 100} />
                 <section
                   ref={card}
-                  className="panel qcard rounded-[16px] border border-line bg-surface p-[clamp(18px,3vw,32px)] shadow-panel max-[760px]:p-[15px]"
+                  className={questionPanelClass}
                 >
                   <QuestionCard
                     question={q}
@@ -158,7 +158,7 @@ export function LearnPage({
                       </div>
                     )
                   )}
-                  <div className="qfoot mt-[26px] flex flex-wrap justify-between gap-2.5 border-t border-line pt-5 max-[760px]:mt-[18px] max-[760px]:gap-1.5 max-[760px]:pt-[13px] max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:px-1.5 max-[760px]:[&>button]:whitespace-normal">
+                  <div className={questionControlsClass}>
                     <button
                       className={buttonClass()}
                       id="btn-prev"

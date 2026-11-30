@@ -20,52 +20,41 @@ import { MemoryProvider } from '../memory/MemoryProvider';
 import { buttonClass } from './classes';
 import { StorageNoticeProvider } from './StorageNotice';
 
-function LoadingPractice() {
+function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }) {
+  const failed = error !== undefined;
   return (
     <main
       className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-[760px]:px-3.5 max-[760px]:py-6"
-      role="status"
-      aria-live="polite"
+      role={failed ? 'alert' : 'status'}
+      aria-live={failed ? undefined : 'polite'}
     >
       <h1 className="mt-[18px] mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
-        Đang tải bộ câu hỏi…
+        {failed ? 'Không thể tải bộ câu hỏi' : 'Đang tải bộ câu hỏi…'}
       </h1>
       <p className="lead mb-10 max-w-[620px] text-[17px] text-muted max-[760px]:mb-[22px]">
-        Vui lòng chờ trong giây lát.
+        {failed ? 'Vui lòng kiểm tra kết nối hoặc thử tải lại.' : 'Vui lòng chờ trong giây lát.'}
       </p>
-    </main>
-  );
-}
-
-function BankError({ error, retry }: { error: string; retry: () => void }) {
-  return (
-    <main
-      className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-[760px]:px-3.5 max-[760px]:py-6"
-      role="alert"
-    >
-      <h1 className="mt-[18px] mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
-        Không thể tải bộ câu hỏi
-      </h1>
-      <p className="lead mb-10 max-w-[620px] text-[17px] text-muted max-[760px]:mb-[22px]">
-        Vui lòng kiểm tra kết nối hoặc thử tải lại.
-      </p>
-      <p className="sub text-sm text-muted">{error}</p>
-      <div className="actions flex flex-wrap items-center gap-2 empty:hidden">
-        <button
-          className={buttonClass('primary')}
-          id="retry-bank"
-          onClick={retry}
-        >
-          Thử lại
-        </button>
-        <Link
-          className={buttonClass()}
-          id="back-home"
-          to="/"
-        >
-          Về trang chủ
-        </Link>
-      </div>
+      {failed && (
+        <>
+          <p className="sub text-sm text-muted">{error}</p>
+          <div className="actions flex flex-wrap items-center gap-2 empty:hidden">
+            <button
+              className={buttonClass('primary')}
+              id="retry-bank"
+              onClick={retry}
+            >
+              Thử lại
+            </button>
+            <Link
+              className={buttonClass()}
+              id="back-home"
+              to="/"
+            >
+              Về trang chủ
+            </Link>
+          </div>
+        </>
+      )}
     </main>
   );
 }
@@ -83,13 +72,13 @@ export function PracticePage({ cert, mode }: { cert: CertId; mode: PracticeMode 
   const query = useQuery({ ...questionBankOptions(cert), enabled: hydrated });
   if (query.isError)
     return (
-      <BankError
+      <PracticeStatus
         error={query.error.message}
         retry={() => void query.refetch()}
       />
     );
   const certificate = certById(cert);
-  if (!hydrated || !query.data || !certificate) return <LoadingPractice />;
+  if (!hydrated || !query.data || !certificate) return <PracticeStatus />;
   return (
     <PracticeSession
       key={cert + ':' + mode}
@@ -158,5 +147,5 @@ function SessionBoundary<T>({
   useEffect(() => {
     store.initialize();
   }, [store]);
-  return session === null ? <LoadingPractice /> : children(session);
+  return session === null ? <PracticeStatus /> : children(session);
 }

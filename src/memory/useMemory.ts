@@ -2,9 +2,9 @@ import { createContext, useContext, useMemo, useSyncExternalStore } from 'react'
 
 import type { QuestionBank } from '../catalog/types';
 import { subscribeStorage } from '../core/useStorageSnapshot';
-import { MEMORY_KEY, emptyMemoryLedger, validateMemoryLedger } from './ledger';
-import { memoryTag, memoryFilterOptions } from './memory-view';
-import { buildMemoryIndex, type MemoryStats } from './statistics';
+import { MEMORY_KEY, MEMORY_LABELS, emptyMemoryLedger, validateMemoryLedger } from './ledger';
+import { memoryFilterOptions } from './memory-view';
+import { blankMemoryStats, buildMemoryIndex, memoryStatus, type MemoryStats } from './statistics';
 
 function getSnapshot() {
   try {
@@ -44,7 +44,9 @@ function useMemoryIndex() {
 export function useMemoryStats(cert: string, id: string) {
   const { index, error, now } = useMemoryIndex();
 
-  return memoryTag(index, cert, id, error, now);
+  const stats = index.get(cert + ':' + id) || blankMemoryStats();
+  const status = memoryStatus(stats, now);
+  return { error, status, label: MEMORY_LABELS[status], right: stats.right, wrong: stats.wrong };
 }
 
 export function useMemoryFilterOptions(bank: QuestionBank, topic?: string) {
