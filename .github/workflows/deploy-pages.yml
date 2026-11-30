@@ -32,7 +32,7 @@ jobs:
           APP_BASE: ${{ steps.pages.outputs.base_path }}/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/client
+          path: dist
   deploy:
     needs: build
     runs-on: ubuntu-latest

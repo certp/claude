@@ -479,3 +479,31 @@ test('a missing bank chunk can recover by reloading the current build', async ({
   await page.locator('#retry-bank').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
 });
+
+test('all static routes support direct navigation, refresh and browser history', async ({
+  page,
+  baseURL,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  for (const cert of ['ccaf', 'ccao', 'ccdf']) {
+    for (const mode of ['learn', 'exam']) {
+      const url = baseURL + cert + '/' + mode + '/';
+      const ready = page.locator(mode === 'learn' ? '#main-slot .qcard' : '#btn-start');
+      expect((await page.goto(url))?.status()).toBe(200);
+      await expect(ready).toBeVisible();
+      await expect(page).toHaveURL(url);
+      await expect(page).toHaveTitle(/Claude Cert Practice/);
+      expect((await page.reload())?.status()).toBe(200);
+      await expect(ready).toBeVisible();
+    }
+  }
+  await page.goto(baseURL);
+  await page.locator('[data-cert="ccdf"]').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('[data-cert="ccdf"]')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  expect(errors).toEqual([]);
+});

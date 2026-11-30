@@ -1,10 +1,15 @@
-import { createFileRoute, useNavigate, useLocation } from '@tanstack/react-router';
+import { createRoute, useNavigate, useLocation } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
 import { parseHash } from '../core/router.ts';
 import { HomePage } from '../home/HomePage';
+import { Route as rootRoute } from './__root';
 
-export const Route = createFileRoute('/')({ component: IndexPage });
+export const Route = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  component: IndexPage,
+});
 
 function IndexPage() {
   const navigate = useNavigate();

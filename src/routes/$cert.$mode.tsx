@@ -1,12 +1,13 @@
-import { createFileRoute, notFound } from '@tanstack/react-router';
+import { createRoute, notFound } from '@tanstack/react-router';
 
 import { certById } from '../catalog/certificates.ts';
 import { isCertId, loadQuestionBank } from '../catalog/question-bank';
 import { PracticePage, PracticeStatus } from '../ui/PracticePage';
+import { Route as rootRoute } from './__root';
 
-export const Route = createFileRoute('/$cert/$mode')({
-  // Keep question data out of the prerendered HTML. The browser imports only the selected bank.
-  ssr: false,
+export const Route = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/$cert/$mode',
   staleTime: Infinity,
   loader: async ({ params: { cert, mode } }) => {
     if (!isCertId(cert) || (mode !== 'learn' && mode !== 'exam')) throw notFound();

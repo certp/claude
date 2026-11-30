@@ -1,15 +1,16 @@
 # Claude Cert Practice
 
-TanStack Start / React practice app with Tailwind CSS v4 and three client-side certification question banks. Static prerendered deployment, no backend or account required.
+TanStack Router / React practice app with Tailwind CSS v4 and three client-side certification question banks. Static SPA deployment, no backend or account required.
 
 ## Repository structure
 
-- `src/routes/`: TanStack Start file routes, metadata and HTML document.
-- `src/router.tsx`: typed TanStack Router configuration.
+- `src/routes/`: Typed code-based routes and metadata.
+- `src/main.tsx`: React 19 browser entry point.
+- `src/router.tsx`: explicit typed TanStack Router route tree.
 - `src/ui/PracticePage.tsx`: React page composition and persisted session lifecycle.
 - `src/home/HomePage.tsx`, `src/backup/BackupPanel.tsx`: React home and full backup components.
 - `src/learn/LearnPage.tsx`, `src/exam/ExamPage.tsx`: React practice pages, domain transitions, and session hooks.
-- `vite.config.ts`: Vite+, TanStack Start, Tailwind v4, Vitest, Oxlint and Oxfmt configuration.
+- `vite.config.ts`: Vite+, Tailwind v4, Vitest, Oxlint and Oxfmt configuration.
 - `src/core/`: legacy hash routing, storage and question-session helpers.
 - `src/catalog/`: certificate blueprints, question-bank loading and selection controls.
 - `src/learn/`, `src/exam/`: session persistence and React pages; exam sampling, scoring and review.
@@ -38,7 +39,7 @@ npm ci
 npm run dev
 ```
 
-For production, run `npm run build`; the static site is emitted to `dist/client`. Set `APP_BASE=/claude/` for a GitHub Pages project site. The seven known routes are prerendered, so deep links and refresh work without a server or SPA fallback. GitHub Pages must use **Settings → Pages → Source: GitHub Actions**; the deploy workflow publishes only the generated client directory. Legacy hash bookmarks redirect to the corresponding route. The app origin and localStorage keys must remain unchanged to keep local progress.
+For production, run `npm run build`; the static site is emitted to `dist`. Set `APP_BASE=/claude/` for a GitHub Pages project site. The Vite build emits one HTML shell and the build script copies it to the six known practice paths, so deep links and refresh work on GitHub Pages without a server or rewrite rule. No server bundle is emitted. GitHub Pages must use **Settings → Pages → Source: GitHub Actions**; the deploy workflow publishes only the generated dist directory. Legacy hash bookmarks redirect to the corresponding route. The app origin and localStorage keys must remain unchanged to keep local progress.
 
 ## Code style and quality
 
@@ -94,13 +95,13 @@ Run `npm test -- tests/memory.test.ts` for memory rules, merging, storage recove
 
 ## Architecture and development
 
-TanStack Start owns routing, HTML and prerendering; React owns every screen including Home, Backup, Learn, Exam setup/run/results/review, and confirmation dialogs. State is scoped to page hooks; timers and keyboard listeners use effect cleanup. Domain transitions, scoring and storage are independent of React. No imperative HTML screen rendering remains; only curated question-bank rich text is rendered as HTML. The question banks, algorithms, persistence, and wire formats remain unchanged. Tailwind v4 uses CSS-first configuration, Preflight and Vite's official plugin. All component, state, rich-text and responsive styling lives in JSX utilities; the only stylesheet contains theme tokens, global base, animation tokens and the compact breakpoint variant. Shared utility variants for buttons and segmented controls live in `src/ui/classes.ts`. Semantic class markers retained by regression tests are not CSS rules. Tailwind v4 targets Safari 16.4+, Chrome 111+ and Firefox 128+; older Safari 15 is not supported.
+TanStack Router owns browser routing and route loaders; Vite owns the static HTML entry and bundling; React owns every screen including Home, Backup, Learn, Exam setup/run/results/review, and confirmation dialogs. State is scoped to page hooks; timers and keyboard listeners use effect cleanup. Domain transitions, scoring and storage are independent of React. No imperative HTML screen rendering remains; only curated question-bank rich text is rendered as HTML. The question banks, algorithms, persistence, and wire formats remain unchanged. Tailwind v4 uses CSS-first configuration, Preflight and Vite's official plugin. All component, state, rich-text and responsive styling lives in JSX utilities; the only stylesheet contains theme tokens, global base, animation tokens and the compact breakpoint variant. Shared utility variants for buttons and segmented controls live in `src/ui/classes.ts`. Semantic class markers retained by regression tests are not CSS rules. Tailwind v4 targets Safari 16.4+, Chrome 111+ and Firefox 128+; older Safari 15 is not supported.
 
 Run `npm test` for Vitest domain, architecture, and SSR component checks, or `npm run test:watch` during development. To run E2E against the production build, run `npm run build`, then `npx playwright install chromium firefox webkit` and `npm run test:e2e`. Use `npm run test:e2e -- --project=webkit` for a single engine, or `npm run test:e2e:ui` for interactive debugging. CI builds with the project subpath and tests all three browser engines.
 
 ### React ecosystem
 
-All React components are typed TSX. TanStack Router loaders dynamically import one hashed Vite chunk per certificate and cache immutable loader data. Practice routes use selective client-only rendering, so bank data is not serialized into prerendered HTML. No raw JSON banks are published. If a chunk fails to load after deployment, the route error screen offers a full-page reload. Bank values are passed explicitly to domain functions, without global registries. Radix Alert Dialog manages focus and dismissal; Lucide provides icons; CVA, clsx and tailwind-merge compose Tailwind variants. Storage keys and the compact backup wire format are unchanged. Pure algorithm modules are deliberately independent of React.
+All React components are typed TSX. TanStack Router loaders dynamically import one hashed Vite chunk per certificate and cache immutable loader data. All routes render in the browser, so bank data is not serialized into HTML. No raw JSON banks are published. If a chunk fails to load after deployment, the route error screen offers a full-page reload. Bank values are passed explicitly to domain functions, without global registries. Radix Alert Dialog manages focus and dismissal; Lucide provides icons; CVA, clsx and tailwind-merge compose Tailwind variants. Storage keys and the compact backup wire format are unchanged. Pure algorithm modules are deliberately independent of React.
 
 ### Code quality
 
@@ -108,6 +109,6 @@ Vite+ provides Oxlint and Oxfmt through the root `vite.config.ts`. Use `npm run 
 
 ### Testing
 
-Vite+ bundles Vitest. The `tests/*.test.ts` suites cover domain behavior, question-bank invariants, architecture and actual React SSR output with independent named test cases. Playwright Test runs isolated browser fixtures against the prerendered production site, including the memory codec, an end-to-end learning/backup/exam workflow, and direct static bookmarks. Failed E2E runs retain HTML reports, traces, screenshots and videos. No legacy verify-script runners remain; `scripts/prepare-static.ts` is a build step, not a test runner.
+Vite+ bundles Vitest. The `tests/*.test.ts` suites cover domain behavior, question-bank invariants, architecture and actual React SSR output with independent named test cases. Playwright Test runs isolated browser fixtures against the static production site, including the memory codec, an end-to-end learning/backup/exam workflow, and direct static bookmarks. Failed E2E runs retain HTML reports, traces, screenshots and videos. No legacy verify-script runners remain; `scripts/prepare-static.ts` is a build step, not a test runner.
 
 All application modules, test suites and tooling scripts are TypeScript. Production code and tooling are checked with strict TypeScript (`allowJs: false`); Vitest and Playwright transpile test fixtures.

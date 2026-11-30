@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { transpileModule, ModuleKind, ScriptTarget } from 'typescript';
 
 const base = process.env.APP_BASE || '/';
-const output = fileURLToPath(new URL('../../dist/client/', import.meta.url));
+const output = fileURLToPath(new URL('../../dist/', import.meta.url));
 const types: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'application/javascript',

@@ -69,7 +69,7 @@ test('domain modules parse, import and form an acyclic dependency graph', async 
 
 test('React UI does not use legacy DOM controllers', () => {
   for (const path of walk(join(root, 'src')).filter(
-    (path) => /\.tsx?$/.test(path) && !path.endsWith('routeTree.gen.ts'),
+    (path) => /\.tsx?$/.test(path),
   )) {
     const source = readFileSync(path, 'utf8');
     assert.doesNotMatch(
@@ -90,7 +90,8 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   const rootRoute = readFileSync(join(root, 'src/routes/__root.tsx'), 'utf8');
   const styles = readFileSync(join(root, 'styles/app.css'), 'utf8');
   const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  assert.ok(packageJson.dependencies['@tanstack/react-start']);
+  assert.ok(packageJson.dependencies['@tanstack/react-router']);
+  assert.equal(packageJson.dependencies['@tanstack/react-start'], undefined);
   assert.equal(packageJson.dependencies['@tanstack/react-query'], undefined);
   assert.ok(packageJson.dependencies['@radix-ui/react-alert-dialog']);
   for (const dir of ['src', 'tests', 'scripts'])
@@ -106,12 +107,18 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   assert.doesNotMatch(rootRoute, /QueryClientProvider/);
   assert.doesNotMatch(bankSource, /\bfetch\(/);
   const practiceRoute = readFileSync(join(root, 'src/routes/$cert.$mode.tsx'), 'utf8');
-  assert.match(practiceRoute, /ssr: false/);
+  assert.doesNotMatch(practiceRoute, /ssr:/);
+  assert.match(practiceRoute, /createRoute\(/);
   assert.match(practiceRoute, /loadQuestionBank\(cert\)/);
   assert.match(packageJson.devDependencies.tailwindcss, /^4\./);
-  assert.match(config, /tanstackStart\(/);
+  assert.doesNotMatch(config, /tanstackStart/);
   assert.match(config, /tailwindcss\(\)/);
-  assert.match(rootRoute, /name: 'robots', content: 'noindex'/);
+  const html = readFileSync(join(root, 'index.html'), 'utf8');
+  const entry = readFileSync(join(root, 'src/main.tsx'), 'utf8');
+  assert.match(html, /name="robots" content="noindex"/);
+  assert.match(entry, /RouterProvider/);
+  assert.match(entry, /createRoot/);
+  assert.doesNotMatch(rootRoute, /<html|<body|<Scripts/);
   assert.match(styles, /@import ['"]tailwindcss['"];/);
   assert.match(styles, /@theme inline/);
   assert.match(styles, /@custom-variant compact/);
