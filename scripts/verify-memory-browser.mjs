@@ -352,6 +352,8 @@ try {
   assert.ok(
     (await page.locator('[data-lang="vi"]').getAttribute('class')).split(' ').includes('on'),
   );
+  // Keep this real navigation after the earlier SPA navigation and reload.
+  // Playwright 1.56.1 crashed WebKit here; fixed in 1.57.0 (upstream #43949).
   await page.goto(appUrl + 'ccao/exam/');
   await page.locator('#btn-start').waitFor();
   await assertNoBackup();

@@ -42,7 +42,8 @@ jobs:
 
   browser-memory:
     name: Memory codec (${{ matrix.browser }})
-    # Playwright 1.56.1 supports Ubuntu 24.04, not the rolling ubuntu-latest image.
+    # Keep browser dependencies on the supported Ubuntu 24.04 image.
+    # Playwright >=1.57 fixes the WebKit reload/pushState crash (microsoft/playwright#43949).
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
