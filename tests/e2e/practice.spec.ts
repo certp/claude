@@ -227,11 +227,11 @@ test('production learning, backup, exam resume, submission and review', async ({
     'Practice has no horizontal overflow on mobile',
   );
   await page.setViewportSize(originalViewport);
-  await page.locator('#settings-toggle').click();
+  if (originalViewport.width < 1280) await page.locator('#settings-toggle').click();
   await page.locator('#question-count').click();
   await page.getByRole('option', { name: '10 câu', exact: true }).click();
   await page.locator('[data-order="rnd"]').click();
-  await page.locator('#settings-toggle').click();
+  if (originalViewport.width < 1280) await page.locator('#settings-toggle').click();
   const questions = JSON.parse(
     readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
   ).qs;
@@ -565,7 +565,7 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
 test('learning focus layout keeps settings out of the reading area', async ({ page, baseURL }) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  for (const width of [1440, 390, 320]) {
+  for (const width of [1024, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator('#header-actions')).toBeHidden();
     await page.locator('#settings-toggle').click();
@@ -599,7 +599,7 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
 }) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  for (const width of [320, 390, 1440]) {
+  for (const width of [320, 390, 1024]) {
     await page.setViewportSize({ width, height: 844 });
     const header = await page.locator('.topbar').boundingBox();
     assert.ok(header && header.height <= 70, 'Compact toolbar stays on one row');
@@ -622,4 +622,39 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
   await page.locator('[data-mode="exam"]').click();
   await expect(page.getByRole('combobox', { name: 'Số câu' })).toBeVisible();
   await expect(page.locator('select')).toHaveCount(0);
+});
+
+test('large screens use dedicated desktop workspaces without horizontal overflow', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(baseURL);
+  await expect(page.locator('.cert-card').first()).toBeVisible();
+  await expect(page.locator('.cert-card').first()).toHaveCSS('display', 'grid');
+  await page.locator('[data-cert="ccaf"]').click();
+  const settings = page.locator('#desktop-learn-settings');
+  const question = page.locator('#main-slot .qcard');
+  const navigator = page.locator('.side');
+  for (const width of [1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(settings).toBeVisible();
+    await expect(page.locator('#settings-toggle')).toHaveCount(0);
+    await expect(page.getByRole('combobox', { name: 'Domain' })).toBeVisible();
+    const [left, center, right] = await Promise.all([navigator.boundingBox(), question.boundingBox(), settings.boundingBox()]);
+    assert.ok(left && center && right && left.x + left.width < center.x && center.x + center.width < right.x);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(settings).toHaveCount(0);
+  await expect(page.locator('#settings-toggle')).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('[data-mode="exam"]').click();
+  const domains = await page.locator('#exam-setup-domains').boundingBox();
+  const summary = await page.locator('#exam-setup-summary').boundingBox();
+  assert.ok(domains && summary && domains.x + domains.width < summary.x);
+  await page.locator('#btn-start').click();
+  await expect(page.locator('#exam-desktop-overview')).toBeVisible();
+  await page.getByRole('button', { name: 'Đến câu chưa làm' }).click();
+  await expect(page.locator('[aria-current="step"]')).toHaveAttribute('data-go', '1');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#exam-desktop-overview')).toBeHidden();
+  await expect(page.locator('#exam-map-open')).toBeVisible();
 });

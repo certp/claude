@@ -7,6 +7,7 @@ The application uses locally owned shadcn/ui-style primitives, adapted to the ex
 - Home dashboard contains independent learning and exam actions; backup stays home-only.
 - Existing session, memory, scoring, routing and question-bank logic is unchanged.
 - Preserve responsive question navigation, keyboard interactions, and stable E2E selectors.
+- At 1280px and above, learning uses a three-column workspace with persistent settings; exams show a dedicated session overview. The dashboard uses horizontal certificate cards and exam setup separates domain selection from configuration. At smaller widths, keep compact controls and mobile question navigation.
 
 Reference: https://ui.shadcn.com/docs/installation/vite
 

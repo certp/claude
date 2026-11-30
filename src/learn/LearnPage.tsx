@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useSyncExternalStore, type CSSProperties } from 'react';
 
 import { sizes, topicOptions } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
@@ -20,6 +20,17 @@ import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { useLearnSession } from './useLearnSession';
 
+const desktopQuery = '(min-width: 1280px)';
+
+function subscribeDesktop(listener: () => void) {
+  const query = window.matchMedia(desktopQuery);
+  query.addEventListener('change', listener);
+
+  return () => query.removeEventListener('change', listener);
+}
+
+const isDesktop = () => window.matchMedia(desktopQuery).matches;
+
 export function LearnPage({
   cert,
   bank,
@@ -32,6 +43,7 @@ export function LearnPage({
   store: SessionStore<LearnSession>;
 }) {
   const model = useLearnSession(bank, s, store);
+  const desktop = useSyncExternalStore(subscribeDesktop, isDesktop, () => false);
   const {
     q,
     id,
@@ -59,13 +71,21 @@ export function LearnPage({
 
   return (
     <>
-      <LearnToolbar
+      <Topbar
         cert={cert}
-        bank={bank}
-        model={model}
-      />
+        count={bank.qs.length}
+        mode="learn"
+      >
+        {!desktop && (
+          <LearnSettings
+            cert={cert}
+            bank={bank}
+            model={model}
+          />
+        )}
+      </Topbar>
       <div
-        className={practiceLayoutClass}
+        className={practiceLayoutClass + ' xl:grid-cols-[240px_minmax(0,1fr)_300px] 2xl:grid-cols-[270px_minmax(0,1fr)_320px]'}
         style={{ '--accent': cert.accent } as CSSProperties}
       >
         <QuestionMap
@@ -76,7 +96,7 @@ export function LearnPage({
           open={mapOpen}
           setOpen={setMapOpen}
         />
-        <main className={practiceMainClass}>
+        <main className={practiceMainClass + ' w-full xl:mx-auto xl:max-w-[1000px]'}>
           <div
             className={practiceMainClass}
             id="main-slot"
@@ -193,6 +213,15 @@ export function LearnPage({
             )}
           </div>
         </main>
+        {desktop && (
+          <aside id="desktop-learn-settings" aria-label="Cài đặt ôn tập" className="sticky top-[76px] grid max-h-[calc(100dvh-96px)] min-w-0 gap-4 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <div>
+              <h2 className="text-sm font-semibold">Cài đặt ôn tập</h2>
+              <p className="mt-1 text-xs text-muted-foreground">Tùy chỉnh lượt học hiện tại</p>
+            </div>
+            <LearnSettings cert={cert} bank={bank} model={model} />
+          </aside>
+        )}
       </div>
       {confirmReset && (
         <ConfirmDialog
@@ -212,7 +241,7 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
-function LearnToolbar({
+function LearnSettings({
   cert,
   bank,
   model,
@@ -226,11 +255,7 @@ function LearnToolbar({
   const { st, retry } = model;
 
   return (
-    <Topbar
-      cert={cert}
-      count={bank.qs.length}
-      mode="learn"
-    >
+    <>
       <div className="grid min-w-0 gap-3">
         <Select
           id="topic-filter"
@@ -298,7 +323,7 @@ function LearnToolbar({
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
+      <div className="grid grid-cols-2 gap-2 border-t border-border pt-3 [&>button]:min-w-0 [&>button]:px-2 [&>button]:whitespace-normal [&>button:last-child]:col-span-2">
         <Button
           className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 w-full px-2 sm:min-h-9')}
           id="btn-reveal"
@@ -343,7 +368,7 @@ function LearnToolbar({
           Làm lại câu sai ({st.ko})
         </Button>
       </div>
-    </Topbar>
+    </>
   );
 }
 

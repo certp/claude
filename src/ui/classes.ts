@@ -35,7 +35,7 @@ export function segmentClass(active = false, extra = '') {
 }
 
 export const practiceLayoutClass =
-  'layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-6 p-6 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:p-3';
+  'layout mx-auto grid max-w-[1760px] grid-cols-[260px_minmax(0,1fr)] items-start gap-6 p-6 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:p-3';
 
 export const practiceMainClass = 'main flex min-w-0 flex-col gap-4 max-[760px]:gap-3';
 

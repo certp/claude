@@ -160,7 +160,8 @@ export function ExamResult({
         setOpen={setMapOpen}
       />
       <main className={practiceMainClass}>
-        <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-2xl border border-border bg-card p-[clamp(24px,4vw,44px)] shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
+        <div id="exam-result-summary" className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-2xl border border-border bg-card p-[clamp(24px,4vw,44px)] shadow-sm 2xl:grid-cols-1 2xl:justify-items-center max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
           <div className="relative size-[176px] ring [&_svg]:-rotate-90">
             <svg
               width="176"
@@ -275,6 +276,7 @@ export function ExamResult({
           </div>
         </Card>
         <DomainScores report={report} />
+        </div>
         <ExamReview
           cert={c}
           bank={bank}
