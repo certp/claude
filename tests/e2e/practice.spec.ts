@@ -361,3 +361,36 @@ test('static exam bookmark loads in a fresh browser context', async ({ page, bas
   await expect(page.locator('#btn-start')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+test('memory tags react to persisted history changes without navigating or answering', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  const tag = page.locator('#main-slot .memory-tag');
+  await expect(tag).toContainText('Đúng 0');
+  await page.evaluate(() => {
+    const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
+    const ledger = {
+      schema: 'claude-cert-practice-memory',
+      version: 1,
+      events: [
+        {
+          id: 'reactive-memory-test',
+          cert: 'ccaf',
+          questionId: session.order[session.idx],
+          correct: true,
+          at: Date.now(),
+          mode: 'learn',
+        },
+      ],
+    };
+    localStorage.setItem('ccprac.memory.v1', JSON.stringify(ledger));
+    window.dispatchEvent(new Event('ccprac:storage-change'));
+  });
+  await expect(tag).toContainText('Đúng 1');
+  // Rendering statistics must not migrate or rewrite the persisted ledger.
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.memory.v1')).version)).toBe(
+    1,
+  );
+});

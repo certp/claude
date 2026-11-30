@@ -8,7 +8,7 @@ import { same } from '../core/utils.ts';
 import { useMemoryFilterOptions } from '../memory/useMemory';
 import { toggleSel } from '../ui/question-card.ts';
 import { useSessionActions, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
-import { learnStats, checkAnswer, newRound, changeOrder, resetRound } from './learn-actions.ts';
+import { learnStats, checkAnswer, newRound, changeOrder, resetRound, retryWrong, exitRetry } from './learn-actions.ts';
 
 export function useLearnSession(
   bank: QuestionBank,
@@ -73,6 +73,16 @@ export function useLearnSession(
     }
     setConfirmReset(false);
   }
+  function retry() {
+    if (update((state) => retryWrong(bank, state))) {
+      setPeek(null);
+      window.scrollTo(0, 0);
+    }
+  }
+  function exit() {
+    update(exitRetry);
+    setPeek(null);
+  }
   useKeyboard((e) => {
     if (!q) return;
     if (e.key === 'ArrowRight') go(s.idx + 1);
@@ -109,7 +119,8 @@ export function useLearnSession(
     reorder,
     changeFilter,
     reset,
-    update,
+    retry,
+    exit,
     memoryOptions,
   };
 }

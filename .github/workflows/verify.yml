@@ -21,6 +21,11 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Check code quality (Vite+)
         run: npm run check
+      - name: Show formatting diff on failure
+        if: failure()
+        run: |
+          npm run format
+          git diff --exit-code
       - name: Build static production application
         env:
           APP_BASE: /claude/

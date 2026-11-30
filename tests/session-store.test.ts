@@ -38,10 +38,7 @@ test('storage failure is reported without discarding the current in-memory sessi
   );
   store.initialize();
   let errors = 0;
-  assert.equal(
-    store.update((state) => state + 1, true, () => errors++),
-    true,
-  );
+  assert.equal(store.update((state) => state + 1, true, () => errors++), true);
   assert.equal(errors, 1);
   assert.equal(store.getSnapshot(), 2);
 });

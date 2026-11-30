@@ -1,10 +1,14 @@
-import type { PracticeMode, QuestionBank } from '../catalog/types';
+import type { PracticeMode, QuestionBank, LearnSession, ExamSession } from '../catalog/types';
 import { loadLearn } from '../learn/learn-session';
 import { loadExam } from '../exam/exam-session';
-import { createSessionStore } from './session-store';
+import { createSessionStore, type SessionStore } from './session-store';
 import { KEY, LS } from './storage';
 
-export function createPracticeSession(bank: QuestionBank, mode: PracticeMode) {
+type PracticeSession =
+  | { mode: 'learn'; store: SessionStore<LearnSession> }
+  | { mode: 'exam'; store: SessionStore<ExamSession> };
+
+export function createPracticeSession(bank: QuestionBank, mode: PracticeMode): PracticeSession {
   const key = KEY(bank.cert, mode);
   return mode === 'learn'
     ? {

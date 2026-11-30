@@ -8,7 +8,6 @@ import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { retryWrong, exitRetry } from './learn-actions.ts';
 import { useLearnSession } from './useLearnSession';
 
 export function LearnPage({
@@ -45,7 +44,8 @@ export function LearnPage({
     check,
     changeFilter,
     reset,
-    update,
+    retry,
+    exit,
   } = model;
   return (
     <>
@@ -97,10 +97,7 @@ export function LearnPage({
                     <button
                       className={buttonClass()}
                       id="btn-retry-exit"
-                      onClick={() => {
-                        update(exitRetry);
-                        setPeek(null);
-                      }}
+                      onClick={exit}
                     >
                       Quay lại toàn bộ câu hỏi
                     </button>
@@ -110,11 +107,7 @@ export function LearnPage({
                     id="btn-retry"
                     disabled={!st.ko}
                     title="Chỉ làm lại những câu bạn đã trả lời sai"
-                    onClick={() => {
-                      update((state) => retryWrong(bank, state));
-                      setPeek(null);
-                      window.scrollTo(0, 0);
-                    }}
+                    onClick={retry}
                   >
                     <Icon name="reset" />
                     Làm lại câu sai ({st.ko})
