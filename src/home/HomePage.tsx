@@ -48,7 +48,9 @@ export function HomePage() {
                 aria-hidden="true"
               />
             </span>
-            <span className="text-sm font-bold tracking-tight sm:text-base">Claude Cert Practice</span>
+            <span className="text-sm font-bold tracking-tight sm:text-base">
+              Claude Cert Practice
+            </span>
           </Link>
           <Badge
             variant="outline"
@@ -67,7 +69,7 @@ export function HomePage() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-28 -right-24 -z-10 hidden size-[420px] sm:block rounded-full border border-white/15 ring-[40px] ring-white/5"
+            className="pointer-events-none absolute -top-28 -right-24 -z-10 hidden size-[420px] rounded-full border border-white/15 ring-[40px] ring-white/5 sm:block"
           />
           <div className="flex flex-col items-start justify-center p-4 sm:p-10 lg:p-12">
             <Badge
@@ -201,7 +203,7 @@ export function HomePage() {
             return (
               <Card
                 key={cert.id}
-                className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl transition-[transform,box-shadow] duration-200 lg:hover:-translate-y-1 lg:hover:shadow-xl motion-reduce:transform-none"
+                className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl transition-[transform,box-shadow] duration-200 motion-reduce:transform-none lg:hover:-translate-y-1 lg:hover:shadow-xl"
                 style={{ '--accent': cert.accent } as CSSProperties}
               >
                 <div
@@ -210,11 +212,11 @@ export function HomePage() {
                 >
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-9 -bottom-14 -z-10 hidden size-44 lg:block rotate-12 rounded-[2rem] border border-white/20 bg-white/10"
+                    className="pointer-events-none absolute -right-9 -bottom-14 -z-10 hidden size-44 rotate-12 rounded-[2rem] border border-white/20 bg-white/10 lg:block"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-2 -bottom-10 -z-10 hidden size-32 lg:block rotate-12 rounded-[1.5rem] border border-white/20"
+                    className="pointer-events-none absolute -right-2 -bottom-10 -z-10 hidden size-32 rotate-12 rounded-[1.5rem] border border-white/20 lg:block"
                   />
                   <div className="contents lg:flex lg:items-start lg:justify-between lg:gap-2">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/15 lg:size-11">
@@ -232,7 +234,9 @@ export function HomePage() {
                   </div>
                   <div className="min-w-0 flex-1 lg:mt-7">
                     <p className="text-xs font-medium tracking-wide text-white/80">{cert.sub}</p>
-                    <h3 className="text-lg font-bold tracking-tight lg:mt-1 lg:text-3xl">{track}</h3>
+                    <h3 className="text-lg font-bold tracking-tight lg:mt-1 lg:text-3xl">
+                      {track}
+                    </h3>
                   </div>
                 </div>
                 <CardHeader className="flex-1 gap-2 px-3 py-3 lg:p-6">
@@ -263,7 +267,10 @@ export function HomePage() {
                     to="/$cert/$mode/"
                     params={{ cert: cert.id, mode: 'learn' }}
                     data-cert={cert.id}
-                    className={buttonVariants({ variant: 'cert', className: 'min-h-11 min-w-0 px-2 lg:flex-1 lg:px-4' })}
+                    className={buttonVariants({
+                      variant: 'cert',
+                      className: 'min-h-11 min-w-0 px-2 lg:flex-1 lg:px-4',
+                    })}
                   >
                     {saved?.order?.length ? 'Tiếp tục' : 'Bắt đầu học'}
                     <Icon name="arrowR" />
@@ -271,7 +278,10 @@ export function HomePage() {
                   <Link
                     to="/$cert/$mode/"
                     params={{ cert: cert.id, mode: 'exam' }}
-                    className={buttonVariants({ variant: 'outline', className: 'min-h-11 min-w-0 px-2 lg:flex-1 lg:px-4' })}
+                    className={buttonVariants({
+                      variant: 'outline',
+                      className: 'min-h-11 min-w-0 px-2 lg:flex-1 lg:px-4',
+                    })}
                   >
                     Thi thử{' '}
                     <ArrowUpRight
