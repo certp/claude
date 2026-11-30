@@ -201,12 +201,12 @@ export function ExamRun({
       <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1440px]:grid-cols-[240px_minmax(0,1fr)_280px] min-[1440px]:gap-6 min-[1440px]:p-6 2xl:grid-cols-[270px_minmax(0,1fr)_300px]">
         {!mobile && navigator}
         <main
-          className="w-full min-w-0 pb-24 min-[901px]:pb-0 mx-auto max-w-[1000px]"
+          className="mx-auto w-full max-w-[1000px] min-w-0 pb-24 min-[901px]:pb-0"
           id="main-slot"
         >
           <Card
             ref={card}
-            className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 sm:p-5 min-[1440px]:p-8"
+            className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1440px]:p-8 sm:p-5"
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <p className="text-xs font-medium text-muted-foreground">
@@ -289,7 +289,7 @@ export function ExamRun({
         <aside
           id="exam-desktop-overview"
           aria-label="Tổng quan bài thi"
-          className="sticky top-[108px] hidden min-w-0 gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm min-[1440px]:grid max-h-[calc(100dvh-128px)] overflow-x-hidden overflow-y-auto"
+          className="sticky top-[108px] hidden max-h-[calc(100dvh-128px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm min-[1440px]:grid"
         >
           <div>
             <h2 className="text-sm font-semibold">Tổng quan bài thi</h2>
@@ -344,7 +344,7 @@ export function ExamRun({
           ref={sheet}
           aria-labelledby="exam-map-title"
           onClose={() => setMapOpen(false)}
-          className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full min-w-0 max-w-full overflow-x-hidden overflow-y-auto rounded-t-2xl border border-border bg-card p-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-foreground shadow-xl backdrop:bg-black/50"
+          className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-full min-w-0 overflow-x-hidden overflow-y-auto rounded-t-2xl border border-border bg-card p-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-foreground shadow-xl backdrop:bg-black/50"
         >
           <div className="mb-2 flex items-center justify-between gap-2 px-2">
             <h2

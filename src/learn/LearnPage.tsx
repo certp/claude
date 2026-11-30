@@ -99,7 +99,7 @@ export function LearnPage({
           open={mapOpen}
           setOpen={setMapOpen}
         />
-        <main className={practiceMainClass + ' w-full mx-auto max-w-[1000px]'}>
+        <main className={practiceMainClass + ' mx-auto w-full max-w-[1000px]'}>
           <div
             className={practiceMainClass}
             id="main-slot"
@@ -198,7 +198,10 @@ export function LearnPage({
                       </Button>
                     ) : (
                       <Button
-                        className={buttonClass('primary', 'min-h-11 min-w-0 flex-1 px-2 whitespace-normal sm:flex-none sm:px-3')}
+                        className={buttonClass(
+                          'primary',
+                          'min-h-11 min-w-0 flex-1 px-2 whitespace-normal sm:flex-none sm:px-3',
+                        )}
                         id="btn-check"
                         disabled={selected.length !== q.m}
                         onClick={check}

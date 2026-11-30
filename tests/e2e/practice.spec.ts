@@ -672,12 +672,24 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
   await expect(page.locator('#exam-map-open')).toBeVisible();
 });
 
-test('select overlays do not resize their containers and dialogs fit every target viewport', async ({ page, baseURL }) => {
-  for (const viewport of [{ width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
+test('select overlays do not resize their containers and dialogs fit every target viewport', async ({
+  page,
+  baseURL,
+}) => {
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1366, height: 768 },
+    { width: 1440, height: 900 },
+    { width: 1920, height: 1080 },
+    { width: 390, height: 844 },
+    { width: 320, height: 568 },
+  ]) {
     await page.setViewportSize(viewport);
     await page.goto(baseURL + 'ccaf/learn/');
     await expect(page.locator('#main-slot .qcard')).toBeVisible();
-    const panel = page.locator(viewport.width >= 1440 ? '#desktop-learn-settings' : '#header-actions');
+    const panel = page.locator(
+      viewport.width >= 1440 ? '#desktop-learn-settings' : '#header-actions',
+    );
     if (viewport.width < 1440) await page.locator('#settings-toggle').click();
     const trigger = page.getByRole('combobox', { name: 'Domain' });
     await expect(trigger).toBeVisible();
@@ -687,21 +699,48 @@ test('select overlays do not resize their containers and dialogs fit every targe
     await expect(popup).toBeVisible();
     const after = await panel.boundingBox();
     const bounds = await popup.boundingBox();
-    assert.ok(before && after && Math.abs(before.height - after.height) < 1 && Math.abs(before.width - after.width) < 1, 'Opening Select must not resize settings');
-    assert.ok(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width && bounds.y + bounds.height <= viewport.height, 'Select must stay inside viewport');
-    assert.ok(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth), 'Settings must not scroll horizontally');
+    assert.ok(
+      before &&
+        after &&
+        Math.abs(before.height - after.height) < 1 &&
+        Math.abs(before.width - after.width) < 1,
+      'Opening Select must not resize settings',
+    );
+    assert.ok(
+      bounds &&
+        bounds.x >= 0 &&
+        bounds.y >= 0 &&
+        bounds.x + bounds.width <= viewport.width &&
+        bounds.y + bounds.height <= viewport.height,
+      'Select must stay inside viewport',
+    );
+    assert.ok(
+      await panel.evaluate((element) => element.scrollWidth <= element.clientWidth),
+      'Settings must not scroll horizontally',
+    );
     await trigger.press('Escape');
     await expect(popup).toHaveCount(0);
     if (viewport.width < 1440) await page.keyboard.press('Escape');
     await page.goto(baseURL + 'ccaf/exam/');
+    await page.locator('#btn-start, #btn-submit').first().waitFor();
     if (await page.locator('#btn-start').isVisible()) await page.locator('#btn-start').click();
     await expect(page.locator('#main-slot .qcard')).toBeVisible();
     await page.locator('#btn-submit').click();
     const dialog = page.getByRole('alertdialog');
     await expect(dialog).toBeVisible();
-    assert.ok(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth), 'Dialog must not scroll horizontally');
+    assert.ok(
+      await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth),
+      'Dialog must not scroll horizontally',
+    );
     const dialogBounds = await dialog.boundingBox();
-    assert.ok(dialogBounds && dialogBounds.x >= 0 && dialogBounds.y >= 0 && dialogBounds.x + dialogBounds.width <= viewport.width && dialogBounds.y + dialogBounds.height <= viewport.height, 'Dialog must stay inside viewport');
+    assert.ok(
+      dialogBounds &&
+        dialogBounds.x >= 0 &&
+        dialogBounds.y >= 0 &&
+        dialogBounds.x + dialogBounds.width <= viewport.width &&
+        dialogBounds.y + dialogBounds.height <= viewport.height,
+      'Dialog must stay inside viewport',
+    );
     await expect(dialog.locator('[data-x="0"]')).toBeInViewport();
     await expect(dialog.locator('[data-x="1"]')).toBeInViewport();
     await dialog.locator('[data-x="0"]').click();

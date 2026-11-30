@@ -199,7 +199,7 @@ export function Select({
           role="listbox"
           popover="manual"
           aria-labelledby={id + '-label'}
-          className="fixed inset-auto m-0 min-w-0 max-w-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-1 text-foreground shadow-lg"
+          className="fixed inset-auto m-0 max-w-full min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-1 text-foreground shadow-lg"
         >
           {options.map((option, index) => (
             <button

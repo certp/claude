@@ -120,7 +120,7 @@ export function Topbar({
           className={
             'actions min-w-0 empty:hidden ' +
             (mode === 'learn'
-              ? 'absolute top-[calc(100%_+_8px)] right-3 z-30 max-h-[min(78dvh,calc(100dvh-80px))] w-[min(360px,calc(100%_-_24px))] flex flex-col flex-nowrap items-stretch gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-4 shadow-xl sm:right-6 [&>*]:shrink-0 ' +
+              ? 'absolute top-[calc(100%_+_8px)] right-3 z-30 flex max-h-[min(78dvh,calc(100dvh-80px))] w-[min(360px,calc(100%_-_24px))] flex-col flex-nowrap items-stretch gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-4 shadow-xl sm:right-6 [&>*]:shrink-0 ' +
                 (settingsOpen ? '' : 'hidden!')
               : '')
           }
@@ -169,7 +169,7 @@ export function QuestionMap({
   return (
     <aside
       className={
-        'panel side sticky top-[76px] flex max-h-[calc(100dvh_-_96px)] min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm lg:p-4 max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-3 max-[760px]:p-3 ' +
+        'panel side sticky top-[76px] flex max-h-[calc(100dvh_-_96px)] min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-3 max-[760px]:p-3 lg:p-4 ' +
         (sheet
           ? 'static! max-h-none! border-0 p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
           : open
