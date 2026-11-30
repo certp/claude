@@ -1,8 +1,13 @@
 name: Verify Claude practice exams
+
 on:
+  push:
+    branches: [main]
   pull_request:
+
 permissions:
   contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -11,31 +16,53 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve Vite+ toolchain
+          cache: npm
+      - name: Install project dependencies
         run: npm ci --no-audit --no-fund
-      - name: Apply safe lint fixes and formatting
-        run: |
-          npm run lint:fix || true
-          npm run format
-      - name: Capture formatted sources and exact lockfile
-        if: always()
-        run: |
-          node --input-type=module <<'JS'
-          import { execFileSync } from 'node:child_process'
-          import { readFileSync } from 'node:fs'
-          for (const path of execFileSync('git',['diff','--name-only','-z'],{encoding:'utf8'}).split('\0').filter(Boolean)) {
-            if (path.startsWith('.github/') || path.startsWith('data/')) continue
-            const s=readFileSync(path).toString('base64')
-            for(let i=0;i<s.length;i+=6000) console.log('SOURCE_CHUNK:'+path+':'+s.slice(i,i+6000))
-          }
-          JS
-      - name: Enforce format and lint
+      - name: Check code quality (Vite+)
         run: npm run check
       - name: Build static production application
         env:
           APP_BASE: /claude/
         run: npm run build
-      - name: Type check
+      - name: Type-check React application
         run: npx tsc --noEmit
-      - name: Regression tests
-        run: npm test
+      - name: Verify module architecture
+        run: node scripts/verify-architecture.mjs
+      - name: Verify question banks and English content
+        run: npx tsx scripts/verify-data.mjs
+      - name: Verify official weighted exam sampling
+        run: npx tsx scripts/verify-weighted-exam.mjs
+      - name: Verify practice scoring and domain reports
+        run: npx tsx scripts/verify-scoring.mjs
+      - name: Verify submitted answer review
+        run: npx tsx scripts/verify-exam-review.mjs
+      - name: Verify memory statistics and import/export
+        run: node scripts/verify-memory.mjs
+
+  browser-memory:
+    name: Memory codec (${{ matrix.browser }})
+    # Playwright 1.56.1 supports Ubuntu 24.04, not the rolling ubuntu-latest image.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build static production application
+        env:
+          APP_BASE: /claude/
+        run: npm run build
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Verify production routing, UI and memory wire compatibility
+        env:
+          APP_BASE: /claude/
+        run: node scripts/verify-memory-browser.mjs ${{ matrix.browser }}

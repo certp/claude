@@ -12,7 +12,9 @@ const pendingMessage =
   'Có thống kê chưa ghi được vào bộ nhớ. Hãy kiểm tra dung lượng rồi tải lại trang hoặc export để thử lưu lại.';
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-const sessionKeys = Object.keys(QUESTION_COUNTS).flatMap((cert) => ['learn', 'exam'].map((mode) => KEY(cert, mode)));
+const sessionKeys = Object.keys(QUESTION_COUNTS).flatMap((cert) =>
+  ['learn', 'exam'].map((mode) => KEY(cert, mode)),
+);
 
 export function BackupPanel() {
   const [mode, setMode] = useState<Mode>(null);
@@ -24,14 +26,20 @@ export function BackupPanel() {
   const [download, setDownload] = useState<{ url: string; filename: string } | null>(null);
   const snapshots = useStorageSnapshot<{ memoryPending?: unknown[] }>(sessionKeys);
   const pending = snapshots.some((snapshot) => snapshot?.memoryPending?.length);
-  const displayedMessage = message.text ? message : pending ? {text: pendingMessage, error:true} : message;
+  const displayedMessage = message.text
+    ? message
+    : pending
+      ? { text: pendingMessage, error: true }
+      : message;
   const exportButton = useRef<HTMLButtonElement>(null);
   const importButton = useRef<HTMLButtonElement>(null);
   const transferGeneration = useRef({ version: 0 });
 
   useEffect(() => {
     const generation = transferGeneration.current;
-    return () => { generation.version++; };
+    return () => {
+      generation.version++;
+    };
   }, []);
 
   useEffect(() => {
@@ -47,7 +55,14 @@ export function BackupPanel() {
 
   function open(next: Exclude<Mode, null>, value = '') {
     transferGeneration.current.version++;
-    setDownload(next === 'export' ? {url: URL.createObjectURL(new Blob([value], {type:'application/json'})), filename:'claude-backup-'+new Date().toISOString().slice(0,10)+'.json'} : null);
+    setDownload(
+      next === 'export'
+        ? {
+            url: URL.createObjectURL(new Blob([value], { type: 'application/json' })),
+            filename: 'claude-backup-' + new Date().toISOString().slice(0, 10) + '.json',
+          }
+        : null,
+    );
     setMode(next);
     setText(value);
     setPolicy('keep');

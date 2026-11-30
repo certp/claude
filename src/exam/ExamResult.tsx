@@ -1,4 +1,11 @@
-import type { Certificate, QuestionBank, ExamResultSession, ExamReport, ReviewFilter, DomainScore } from '../catalog/types';
+import type {
+  Certificate,
+  QuestionBank,
+  ExamResultSession,
+  ExamReport,
+  ReviewFilter,
+  DomainScore,
+} from '../catalog/types';
 import type { CSSProperties } from 'react';
 import { buttonClass } from '../ui/classes';
 import React, { useEffect, useRef, useState } from 'react';

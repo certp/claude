@@ -68,7 +68,7 @@ assert.match(packageJson.devDependencies.tailwindcss, /^4\./);
 assert.match(config, /tanstackStart\(/);
 assert.match(config, /tailwindcss\(\)/);
 assert.match(rootRoute, /name: 'robots', content: 'noindex'/);
-assert.match(styles, /@import [\'"]tailwindcss[\'"];/);
+assert.match(styles, /@import ['"]tailwindcss['"];/);
 assert.match(styles, /@theme inline/);
 assert.match(styles, /@custom-variant compact/);
 assert.deepEqual(

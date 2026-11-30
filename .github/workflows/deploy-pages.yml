@@ -25,6 +25,7 @@ jobs:
       - uses: actions/configure-pages@v5
         id: pages
       - run: npm ci --no-audit --no-fund
+      - run: npm run check
       - run: npm test
       - run: npm run build
         env:
