@@ -1,12 +1,14 @@
-import { KEY } from '../core/storage.js';
-import { same } from '../core/utils.js';
-import { optionOrders } from '../core/question-session.js';
-import { memoryFilterValue } from '../memory/ledger.js';
-import { memoryEvent } from '../memory/history.js';
-import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.js';
-import { learnOrder } from './learn-session.js';
+import type { QuestionBank, LearnSession } from '../catalog/types';
+import type { ReportStorageError } from '../memory/session-journal';
+import { KEY } from '../core/storage.ts';
+import { same } from '../core/utils.ts';
+import { optionOrders } from '../core/question-session.ts';
+import { memoryFilterValue } from '../memory/ledger.ts';
+import { memoryEvent } from '../memory/history.ts';
+import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
+import { learnOrder } from './learn-session.ts';
 
-export function learnStats(bank, session) {
+export function learnStats(bank: QuestionBank, session: LearnSession) {
   let ok = 0,
     ko = 0;
   for (const id of session.order)
@@ -16,8 +18,7 @@ export function learnStats(bank, session) {
     }
   return { ok, ko, left: session.order.length - ok - ko };
 }
-/** @returns {import('../catalog/types').LearnSession | null} */
-export function checkAnswer(bank, session, reveal = false, report) {
+export function checkAnswer(bank: QuestionBank, session: LearnSession, reveal = false, report?: ReportStorageError): LearnSession | null {
   const cert = bank.cert;
   const id = session.order[session.idx];
   if (!id || session.checked[id] || reveal) return null;
@@ -35,8 +36,7 @@ export function checkAnswer(bank, session, reveal = false, report) {
     report,
   );
 }
-/** @returns {import('../catalog/types').LearnSession | null} */
-export function newRound(bank, session, filter = session.memoryFilter, report) {
+export function newRound(bank: QuestionBank, session: LearnSession, filter = session.memoryFilter, report?: ReportStorageError): LearnSession | null {
   const cert = bank.cert;
   const clean = ensureMemorySession(KEY(cert, 'learn'), session, report);
   if (!clean) return null;
@@ -53,8 +53,7 @@ export function newRound(bank, session, filter = session.memoryFilter, report) {
   next.optionOrders = next.shuffle ? optionOrders(next.order, bank) : null;
   return next;
 }
-/** @returns {import('../catalog/types').LearnSession} */
-export function changeOrder(bank, session, rnd, force = false) {
+export function changeOrder(bank: QuestionBank, session: LearnSession, rnd: boolean, force = false): LearnSession {
   if (!force && rnd === session.shuffle && !session.retry) return session;
   const next = {
     ...session,
@@ -72,8 +71,7 @@ export function changeOrder(bank, session, rnd, force = false) {
   next.order = learnOrder(bank, next, rnd);
   return next;
 }
-/** @returns {import('../catalog/types').LearnSession} */
-export function retryWrong(bank, session) {
+export function retryWrong(bank: QuestionBank, session: LearnSession): LearnSession {
   const wrong = session.order.filter(
     (id) => session.checked[id] && !same(session.ans[id] || [], bank.byId[id].a),
   );
@@ -93,15 +91,13 @@ export function retryWrong(bank, session) {
   }
   return next;
 }
-/** @returns {import('../catalog/types').LearnSession} */
-export function exitRetry(session) {
+export function exitRetry(session: LearnSession): LearnSession {
   if (!session.retry) return session;
-  const next = { ...session, order: session.fullOrder, retry: false, idx: 0 };
+  const next = { ...session, order: session.fullOrder ?? session.order, retry: false, idx: 0 };
   delete next.fullOrder;
   return next;
 }
-/** @returns {import('../catalog/types').LearnSession | null} */
-export function resetRound(bank, session, report) {
+export function resetRound(bank: QuestionBank, session: LearnSession, report?: ReportStorageError): LearnSession | null {
   const cert = bank.cert;
   const clean = ensureMemorySession(KEY(cert, 'learn'), session, report);
   if (!clean) return null;

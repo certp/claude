@@ -1,17 +1,17 @@
-import { KEY, LS } from '../core/storage.js';
-import { recoverMemorySession } from '../memory/session-journal.js';
-import { normalizeExamDomains } from './sampling.js';
-import { optionOrders } from '../core/question-session.js';
+import type { QuestionBank, ExamSession, ExamRunSession, ExamResultSession, Answers } from '../catalog/types';
+import { KEY, LS } from '../core/storage.ts';
+import { recoverMemorySession } from '../memory/session-journal.ts';
+import { normalizeExamDomains } from './sampling.ts';
+import { optionOrders } from '../core/question-session.ts';
 
-/** @returns {import('../catalog/types').ExamSession} */
-function loadExam(bank) {
+function loadExam(bank: QuestionBank): ExamSession {
   const c = bank.cert;
-  const s = recoverMemorySession(KEY(c, 'exam'), LS.get(KEY(c, 'exam')));
+  const s = recoverMemorySession(KEY(c, 'exam'), LS.get<ExamSession>(KEY(c, 'exam')));
   if (s) s.domains = normalizeExamDomains(bank, s.domains, s.topic);
   if (s && s.phase === 'intro') return s;
   if (
     s &&
-    ['run', 'result'].includes(s.phase) &&
+    (s.phase === 'run' || s.phase === 'result') &&
     Array.isArray(s.ids) &&
     s.ids.length &&
     s.ids.every((id) => Object.prototype.hasOwnProperty.call(bank.byId, id))
@@ -33,7 +33,7 @@ function loadExam(bank) {
   }
   return { phase: 'intro' };
 }
-const exSel = (session, id) => session.ans?.[id] || [];
-const exAnswered = (session) => session.ids.filter((id) => exSel(session, id).length > 0).length;
+const exSel = (session: {ans?: Answers}, id: string) => session.ans?.[id] || [];
+const exAnswered = (session: ExamRunSession | ExamResultSession) => session.ids.filter((id) => exSel(session, id).length > 0).length;
 
 export { loadExam, exSel, exAnswered };

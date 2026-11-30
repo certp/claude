@@ -1,13 +1,15 @@
-import { flushMemoryState, commitMemoryState } from './history.js';
+import type { JournaledState, MemoryEvent } from './types';
+export type ReportStorageError = (message:string)=>void;
+import { flushMemoryState, commitMemoryState } from './history.ts';
 
-function recoverMemorySession(key, state) {
+function recoverMemorySession<T extends JournaledState | null>(key: string, state: T): T {
   try {
     return flushMemoryState(key, state);
   } catch {
     return state;
   }
 }
-function ensureMemorySession(key, state, report = console.warn) {
+function ensureMemorySession<T extends JournaledState>(key: string, state: T, report: ReportStorageError = console.warn): T | null {
   try {
     return flushMemoryState(key, state);
   } catch {
@@ -17,7 +19,7 @@ function ensureMemorySession(key, state, report = console.warn) {
     return null;
   }
 }
-function saveMemoryTransition(key, next, events, report = console.warn) {
+function saveMemoryTransition<T extends object>(key: string, next: T, events: MemoryEvent[], report: ReportStorageError = console.warn): T | null {
   try {
     const result = commitMemoryState(key, next, events);
     if (result.pending)

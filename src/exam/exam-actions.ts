@@ -1,14 +1,15 @@
-import { KEY } from '../core/storage.js';
-import { same } from '../core/utils.js';
-import { optionOrders } from '../core/question-session.js';
-import { examCount } from '../catalog/selectors.js';
-import { examSelection, scopedExamIds, retryExamIds } from './sampling.js';
-import { exSel } from './exam-session.js';
-import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.js';
-import { examMemoryEvents } from '../memory/history.js';
+import type { CertId, QuestionBank, ExamSession, ExamRunSession, ExamIntroSession, ExamResultSession } from '../catalog/types';
+import type { ReportStorageError } from '../memory/session-journal';
+import { KEY } from '../core/storage.ts';
+import { same } from '../core/utils.ts';
+import { optionOrders } from '../core/question-session.ts';
+import { examCount } from '../catalog/selectors.ts';
+import { examSelection, scopedExamIds, retryExamIds } from './sampling.ts';
+import { exSel } from './exam-session.ts';
+import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
+import { examMemoryEvents } from '../memory/history.ts';
 
-/** @returns {import('../catalog/types').ExamRunSession | null} */
-export function startExam(bank, session) {
+export function startExam(bank: QuestionBank, session: ExamSession): ExamRunSession | null {
   const cert = bank.cert;
   const scope = examSelection(bank, session.domains, session.topic);
   const size = session.size || 'OFFICIAL';
@@ -26,10 +27,9 @@ export function startExam(bank, session) {
     optionOrders: optionOrders(ids, bank),
   };
 }
-/** @returns {import('../catalog/types').ExamRunSession | null} */
-export function retryExam(bank, session, report) {
+export function retryExam(bank: QuestionBank, session: ExamSession, report?: ReportStorageError): ExamRunSession | null {
   const cert = bank.cert;
-  if (!session.wrong?.length) return null;
+  if (session.phase !== 'result' || !session.wrong?.length) return null;
   const clean = ensureMemorySession(KEY(cert, 'exam'), session, report);
   if (!clean) return null;
   const ids = retryExamIds(bank, clean.wrong);
@@ -45,14 +45,12 @@ export function retryExam(bank, session, report) {
     optionOrders: optionOrders(ids, bank),
   };
 }
-/** @returns {import('../catalog/types').ExamIntroSession | null} */
-export function retakeExam(cert, session, report) {
+export function retakeExam(cert: CertId, session: ExamSession, report?: ReportStorageError): ExamIntroSession | null {
   const clean = ensureMemorySession(KEY(cert, 'exam'), session, report);
   if (!clean) return null;
   return { phase: 'intro', domains: clean.domains, size: clean.size || 'OFFICIAL' };
 }
-/** @returns {import('../catalog/types').ExamResultSession | null} */
-export function submitExam(bank, session, report) {
+export function submitExam(bank: QuestionBank, session: ExamSession, report?: ReportStorageError): ExamResultSession | null {
   const cert = bank.cert;
   if (session.phase !== 'run') return null;
   const key = KEY(cert, 'exam'),
@@ -60,7 +58,7 @@ export function submitExam(bank, session, report) {
   if (!clean) return null;
   const wrong = clean.ids.filter((id) => !same(exSel(clean, id), bank.byId[id].a));
   const end = Date.now(),
-    next = { ...clean, phase: 'result', end, correct: clean.ids.length - wrong.length, wrong };
+    next: ExamResultSession = { ...clean, phase: 'result', end, correct: clean.ids.length - wrong.length, wrong };
   return saveMemoryTransition(
     key,
     next,

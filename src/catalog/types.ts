@@ -1,3 +1,4 @@
+import type { MemoryEvent } from '../memory/types';
 export type CertId = 'ccaf' | 'ccao' | 'ccdf';
 export type PracticeMode = 'learn' | 'exam';
 export type Language = 'en' | 'vi' | 'both';
@@ -6,7 +7,7 @@ export type AnswerTip = {
   kind?: string;
   text: string;
   contrast?: string;
-  cues?: { label?: string; phrase: string }[];
+  cues?: { key?: string; label?: string; phrase: string }[];
 };
 export type Question = {
   id: string;
@@ -26,7 +27,7 @@ export type QuestionBank = {
   byId: Record<string, Question>;
 };
 export type Certificate = {
-  id: string;
+  id: CertId;
   code: string;
   name: string;
   sub: string;
@@ -47,9 +48,9 @@ export type LearnSession = {
   optionOrders?: OptionOrders;
   retry?: boolean;
   fullOrder?: string[];
-  memoryPending?: unknown[];
+  memoryPending?: MemoryEvent[];
 };
-export type ExamSettings = { domains?: string[]; topic?: string; size?: string };
+export type ExamSettings = { memoryPending?: MemoryEvent[]; domains?: string[]; topic?: string; size?: string };
 export type ExamIntroSession = ExamSettings & { phase: 'intro' };
 export type ExamRunSession = ExamSettings & {
   phase: 'run';
@@ -59,7 +60,7 @@ export type ExamRunSession = ExamSettings & {
   start: number;
   practice?: boolean;
   optionOrders?: OptionOrders;
-  memoryPending?: unknown[];
+  memoryPending?: MemoryEvent[];
 };
 export type ExamResultSession = Omit<ExamRunSession, 'phase'> & {
   phase: 'result';
@@ -91,3 +92,6 @@ export type ExamReport = {
   targetReached: boolean;
   domains: DomainScore[];
 };
+
+export type ExamDomain = { id:string;en:string;vi:string;weight:number };
+export type ExamBlueprint = {items:number;source:string;domains:ExamDomain[]};

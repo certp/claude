@@ -1,10 +1,12 @@
-import { topicIds } from '../catalog/selectors.js';
-import { MEMORY_KEY, MEMORY_LABELS, memoryFilterValue } from './ledger.js';
-import { readMemoryLedger } from './history.js';
-import { blankMemoryStats, buildMemoryIndex, memoryStatus, memoryMatches } from './statistics.js';
+import type { QuestionBank } from '../catalog/types';
+import type { MemoryStats } from './statistics';
+import { topicIds } from '../catalog/selectors.ts';
+import { MEMORY_KEY, MEMORY_LABELS, memoryFilterValue } from './ledger.ts';
+import { readMemoryLedger } from './history.ts';
+import { blankMemoryStats, buildMemoryIndex, memoryStatus, memoryMatches } from './statistics.ts';
 
-let cachedMemoryRaw,
-  cachedMemoryIndex = new Map(),
+let cachedMemoryRaw: string | null | undefined,
+  cachedMemoryIndex = new Map<string, MemoryStats>(),
   memoryReadError = false;
 function currentMemoryIndex() {
   try {
@@ -20,10 +22,10 @@ function currentMemoryIndex() {
   }
   return cachedMemoryIndex;
 }
-function questionMemory(cert, id) {
+function questionMemory(cert: string, id: string) {
   return currentMemoryIndex().get(cert + ':' + id) || blankMemoryStats();
 }
-function memoryTag(cert, id) {
+function memoryTag(cert: string, id: string) {
   const stats = questionMemory(cert, id);
   const status = memoryStatus(stats);
   return {
@@ -34,7 +36,7 @@ function memoryTag(cert, id) {
     wrong: stats.wrong,
   };
 }
-function learnPool(bank, topic, filter) {
+function learnPool(bank: QuestionBank, topic?: string, filter?: string) {
   const cert = bank.cert;
   const ids = topicIds(bank, topic),
     index = currentMemoryIndex(),
@@ -44,7 +46,7 @@ function learnPool(bank, topic, filter) {
     memoryMatches(index.get(cert + ':' + id) || blankMemoryStats(), selected, now),
   );
 }
-function memoryFilterOptions(bank, topic) {
+function memoryFilterOptions(bank: QuestionBank, topic?: string) {
   const cert = bank.cert;
   const ids = topicIds(bank, topic),
     index = currentMemoryIndex(),

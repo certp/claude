@@ -1,10 +1,11 @@
-import { BLUEPRINTS } from '../catalog/certificates.js';
-import { same } from '../core/utils.js';
+import type { QuestionBank, Answers, ExamReport } from '../catalog/types';
+import { BLUEPRINTS } from '../catalog/certificates.ts';
+import { same } from '../core/utils.ts';
 
-const passMark = (n) => Math.ceil((n * 4) / 5);
+const passMark = (n: number) => Math.ceil((n * 4) / 5);
 /* BEGIN SCORING */
 // App-specific training metrics. Never map raw accuracy to Anthropic's scaled score.
-function scoreExam(bank, ids, answers) {
+function scoreExam(bank: QuestionBank, ids: string[], answers: Answers): ExamReport {
   const cert = bank.cert;
   const domains = BLUEPRINTS[cert].domains.map((d) => ({
     ...d,
@@ -49,13 +50,13 @@ function scoreExam(bank, ids, answers) {
     })),
   };
 }
-function weakestDomains(report, limit = 3) {
+function weakestDomains(report: ExamReport, limit = 3) {
   return report.domains
-    .filter((d) => d.total > 0 && d.accuracy < 80)
-    .sort((a, b) => a.accuracy - b.accuracy || b.total - a.total || a.id.localeCompare(b.id))
+    .filter((d) => d.total > 0 && d.accuracy !== null && d.accuracy < 80)
+    .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0) || b.total - a.total || a.id.localeCompare(b.id))
     .slice(0, limit);
 }
-const displayScorePercent = (percentage) =>
+const displayScorePercent = (percentage: number) =>
   Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1);
 /* END SCORING */
 

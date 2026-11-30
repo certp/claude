@@ -1,22 +1,22 @@
-import { validTopic, countFor } from '../catalog/selectors.js';
-import { memoryFilterValue } from '../memory/ledger.js';
-import { learnPool } from '../memory/memory-view.js';
-import { recoverMemorySession } from '../memory/session-journal.js';
-import { KEY, LS } from '../core/storage.js';
-import { shuffle } from '../core/utils.js';
-import { optionOrders } from '../core/question-session.js';
+import type { QuestionBank, LearnSession } from '../catalog/types';
+import { validTopic, countFor } from '../catalog/selectors.ts';
+import { memoryFilterValue } from '../memory/ledger.ts';
+import { learnPool } from '../memory/memory-view.ts';
+import { recoverMemorySession } from '../memory/session-journal.ts';
+import { KEY, LS } from '../core/storage.ts';
+import { shuffle } from '../core/utils.ts';
+import { optionOrders } from '../core/question-session.ts';
 
-/** @returns {import('../catalog/types').LearnSession} */
-function loadLearn(bank) {
+function loadLearn(bank: QuestionBank): LearnSession {
   const c = bank.cert;
   const key = KEY(c, 'learn');
-  const s = recoverMemorySession(key, LS.get(key));
+  const s = recoverMemorySession(key, LS.get<LearnSession>(key));
   const topic = validTopic(bank, s?.topic),
     memoryFilter = memoryFilterValue(s?.memoryFilter);
   // A learning round is a saved snapshot, even for the "all" filter. Do not
   // regenerate it on navigation, bank growth, or a change in memory status.
   if (s && Array.isArray(s.order)) {
-    const exists = (id) => Object.prototype.hasOwnProperty.call(bank.byId, id);
+    const exists = (id: string) => Object.prototype.hasOwnProperty.call(bank.byId, id);
     const original = s.order,
       activeId = original[s.idx || 0];
     s.topic = topic;
@@ -83,7 +83,7 @@ function loadLearn(bank) {
   LS.set(key, next);
   return next;
 }
-function learnOrder(bank, session, rnd = session.shuffle) {
+function learnOrder(bank: QuestionBank, session: LearnSession, rnd = session.shuffle): string[] {
   const ids = learnPool(bank, session.topic, session.memoryFilter);
   return (rnd ? shuffle(ids) : ids).slice(0, countFor(session.size, ids.length));
 }

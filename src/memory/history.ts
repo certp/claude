@@ -1,3 +1,5 @@
+import type { CertId, PracticeMode, Answers, Question } from '../catalog/types';
+import type { MemoryEvent, StorageWriter, JournaledState } from './types';
 import {
   MEMORY_KEY,
   emptyMemoryLedger,
@@ -7,10 +9,10 @@ import {
   MEMORY_SEQUENCE_MAX,
   memoryHex,
   memoryWriterEventId,
-} from './ledger.js';
+} from './ledger.ts';
 
 /* BEGIN MEMORY STORAGE */
-function readMemoryLedger(storage = localStorage, migrate = true) {
+function readMemoryLedger(storage: StorageWriter = localStorage, migrate = true) {
   const raw = storage.getItem(MEMORY_KEY);
   if (raw === null) return emptyMemoryLedger();
   const value = JSON.parse(raw),
@@ -24,7 +26,7 @@ function readMemoryLedger(storage = localStorage, migrate = true) {
   }
   return ledger;
 }
-function writeMemoryEvents(events, storage = localStorage) {
+function writeMemoryEvents(events: MemoryEvent[], storage: StorageWriter = localStorage) {
   const merged = mergeMemoryLedgers(readMemoryLedger(storage, false), {
     ...emptyMemoryLedger(),
     events,
@@ -34,12 +36,12 @@ function writeMemoryEvents(events, storage = localStorage) {
   return merged.added;
 }
 /* END MEMORY STORAGE */
-function memoryEvent(cert, questionId, correct, mode, at = Date.now(), id = memoryEventId()) {
+function memoryEvent(cert: CertId, questionId: string, correct: boolean, mode: PracticeMode, at = Date.now(), id = memoryEventId()): MemoryEvent {
   return { id, cert, questionId, correct, at, mode };
 }
 // Fresh writer per page runtime, never persist/reuse its sequence after reload.
 // Pending journal IDs remain unchanged during recovery.
-let memoryWriter = null,
+let memoryWriter: string | null = null,
   memorySequence = 0;
 function memoryEventId() {
   if (memoryWriter === null || memorySequence === MEMORY_SEQUENCE_MAX) {
@@ -48,7 +50,7 @@ function memoryEventId() {
   }
   return memoryWriterEventId(memoryWriter, ++memorySequence);
 }
-function examMemoryEvents(cert, ids, answers, questions, at = Date.now(), makeId = memoryEventId) {
+function examMemoryEvents(cert: CertId, ids: string[], answers: Answers, questions: Record<string,Pick<Question,'a'>>, at = Date.now(), makeId = memoryEventId): MemoryEvent[] {
   return ids.flatMap((id) => {
     const selected = answers[id] || [];
     if (!selected.length) return [];
@@ -61,7 +63,7 @@ function examMemoryEvents(cert, ids, answers, questions, at = Date.now(), makeId
 
 // Journal the finalized session before appending events. Recovering the same
 // immutable event IDs after interruption is idempotent, including imports.
-function flushMemoryState(key, state, storage = localStorage) {
+function flushMemoryState<T extends JournaledState | null>(key: string, state: T, storage: StorageWriter = localStorage): T {
   if (!state?.memoryPending?.length) return state;
   writeMemoryEvents(state.memoryPending, storage);
   const clean = { ...state };
@@ -69,8 +71,8 @@ function flushMemoryState(key, state, storage = localStorage) {
   storage.setItem(key, JSON.stringify(clean));
   return clean;
 }
-function commitMemoryState(key, next, events, storage = localStorage) {
-  const journal = { ...next, memoryPending: events };
+function commitMemoryState<T extends object>(key: string, next: T, events: MemoryEvent[], storage: StorageWriter = localStorage): {state:T & JournaledState;pending:boolean;error?:unknown} {
+  const journal: T & JournaledState = { ...next, memoryPending: events };
   if (!events.length) {
     delete journal.memoryPending;
     storage.setItem(key, JSON.stringify(journal));

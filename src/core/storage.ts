@@ -5,14 +5,15 @@ export function notifyStorageChange() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(STORAGE_CHANGE));
 }
 const LS = {
-  get(k) {
+  get<T = unknown>(k: string): T | null {
     try {
-      return JSON.parse(localStorage.getItem(k));
+      const raw = localStorage.getItem(k);
+      return raw === null ? null : JSON.parse(raw) as T;
     } catch {
       return null;
     }
   },
-  set(k, v) {
+  set(k: string, v: unknown): boolean {
     try {
       localStorage.setItem(k, JSON.stringify(v));
       notifyStorageChange();
@@ -22,5 +23,5 @@ const LS = {
     }
   },
 };
-const KEY = (c, m) => `ccprac.v1.${c}.${m}`;
+const KEY = (c: string, m: string) => `ccprac.v1.${c}.${m}`;
 export { LS, KEY };

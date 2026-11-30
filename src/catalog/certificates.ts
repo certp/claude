@@ -1,4 +1,5 @@
-const CERTS = [
+import type { CertId, Certificate, ExamBlueprint } from './types';
+const CERTS: Certificate[] = [
   {
     id: 'ccaf',
     code: 'CCAR-F',
@@ -26,7 +27,7 @@ const CERTS = [
 ];
 
 // Exam Guide v1.1 (November 2026); only the blueprint effective BEFORE 2026-12-07.
-const BLUEPRINTS = {
+const BLUEPRINTS: Record<CertId, ExamBlueprint> = {
   ccaf: {
     items: 60,
     source:
@@ -149,8 +150,8 @@ const BLUEPRINTS = {
     ],
   },
 };
-const domainLabel = (cert, id) => BLUEPRINTS[cert].domains.find((d) => d.id === id);
+const domainLabel = (cert: CertId, id?: string) => BLUEPRINTS[cert].domains.find((d) => d.id === id);
 
-const certById = (id) => CERTS.find((c) => c.id === id);
+const certById = (id: string) => CERTS.find((c) => c.id === id);
 
 export { CERTS, BLUEPRINTS, domainLabel, certById };

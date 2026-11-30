@@ -1,4 +1,5 @@
-import { MEMORY_DAY } from './ledger.js';
+import type { MemoryLedger, MemoryStatus } from './types';
+import { MEMORY_DAY } from './ledger.ts';
 
 /* BEGIN MEMORY STATISTICS */
 const blankMemoryStats = () => ({
@@ -10,9 +11,10 @@ const blankMemoryStats = () => ({
   lapsed: false,
   everMastered: false,
 });
-const memoryMastered = (s) => s.streak >= 3 && s.right * 5 >= (s.right + s.wrong) * 4;
-function buildMemoryIndex(ledger) {
-  const index = new Map();
+export type MemoryStats = ReturnType<typeof blankMemoryStats>;
+const memoryMastered = (s: MemoryStats) => s.streak >= 3 && s.right * 5 >= (s.right + s.wrong) * 4;
+function buildMemoryIndex(ledger: MemoryLedger) {
+  const index = new Map<string, MemoryStats>();
   const events = ledger.events.slice().sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
   for (const e of events) {
     const key = e.cert + ':' + e.questionId;
@@ -35,7 +37,7 @@ function buildMemoryIndex(ledger) {
   }
   return index;
 }
-function memoryStatus(s, now = Date.now()) {
+function memoryStatus(s: MemoryStats, now = Date.now()): MemoryStatus {
   const total = s.right + s.wrong;
   if (!total) return 'new';
   if (memoryMastered(s)) return now - s.lastAt >= 7 * MEMORY_DAY ? 'stale' : 'good';
@@ -43,7 +45,7 @@ function memoryStatus(s, now = Date.now()) {
   if (s.wrong >= 2 && s.wrong * 2 >= total) return 'wrong';
   return 'learning';
 }
-function memoryMatches(s, filter, now = Date.now()) {
+function memoryMatches(s: MemoryStats, filter: string, now = Date.now()) {
   const status = memoryStatus(s, now);
   return (
     filter === 'all' ||

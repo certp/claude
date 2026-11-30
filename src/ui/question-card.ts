@@ -1,5 +1,6 @@
+import type { Question } from '../catalog/types';
 // Present only existing stem layout markers; the question bank remains unchanged.
-function formatQuestionStem(stem) {
+function formatQuestionStem(stem: string) {
   const blocks = [...stem.matchAll(/<p(?: class="stem-paragraph")?>[\s\S]*?<\/p>/g)];
   const last = blocks[blocks.length - 1];
   if (
@@ -13,7 +14,7 @@ function formatQuestionStem(stem) {
       last[0].replace(/^<p(?: class="stem-paragraph")?>/, '<p class="stem-ask">') +
       stem.slice(last.index + last[0].length);
   }
-  const item = (value) => {
+  const item = (value: string) => {
     const labeled = value.replace(
       /^(\s*)((?:(?:Request|Yêu cầu|Step)\s+[A-Z0-9]+:)|(?:\(\d+\)|\d+[.)]|[A-Z][.)]))(?=\s)/u,
       (_, space, label) =>
@@ -27,7 +28,7 @@ function formatQuestionStem(stem) {
     return '<div class="stem-item">' + labeled + '</div>';
   };
   // Group explicitly marked lines into distinct rows, without inserting any visible wording.
-  stem = stem.replace(/<p(?: class="stem-paragraph")?>([\s\S]*?)<\/p>/g, (original, content) => {
+  stem = stem.replace(/<p(?: class="stem-paragraph")?>([\s\S]*?)<\/p>/g, (original, content: string) => {
     if (!content.includes('<br class="stem-line">')) return original;
     const lines = content.split('<br class="stem-line">');
     // A standalone A–D list has no introductory sentence. Keep its first option in the same group.
@@ -73,7 +74,7 @@ function formatQuestionStem(stem) {
   );
 }
 
-function toggleSel(q, sel, k) {
+function toggleSel(q: Question, sel: string[], k: string) {
   if (q.m === 1) return [k];
   if (sel.includes(k)) return sel.filter((x) => x !== k);
   if (sel.length >= q.m) return sel;

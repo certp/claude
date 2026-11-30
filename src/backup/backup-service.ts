@@ -1,4 +1,10 @@
-import { KEY, notifyStorageChange } from '../core/storage.js';
+import type { BackupStorage, MemoryEvent } from '../memory/types';
+import type { CertId, PracticeMode, Language } from '../catalog/types';
+type JsonRecord = Record<string,unknown>;
+type BackupSessions = Partial<Record<CertId,Partial<Record<PracticeMode,JsonRecord>>>>;
+const modesList: PracticeMode[] = ['learn','exam'];
+const isLanguage = (value: unknown): value is Language => value === 'en' || value === 'vi' || value === 'both';
+import { KEY, notifyStorageChange } from '../core/storage.ts';
 import {
   MEMORY_KEY,
   MEMORY_CERTS,
@@ -8,28 +14,28 @@ import {
   compactMemoryLedger,
   validateMemoryLedger,
   mergeMemoryLedgers,
-} from '../memory/ledger.js';
-import { readMemoryLedger, writeMemoryEvents } from '../memory/history.js';
+} from '../memory/ledger.ts';
+import { readMemoryLedger, writeMemoryEvents } from '../memory/history.ts';
 
 /* BEGIN FULL BACKUP */
 // Explicit allowlist: never import arbitrary localStorage keys or question banks.
 const BACKUP_SCHEMA = 'claude-cert-practice-backup';
 const BACKUP_LANG_KEY = 'ccprac.v1.lang';
-const backupObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const backupOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-const backupId = (v) =>
+const backupObject = (v: unknown): v is JsonRecord => v !== null && typeof v === 'object' && !Array.isArray(v);
+const backupOwn = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+const backupId = (v: unknown): v is string =>
   typeof v === 'string' &&
   v.length > 0 &&
   v.length <= 128 &&
   !['__proto__', 'constructor', 'prototype'].includes(v);
-const backupIds = (v) => Array.isArray(v) && v.every(backupId) && new Set(v).size === v.length;
-const backupInt = (v) => Number.isSafeInteger(v) && v >= 0;
+const backupIds = (v: unknown): v is string[] => Array.isArray(v) && v.every(backupId) && new Set(v).size === v.length;
+const backupInt = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 const backupError = () => Error('Dữ liệu phiên học, phiên thi hoặc cài đặt không hợp lệ.');
-function backupMap(value, check) {
+function backupMap(value: unknown, check: (v: unknown)=>boolean) {
   if (!backupObject(value) || !Object.entries(value).every(([id, v]) => backupId(id) && check(v)))
     throw backupError();
 }
-function backupSession(value, cert, mode) {
+function backupSession(value: unknown, cert: string, mode: string) {
   if (!backupObject(value)) throw backupError();
   const allowed =
     mode === 'learn'
@@ -64,9 +70,9 @@ function backupSession(value, cert, mode) {
           'memoryPending',
         ];
   if (Object.keys(value).some((k) => !allowed.includes(k))) throw backupError();
-  const has = (k) => backupOwn(value, k);
+  const has = (k: string) => backupOwn(value, k);
   if (has('topic') && typeof value.topic !== 'string') throw backupError();
-  if (has('size') && !['ALL', '10', '20', '30', 'OFFICIAL'].includes(value.size))
+  if (has('size') && (typeof value.size !== 'string' || !['ALL', '10', '20', '30', 'OFFICIAL'].includes(value.size)))
     throw backupError();
   if (has('ans')) backupMap(value.ans, backupIds);
   if (has('optionOrders') && value.optionOrders !== null)
@@ -97,11 +103,11 @@ function backupSession(value, cert, mode) {
       throw backupError();
     if (
       value.retry &&
-      (!backupIds(value.fullOrder) || !value.order.every((id) => value.fullOrder.includes(id)))
+      (!backupIds(value.fullOrder) || !value.order.every((id) => (value.fullOrder as string[]).includes(id)))
     )
       throw backupError();
   } else {
-    if (!['intro', 'run', 'result'].includes(value.phase)) throw backupError();
+    if ((value.phase !== 'intro' && value.phase !== 'run' && value.phase !== 'result')) throw backupError();
     if (has('domains') && !backupIds(value.domains)) throw backupError();
     if (has('practice') && typeof value.practice !== 'boolean') throw backupError();
     if (value.phase !== 'intro') {
@@ -120,13 +126,13 @@ function backupSession(value, cert, mode) {
           !backupInt(value.correct) ||
           value.correct > value.ids.length ||
           !backupIds(value.wrong) ||
-          !value.wrong.every((id) => value.ids.includes(id)) ||
+          !value.wrong.every((id) => (value.ids as string[]).includes(id)) ||
           value.correct + value.wrong.length !== value.ids.length)
       )
         throw backupError();
     }
   }
-  let pending = [];
+  let pending: MemoryEvent[] = [];
   if (has('memoryPending')) {
     if (!Array.isArray(value.memoryPending)) throw backupError();
     pending = validateMemoryLedger({ ...emptyMemoryLedger(), events: value.memoryPending }).events;
@@ -136,16 +142,16 @@ function backupSession(value, cert, mode) {
   delete session.memoryPending;
   return { session, pending };
 }
-function backupRead(storage, key) {
+function backupRead(storage: BackupStorage, key: string): unknown {
   const raw = storage.getItem(key);
   return raw === null ? null : JSON.parse(raw);
 }
-function backupSnapshot(storage) {
-  const sessions = {},
-    pending = [];
+function backupSnapshot(storage: BackupStorage) {
+  const sessions: BackupSessions = {},
+    pending: MemoryEvent[] = [];
   for (const cert of MEMORY_CERTS) {
-    const modes = {};
-    for (const mode of ['learn', 'exam']) {
+    const modes: Partial<Record<PracticeMode,JsonRecord>> = {};
+    for (const mode of modesList) {
       const value = backupRead(storage, KEY(cert, mode));
       if (value === null) continue;
       const checked = backupSession(value, cert, mode);
@@ -155,33 +161,34 @@ function backupSnapshot(storage) {
     if (Object.keys(modes).length) sessions[cert] = modes;
   }
   const lang = backupRead(storage, BACKUP_LANG_KEY);
-  if (lang !== null && !['en', 'vi', 'both'].includes(lang)) throw backupError();
+  if (lang !== null && !isLanguage(lang)) throw backupError();
   return { sessions, settings: lang === null ? {} : { lang }, pending };
 }
-function backupValidate(value) {
+function backupValidate(value: unknown) {
   if (
     !backupObject(value) ||
     value.schema !== BACKUP_SCHEMA ||
     value.version !== 1 ||
     !backupObject(value.sessions) ||
     !backupObject(value.settings) ||
-    Object.keys(value.sessions).some((cert) => !MEMORY_CERTS.includes(cert)) ||
+    Object.keys(value.sessions).some((cert) => !MEMORY_CERTS.includes(cert as CertId)) ||
     Object.keys(value.settings).some((key) => key !== 'lang') ||
-    (backupOwn(value.settings, 'lang') && !['en', 'vi', 'both'].includes(value.settings.lang))
+    (backupOwn(value.settings, 'lang') && !isLanguage(value.settings.lang))
   )
     throw backupError();
-  const sessions = {},
-    pending = [];
+  const sessions: BackupSessions = {},
+    pending: MemoryEvent[] = [];
   for (const [cert, modes] of Object.entries(value.sessions)) {
     if (
       !backupObject(modes) ||
       Object.keys(modes).some((mode) => !['learn', 'exam'].includes(mode))
     )
       throw backupError();
-    sessions[cert] = {};
+    const checkedModes: Partial<Record<PracticeMode, JsonRecord>> = {};
+    sessions[cert as CertId] = checkedModes;
     for (const [mode, session] of Object.entries(modes)) {
       const checked = backupSession(session, cert, mode);
-      sessions[cert][mode] = checked.session;
+      checkedModes[mode as PracticeMode] = checked.session;
       pending.push(...checked.pending);
     }
   }
@@ -189,9 +196,9 @@ function backupValidate(value) {
     ...emptyMemoryLedger(),
     events: pending,
   }).ledger;
-  return { sessions, settings: value.settings, memory };
+  return { sessions, settings: value.settings as {lang?: Language}, memory };
 }
-function memoryExportText(storage = localStorage) {
+function memoryExportText(storage: BackupStorage = localStorage) {
   const snapshot = backupSnapshot(storage);
   // Export pending journal events without requiring extra free storage or mutating local data.
   const ledger = mergeMemoryLedgers(readMemoryLedger(storage, false), {
@@ -209,9 +216,9 @@ function memoryExportText(storage = localStorage) {
 }
 // A multi-key localStorage update is not a transaction. Validate and prepare
 // everything first, then restore original values on a failed write.
-function backupApply(storage, changes) {
+function backupApply(storage: BackupStorage, changes: Map<string,string>) {
   const originals = new Map([...changes.keys()].map((k) => [k, storage.getItem(k)])),
-    written = [];
+    written: string[] = [];
   try {
     for (const [key, raw] of changes) {
       if (originals.get(key) === raw) continue;
@@ -223,7 +230,7 @@ function backupApply(storage, changes) {
     for (const key of written.reverse()) {
       try {
         const raw = originals.get(key);
-        if (raw === null) storage.removeItem(key);
+        if (raw == null) storage.removeItem(key);
         else storage.setItem(key, raw);
       } catch {
         rollbackFailed = true;
@@ -236,7 +243,7 @@ function backupApply(storage, changes) {
     throw Error('Không thể lưu backup; dữ liệu trước import đã được giữ lại.');
   }
 }
-function memoryImportText(text, policy = 'keep', storage = localStorage) {
+function memoryImportText(text: string, policy = 'keep', storage: BackupStorage = localStorage) {
   if (typeof text !== 'string' || !text.trim()) throw Error('Hãy dán dữ liệu JSON.');
   if (new Blob([text]).size > 10 * 1024 * 1024) throw Error('Dữ liệu vượt quá 10 MB.');
   const value = JSON.parse(text.trim());
@@ -254,11 +261,11 @@ function memoryImportText(text, policy = 'keep', storage = localStorage) {
     events: local.pending,
   }).ledger;
   const merged = mergeMemoryLedgers(before, incoming.memory);
-  const changes = new Map();
+  const changes = new Map<string,string>();
   let restored = 0,
     kept = 0;
   for (const cert of MEMORY_CERTS)
-    for (const mode of ['learn', 'exam']) {
+    for (const mode of modesList) {
       const current = local.sessions[cert]?.[mode],
         next = incoming.sessions[cert]?.[mode];
       if (next && (!current || policy === 'restore')) {
