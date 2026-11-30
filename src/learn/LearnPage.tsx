@@ -20,7 +20,7 @@ import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { useLearnSession } from './useLearnSession';
 
-const desktopQuery = '(min-width: 1200px)';
+const desktopQuery = '(min-width: 1536px)';
 
 function subscribeDesktop(listener: () => void) {
   const query = window.matchMedia(desktopQuery);
@@ -70,7 +70,7 @@ export function LearnPage({
   } = model;
 
   return (
-    <div className="min-[1200px]:flex min-[1200px]:h-dvh min-[1200px]:flex-col min-[1200px]:overflow-hidden">
+    <div>
       <Topbar
         cert={cert}
         count={bank.qs.length}
@@ -97,13 +97,10 @@ export function LearnPage({
           setOpen={setMapOpen}
         />
         <main
-          className={
-            practiceMainClass +
-            ' mx-auto w-full max-w-[1000px] min-[1200px]:h-full min-[1200px]:min-h-0'
-          }
+          className={practiceMainClass + ' mx-auto w-full max-w-[1120px] min-[901px]:gap-2'}
         >
           <div
-            className={practiceMainClass + ' min-[1200px]:h-full min-[1200px]:min-h-0'}
+            className={practiceMainClass + ' min-[901px]:gap-2'}
             id="main-slot"
           >
             {!q ? (
@@ -122,7 +119,7 @@ export function LearnPage({
               </Card>
             ) : (
               <>
-                <div className="stats flex min-w-0 shrink-0 flex-col gap-2 rounded-xl border border-border bg-card p-3">
+                <div className="stats flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3 min-[901px]:gap-1.5 min-[901px]:px-3 min-[901px]:py-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-semibold tabular-nums">
                       {st.ok + st.ko}/{n} đã học
@@ -146,11 +143,7 @@ export function LearnPage({
                 </div>
                 <Card
                   ref={card}
-                  className={
-                    questionPanelClass +
-                    ' scroll-mt-24 min-[1200px]:min-h-0 min-[1200px]:flex-1 min-[1200px]:overflow-y-auto min-[1200px]:overscroll-contain'
-                  }
-                  data-question-scroll
+                  className={questionPanelClass + ' scroll-mt-20'}
                 >
                   <QuestionCard
                     question={q}
@@ -184,7 +177,7 @@ export function LearnPage({
                     )
                   )}
                 </Card>
-                <div className="qfoot sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card/95 py-3 backdrop-blur-sm min-[1200px]:mt-0 min-[1200px]:shrink-0 min-[1200px]:rounded-xl min-[1200px]:border min-[1200px]:px-3 sm:static">
+                <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card/95 px-3 py-2 shadow-sm backdrop-blur-sm">
                   <Button
                     className={buttonClass('default', 'min-h-11 px-3')}
                     id="btn-prev"
@@ -229,7 +222,7 @@ export function LearnPage({
           <aside
             id="desktop-learn-settings"
             aria-label="Cài đặt ôn tập"
-            className="grid max-h-full min-w-0 gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-3 shadow-sm min-[1440px]:gap-4 min-[1440px]:p-4"
+            className="sticky top-[76px] grid max-h-[calc(100dvh-96px)] min-w-0 gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-3 shadow-sm min-[1440px]:gap-4 min-[1440px]:p-4"
           >
             <div>
               <h2 className="text-sm font-semibold">Cài đặt ôn tập</h2>

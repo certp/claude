@@ -45,12 +45,12 @@ export const practiceLayoutClass =
 
 export const learnLayoutClass =
   workspaceLayoutClass +
-  ' min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[1200px]:grid-cols-[180px_minmax(0,1fr)_250px] min-[1440px]:grid-cols-[240px_minmax(0,1fr)_300px] min-[1536px]:grid-cols-[270px_minmax(0,1fr)_320px] min-[1200px]:w-full min-[1200px]:min-h-0 min-[1200px]:flex-1 min-[1200px]:grid-rows-[minmax(0,1fr)] min-[1200px]:overflow-hidden min-[1200px]:[&>.side]:static min-[1200px]:[&>.side]:max-h-full';
+  ' min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[1536px]:grid-cols-[240px_minmax(0,1fr)_280px]';
 
 export const practiceMainClass = 'main flex min-w-0 flex-col gap-4 max-[760px]:gap-3';
 
 export const questionPanelClass =
-  'panel qcard rounded-2xl border border-border bg-card p-5 min-[1440px]:p-8 shadow-sm max-[760px]:p-[15px]';
+  'panel qcard rounded-2xl border border-border bg-card p-4 min-[1536px]:p-6 shadow-sm max-[760px]:p-[15px]';
 
 export const questionControlsClass =
   'qfoot mt-[26px] flex flex-wrap justify-between gap-2.5 border-t border-line pt-5 max-[760px]:mt-[18px] max-[760px]:gap-1.5 max-[760px]:pt-[13px] max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:px-1.5 max-[760px]:[&>button]:whitespace-normal';

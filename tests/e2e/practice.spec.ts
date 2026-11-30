@@ -227,11 +227,11 @@ test('production learning, backup, exam resume, submission and review', async ({
     'Practice has no horizontal overflow on mobile',
   );
   await page.setViewportSize(originalViewport);
-  if (originalViewport.width < 1200) await page.locator('#settings-toggle').click();
+  if (originalViewport.width < 1536) await page.locator('#settings-toggle').click();
   await page.locator('#question-count').click();
   await page.getByRole('option', { name: '10 câu', exact: true }).click();
   await page.locator('[data-order="rnd"]').click();
-  if (originalViewport.width < 1200) await page.locator('#settings-toggle').click();
+  if (originalViewport.width < 1536) await page.locator('#settings-toggle').click();
   const questions = JSON.parse(
     readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
   ).qs;
@@ -636,7 +636,7 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
   const settings = page.locator('#desktop-learn-settings');
   const question = page.locator('#main-slot .qcard');
   const navigator = page.locator('.side');
-  for (const width of [1200, 1280, 1366, 1440, 1536, 1920]) {
+  for (const width of [1536, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(settings).toBeVisible();
     await expect(page.locator('#settings-toggle')).toHaveCount(0);
@@ -659,7 +659,7 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(settings).toHaveCount(0);
   await expect(page.locator('#settings-toggle')).toBeVisible();
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1536, height: 900 });
   await page.locator('[data-mode="exam"]').click();
   const domains = await page.locator('#exam-setup-domains').boundingBox();
   const summary = await page.locator('#exam-setup-summary').boundingBox();
@@ -689,9 +689,9 @@ test('select overlays do not resize their containers and dialogs fit every targe
     await page.goto(baseURL + 'ccaf/learn/');
     await expect(page.locator('#main-slot .qcard')).toBeVisible();
     const panel = page.locator(
-      viewport.width >= 1200 ? '#desktop-learn-settings' : '#header-actions',
+      viewport.width >= 1536 ? '#desktop-learn-settings' : '#header-actions',
     );
-    if (viewport.width < 1200) await page.locator('#settings-toggle').click();
+    if (viewport.width < 1536) await page.locator('#settings-toggle').click();
     const trigger = page.getByRole('combobox', { name: 'Domain' });
     await expect(trigger).toBeVisible();
     const before = await panel.boundingBox();
@@ -729,7 +729,7 @@ test('select overlays do not resize their containers and dialogs fit every targe
     await expect(popup).toHaveCount(0);
     await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
     await expect(trigger).toBeFocused();
-    if (viewport.width < 1200) await page.keyboard.press('Escape');
+    if (viewport.width < 1536) await page.keyboard.press('Escape');
     await page.goto(baseURL + 'ccaf/exam/');
     await page.locator('#btn-start, #btn-submit').first().waitFor();
     if (await page.locator('#btn-start').isVisible()) await page.locator('#btn-start').click();
@@ -758,7 +758,7 @@ test('select overlays do not resize their containers and dialogs fit every targe
 });
 
 test('active controls are visually distinct and expose their state', async ({ page, baseURL }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1536, height: 900 });
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#desktop-learn-settings')).toBeVisible();
   const learn = page.locator('[data-mode="learn"]');
@@ -814,16 +814,19 @@ test('certificate identity drives all primary controls across tracks', async ({
   await page.setViewportSize({ width: 1280, height: 720 });
   for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
     await page.goto(baseURL + cert + '/learn/');
-    await expect(page.locator('#desktop-learn-settings')).toBeVisible();
+    await expect(page.locator('#main-slot .qcard')).toBeVisible();
     const badge = page.locator('.topbar .badge');
     const primary = await badge.evaluate((el) => getComputedStyle(el).backgroundColor);
     await expect(page.locator('[data-mode="learn"]')).toHaveCSS('background-color', primary);
     await expect(page.locator('[aria-current="step"]')).toHaveCSS('background-color', primary);
     const question = page.locator('#main-slot .qcard');
-    await expect(question).toHaveCSS('overflow-y', 'auto');
+    await expect(question).toHaveCSS('overflow-y', 'visible');
     await expect(page.locator('#btn-check')).toBeInViewport();
+    const bounds = await question.boundingBox();
+    assert.ok(bounds && bounds.width >= 1280 * 0.72, 'Laptop prioritizes question width');
     assert.ok(
-      await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1),
+      await question.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+      'Question content must not have a nested scrollbar',
     );
     const option = question.locator('[data-opt]').first();
     await option.click();
@@ -832,12 +835,50 @@ test('certificate identity drives all primary controls across tracks', async ({
     const selectedMark = await option
       .locator('.mark')
       .evaluate((el) => getComputedStyle(el).backgroundColor);
+    await page.locator('#settings-toggle').click();
     await page.locator('#btn-reveal').click();
+    await page.keyboard.press('Escape');
     const correct = question.locator('.right').first();
     await expect(correct.getByText('Đáp án đúng', { exact: true })).toBeVisible();
     const correctMark = await correct
       .locator('.mark')
       .evaluate((el) => getComputedStyle(el).backgroundColor);
     assert.notEqual(selectedMark, correctMark, 'Selection must not share the correct answer color');
+  }
+});
+
+test('laptop reading uses document scrolling and a broad question column in both modes', async ({
+  page,
+  baseURL,
+}) => {
+  for (const viewport of [
+    { width: 1200, height: 700 },
+    { width: 1280, height: 720 },
+    { width: 1366, height: 768 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto(baseURL + 'ccaf/learn/');
+    await expect(page.locator('#settings-toggle')).toBeVisible();
+    await expect(page.locator('#desktop-learn-settings')).toHaveCount(0);
+    const question = page.locator('#main-slot .qcard');
+    await expect(question).toBeVisible();
+    await expect(question).toHaveCSS('overflow-y', 'visible');
+    const bounds = await question.boundingBox();
+    assert.ok(bounds && bounds.width >= viewport.width * 0.72);
+    await question.locator('[data-opt]').last().scrollIntoViewIfNeeded();
+    await expect(question.locator('[data-opt]').last()).toBeInViewport();
+    assert.equal(await question.evaluate((el) => el.scrollTop), 0);
+    await page.locator('[data-mode="exam"]').click();
+    await page.locator('#btn-start, #btn-submit').first().waitFor();
+    if (await page.locator('#btn-start').isVisible()) await page.locator('#btn-start').click();
+    await expect(question).toBeVisible();
+    await expect(question).toHaveCSS('overflow-y', 'visible');
+    const examBounds = await question.boundingBox();
+    assert.ok(examBounds && examBounds.width >= viewport.width * 0.72);
+    await question.locator('[data-opt]').last().scrollIntoViewIfNeeded();
+    await expect(question.locator('[data-opt]').last()).toBeInViewport();
+    assert.equal(await question.evaluate((el) => el.scrollTop), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
 });
