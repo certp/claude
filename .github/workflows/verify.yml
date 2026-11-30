@@ -15,22 +15,41 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: Verify question banks and English content
-        run: node scripts/verify-data.mjs
-      - name: Verify official weighted exam sampling
-        run: node scripts/verify-weighted-exam.mjs
-      - name: Verify practice scoring and domain reports
-        run: node scripts/verify-scoring.mjs
-      - name: Verify submitted answer review
-        run: node scripts/verify-exam-review.mjs
-      - name: Verify memory statistics and import/export
-        run: node scripts/verify-memory.mjs
+          node-version-file: .node-version
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check code quality (Vite+)
+        run: npm run check
+      - name: Build static application at root path
+        run: npm run build
+      - name: Build static production application
+        env:
+          APP_BASE: /claude/
+        run: npm run build
+      - name: Type-check React application
+        run: npx tsc --noEmit
+      - name: Run Vitest unit, integration and component suites
+        run: npm test
+      - name: Upload verified production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-static-site
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
-  browser-memory:
-    name: Memory codec (${{ matrix.browser }})
-    # Playwright 1.56.1 supports Ubuntu 24.04, not the rolling ubuntu-latest image.
+  e2e:
+    name: Playwright E2E (${{ matrix.browser }})
+    needs: verify
+    # Keep this image in sync with the exact @playwright/test version in package.json.
+    # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.57.0-noble
+      options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -39,10 +58,26 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: Install pinned browser test tooling
-        run: npm install --no-save --no-package-lock playwright@1.56.1
-      - name: Install browser
-        run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Verify memory wire compatibility
-        run: node scripts/verify-memory-browser.mjs ${{ matrix.browser }}
+          node-version-file: .node-version
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Download verified production build
+        uses: actions/download-artifact@v4
+        with:
+          name: production-static-site
+          path: dist/
+      - name: Run production E2E tests
+        env:
+          APP_BASE: /claude/
+        run: npm run test:e2e -- --project=${{ matrix.browser }}
+      - name: Upload E2E failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

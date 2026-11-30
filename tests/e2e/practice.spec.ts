@@ -1,0 +1,509 @@
+import * as ledger from '../../src/memory/ledger.ts';
+const api = ledger;
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { test, expect } from '@playwright/test';
+const T = 1700000000000;
+const events = [
+  {
+    id: '0123456789abcdef0123456789abcdef',
+    cert: 'ccaf',
+    questionId: '1232',
+    correct: true,
+    at: T,
+    mode: 'learn',
+  },
+  { id: 'old_custom-ID', cert: 'ccao', questionId: '1', correct: false, at: T + 1, mode: 'exam' },
+  {
+    id: 'w0123456789abcdef0123456789abcdef_0000000001',
+    cert: 'ccaf',
+    questionId: '1232',
+    correct: true,
+    at: T - 10,
+    mode: 'learn',
+  },
+  {
+    id: 'w0123456789abcdef0123456789abcdef_0000000003',
+    cert: 'ccdf',
+    questionId: 'removed',
+    correct: false,
+    at: 8640000000000000,
+    mode: 'exam',
+  },
+];
+const v1 = { ...api.emptyMemoryLedger(), events };
+const v2 = {
+  schema: v1.schema,
+  version: 2,
+  groups: events.map((e) => [
+    e.cert,
+    e.questionId,
+    e.at,
+    [[e.id, 0, (e.correct ? 1 : 0) | (e.mode === 'exam' ? 2 : 0)]],
+  ]),
+};
+const v3 = api.compactMemoryLedger(v1);
+const expected = api.validateMemoryLedger(v3).events;
+
+test('memory codec migrates V1/V2, preserves writer identity and survives reload', async ({
+  page,
+  baseURL,
+}) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto(new URL('/codec-fixture/', baseURL).href);
+  const result = await page.evaluate(
+    async ({ v1, v2, v3 }) => {
+      const api = {
+        ...(await import('/src/memory/ledger.ts')),
+        ...(await import('/src/memory/history.ts')),
+      };
+      const imported = api.validateMemoryLedger(v3).events;
+      const migrations = [v1, v2].map((old) => {
+        localStorage.setItem(api.MEMORY_KEY, JSON.stringify(old));
+        const events = api.readMemoryLedger().events;
+        const saved = JSON.parse(localStorage.getItem(api.MEMORY_KEY));
+
+        return {
+          events,
+          saved,
+          added: api.writeMemoryEvents(api.validateMemoryLedger(old).events),
+        };
+      });
+      const a = api.memoryEvent('ccaf', '1232', true, 'learn', 1700000000000);
+      const b = api.memoryEvent('ccaf', '1232', false, 'exam', 1700000000001);
+      api.commitMemoryState('learn', { checked: true }, [a]);
+      api.commitMemoryState('exam', { phase: 'result' }, [b]);
+      return {
+        imported,
+        migrations,
+        a,
+        b,
+        exported: JSON.parse(localStorage.getItem(api.MEMORY_KEY)),
+      };
+    },
+    { v1, v2, v3 },
+  );
+
+  const byId = (events) => events.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+  assert.deepEqual(byId(result.imported), byId(expected));
+  for (const m of result.migrations) {
+    assert.deepEqual(byId(m.events), byId(expected));
+    assert.deepEqual(m.saved, v3);
+    assert.equal(m.added, 0);
+  }
+  assert.notEqual(result.a.id, result.b.id);
+  assert.equal(result.a.id.slice(0, 33), result.b.id.slice(0, 33));
+  assert.deepEqual(
+    byId(api.validateMemoryLedger(result.exported).events),
+    byId([...expected, result.a, result.b]),
+  );
+  await page.reload();
+  const after = await page.evaluate(
+    async () => (await import('/src/memory/history.ts')).readMemoryLedger().events.length,
+  );
+  assert.equal(after, expected.length + 2);
+
+  expect(pageErrors).toEqual([]);
+});
+
+test('production learning, backup, exam resume, submission and review', async ({
+  page,
+  baseURL,
+}) => {
+  const appUrl = baseURL;
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto(appUrl);
+  await page.locator('[data-cert="ccaf"]').waitFor();
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
+  assert.equal(
+    await page.locator('.cards').evaluate((el) => getComputedStyle(el).display),
+    'grid',
+    'Tailwind CSS compiled and loaded',
+  );
+  const originalViewport = page.viewportSize();
+  const desktopColumns = await page
+    .locator('.cards')
+    .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  assert.ok(desktopColumns > 1, 'Desktop certificate grid uses multiple columns');
+  const lightBackground = await page
+    .locator('body')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const darkBackground = await page
+    .locator('body')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.notEqual(darkBackground, lightBackground, 'System dark mode changes theme tokens');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await page
+      .locator('.cards')
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length),
+    1,
+    'Mobile certificate grid uses one column',
+  );
+  assert.ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    'Home has no horizontal overflow on mobile',
+  );
+  await page.setViewportSize(originalViewport);
+
+  const assertNoBackup = async () => {
+    assert.equal(await page.locator('.memory-data, #memory-export, #memory-import').count(), 0);
+  };
+
+  const assertHomeBackup = async () => {
+    await page.locator('.home > .memory-data').waitFor();
+    assert.equal(await page.locator('.memory-data').count(), 1);
+    await page.locator('#memory-export').waitFor();
+    await page.locator('#memory-import').waitFor();
+  };
+
+  await assertHomeBackup();
+
+  const enter = async (cert) => {
+    await page.locator('[data-cert="' + cert + '"]').click();
+    await page.locator('#main-slot .qcard').waitFor();
+    await assertNoBackup();
+  };
+
+  const home = async () => {
+    await page.locator('#btn-home').click();
+    await page.locator('[data-cert="ccaf"]').waitFor();
+    await assertHomeBackup();
+  };
+
+  const stored = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')));
+
+  // Verify backwards-compatible hash bookmarks and direct static routes.
+  await page.goto(appUrl + '#/ccaf/learn');
+  await page.waitForURL(
+    (url) => url.pathname.endsWith('/ccaf/learn/') || url.pathname.endsWith('/ccaf/learn'),
+  );
+  await page.locator('#main-slot .qcard').waitFor();
+  await assertNoBackup();
+  assert.equal(
+    await page.locator('.qtext').evaluate((el) => getComputedStyle(el).fontWeight),
+    '700',
+    'Question stem remains bold',
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#settings-toggle').waitFor({ state: 'visible' });
+  assert.ok(
+    await page.locator('#header-actions').isHidden(),
+    'Mobile settings initially collapsed',
+  );
+  await page.locator('#settings-toggle').click();
+  await page.locator('#header-actions').waitFor({ state: 'visible' });
+  await page.locator('#settings-toggle').click();
+  await page.locator('#header-actions').waitFor({ state: 'hidden' });
+  await page.locator('.map-toggle').click();
+  await page.locator('#map-slot').waitFor({ state: 'visible' });
+  await page.locator('.map-toggle').click();
+  await page.locator('#map-slot').waitFor({ state: 'hidden' });
+  assert.ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    'Practice has no horizontal overflow on mobile',
+  );
+  await page.setViewportSize(originalViewport);
+  await page.locator('#question-count').selectOption('10');
+  await page.locator('[data-order="rnd"]').click();
+  const questions = JSON.parse(
+    readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
+  ).qs;
+  const byQuestion = new Map(questions.map((q) => [q.id, q]));
+  const initial = await stored();
+  const first = byQuestion.get(initial.order[0]);
+  for (const k of first.a) await page.locator('#main-slot [data-opt="' + k + '"]').click();
+  await page.locator('#btn-check').click();
+  await page.locator('#btn-next').waitFor();
+  assert.equal(
+    await page.locator('#btn-check').count(),
+    0,
+    'checked answer cannot be counted twice',
+  );
+  await page.locator('#btn-next').click();
+  const next = byQuestion.get(initial.order[1]);
+  await page.locator('#main-slot [data-opt="' + next.o[0].k + '"]').click();
+  const snapshot = await stored();
+  assert.equal(snapshot.checked[first.id], true);
+  assert.equal(snapshot.idx, 1);
+  assert.deepEqual(snapshot.ans[next.id], [next.o[0].k]);
+  await home();
+  await enter('ccao');
+  await home();
+  await enter('ccaf');
+  assert.deepEqual(await stored(), snapshot);
+  assert.equal(
+    await page.locator('#main-slot [data-opt="' + next.o[0].k + '"]').getAttribute('aria-pressed'),
+    'true',
+  );
+  await page.reload();
+  await page.locator('#main-slot .qcard').waitFor();
+  assert.deepEqual(await stored(), snapshot);
+  await assertNoBackup();
+  await home();
+  // Copy/paste stays available without Clipboard API permission, on Home only.
+  await page.locator('#memory-export').click();
+  const exportText = await page.locator('#memory-text').inputValue();
+  assert.equal(JSON.parse(exportText).schema, 'claude-cert-practice-backup');
+  assert.equal(JSON.parse(exportText).memory.version, 3);
+  assert.equal(await page.locator('#memory-text').getAttribute('readonly'), '');
+  assert.equal(api.validateMemoryLedger(JSON.parse(exportText).memory).events.length, 1);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error('denied')) },
+    });
+  });
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({ hasText: 'Không thể tự động sao chép' }).waitFor();
+  assert.equal(await page.locator('#memory-text').inputValue(), exportText);
+  await page.locator('#memory-import').click();
+  await page.locator('#memory-text').fill('bad JSON');
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({ hasText: 'Không thể import' }).waitFor();
+  assert.equal(await page.locator('#memory-text').inputValue(), 'bad JSON');
+  await page.locator('#memory-text').fill(exportText);
+  await page.locator('#memory-transfer-action').click();
+  await page
+    .locator('#memory-message')
+    .filter({ hasText: '0 lượt mới; 1 lượt đã tồn tại' })
+    .waitFor();
+  assert.deepEqual(await stored(), snapshot, 'import must not reset active round');
+  await page.locator('#memory-import').click();
+  await page.locator('#memory-text').fill(JSON.stringify(v1));
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({ hasText: '4 lượt mới' }).waitFor();
+  assert.deepEqual(await stored(), snapshot);
+  await page.locator('#memory-export').click();
+  const homeText = await page.locator('#memory-text').inputValue();
+  assert.equal(api.validateMemoryLedger(JSON.parse(homeText).memory).events.length, 5);
+  await enter('ccaf');
+  assert.deepEqual(await stored(), snapshot);
+  await home();
+  // Restore a full backup from a different device, with a conflicting active round
+  // and an unfinished exam. Verify that the UI reloads imported state immediately.
+  const full = JSON.parse(homeText);
+  full.sessions.ccaf.learn = { ...snapshot, idx: 0 };
+  full.sessions.ccaf.exam = {
+    phase: 'run',
+    domains: ['d1'],
+    size: '10',
+    ids: snapshot.order,
+    idx: 1,
+    ans: { [snapshot.order[0]]: [first.a[0]] },
+    start: T,
+    optionOrders: snapshot.optionOrders,
+  };
+  full.settings = { lang: 'vi' };
+  await page.locator('#memory-import').click();
+  await page.locator('#memory-text').fill(JSON.stringify(full));
+  await page.locator('#backup-policy').selectOption('keep');
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({ hasText: 'giữ 1 mục' }).waitFor();
+  assert.deepEqual(await stored(), snapshot);
+  await page.locator('#memory-import').click();
+  await page.locator('#memory-text').fill(JSON.stringify(full));
+  await page.locator('#backup-policy').selectOption('restore');
+  await page.locator('#memory-transfer-action').click();
+  await page.locator('#memory-message').filter({ hasText: 'Khôi phục 1 mục' }).waitFor();
+  assert.equal((await stored()).idx, 0);
+  await enter('ccaf');
+  assert.ok(
+    (await page.locator('[data-lang="vi"]').getAttribute('class')).split(' ').includes('on'),
+  );
+  // Keep this real navigation after the earlier SPA navigation and reload.
+  // Playwright 1.56.1 crashed WebKit here; fixed in 1.57.0 (upstream #43949).
+  await page.goto(appUrl + 'ccao/exam/');
+  await page.locator('#btn-start').waitFor();
+  await assertNoBackup();
+  await page.goto(appUrl + 'ccaf/exam/');
+  await page.locator('#main-slot .qcard').waitFor();
+  assert.deepEqual(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.exam'))),
+    full.sessions.ccaf.exam,
+  );
+  await assertNoBackup();
+  await home();
+  await page.locator('#memory-export').click();
+  const examBackup = JSON.parse(await page.locator('#memory-text').inputValue());
+  assert.deepEqual(examBackup.sessions.ccaf.exam, full.sessions.ccaf.exam);
+  assert.equal(api.validateMemoryLedger(examBackup.memory).events.length, 5);
+  await page.goto(appUrl + 'ccaf/exam/');
+  await page.locator('#btn-submit').click();
+  await page.locator('#modal-root [data-x="0"]').click();
+  await page.locator('#modal-root').waitFor({ state: 'detached' });
+  assert.equal(await page.locator('#btn-submit').count(), 1);
+  await page.locator('#btn-submit').click();
+  await page.locator('#modal-root [data-x="1"]').click();
+  await page.locator('#btn-retake').waitFor();
+  await assertNoBackup();
+  await page.locator('#btn-review-all').click();
+  await page.locator('#exam-review .qcard').waitFor();
+  assert.ok(
+    await page.locator('#exam-review [data-opt]').first().isDisabled(),
+    'review is read-only',
+  );
+  await page.locator('#btn-retake').click();
+  await page.locator('#btn-start').waitFor();
+  await page.locator('#exam-clear-all').click();
+  await page.locator('#btn-start:disabled').waitFor();
+  assert.ok(await page.locator('#btn-start').isDisabled());
+  await page.locator('#exam-select-all').click();
+  await page.locator('#btn-start:enabled').waitFor();
+  assert.ok(await page.locator('#btn-start').isEnabled());
+  await home();
+  assert.deepEqual(pageErrors, [], 'No uncaught application errors');
+});
+
+test('static exam bookmark loads in a fresh browser context', async ({ page, baseURL }) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto(baseURL + 'ccao/exam/');
+  await expect(page.locator('#btn-start')).toBeVisible();
+  await expect(page.locator('.memory-data')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#btn-start')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+test('memory tags react to persisted history changes without navigating or answering', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  const tag = page.locator('#main-slot .memory-tag');
+  await expect(tag).toContainText('Đúng 0');
+  await page.evaluate(() => {
+    const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
+    const ledger = {
+      schema: 'claude-cert-practice-memory',
+      version: 1,
+      events: [
+        {
+          id: 'reactive-memory-test',
+          cert: 'ccaf',
+          questionId: session.order[session.idx],
+          correct: true,
+          at: Date.now(),
+          mode: 'learn',
+        },
+      ],
+    };
+    localStorage.setItem('ccprac.memory.v1', JSON.stringify(ledger));
+    window.dispatchEvent(new Event('ccprac:storage-change'));
+  });
+  await expect(tag).toContainText('Đúng 1');
+  // Rendering statistics must not migrate or rewrite the persisted ledger.
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.memory.v1')).version),
+  ).toBe(1);
+});
+
+test('language preference and memory history update across tabs', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  const tag = page.locator('#main-slot .memory-tag');
+  await expect(tag).toContainText('Đúng 0');
+  const other = await context.newPage();
+  await other.goto(baseURL);
+  await other.evaluate(() => {
+    const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
+    localStorage.setItem('ccprac.v1.lang', JSON.stringify('vi'));
+    localStorage.setItem(
+      'ccprac.memory.v1',
+      JSON.stringify({
+        schema: 'claude-cert-practice-memory',
+        version: 1,
+        events: [
+          {
+            id: 'cross-tab-memory-test',
+            cert: 'ccaf',
+            questionId: session.order[session.idx],
+            correct: true,
+            at: Date.now(),
+            mode: 'learn',
+          },
+        ],
+      }),
+    );
+  });
+  await expect(tag).toContainText('Đúng 1');
+  await expect(page.locator('[data-lang="vi"]')).toHaveClass(/\bon\b/);
+  await other.close();
+});
+
+test('question banks are loaded as independent hashed chunks on demand', async ({
+  page,
+  baseURL,
+}) => {
+  const requested = new Set<string>();
+  const rawRequests: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    const match = path.match(/\/(ccaf|ccao|ccdf)-[\w-]+\.js$/);
+    if (match) requested.add(match[1]);
+    if (path.includes('/data/') && path.endsWith('.json')) rawRequests.push(path);
+  });
+  await page.goto(baseURL);
+  await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
+  expect([...requested]).toEqual([]);
+  await page.locator('[data-cert="ccaf"]').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  expect([...requested]).toEqual(['ccaf']);
+  await page.locator('#btn-home').click();
+  await page.locator('[data-cert="ccao"]').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  expect([...requested].sort()).toEqual(['ccaf', 'ccao']);
+  expect(rawRequests).toEqual([]);
+});
+
+test('a missing bank chunk can recover by reloading the current build', async ({
+  page,
+  baseURL,
+}) => {
+  const chunk = /\/ccdf-[\w-]+\.js$/;
+  await page.route(chunk, (route) => route.abort());
+  await page.goto(baseURL + 'ccdf/learn/');
+  await expect(page.locator('#retry-bank')).toBeVisible();
+  await page.unroute(chunk);
+  await page.locator('#retry-bank').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+});
+
+test('all static routes support direct navigation, refresh and browser history', async ({
+  page,
+  baseURL,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  for (const cert of ['ccaf', 'ccao', 'ccdf']) {
+    for (const mode of ['learn', 'exam']) {
+      const url = baseURL + cert + '/' + mode + '/';
+      const ready = page.locator(mode === 'learn' ? '#main-slot .qcard' : '#btn-start');
+      expect((await page.goto(url))?.status()).toBe(200);
+      await expect(ready).toBeVisible();
+      await expect(page).toHaveURL(url);
+      await expect(page).toHaveTitle(/Claude Cert Practice/);
+      expect((await page.reload())?.status()).toBe(200);
+      await expect(ready).toBeVisible();
+    }
+  }
+  await page.goto(baseURL);
+  await page.locator('[data-cert="ccdf"]').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('[data-cert="ccdf"]')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  expect(errors).toEqual([]);
+});
