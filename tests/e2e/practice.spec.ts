@@ -524,7 +524,10 @@ test('all static routes support direct navigation, refresh and browser history',
   expect(errors).toEqual([]);
 });
 
-test('exam mobile navigation, flags and clearing answers persist safely', async ({ page, baseURL }) => {
+test('exam mobile navigation, flags and clearing answers persist safely', async ({
+  page,
+  baseURL,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseURL + 'ccaf/exam/');
   await page.locator('#btn-start').click();

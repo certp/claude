@@ -182,7 +182,10 @@ export function ExamIntro({
             </div>
           </div>
           <Button
-            className={buttonClass('accent', 'lg min-h-12 w-full max-w-[760px] rounded-xl px-6 py-3 text-base')}
+            className={buttonClass(
+              'accent',
+              'lg min-h-12 w-full max-w-[760px] rounded-xl px-6 py-3 text-base',
+            )}
             id="btn-start"
             disabled={!n}
             onClick={onStart}

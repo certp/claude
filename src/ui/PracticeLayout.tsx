@@ -174,8 +174,8 @@ export function QuestionMap({
         (sheet
           ? 'static! max-h-none! border-0 p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
           : open
-          ? 'map-open max-[760px]:pb-3'
-          : 'max-[760px]:[&_.legend]:hidden max-[760px]:[&_[id=map-slot]]:hidden')
+            ? 'map-open max-[760px]:pb-3'
+            : 'max-[760px]:[&_.legend]:hidden max-[760px]:[&_[id=map-slot]]:hidden')
       }
     >
       <h3 className="flex shrink-0 items-center justify-between text-sm max-[760px]:justify-start max-[760px]:gap-2">
@@ -221,7 +221,10 @@ export function QuestionMap({
             >
               {i + 1}
               {it.flagged && (
-                <span aria-hidden="true" className="absolute -bottom-0.5 -left-0.5 size-2.5 rounded-full border border-card bg-warn" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-0.5 -left-0.5 size-2.5 rounded-full border border-card bg-warn"
+                />
               )}
               {it.m > 1 && (
                 <b className="mb absolute -top-[5px] -right-[5px] h-4 min-w-4 rounded-full bg-warn px-[3px] text-center text-[10px] leading-4 font-extrabold text-white shadow-[0_0_0_2px_var(--surface)]">

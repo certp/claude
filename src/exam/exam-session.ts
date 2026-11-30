@@ -23,7 +23,9 @@ function loadExam(bank: QuestionBank): ExamSession {
     s.ids.every((id) => Object.prototype.hasOwnProperty.call(bank.byId, id))
   ) {
     if (s.flagged !== undefined) {
-      s.flagged = Array.isArray(s.flagged) ? [...new Set(s.flagged.filter((id) => s.ids.includes(id)))] : [];
+      s.flagged = Array.isArray(s.flagged)
+        ? [...new Set(s.flagged.filter((id) => s.ids.includes(id)))]
+        : [];
     }
     s.idx = Math.max(0, Math.min(s.idx || 0, s.ids.length - 1));
     if (s.optionOrders)
