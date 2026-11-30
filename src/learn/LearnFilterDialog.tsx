@@ -186,7 +186,9 @@ function FilterTags({
             key={option.value}
             type="button"
             aria-pressed={selected.includes(option.value)}
-            aria-label={option.count === undefined ? undefined : `${option.label} (${option.count})`}
+            aria-label={
+              option.count === undefined ? undefined : `${option.label} (${option.count})`
+            }
             onClick={() => onToggle(option.value)}
             className="group inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
           >
