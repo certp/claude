@@ -171,6 +171,7 @@ export function ExamRun({
                 to="/$cert/$mode/"
                 params={{ cert: cert.id, mode }}
                 data-mode={mode}
+                aria-current={mode === 'exam' ? 'page' : undefined}
                 className={segmentClass(mode === 'exam')}
               >
                 {mode === 'learn' ? 'Học' : 'Thi'}
@@ -198,15 +199,15 @@ export function ExamRun({
           </span>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[260px_minmax(0,1fr)] min-[901px]:gap-6 min-[901px]:p-6 xl:grid-cols-[240px_minmax(0,1fr)_280px] 2xl:grid-cols-[270px_minmax(0,1fr)_300px]">
+      <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1440px]:grid-cols-[240px_minmax(0,1fr)_280px] min-[1440px]:gap-6 min-[1440px]:p-6 min-[1536px]:grid-cols-[270px_minmax(0,1fr)_300px]">
         {!mobile && navigator}
         <main
-          className="w-full min-w-0 pb-24 min-[901px]:pb-0 xl:mx-auto xl:max-w-[1000px]"
+          className="mx-auto w-full max-w-[1000px] min-w-0 pb-24 min-[901px]:pb-0"
           id="main-slot"
         >
           <Card
             ref={card}
-            className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 sm:p-7 lg:p-9"
+            className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1440px]:p-8 sm:p-5"
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <p className="text-xs font-medium text-muted-foreground">
@@ -219,7 +220,7 @@ export function ExamRun({
                 onClick={toggleFlag}
                 className={
                   marked
-                    ? 'min-h-11 border-warn bg-warn-soft text-warn'
+                    ? 'min-h-11 border-warn bg-warn text-warn-foreground hover:bg-warn hover:text-warn-foreground'
                     : 'min-h-11 text-muted-foreground'
                 }
               >
@@ -289,15 +290,15 @@ export function ExamRun({
         <aside
           id="exam-desktop-overview"
           aria-label="Tổng quan bài thi"
-          className="sticky top-[108px] hidden min-w-0 gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm xl:grid"
+          className="sticky top-[108px] hidden max-h-[calc(100dvh-128px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm min-[1440px]:grid"
         >
           <div>
             <h2 className="text-sm font-semibold">Tổng quan bài thi</h2>
             <p className="mt-1 text-xs text-muted-foreground">Theo dõi tiến độ trực tiếp</p>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-lg bg-ok-soft p-3">
-              <p className="text-xl font-bold text-ok tabular-nums">{answered}</p>
+            <div className="rounded-lg bg-primary-soft p-3">
+              <p className="text-xl font-bold text-primary tabular-nums">{answered}</p>
               <p className="text-xs text-muted-foreground">Đã làm</p>
             </div>
             <div className="rounded-lg bg-secondary p-3">
@@ -344,7 +345,7 @@ export function ExamRun({
           ref={sheet}
           aria-labelledby="exam-map-title"
           onClose={() => setMapOpen(false)}
-          className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none overflow-y-auto rounded-t-2xl border border-border bg-card p-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-foreground shadow-xl backdrop:bg-black/50"
+          className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-full min-w-0 overflow-x-hidden overflow-y-auto rounded-t-2xl border border-border bg-card p-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-foreground shadow-xl backdrop:bg-black/50"
         >
           <div className="mb-2 flex items-center justify-between gap-2 px-2">
             <h2

@@ -89,6 +89,7 @@ export function Topbar({
               to="/$cert/$mode/"
               params={{ cert: cert.id, mode: m }}
               data-mode={m}
+              aria-current={mode === m ? 'page' : undefined}
               className={segmentClass(mode === m, 'px-2.5 sm:px-3')}
             >
               {m === 'learn' ? 'Học' : 'Thi'}
@@ -100,7 +101,7 @@ export function Topbar({
             ref={toggle}
             className={buttonClass(
               'default',
-              'mobile-toggle size-11 px-0 sm:size-auto sm:min-h-9 sm:px-3',
+              'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3',
             )}
             id="settings-toggle"
             aria-controls="header-actions"
@@ -118,9 +119,9 @@ export function Topbar({
           ref={settings}
           id="header-actions"
           className={
-            'actions flex min-w-0 flex-wrap items-center gap-3 empty:hidden ' +
+            'actions min-w-0 empty:hidden ' +
             (mode === 'learn'
-              ? 'absolute top-[calc(100%_+_8px)] right-3 z-30 max-h-[78dvh] w-[min(400px,calc(100%_-_24px))] flex-col items-stretch gap-4 overflow-auto overscroll-contain rounded-xl border border-border bg-card p-4 shadow-xl sm:right-6 ' +
+              ? 'absolute top-[calc(100%_+_8px)] right-3 z-30 flex max-h-[min(78dvh,calc(100dvh-80px))] w-[min(360px,calc(100%_-_24px))] flex-col flex-nowrap items-stretch gap-3 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-4 shadow-xl sm:right-6 [&>*]:shrink-0 ' +
                 (settingsOpen ? '' : 'hidden!')
               : '')
           }
@@ -156,7 +157,7 @@ export function QuestionMap({
   const legend =
     mode === 'run'
       ? [
-          ['ok', 'Đã chọn'],
+          ['primary', 'Đã chọn'],
           ['gray', 'Chưa làm'],
           ['warn', 'Đánh dấu'],
         ]
@@ -169,24 +170,24 @@ export function QuestionMap({
   return (
     <aside
       className={
-        'panel side sticky top-[76px] flex max-h-[calc(100vh_-_96px)] flex-col gap-3.5 rounded-2xl border border-border bg-card p-[18px] shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-3 max-[760px]:p-3 ' +
+        'panel side sticky top-[76px] flex max-h-[calc(100dvh_-_96px)] min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-3 max-[760px]:p-3 lg:p-4 ' +
         (sheet
           ? 'static! max-h-none! border-0 p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
           : open
-            ? 'map-open max-[760px]:pb-3'
-            : 'max-[760px]:[&_.legend]:hidden max-[760px]:[&_[id=map-slot]]:hidden')
+            ? 'map-open max-[900px]:pb-3'
+            : 'max-[900px]:[&_.legend]:hidden max-[900px]:[&_[id=map-slot]]:hidden')
       }
     >
-      <h3 className="flex shrink-0 items-center justify-between text-sm max-[760px]:justify-start max-[760px]:gap-2">
+      <h3 className="flex shrink-0 items-center justify-between text-sm max-[900px]:justify-start max-[900px]:gap-2">
         {title}{' '}
         <span
-          className="text-[13px] font-semibold text-muted max-[760px]:ml-auto"
+          className="text-[13px] font-semibold text-muted max-[900px]:ml-auto"
           id="side-count"
         >
           {count}
         </span>
         <button
-          className="map-toggle hidden min-h-11 min-w-12 cursor-pointer rounded-[9px] bg-surface-alt font-semibold text-ink max-[760px]:inline-block"
+          className="map-toggle hidden min-h-11 min-w-12 cursor-pointer rounded-[9px] bg-surface-alt font-semibold text-ink aria-expanded:bg-primary aria-expanded:text-primary-foreground max-[900px]:inline-block"
           aria-expanded={open}
           aria-controls="map-slot"
           onClick={() => setOpen(!open)}
@@ -198,7 +199,7 @@ export function QuestionMap({
         id="map-slot"
         className="-mx-2 min-h-0 flex-auto overflow-x-hidden overflow-y-auto px-2 py-1 [scrollbar-width:thin] max-[900px]:max-h-40 max-[900px]:flex-none"
       >
-        <div className="map grid grid-cols-5 gap-2.5 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] 2xl:grid-cols-6">
+        <div className="map grid grid-cols-5 gap-2 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] 2xl:grid-cols-6">
           {items.map((it, i) => (
             <button
               key={it.id ?? i}
@@ -206,16 +207,22 @@ export function QuestionMap({
               className={
                 'node relative grid aspect-square cursor-pointer place-items-center rounded-md border border-transparent p-0 text-[12.5px] font-bold transition-[transform,background-color] duration-150 hover:brightness-95 max-[760px]:min-h-11 ' +
                 (it.cls === 'done'
-                  ? 'done border-ok/30 bg-ok-soft text-ok'
+                  ? mode === 'run'
+                    ? 'done border-primary/40 bg-primary-soft text-primary'
+                    : 'done border-ok/30 bg-ok-soft text-ok'
                   : it.cls === 'bad'
                     ? 'bad border-bad/30 bg-bad-soft text-bad'
                     : 'border-line bg-surface-alt text-gray-ink') +
-                (i === current ? ' cur !border-accent ring-2 ring-accent/25' : '')
+                (i === current
+                  ? it.cls === 'done' || it.cls === 'bad'
+                    ? ' cur border-primary! ring-2 ring-primary ring-offset-1 ring-offset-card'
+                    : ' cur border-primary! bg-primary! text-primary-foreground! ring-2 ring-primary ring-offset-1 ring-offset-card'
+                  : '')
               }
               data-go={i}
               aria-current={i === current ? 'step' : undefined}
               data-flagged={it.flagged || undefined}
-              title={`Câu ${i + 1}${it.m > 1 ? ` • chọn ${it.m} đáp án` : ''}${it.flagged ? ' • Đánh dấu' : ''}`}
+              title={`Câu ${i + 1}${i === current ? ' • Đang xem' : ''}${it.m > 1 ? ` • chọn ${it.m} đáp án` : ''}${it.flagged ? ' • Đánh dấu' : ''}`}
               onClick={() => onGo(i)}
             >
               {i + 1}
@@ -241,6 +248,10 @@ export function QuestionMap({
             {label}
           </span>
         ))}
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3 rounded-sm border-2 border-primary" />
+          Đang xem
+        </span>
         <span>
           <i style={{ background: 'var(--warn)', width: 12, height: 12, borderRadius: 99 }} />
           Nhiều đáp án

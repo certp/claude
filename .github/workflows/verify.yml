@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -52,7 +56,7 @@ jobs:
     # Keep this image in sync with the exact @playwright/test version in package.json.
     # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.57.0-noble
       options: --user 1001 --ipc=host
@@ -107,6 +111,13 @@ jobs:
             await page.locator('[data-cert="ccaf"]').click();
             await page.locator('#main-slot .qcard').waitFor();
             await shot('learning');
+            await page.setViewportSize({ width: 1280, height: 720 });
+            await page.screenshot({ path: 'ui-screenshots/learning-laptop.png', animations: 'disabled' });
+            await page.locator('#settings-toggle').click();
+            await page.locator('#topic-filter').click();
+            await page.screenshot({ path: 'ui-screenshots/learning-laptop-select.png', animations: 'disabled' });
+            await page.keyboard.press('Escape');
+            await page.keyboard.press('Escape');
             await page.setViewportSize({ width: 1920, height: 1080 });
             await shot('learning-desktop-wide');
             await page.setViewportSize({ width: 390, height: 844 });
@@ -124,6 +135,10 @@ jobs:
             await page.locator('#btn-start').click();
             await page.locator('#main-slot .qcard').waitFor();
             await shot('exam-running');
+            await page.setViewportSize({ width: 1280, height: 720 });
+            await page.locator('#btn-submit').click();
+            await page.screenshot({ path: 'ui-screenshots/exam-laptop-dialog.png', animations: 'disabled' });
+            await page.locator('#modal-root [data-x="0"]').click();
             await page.setViewportSize({ width: 1920, height: 1080 });
             await shot('exam-desktop-wide');
             await page.setViewportSize({ width: 390, height: 844 });

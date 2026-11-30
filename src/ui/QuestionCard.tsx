@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import React from 'react';
 
@@ -66,7 +67,7 @@ export function QuestionCard({
   return (
     <>
       <div className="qhead mb-4 flex flex-wrap items-center gap-2.5 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5">
-        <span className="qnum rounded-md bg-accent/15 px-3 py-[3px] text-[13px] font-semibold text-accent group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
+        <span className="qnum rounded-md bg-primary px-3 py-[3px] text-[13px] font-semibold text-primary-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
           Câu {number}
         </span>
         {mode === 'review' && status && (
@@ -113,15 +114,18 @@ export function QuestionCard({
             id="btn-peek"
             className={
               'peek ml-auto cursor-pointer rounded-full border border-accent px-3 py-[3px] text-xs font-bold hover:bg-accent hover:text-accent-foreground max-[760px]:min-h-11 max-[760px]:min-w-11 ' +
-              (peek ? 'on bg-accent text-accent-foreground' : 'bg-transparent text-accent')
+              (peek
+                ? 'on border-primary bg-primary text-primary-foreground'
+                : 'bg-transparent text-primary')
             }
+            aria-pressed={peek}
             onClick={onPeek}
           >
             {peek ? 'Ẩn bản dịch' : 'EN+VI'}
           </button>
         )}
       </div>
-      <div className="qtext rich mb-[22px] min-w-0 text-[17px] leading-[1.7] font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] max-[560px]:text-base [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-[9px] [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-[3px] [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.9em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 max-[760px]:[&_pre]:max-w-full [&_pre_code]:bg-transparent [&_pre_code]:p-0 max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+      <div className="qtext rich mb-[22px] min-w-0 text-[17px] leading-[1.7] font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] max-[560px]:text-base [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-[9px] [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-[3px] [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.9em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
         <LocalizedRich
           en={formatQuestionStem(q.q)}
           vi={formatQuestionStem(q.v?.q ?? q.q)}
@@ -146,9 +150,9 @@ export function QuestionCard({
             {
               right: 'right border-ok/60 bg-ok-soft',
               wrong: 'wrong border-bad/60 bg-bad-soft',
-              sel: 'sel border-accent bg-accent/10',
+              sel: 'sel border-primary bg-primary-soft ring-1 ring-primary',
               default:
-                'border-line bg-surface enabled:hover:border-accent enabled:hover:bg-accent/5',
+                'border-line bg-surface enabled:hover:border-primary/70 enabled:hover:bg-primary-soft/40',
             }[state];
 
           return (
@@ -169,14 +173,14 @@ export function QuestionCard({
                   {
                     right: 'border-ok bg-ok text-ok-foreground',
                     wrong: 'border-bad bg-bad text-bad-foreground',
-                    sel: 'border-accent bg-accent text-accent-foreground',
+                    sel: 'border-primary bg-primary text-primary-foreground',
                     default: 'border-line text-muted',
                   }[state]
                 }
               >
                 {showResult ? correct ? <Icon name="check" /> : chosen ? '✗' : L(i) : L(i)}
               </span>
-              <div className="t rich min-w-0 flex-1 pt-[3px] [overflow-wrap:anywhere] max-[760px]:pt-0 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 max-[760px]:[&_pre]:max-w-full [&_pre_code]:bg-transparent [&_pre_code]:p-0 max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+              <div className="t rich min-w-0 flex-1 pt-[3px] [overflow-wrap:anywhere] max-[760px]:pt-0 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
                 <LocalizedRich
                   en={op.h}
                   vi={q.v?.o[i] ?? op.h}
@@ -194,6 +198,15 @@ export function QuestionCard({
                         Đáp án đúng
                       </span>
                     )}
+                  </span>
+                )}
+                {!showResult && chosen && (
+                  <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                    <Check
+                      className="size-3.5"
+                      aria-hidden="true"
+                    />{' '}
+                    Đã chọn
                   </span>
                 )}
               </div>
@@ -244,7 +257,7 @@ export function Explanation({ question: q }: { question: Question }) {
   return (
     <>
       {q.e && (
-        <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 max-[760px]:[&_pre]:max-w-full [&_pre_code]:bg-transparent [&_pre_code]:p-0 max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+        <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
           <b>Giải thích:</b> <Rich html={q.e} />
         </div>
       )}
