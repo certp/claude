@@ -122,7 +122,7 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
 });
 
 test('session and memory rendering use reactive snapshots rather than mirrored state', () => {
-  const sources = walk(join(root, 'src')).filter((path) => /\.tsx$/.test(path));
+  const sources = walk(join(root, 'src')).filter((path) => path.endsWith('.tsx'));
   for (const path of sources) {
     const source = readFileSync(path, 'utf8');
     assert.doesNotMatch(source, /\b(?:LS\.(?:get|set)|localStorage\.)/, relative(root, path));
