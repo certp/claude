@@ -2,8 +2,8 @@
 
 The application uses locally owned shadcn/ui-style primitives, adapted to the existing React 19, Vite and Tailwind v4 SPA. The Button, Card and Badge follow shadcn New York composition; Progress is an accessible native implementation and confirmation dialogs retain Radix Alert Dialog. No new runtime dependency is needed for this set.
 
-- Semantic theme tokens and system dark mode. Dark mode uses the Aurora palette: layered indigo surfaces, violet-to-cyan action gradients and restrained ambient lighting. Cyan means selection/navigation; mint and rose are reserved for grading states. Dark mode preserves the original light-mode palette.
-- Certificate colors identify tracks on the dashboard. Dark practice surfaces use a consistent cyan selection accent; light mode retains certificate accents.
+- Theme preferences: System follows OS (Arctic Blue in dark mode), Light, and eight selectable dark palettes. Palettes are defined in `src/core/theme.ts`; CSS consumes semantic tokens. Preferences are stored locally and synchronized across tabs. No gradients or glow on practice controls.
+- Certificate colors identify tracks; dark practice controls use the selected theme's accent. Grading colors remain semantic.
 - Home dashboard contains independent learning and exam actions; backup stays home-only.
 - Existing session, memory, scoring, routing and question-bank logic is unchanged.
 - Preserve responsive question navigation, keyboard interactions, and stable E2E selectors.

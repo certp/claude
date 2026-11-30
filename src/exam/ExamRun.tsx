@@ -18,6 +18,7 @@ import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
+import { ThemePicker } from '../ui/ThemePicker';
 import { QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard } from '../ui/QuestionCard';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
@@ -194,6 +195,7 @@ export function ExamRun({
           <span className="shrink-0 text-muted-foreground tabular-nums">
             {answered}/{n} đã làm
           </span>
+          <ThemePicker />
         </div>
       </header>
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[280px_minmax(0,1fr)] min-[901px]:gap-6 min-[901px]:p-6">

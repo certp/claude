@@ -3,11 +3,14 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { router } from './router';
+import { initializeTheme } from './core/theme-preference';
 
 import '../styles/app.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing application root');
+
+initializeTheme();
 
 createRoot(root).render(
   <StrictMode>

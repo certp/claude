@@ -9,6 +9,7 @@ import { Badge } from './components/badge';
 import { Button } from './components/button';
 import { Progress as ProgressBar } from './components/progress';
 import { Icon } from './Icon';
+import { ThemePicker } from './ThemePicker';
 
 export function Topbar({
   cert,
@@ -112,6 +113,7 @@ export function Topbar({
             <span className="max-[360px]:sr-only">Tùy chọn</span>
           </Button>
         )}
+        <ThemePicker />
         <div
           ref={settings}
           id="header-actions"
@@ -209,7 +211,7 @@ export function QuestionMap({
                     ? 'bad border-bad/30 bg-bad-soft text-bad'
                     : 'border-line bg-surface-alt text-gray-ink') +
                 (i === current
-                  ? ' cur !border-accent ring-2 ring-accent/25 dark:shadow-[0_0_14px_#22d3ee40]'
+                  ? ' cur !border-accent ring-2 ring-accent/25'
                   : '')
               }
               data-go={i}
