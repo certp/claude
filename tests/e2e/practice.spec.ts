@@ -829,11 +829,15 @@ test('certificate identity drives all primary controls across tracks', async ({
     await option.click();
     await expect(option.getByText('Đã chọn', { exact: true })).toBeVisible();
     await expect(question.locator('.right, .wrong')).toHaveCount(0);
-    const selectedMark = await option.locator('.mark').evaluate((el) => getComputedStyle(el).backgroundColor);
+    const selectedMark = await option
+      .locator('.mark')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
     await page.locator('#btn-reveal').click();
     const correct = question.locator('.right').first();
     await expect(correct.getByText('Đáp án đúng', { exact: true })).toBeVisible();
-    const correctMark = await correct.locator('.mark').evaluate((el) => getComputedStyle(el).backgroundColor);
+    const correctMark = await correct
+      .locator('.mark')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
     assert.notEqual(selectedMark, correctMark, 'Selection must not share the correct answer color');
   }
 });
