@@ -14,6 +14,7 @@ import { ExamPage } from '../exam/ExamPage';
 import { LearnPage } from '../learn/LearnPage';
 import { MemoryProvider } from '../memory/MemoryProvider';
 import { buttonClass } from './classes';
+import { Button } from './components/button';
 import { StorageNoticeProvider } from './StorageNotice';
 
 export function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }) {
@@ -35,13 +36,13 @@ export function PracticeStatus({ error, retry }: { error?: string; retry?: () =>
         <>
           <p className="sub text-sm text-muted">{error}</p>
           <div className="actions flex flex-wrap items-center gap-2 empty:hidden">
-            <button
+            <Button
               className={buttonClass('primary')}
               id="retry-bank"
               onClick={retry}
             >
               Tải lại trang
-            </button>
+            </Button>
             <Link
               className={buttonClass()}
               id="back-home"

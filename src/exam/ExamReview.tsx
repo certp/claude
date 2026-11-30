@@ -13,6 +13,8 @@ import type {
 import { displayedQuestion } from '../core/question-session.ts';
 import { MemoryTag } from '../memory/MemoryTag';
 import { buttonClass } from '../ui/classes';
+import { Button } from '../ui/components/button';
+import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
 import { QuestionCard, Explanation } from '../ui/QuestionCard';
 import { exSel } from './exam-session.ts';
@@ -66,7 +68,7 @@ export function ExamReview({
     >
       <h3 id="review-heading">Xem lại câu trả lời</h3>
       <div
-        className="review-filters flex flex-wrap gap-2"
+        className="review-filters flex flex-wrap gap-2 [&>button]:min-h-11"
         role="group"
         aria-label="Lọc câu hỏi theo kết quả"
       >
@@ -88,7 +90,7 @@ export function ExamReview({
           className="rv group/review"
           data-status={status}
         >
-          <section className="panel qcard rounded-[16px] border border-line bg-surface p-[clamp(16px,2.5vw,26px)] shadow-panel max-[760px]:p-[15px]">
+          <Card className="panel qcard rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:p-[15px]">
             <QuestionCard
               question={question}
               number={session.ids.indexOf(id) + 1}
@@ -117,9 +119,9 @@ export function ExamReview({
                 <Explanation question={question} />
               </div>
             )}
-          </section>
+          </Card>
           <div className="review-pager flex flex-wrap items-center justify-between gap-3 [&_span]:text-center [&_span]:text-[13px] [&_span]:font-bold [&_span]:text-muted max-[760px]:[&>button]:flex-1">
-            <button
+            <Button
               className={buttonClass()}
               id="btn-review-prev"
               disabled={pos === 0}
@@ -127,18 +129,18 @@ export function ExamReview({
             >
               <Icon name="arrowL" />
               Câu trước
-            </button>
+            </Button>
             <span>
               {pos + 1}/{reviewedIds.length} trong bộ lọc
             </span>
-            <button
+            <Button
               className={buttonClass()}
               id="btn-review-next"
               disabled={pos === reviewedIds.length - 1}
               onClick={() => onReview(filter, reviewedIds[pos + 1])}
             >
               Câu tiếp <Icon name="arrowR" />
-            </button>
+            </Button>
           </div>
         </div>
       ) : (

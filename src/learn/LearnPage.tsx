@@ -12,6 +12,8 @@ import {
   questionPanelClass,
   questionControlsClass,
 } from '../ui/classes';
+import { Button } from '../ui/components/button';
+import { Card } from '../ui/components/card';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
@@ -82,19 +84,19 @@ export function LearnPage({
             id="main-slot"
           >
             {!q ? (
-              <section className={questionPanelClass}>
+              <Card className={questionPanelClass}>
                 <h3>Không có câu hỏi phù hợp</h3>
                 <p className="sub text-sm text-muted">
                   Hãy đổi domain hoặc bộ lọc ghi nhớ để tiếp tục.
                 </p>
-                <button
+                <Button
                   className={buttonClass()}
                   id="memory-all"
                   onClick={() => changeFilter('all')}
                 >
                   Tất cả câu hỏi
-                </button>
-              </section>
+                </Button>
+              </Card>
             ) : (
               <>
                 <div className="stats flex flex-wrap items-center gap-2.5 max-[760px]:gap-[5px] max-[760px]:[&_button:disabled]:hidden">
@@ -110,15 +112,15 @@ export function LearnPage({
                   </Chip>
                   <span className="spacer flex-1 max-[760px]:hidden" />
                   {s.retry && (
-                    <button
+                    <Button
                       className={buttonClass()}
                       id="btn-retry-exit"
                       onClick={exit}
                     >
                       Quay lại toàn bộ câu hỏi
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
                     className={buttonClass(s.retry ? 'default' : 'primary')}
                     id="btn-retry"
                     disabled={!st.ko}
@@ -127,10 +129,10 @@ export function LearnPage({
                   >
                     <Icon name="reset" />
                     Làm lại câu sai ({st.ko})
-                  </button>
+                  </Button>
                 </div>
                 <Progress value={((st.ok + st.ko) / n) * 100} />
-                <section
+                <Card
                   ref={card}
                   className={questionPanelClass}
                 >
@@ -166,7 +168,7 @@ export function LearnPage({
                     )
                   )}
                   <div className={questionControlsClass}>
-                    <button
+                    <Button
                       className={buttonClass()}
                       id="btn-prev"
                       disabled={s.idx === 0}
@@ -174,18 +176,18 @@ export function LearnPage({
                     >
                       <Icon name="arrowL" />
                       Câu trước
-                    </button>
+                    </Button>
                     {checked ? (
-                      <button
+                      <Button
                         className={buttonClass('primary')}
                         id="btn-next"
                         disabled={s.idx === n - 1}
                         onClick={() => go(s.idx + 1)}
                       >
                         Câu tiếp <Icon name="arrowR" />
-                      </button>
+                      </Button>
                     ) : (
-                      <button
+                      <Button
                         className={buttonClass('primary')}
                         id="btn-check"
                         disabled={selected.length !== q.m}
@@ -196,10 +198,10 @@ export function LearnPage({
                         <span className="kbd rounded-[5px] border border-current px-[5px] text-[11px] opacity-70 max-[760px]:hidden">
                           Enter
                         </span>
-                      </button>
+                      </Button>
                     )}
                   </div>
-                </section>
+                </Card>
               </>
             )}
           </div>
@@ -316,7 +318,7 @@ function LearnToolbar({
           Xáo trộn
         </button>
       </div>
-      <button
+      <Button
         className={buttonClass(reveal ? 'primary' : 'default')}
         id="btn-reveal"
         title="Hiện đáp án và giải thích cho toàn bộ câu hỏi"
@@ -327,8 +329,8 @@ function LearnToolbar({
       >
         <Icon name="check" />
         <span>{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
-      </button>
-      <button
+      </Button>
+      <Button
         className={buttonClass()}
         id="btn-reshuffle"
         title="Xáo trộn lại câu hỏi và các lựa chọn (giữ tiến độ)"
@@ -336,8 +338,8 @@ function LearnToolbar({
       >
         <Icon name="shuffle" />
         <span>Trộn lại</span>
-      </button>
-      <button
+      </Button>
+      <Button
         className={buttonClass()}
         id="btn-reset"
         onClick={() =>
@@ -348,7 +350,7 @@ function LearnToolbar({
       >
         <Icon name="reset" />
         <span>Làm lại</span>
-      </button>
+      </Button>
     </Topbar>
   );
 }
@@ -357,7 +359,7 @@ function LearnMemoryFilter({ model }: { model: LearnModel }) {
   const { s, memoryOptions, changeFilter } = model;
 
   return (
-    <section className="panel memory-practice flex min-w-0 flex-col gap-2 rounded-[16px] border border-line bg-surface px-[18px] py-3.5 shadow-panel max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px]">
+    <Card className="panel memory-practice flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card px-[18px] py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px]">
       <div className="memory-practice-head flex flex-wrap items-center gap-x-3.5 gap-y-2 max-[760px]:flex-col max-[760px]:items-stretch">
         <label htmlFor="memory-filter">
           <b>Luyện theo mức độ ghi nhớ</b>
@@ -377,19 +379,19 @@ function LearnMemoryFilter({ model }: { model: LearnModel }) {
             </option>
           ))}
         </select>
-        <button
+        <Button
           type="button"
           className={buttonClass()}
           id="memory-new-round"
           onClick={() => changeFilter(s.memoryFilter)}
         >
           Lượt mới
-        </button>
+        </Button>
       </div>
       <p className="sub text-sm text-muted">
         Kết hợp với Domain và Số câu. Đổi bộ lọc hoặc chọn Lượt mới để cập nhật danh sách; lịch sử
         vẫn được giữ.
       </p>
-    </section>
+    </Card>
   );
 }

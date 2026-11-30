@@ -150,6 +150,18 @@ test('production learning, backup, exam resume, submission and review', async ({
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     'Home has no horizontal overflow on mobile',
   );
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const firstAction = page.locator('[data-cert="ccaf"]');
+    const bounds = await firstAction.boundingBox();
+    assert.ok(bounds && bounds.y + bounds.height <= 550, 'First learning action is above the fold');
+    assert.ok(bounds && bounds.height >= 44, 'Learning action meets mobile touch target');
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      'No dashboard horizontal overflow at narrow widths',
+    );
+    assert.equal(await page.locator('.cards .cert-card').count(), 4);
+  }
   await page.setViewportSize(originalViewport);
 
   const assertNoBackup = async () => {
@@ -510,4 +522,33 @@ test('all static routes support direct navigation, refresh and browser history',
   await page.goForward();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('exam mobile navigation, flags and clearing answers persist safely', async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseURL + 'ccaf/exam/');
+  await page.locator('#btn-start').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await page.locator('[data-opt]').first().click();
+  await expect(page.locator('#btn-clear-answer')).toBeEnabled();
+  await page.locator('#btn-clear-answer').click();
+  await expect(page.locator('#btn-clear-answer')).toBeDisabled();
+  await page.locator('#btn-flag').click();
+  await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#exam-map-open').click();
+  const dialog = page.getByRole('dialog', { name: 'Điều hướng bài thi' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-go="0"]')).toHaveAttribute('data-flagged', 'true');
+  await dialog.locator('[data-go="1"]').click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#btn-prev').click();
+  await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#btn-submit')).toBeInViewport();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 });

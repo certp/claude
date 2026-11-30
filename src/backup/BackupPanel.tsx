@@ -4,6 +4,8 @@ import { QUESTION_COUNTS } from '../catalog/question-bank';
 import { KEY } from '../core/storage.ts';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
 import { buttonClass } from '../ui/classes';
+import { Button } from '../ui/components/button';
+import { Card } from '../ui/components/card';
 import { memoryExportText, memoryImportText } from './backup-service.ts';
 
 type Mode = 'export' | 'import' | null;
@@ -159,7 +161,7 @@ export function BackupPanel() {
   }
 
   return (
-    <section className="panel memory-data mt-6 flex min-w-0 flex-col gap-2 rounded-[16px] border border-line bg-surface px-[18px] py-3.5 shadow-panel max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
+    <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card px-[18px] py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
       <div>
         <h3>Sao lưu toàn bộ dữ liệu</h3>
         <p className="sub text-sm text-muted">
@@ -168,7 +170,7 @@ export function BackupPanel() {
         </p>
       </div>
       <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
-        <button
+        <Button
           ref={exportButton}
           type="button"
           className={buttonClass()}
@@ -178,8 +180,8 @@ export function BackupPanel() {
           onClick={exportAll}
         >
           Export toàn bộ
-        </button>
-        <button
+        </Button>
+        <Button
           ref={importButton}
           type="button"
           className={buttonClass()}
@@ -192,7 +194,7 @@ export function BackupPanel() {
           }}
         >
           Import backup
-        </button>
+        </Button>
       </div>
       <div
         className="memory-transfer flex min-w-0 flex-col gap-2"
@@ -237,14 +239,14 @@ export function BackupPanel() {
           </select>
         </label>
         <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
-          <button
+          <Button
             type="button"
             className={buttonClass('primary')}
             id="memory-transfer-action"
             onClick={() => void transfer()}
           >
             {mode === 'export' ? 'Sao chép' : 'Hợp nhất dữ liệu'}
-          </button>
+          </Button>
           {mode === 'export' ? (
             <a
               className={buttonClass()}
@@ -256,16 +258,16 @@ export function BackupPanel() {
               Tải file JSON
             </a>
           ) : (
-            <button
+            <Button
               type="button"
               className={buttonClass()}
               id="memory-transfer-file"
               onClick={() => input.current?.click()}
             >
               Chọn file JSON
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
             className={buttonClass()}
             id="memory-transfer-close"
@@ -276,7 +278,7 @@ export function BackupPanel() {
             }}
           >
             Đóng
-          </button>
+          </Button>
         </div>
         <input
           ref={input}
@@ -301,6 +303,6 @@ export function BackupPanel() {
       >
         {displayedMessage.text}
       </p>
-    </section>
+    </Card>
   );
 }
