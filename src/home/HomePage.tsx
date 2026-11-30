@@ -122,7 +122,9 @@ function HomeDashboard() {
                     <h3 className="text-lg font-bold tracking-tight min-[1200px]:text-2xl">
                       {track}
                     </h3>
-                    <p className="text-xs font-medium text-white/80">{cert.code} · {total} câu hỏi</p>
+                    <p className="text-xs font-medium text-white/80">
+                      {cert.code} · {total} câu hỏi
+                    </p>
                   </div>
                 </div>
                 <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-3 min-[1440px]:p-6 lg:p-4">
@@ -155,28 +157,6 @@ function HomeDashboard() {
                   )}
                 </CardContent>
               </Link>
-            );
-          })}
-                  >
-                    {saved?.order?.length ? 'Tiếp tục' : 'Bắt đầu học'}
-                    <Icon name="arrowR" />
-                  </Link>
-                  <Link
-                    to="/$cert/$mode/"
-                    params={{ cert: cert.id, mode: 'exam' }}
-                    className={buttonVariants({
-                      variant: 'outline',
-                      className: 'min-h-11 min-w-0 px-2 lg:flex-1 lg:px-4',
-                    })}
-                  >
-                    Thi thử{' '}
-                    <ArrowUpRight
-                      className="size-3.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </CardFooter>
-              </Card>
             );
           })}
         </div>
