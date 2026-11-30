@@ -31,7 +31,7 @@ TanStack Start / React practice app with Tailwind CSS v4 and three client-side c
 Node.js 22.12+ is required.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
