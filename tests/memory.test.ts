@@ -6,7 +6,7 @@ import { test, afterEach, vi } from 'vite-plus/test';
 import { memoryExportText, memoryImportText } from '../src/backup/backup-service.ts';
 import { KEY } from '../src/core/storage.ts';
 import { submitExam } from '../src/exam/exam-actions.ts';
-import { checkAnswer } from '../src/learn/learn-actions.ts';
+import { checkAnswer, changeOrder, newRound, resetRound } from '../src/learn/learn-actions.ts';
 import { loadLearn } from '../src/learn/learn-session.ts';
 import {
   readMemoryLedger,
@@ -501,6 +501,36 @@ test('saved learning round survives bank changes and retries', () => {
   };
   localStorage.setItem(KEY('ccaf', 'learn'), JSON.stringify(emptyRound));
   assert.deepEqual(loadLearn(sessionBank), emptyRound, 'empty filtered round stays empty');
+});
+
+test('legacy size-limited rounds resume but new learning orders use the full matching pool', () => {
+  vi.stubGlobal('localStorage', new Storage());
+  const bank = {
+    cert: 'ccaf',
+    qs: Array.from({ length: 25 }, (_, index) => ({
+      id: String(index + 1),
+      topic: 'd1',
+      o: [{}, {}],
+    })),
+  };
+  bank.byId = Object.fromEntries(bank.qs.map((question) => [question.id, question]));
+  const legacy = {
+    ...savedRound,
+    size: '10',
+    shuffle: false,
+    order: bank.qs.slice(0, 10).map((question) => question.id),
+    optionOrders: null,
+  };
+  localStorage.setItem(KEY('ccaf', 'learn'), JSON.stringify(legacy));
+  assert.deepEqual(loadLearn(bank), legacy);
+  for (const round of [
+    changeOrder(bank, legacy, false, true),
+    newRound(bank, legacy, 'all'),
+    resetRound(bank, legacy),
+  ]) {
+    assert.equal(round.order.length, bank.qs.length);
+    assert.equal(round.size, undefined);
+  }
 });
 
 test('backup roundtrip, conflicts, invalid data and transactional rollback', () => {

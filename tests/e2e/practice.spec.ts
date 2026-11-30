@@ -275,8 +275,7 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   );
   await page.setViewportSize(originalViewport);
   await page.locator('#settings-toggle').click();
-  await page.locator('#question-count').click();
-  await page.getByRole('option', { name: '10 câu', exact: true }).click();
+  await expect(page.locator('#question-count')).toHaveCount(0);
   await page.locator('[data-order="rnd"]').click();
   await page.getByRole('button', { name: 'Xong', exact: true }).click();
   const questions = JSON.parse(
@@ -284,6 +283,7 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   ).qs;
   const byQuestion = new Map(questions.map((q) => [q.id, q]));
   const initial = await stored();
+  assert.equal(initial.order.length, questions.length);
   const first = byQuestion.get(initial.order[0]);
   for (const k of first.a) await page.locator('#main-slot [data-opt="' + k + '"]').click();
   await page.locator('#btn-check').click();
@@ -648,8 +648,10 @@ test('learning focus layout keeps settings out of the reading area', async ({ pa
   for (const width of [1920, 1366, 1100, 1024, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator('#header-actions')).toBeHidden();
-    await page.locator('#settings-toggle').click();
     await expect(page.locator('#memory-filter')).toBeVisible();
+    await page.locator('#settings-toggle').click();
+    await expect(page.locator('#language-select')).toBeVisible();
+    await expect(page.locator('#header-actions #memory-filter')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(page.locator('#header-actions')).toBeHidden();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -684,16 +686,16 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
     const header = await page.locator('.topbar').boundingBox();
     assert.ok(header && header.height <= (width < 1024 ? 120 : 72), 'Compact responsive toolbar');
     await page.locator('#settings-toggle').click();
-    const count = page.getByRole('combobox', { name: 'Số câu' });
-    await count.focus();
-    await count.press('ArrowDown');
-    await expect(page.locator('#question-count')).toHaveAttribute('aria-expanded', 'true');
+    const language = page.getByRole('combobox', { name: 'Ngôn ngữ' });
+    await language.focus();
+    await language.press('ArrowDown');
+    await expect(language).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Home');
     await page.keyboard.press('Enter');
-    await expect(count).toContainText('10 câu');
-    await count.press('ArrowDown');
+    await expect(language).toContainText('English');
+    await language.press('ArrowDown');
     await page.keyboard.press('Escape');
-    await expect(count).toHaveAttribute('aria-expanded', 'false');
+    await expect(language).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#header-actions')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#header-actions')).toBeHidden();
@@ -724,7 +726,8 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
     assert.ok(left && center && left.x + left.width < center.x, 'Two-column reading layout');
     await page.locator('#settings-toggle').click();
     await expect(page.getByRole('dialog', { name: 'Cài đặt ôn tập' })).toBeVisible();
-    await expect(settings.getByRole('combobox', { name: 'Số câu' })).toBeVisible();
+    await expect(settings.getByRole('combobox', { name: 'Ngôn ngữ' })).toBeVisible();
+    await expect(settings.locator('#question-count, #memory-filter')).toHaveCount(0);
     await expect(settings.locator('#topic-filter')).toHaveCount(0);
     await page.getByRole('button', { name: 'Xong', exact: true }).click();
     await expect(settings).toBeHidden();
@@ -766,11 +769,11 @@ test('select overlays do not resize their containers and dialogs fit every targe
     await page.locator('#settings-toggle').click();
     await expect(panel).toBeVisible();
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
-    const trigger = panel.getByRole('combobox', { name: 'Số câu' });
+    const trigger = panel.getByRole('combobox', { name: 'Ngôn ngữ' });
     await expect(trigger).toBeVisible();
     const before = await panel.boundingBox();
     await trigger.click();
-    const popup = page.getByRole('listbox', { name: 'Số câu' });
+    const popup = page.getByRole('listbox', { name: 'Ngôn ngữ' });
     await expect(popup).toBeVisible();
     await expect(page.locator('dialog[data-select-popup]')).toBeVisible();
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
@@ -984,7 +987,7 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
   const toolbar = page.locator('#header-actions');
   await expect(toolbar).toBeHidden();
   await page.locator('#settings-toggle').click();
-  await expect(toolbar.locator('#topic-filter')).toHaveCount(0);
+  await expect(toolbar.locator('#topic-filter, #memory-filter, #question-count')).toHaveCount(0);
   await expect(toolbar.getByRole('button', { name: 'Theo đề gốc' })).toBeVisible();
   await expect(toolbar.getByRole('button', { name: 'Ngẫu nhiên' })).toBeVisible();
   await expect(toolbar.locator('#btn-reset')).toHaveCount(0);
@@ -1076,4 +1079,52 @@ test('domain selector filters the question navigator outside settings on desktop
     await expect(nodes).toHaveCount(questions.length);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
+});
+
+test('memory filter is directly accessible and regenerates the full matching pool', async ({
+  page,
+  baseURL,
+}) => {
+  const { snapshot, first } = await seedBackupRound(page, baseURL);
+  await page.goto(baseURL + 'ccaf/learn/');
+  const navigator = page.locator('.side');
+  const memory = navigator.getByRole('combobox', { name: 'Mức độ ghi nhớ' });
+  const nodes = navigator.locator('[data-go]');
+  const questions: Question[] = JSON.parse(
+    readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
+  ).qs;
+  const { stored } = productionPractice(page);
+
+  await expect(nodes).toHaveCount(snapshot.order.length);
+  await expect(memory).toContainText('Tất cả mức ghi nhớ');
+  await expect(page.locator('#question-count')).toHaveCount(0);
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(memory).toBeVisible();
+    await memory.click();
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+    await page.getByRole('option', { name: /^Chưa luyện tập/ }).click();
+    await expect(memory).toContainText('Chưa luyện tập');
+    await expect(nodes).toHaveCount(questions.length - 1);
+    const filtered = await stored();
+
+    assert.equal(filtered.memoryFilter, 'new');
+    assert.equal(filtered.size, undefined);
+    assert.deepEqual(
+      filtered.order,
+      questions.filter((question) => question.id !== first.id).map((question) => question.id),
+    );
+    await expect(page.locator('#header-actions')).toBeHidden();
+    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+    await memory.click();
+    await page.getByRole('option', { name: 'Tất cả mức ghi nhớ', exact: true }).click();
+    await expect(nodes).toHaveCount(questions.length);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.memory.v1')));
+
+  assert.equal(api.validateMemoryLedger(history).events.length, 1);
 });

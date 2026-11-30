@@ -1,4 +1,4 @@
-import { validTopic, countFor } from '../catalog/selectors.ts';
+import { validTopic } from '../catalog/selectors.ts';
 import type { QuestionBank, LearnSession } from '../catalog/types';
 import { optionOrders } from '../core/question-session.ts';
 import { KEY, LS } from '../core/storage.ts';
@@ -15,6 +15,7 @@ function loadLearn(bank: QuestionBank): LearnSession {
     memoryFilter = memoryFilterValue(s?.memoryFilter);
   // A learning round is a saved snapshot, even for the "all" filter. Do not
   // regenerate it on navigation, bank growth, or a change in memory status.
+  // Old size-limited snapshots can resume unchanged; newly generated rounds use the full pool.
   if (s && Array.isArray(s.order)) {
     const exists = (id: string) => Object.prototype.hasOwnProperty.call(bank.byId, id);
 
@@ -35,10 +36,10 @@ function loadLearn(bank: QuestionBank): LearnSession {
       delete s.fullOrder;
     }
     // If every saved question was removed, start from the current bank.
-    // An intentionally empty filtered round stays empty until "Lượt mới".
+    // An intentionally empty filtered round stays empty until a new round.
     if (original.length && !s.order.length) {
       const ids = learnPool(bank, topic, memoryFilter);
-      s.order = (s.shuffle ? shuffle(ids) : ids).slice(0, countFor(s.size, ids.length));
+      s.order = s.shuffle ? shuffle(ids) : ids;
       s.retry = false;
       delete s.fullOrder;
     }
@@ -69,12 +70,11 @@ function loadLearn(bank: QuestionBank): LearnSession {
   }
   const ids = learnPool(bank, topic, memoryFilter),
     random = !!s?.shuffle;
-  const order = (random ? shuffle(ids) : ids).slice(0, countFor(s?.size, ids.length));
+  const order = random ? shuffle(ids) : ids;
   const next = {
     shuffle: random,
     memoryFilter,
     topic,
-    size: s?.size,
     order,
     idx: 0,
     ans: {},
@@ -88,7 +88,7 @@ function loadLearn(bank: QuestionBank): LearnSession {
 function learnOrder(bank: QuestionBank, session: LearnSession, rnd = session.shuffle): string[] {
   const ids = learnPool(bank, session.topic, session.memoryFilter);
 
-  return (rnd ? shuffle(ids) : ids).slice(0, countFor(session.size, ids.length));
+  return rnd ? shuffle(ids) : ids;
 }
 
 export { loadLearn, learnOrder };

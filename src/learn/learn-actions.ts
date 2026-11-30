@@ -51,6 +51,7 @@ export function newRound(
     checked: {},
   };
   delete next.fullOrder;
+  delete next.size;
   next.order = learnOrder(bank, next);
   next.optionOrders = next.shuffle ? optionOrders(next.order, bank) : null;
   return next;
@@ -76,6 +77,7 @@ export function changeOrder(
       : null,
   };
   delete next.fullOrder;
+  delete next.size;
   next.order = learnOrder(bank, next, rnd);
   return next;
 }
@@ -118,7 +120,6 @@ export function resetRound(
   if (!clean) return null;
   const next = {
     topic: clean.topic,
-    size: clean.size,
     memoryFilter: clean.memoryFilter,
     shuffle: clean.shuffle,
     optionOrders: clean.shuffle
