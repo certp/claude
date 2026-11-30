@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { CircleDot } from 'lucide-react';
 import type { ReactNode } from 'react';
 import React from 'react';
 
@@ -186,7 +186,7 @@ export function QuestionCard({
                   vi={q.v?.o[i] ?? op.h}
                   language={lang}
                 />
-                {mode === 'review' && showResult && (chosen || correct) && (
+                {showResult && (chosen || correct) && (
                   <span className="choice-flags mt-2 flex flex-wrap gap-1.5">
                     {chosen && (
                       <span className="choice-flag chosen inline-flex rounded-md bg-primary-soft px-[7px] py-0.5 text-[11px] leading-normal font-bold text-primary">
@@ -198,11 +198,16 @@ export function QuestionCard({
                         Đáp án đúng
                       </span>
                     )}
+                    {chosen && !correct && (
+                      <span className="choice-flag incorrect inline-flex rounded-md bg-bad-soft px-[7px] py-0.5 text-[11px] leading-normal font-bold text-bad">
+                        Đáp án sai
+                      </span>
+                    )}
                   </span>
                 )}
                 {!showResult && chosen && (
                   <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                    <Check
+                    <CircleDot
                       className="size-3.5"
                       aria-hidden="true"
                     />{' '}

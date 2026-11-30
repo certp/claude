@@ -13,7 +13,7 @@ const CERTS: Certificate[] = [
     code: 'CCAO-F',
     name: 'Claude Certified Associate',
     sub: 'Foundations',
-    accent: '#0f766e',
+    accent: '#334155',
     desc: 'Kiến thức nền tảng về Claude, cách dùng hiệu quả và các khái niệm cốt lõi.',
   },
   {
@@ -21,7 +21,7 @@ const CERTS: Certificate[] = [
     code: 'CCDV-F',
     name: 'Claude Certified Developer',
     sub: 'Foundations',
-    accent: '#c2410c',
+    accent: '#a21caf',
     desc: 'Phát triển ứng dụng, agent và workflow tích hợp Claude.',
   },
   {

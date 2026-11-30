@@ -47,9 +47,9 @@ export function HomePage() {
           </Link>
           <Badge
             variant="outline"
-            className="gap-2 border-emerald-600/20 bg-emerald-500/10 text-emerald-800"
+            className="gap-2 border-border bg-secondary text-muted-foreground"
           >
-            <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span className="size-1.5 rounded-full bg-gray-ink" />
             Offline
           </Badge>
         </div>

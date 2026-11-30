@@ -28,7 +28,9 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
         e.metaKey ||
         e.altKey ||
         (e.target instanceof Element &&
-          e.target.closest('input,select,textarea,button,a,[contenteditable],dialog,[role="dialog"]'))
+          e.target.closest(
+            'input,select,textarea,button,a,[contenteditable],dialog,[role="dialog"]',
+          ))
       )
         return;
       onKey(e);
