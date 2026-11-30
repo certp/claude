@@ -5,12 +5,10 @@ import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionStore } from '../core/session-store';
 import { useLanguagePreference } from '../core/useLanguagePreference';
 import { same } from '../core/utils.ts';
-import { useMemoryFilterOptions } from '../memory/useMemory';
 import { useStorageNotice } from '../ui/StorageNotice';
 import { useSessionActions, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import {
   checkAnswer,
-  newRound,
   changeOrder,
   resetRound,
   retryWrong,
@@ -40,7 +38,6 @@ export function useLearnSession(
     q: Question | null = id ? displayedQuestion(questions[id], s) : null;
   const selected = s.ans[id] || [],
     checked = !!s.checked[id] || reveal;
-  const memoryOptions = useMemoryFilterOptions(bank, s.topic);
   const items = s.order.map((id) => ({
     id,
     m: questions[id].m,
@@ -65,8 +62,15 @@ export function useLearnSession(
     setMapOpen(false);
   }
 
-  function changeFilter(value?: string) {
-    if (update((state) => newRound(bank, state, value, report))) {
+  function applyFilters(domains: string[], memoryFilters: string[]) {
+    if (
+      update((state) => {
+        const next = { ...state, domains, memoryFilters };
+        delete next.topic;
+        delete next.memoryFilter;
+        return changeOrder(bank, next, state.shuffle, true);
+      })
+    ) {
       setReveal(false);
       setPeek(null);
       setMapOpen(false);
@@ -128,10 +132,9 @@ export function useLearnSession(
     select,
     check,
     reorder,
-    changeFilter,
+    applyFilters,
     reset,
     retry,
     exit,
-    memoryOptions,
   };
 }

@@ -7,6 +7,15 @@ import { memoryFilterValue } from '../memory/ledger.ts';
 import { learnPool } from '../memory/memory-view.ts';
 import { recoverMemorySession } from '../memory/session-journal.ts';
 
+export function selectedDomains(bank: QuestionBank, session: LearnSession): string[] {
+  return [...new Set((session.domains ?? [session.topic ?? '']).map((id) => validTopic(bank, id)).filter(Boolean))];
+}
+
+export function selectedMemoryFilters(session: LearnSession): string[] {
+  const values = [...new Set((session.memoryFilters ?? [session.memoryFilter ?? 'all']).map(memoryFilterValue))];
+  return values.includes('all') ? [] : values;
+}
+
 function loadLearn(bank: QuestionBank): LearnSession {
   const c = bank.cert;
   const key = KEY(c, 'learn');
@@ -21,8 +30,10 @@ function loadLearn(bank: QuestionBank): LearnSession {
 
     const original = s.order,
       activeId = original[s.idx || 0];
-    s.topic = topic;
-    s.memoryFilter = memoryFilter;
+    if (s.domains) s.domains = selectedDomains(bank, s);
+    else s.topic = topic;
+    if (s.memoryFilters) s.memoryFilters = selectedMemoryFilters(s);
+    else s.memoryFilter = memoryFilter;
     s.order = original.filter(exists);
     if (s.retry && Array.isArray(s.fullOrder)) {
       s.fullOrder = s.fullOrder.filter(exists);
@@ -38,7 +49,7 @@ function loadLearn(bank: QuestionBank): LearnSession {
     // If every saved question was removed, start from the current bank.
     // An intentionally empty filtered round stays empty until a new round.
     if (original.length && !s.order.length) {
-      const ids = learnPool(bank, topic, memoryFilter);
+      const ids = learnPool(bank, selectedDomains(bank, s), selectedMemoryFilters(s));
       s.order = s.shuffle ? shuffle(ids) : ids;
       s.retry = false;
       delete s.fullOrder;
@@ -86,7 +97,7 @@ function loadLearn(bank: QuestionBank): LearnSession {
 }
 
 function learnOrder(bank: QuestionBank, session: LearnSession, rnd = session.shuffle): string[] {
-  const ids = learnPool(bank, session.topic, session.memoryFilter);
+  const ids = learnPool(bank, selectedDomains(bank, session), selectedMemoryFilters(session));
 
   return rnd ? shuffle(ids) : ids;
 }

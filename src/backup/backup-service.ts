@@ -57,6 +57,8 @@ function backupSession(value: unknown, cert: string, mode: string) {
           'topic',
           'size',
           'memoryFilter',
+          'domains',
+          'memoryFilters',
           'shuffle',
           'order',
           'idx',
@@ -118,6 +120,8 @@ function backupSession(value: unknown, cert: string, mode: string) {
     backupMap(value.checked, (v) => typeof v === 'boolean');
     if (has('memoryFilter') && memoryFilterValue(value.memoryFilter) !== value.memoryFilter)
       throw backupError();
+    if (has('domains') && !backupIds(value.domains)) throw backupError();
+    if (has('memoryFilters') && (!backupIds(value.memoryFilters) || value.memoryFilters.some((filter) => memoryFilterValue(filter) !== filter || filter === 'all'))) throw backupError();
     if (has('retry') && typeof value.retry !== 'boolean') throw backupError();
     if (has('fullOrder') && value.fullOrder !== null && !backupIds(value.fullOrder))
       throw backupError();

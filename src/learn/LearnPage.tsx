@@ -1,7 +1,6 @@
 import { Eye, EyeOff, ListOrdered, ListRestart, RefreshCw, Shuffle } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
-import { topicOptions } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
 import type { SessionStore } from '../core/session-store';
 import { MemoryTag } from '../memory/MemoryTag';
@@ -20,6 +19,8 @@ import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { useLearnSession } from './useLearnSession';
+import { LearnFilterDialog } from './LearnFilterDialog';
+import { selectedDomains, selectedMemoryFilters } from './learn-session';
 
 export function LearnPage({
   cert,
@@ -53,8 +54,7 @@ export function LearnPage({
     go,
     select,
     check,
-    reorder,
-    changeFilter,
+    applyFilters,
     reset,
     exit,
   } = model;
@@ -80,18 +80,12 @@ export function LearnPage({
           open={mapOpen}
           setOpen={setMapOpen}
           header={
-            <div className="grid min-w-0 gap-2 min-[480px]:max-[900px]:grid-cols-2 [&_[data-select-label]]:sr-only">
-              <Select
-                id="topic-filter"
-                label="Domain"
-                value={s.topic || ''}
-                options={topicOptions(bank).map((option) =>
-                  option.value === '' ? { ...option, label: 'Tất cả domain' } : option,
-                )}
-                onValueChange={(topic) => reorder(s.shuffle, { topic }, true)}
-              />
-              <LearnMemoryFilter model={model} />
-            </div>
+            <LearnFilterDialog
+              bank={bank}
+              domains={selectedDomains(bank, s)}
+              memoryFilters={selectedMemoryFilters(s)}
+              onApply={applyFilters}
+            />
           }
         />
         <main className={practiceMainClass + ' mx-auto w-full max-w-[1240px] min-[901px]:gap-2'}>
@@ -108,7 +102,7 @@ export function LearnPage({
                 <Button
                   className={buttonClass()}
                   id="memory-all"
-                  onClick={() => changeFilter('all')}
+                  onClick={() => applyFilters([], [])}
                 >
                   Tất cả câu hỏi
                 </Button>
@@ -377,20 +371,3 @@ function LearnSettings({ model }: { model: LearnModel }) {
   );
 }
 
-function LearnMemoryFilter({ model }: { model: LearnModel }) {
-  const { s, memoryOptions, changeFilter } = model;
-
-  return (
-    <div className="min-w-0">
-      <Select
-        id="memory-filter"
-        label="Mức độ ghi nhớ"
-        value={s.memoryFilter || 'all'}
-        options={memoryOptions.map((option) =>
-          option.value === 'all' ? { ...option, label: 'Tất cả mức ghi nhớ' } : option,
-        )}
-        onValueChange={changeFilter}
-      />
-    </div>
-  );
-}

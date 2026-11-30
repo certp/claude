@@ -50,7 +50,7 @@ export function useMemoryStats(cert: string, id: string) {
   return { error, status, label: MEMORY_LABELS[status], right: stats.right, wrong: stats.wrong };
 }
 
-export function useMemoryFilterOptions(bank: QuestionBank, topic?: string) {
+export function useMemoryFilterOptions(bank: QuestionBank, topic?: string | readonly string[]) {
   const { index, now } = useMemoryIndex();
 
   return useMemo(() => memoryFilterOptions(index, bank, now, topic), [index, bank, now, topic]);

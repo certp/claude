@@ -52,6 +52,7 @@ export function newRound(
   };
   delete next.fullOrder;
   delete next.size;
+  if (filter !== undefined) delete next.memoryFilters;
   next.order = learnOrder(bank, next);
   next.optionOrders = next.shuffle ? optionOrders(next.order, bank) : null;
   return next;
@@ -119,8 +120,8 @@ export function resetRound(
   const clean = ensureMemorySession(KEY(cert, 'learn'), session, report);
   if (!clean) return null;
   const next = {
-    topic: clean.topic,
-    memoryFilter: clean.memoryFilter,
+    ...(clean.domains ? { domains: clean.domains } : { topic: clean.topic }),
+    ...(clean.memoryFilters ? { memoryFilters: clean.memoryFilters } : { memoryFilter: clean.memoryFilter }),
     shuffle: clean.shuffle,
     optionOrders: clean.shuffle
       ? optionOrders(

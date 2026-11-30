@@ -116,7 +116,7 @@ jobs:
             await page.locator('#settings-toggle').click();
             await page.screenshot({ path: 'ui-screenshots/learning-laptop-settings.png', animations: 'disabled' });
             await page.keyboard.press('Escape');
-            await page.locator('#topic-filter').click();
+            await page.locator('#learn-filter').click();
             await page.screenshot({ path: 'ui-screenshots/learning-laptop-select.png', animations: 'disabled' });
             await page.keyboard.press('Escape');
             await page.setViewportSize({ width: 1920, height: 1080 });
@@ -126,7 +126,7 @@ jobs:
             await page.locator('#settings-toggle').click();
             await page.screenshot({ path: 'ui-screenshots/learning-mobile-settings.png', animations: 'disabled' });
             await page.keyboard.press('Escape');
-            await page.locator('#topic-filter').click();
+            await page.locator('#learn-filter').click();
             await page.screenshot({ path: 'ui-screenshots/learning-mobile-select.png', animations: 'disabled' });
             await page.keyboard.press('Escape');
             await page.setViewportSize({ width: 1440, height: 1050 });

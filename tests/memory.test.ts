@@ -687,3 +687,19 @@ test('memory filter counts agree with the reference predicate and all skips stor
   assert.deepEqual(learnPool(bank, 'd1', 'all'), ['1', '2', '3']);
   assert.equal(getItem.mock.calls.length, 0);
 });
+
+test('multi-select learning pool combines domains and memory filters without duplicates', () => {
+  vi.stubGlobal('localStorage', new Storage());
+  const bank = {
+    cert: 'ccaf',
+    qs: [
+      { id: '1', topic: 'd1' },
+      { id: '2', topic: 'd2' },
+      { id: '3', topic: 'd3' },
+    ],
+  };
+  localStorage.setItem(MEMORY_KEY, JSON.stringify(ledger([event('a', false), event('b', false)])));
+  assert.deepEqual(learnPool(bank, ['d1', 'd2'], ['new', 'wrong', 'weak']), ['1', '2']);
+  assert.deepEqual(learnPool(bank, ['d2'], ['wrong']), []);
+  assert.deepEqual(learnPool(bank, [], []), ['1', '2', '3']);
+});

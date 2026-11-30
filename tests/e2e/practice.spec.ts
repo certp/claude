@@ -648,7 +648,7 @@ test('learning focus layout keeps settings out of the reading area', async ({ pa
   for (const width of [1920, 1366, 1100, 1024, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator('#header-actions')).toBeHidden();
-    await expect(page.locator('#memory-filter')).toBeVisible();
+    await expect(page.locator('#learn-filter')).toBeVisible();
     await page.locator('#settings-toggle').click();
     await expect(page.locator('#language-select')).toBeVisible();
     await expect(page.locator('#header-actions #memory-filter')).toHaveCount(0);
@@ -868,10 +868,9 @@ test('active controls are visually distinct and expose their state', async ({ pa
   const after = await first.boundingBox();
   assert.ok(before && after && Math.abs(before.height - after.height) < 1);
   await expect(page.locator('[aria-current="step"]')).toHaveCSS('background-color', activeColor);
-  const select = page.getByRole('combobox', { name: 'Domain' });
-  await select.click();
-  await expect(page.getByRole('option', { selected: true })).toBeVisible();
-  await expect(page.locator('#topic-filter')).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('#learn-filter').click();
+  await expect(page.getByRole('dialog', { name: 'Lọc câu hỏi' })).toBeVisible();
+  await expect(page.locator('#learn-filter')).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape');
   await page.locator('#btn-reveal').click();
   await expect(page.locator('#btn-reveal')).toHaveAttribute('aria-pressed', 'true');
@@ -1028,103 +1027,59 @@ test('quick new round action confirms destructive reset and restores background 
   await expect(page.locator('#main-slot [data-opt][aria-pressed="true"]')).toHaveCount(0);
 });
 
-test('domain selector filters the question navigator outside settings on desktop and mobile', async ({
-  page,
-  baseURL,
-}) => {
-  await page.goto(baseURL + 'ccaf/learn/');
-  const navigator = page.locator('.side');
-  const domain = navigator.getByRole('combobox', { name: 'Domain' });
-  const nodes = navigator.locator('[data-go]');
-  const questions: Question[] = JSON.parse(
-    readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
-  ).qs;
-  const domainQuestions = questions.filter((question) => question.topic === 'd1');
-  assert.ok(domainQuestions.length > 0);
-
-  const session = () =>
-    page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')));
-
-  for (const viewport of [
-    { width: 1366, height: 768 },
-    { width: 390, height: 844 },
-  ]) {
-    await page.setViewportSize(viewport);
-    await expect(domain).toBeVisible();
-    await expect(domain).toContainText('Tất cả domain');
-    const before = await navigator.boundingBox();
-    await domain.click();
-    const popup = page.getByRole('listbox', { name: 'Domain' });
-    await expect(popup).toBeVisible();
-    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
-    const after = await navigator.boundingBox();
-    assert.ok(before && after && Math.abs(before.height - after.height) < 1);
-    await popup.getByRole('option', { name: /^D1 ·/ }).click();
-    await expect(domain).toContainText('D1 ·');
-    await expect(nodes).toHaveCount(domainQuestions.length);
-    assert.deepEqual(
-      (await session()).order,
-      domainQuestions.map((question) => question.id),
-    );
-    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
-    await expect(domain).toBeFocused();
-    await expect(page.locator('#header-actions')).toBeHidden();
-    if (viewport.width < 900) {
-      await expect(navigator.locator('#map-slot')).toBeHidden();
-      await navigator.getByRole('button', { name: 'Mở danh sách câu hỏi' }).click();
-      await expect(navigator.locator('#map-slot')).toBeVisible();
-    }
-    await domain.click();
-    await popup.getByRole('option', { name: 'Tất cả domain', exact: true }).click();
-    await expect(nodes).toHaveCount(questions.length);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  }
-});
-
-test('memory filter is directly accessible and regenerates the full matching pool', async ({
+test('combined multi-select filters preserve progress and apply union within each group', async ({
   page,
   baseURL,
 }) => {
   const { snapshot, first } = await seedBackupRound(page, baseURL);
   await page.goto(baseURL + 'ccaf/learn/');
   const navigator = page.locator('.side');
-  const memory = navigator.getByRole('combobox', { name: 'Mức độ ghi nhớ' });
+  const trigger = navigator.getByRole('button', { name: 'Lọc câu hỏi' });
+  const popup = page.getByRole('dialog', { name: 'Lọc câu hỏi' });
   const nodes = navigator.locator('[data-go]');
   const questions: Question[] = JSON.parse(
     readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
   ).qs;
   const { stored } = productionPractice(page);
+  const selectedTopics = ['d1', 'd2'];
 
   await expect(nodes).toHaveCount(snapshot.order.length);
-  await expect(memory).toContainText('Tất cả mức ghi nhớ');
-  await expect(page.locator('#question-count')).toHaveCount(0);
   for (const viewport of [
     { width: 1366, height: 768 },
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
-    await expect(memory).toBeVisible();
-    await memory.click();
+    await trigger.click();
+    await expect(popup).toBeVisible();
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
-    await page.getByRole('option', { name: /^Chưa luyện tập/ }).click();
-    await expect(memory).toContainText('Chưa luyện tập');
-    await expect(nodes).toHaveCount(questions.length - 1);
+    await popup.getByRole('checkbox', { name: /^D1 ·/ }).check();
+    await popup.getByRole('checkbox', { name: /^D2 ·/ }).check();
+    await popup.getByRole('checkbox', { name: /^Chưa luyện tập/ }).check();
+    await popup.getByRole('checkbox', { name: /^Hay sai \(/ }).check();
+    await expect(nodes).toHaveCount((await stored()).order.length);
+    await popup.getByRole('button', { name: 'Áp dụng' }).click();
+    const expectedIds = questions
+      .filter((question) => selectedTopics.includes(question.topic) && question.id !== first.id)
+      .map((question) => question.id);
+
+    await expect(nodes).toHaveCount(expectedIds.length);
     const filtered = await stored();
 
-    assert.equal(filtered.memoryFilter, 'new');
-    assert.equal(filtered.size, undefined);
-    assert.deepEqual(
-      filtered.order,
-      questions.filter((question) => question.id !== first.id).map((question) => question.id),
-    );
-    await expect(page.locator('#header-actions')).toBeHidden();
+    assert.deepEqual(filtered.domains, selectedTopics);
+    assert.deepEqual(filtered.memoryFilters, ['new', 'wrong']);
+    assert.deepEqual(filtered.order, expectedIds);
+    assert.deepEqual(filtered.ans, snapshot.ans);
+    assert.deepEqual(filtered.checked, snapshot.checked);
+    await expect(trigger).toBeFocused();
     await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
-    await memory.click();
-    await page.getByRole('option', { name: 'Tất cả mức ghi nhớ', exact: true }).click();
+    await trigger.click();
+    await expect(popup.getByRole('checkbox', { name: /^D1 ·/ })).toBeChecked();
+    await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
+    await page.keyboard.press('Escape');
+    await expect(nodes).toHaveCount(expectedIds.length);
+    await trigger.click();
+    await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
+    await popup.getByRole('button', { name: 'Áp dụng' }).click();
     await expect(nodes).toHaveCount(questions.length);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
-  const history = await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.memory.v1')));
-
-  assert.equal(api.validateMemoryLedger(history).events.length, 1);
 });
