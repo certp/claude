@@ -7,6 +7,7 @@ import { shuffle } from '../core/utils.ts';
 /* BEGIN WEIGHTED EXAM */
 function examPools(bank: QuestionBank): Pools {
   const cert = bank.cert;
+
   return Object.fromEntries(
     BLUEPRINTS[cert].domains.map((d) => [
       d.id,
@@ -14,6 +15,7 @@ function examPools(bank: QuestionBank): Pools {
     ]),
   );
 }
+
 function normalizeExamDomains(
   bank: QuestionBank,
   selection?: string[],
@@ -24,11 +26,13 @@ function normalizeExamDomains(
   const available = BLUEPRINTS[cert].domains.map((d) => d.id).filter((id) => pools[id].length);
   if (Array.isArray(selection)) {
     const valid = available.filter((id) => selection.includes(id));
+
     // An explicitly empty selection is different from an old or stale filter.
     return selection.length && !valid.length ? available : valid;
   }
   return legacyTopic !== undefined && available.includes(legacyTopic) ? [legacyTopic] : available;
 }
+
 function examSelection(bank: QuestionBank, selection?: string[], legacyTopic?: string): Scope {
   const cert = bank.cert;
   const allPools = examPools(bank);
@@ -38,8 +42,10 @@ function examSelection(bank: QuestionBank, selection?: string[], legacyTopic?: s
   );
   const total = Object.values(pools).reduce((sum, ids) => sum + ids.length, 0);
   const all = domains.length === Object.values(allPools).filter((ids) => ids.length).length;
+
   return { domains, pools, total, all };
 }
+
 function examDomainQuotas(cert: CertId, number: number, scope: Scope): Record<string, number> {
   const quotas = weightedExamQuotas(cert, number, scope.pools);
   // Custom mixed practice should cover every selected domain when the size permits.
@@ -57,6 +63,7 @@ function examDomainQuotas(cert: CertId, number: number, scope: Scope): Record<st
   }
   return quotas;
 }
+
 // Interleave independently randomized groups while preserving every sampled ID.
 // Minimize adjacent same-domain pairs; if a domain dominates, spread its
 // unavoidable repeats evenly across the gaps instead of leaving a long tail.
@@ -104,12 +111,15 @@ function balancedExamOrder(
   }
   return result;
 }
+
 function scopedExamIds(cert: CertId, number: number, scope: Scope) {
   const quotas = examDomainQuotas(cert, number, scope);
+
   return balancedExamOrder(
     scope.domains.map((id) => shuffle(scope.pools[id]).slice(0, quotas[id])),
   );
 }
+
 function retryExamIds(bank: QuestionBank, ids: string[]) {
   const topics = new Map(bank.qs.map((q) => [q.id, q.topic]));
   const groups = new Map<string, string[]>();
@@ -120,6 +130,7 @@ function retryExamIds(bank: QuestionBank, ids: string[]) {
   }
   return balancedExamOrder([...groups.values()].map(shuffle));
 }
+
 // Allocate the official proportions with Hamilton/largest remainder rounding.
 // A domain exhausted by the bank is capped; remaining slots are redistributed.
 function weightedExamQuotas(cert: CertId, number: number, pools: Pools): Record<string, number> {
@@ -144,6 +155,7 @@ function weightedExamQuotas(cert: CertId, number: number, pools: Pools): Record<
   }
   return quotas;
 }
+
 function weightedExamIds(bank: QuestionBank, number: number) {
   return scopedExamIds(bank.cert, number, examSelection(bank));
 }

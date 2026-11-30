@@ -1,10 +1,17 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ExamIntro } from '../src/exam/ExamIntro.tsx';
+import { test, beforeEach, afterEach, vi } from 'vite-plus/test';
+
 import { certById } from '../src/catalog/certificates.ts';
-import { startExam, retakeExam } from '../src/exam/exam-actions.ts';
-import { createQuestionBank } from '../src/catalog/question-bank.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
+import { createQuestionBank } from '../src/catalog/question-bank.ts';
+import { startExam, retakeExam } from '../src/exam/exam-actions.ts';
+import { ExamIntro } from '../src/exam/ExamIntro.tsx';
 import {
   weightedExamQuotas,
   weightedExamIds,
@@ -15,11 +22,6 @@ import {
   balancedExamOrder,
   retryExamIds,
 } from '../src/exam/sampling.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { test, beforeEach, afterEach, vi } from 'vite-plus/test';
 
 beforeEach(() => vi.stubGlobal('localStorage', { getItem: () => null }));
 afterEach(() => vi.unstubAllGlobals());
@@ -148,6 +150,7 @@ for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
     const empty = examSelection(DATA[cert], []);
     assert.equal(empty.total, 0);
     assert.deepEqual(scopedExamIds(cert, 10, empty), []);
+
     const renderIntro = (domains) =>
       renderToStaticMarkup(
         React.createElement(ExamIntro, {
@@ -156,6 +159,7 @@ for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
           session: { phase: 'intro', domains },
         }),
       );
+
     const emptyMarkup = renderIntro([]);
     assert.doesNotMatch(emptyMarkup, /\bchecked="/);
     assert.match(emptyMarkup, /id="btn-start" disabled=""/);
@@ -223,9 +227,11 @@ test('interleaving is balanced and never mutates input', () => {
       'synthetic ' + mask,
     );
   }
+
   // Deterministically exercise different random choices, avoiding flaky
   // probabilistic assertions while proving the order is not fixed.
   const makeInterleave = (randomize) => (groups) => balancedExamOrder(groups, randomize);
+
   const groups = [
     ['a1', 'a2'],
     ['b1', 'b2'],

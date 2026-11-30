@@ -1,5 +1,4 @@
 import type { CertId, PracticeMode, Answers, Question } from '../catalog/types';
-import type { MemoryEvent, StorageWriter, JournaledState } from './types';
 import {
   MEMORY_KEY,
   emptyMemoryLedger,
@@ -10,6 +9,7 @@ import {
   memoryHex,
   memoryWriterEventId,
 } from './ledger.ts';
+import type { MemoryEvent, StorageWriter, JournaledState } from './types';
 
 /* BEGIN MEMORY STORAGE */
 function readMemoryLedger(storage: StorageWriter = localStorage, migrate = true) {
@@ -26,6 +26,7 @@ function readMemoryLedger(storage: StorageWriter = localStorage, migrate = true)
   }
   return ledger;
 }
+
 function writeMemoryEvents(events: MemoryEvent[], storage: StorageWriter = localStorage) {
   const merged = mergeMemoryLedgers(readMemoryLedger(storage, false), {
     ...emptyMemoryLedger(),
@@ -35,6 +36,7 @@ function writeMemoryEvents(events: MemoryEvent[], storage: StorageWriter = local
   else readMemoryLedger(storage); // also migrate on a duplicate-only write
   return merged.added;
 }
+
 /* END MEMORY STORAGE */
 function memoryEvent(
   cert: CertId,
@@ -46,10 +48,12 @@ function memoryEvent(
 ): MemoryEvent {
   return { id, cert, questionId, correct, at, mode };
 }
+
 // Fresh writer per page runtime, never persist/reuse its sequence after reload.
 // Pending journal IDs remain unchanged during recovery.
 let memoryWriter: string | null = null,
   memorySequence = 0;
+
 function memoryEventId() {
   if (memoryWriter === null || memorySequence === MEMORY_SEQUENCE_MAX) {
     memoryWriter = memoryHex(crypto.getRandomValues(new Uint8Array(16)));
@@ -57,6 +61,7 @@ function memoryEventId() {
   }
   return memoryWriterEventId(memoryWriter, ++memorySequence);
 }
+
 function examMemoryEvents(
   cert: CertId,
   ids: string[],
@@ -71,6 +76,7 @@ function examMemoryEvents(
     const correct =
       selected.length === questions[id].a.length &&
       selected.every((k) => questions[id].a.includes(k));
+
     return [memoryEvent(cert, id, correct, 'exam', at, makeId())];
   });
 }
@@ -89,6 +95,7 @@ function flushMemoryState<T extends JournaledState | null>(
   storage.setItem(key, JSON.stringify(clean));
   return clean;
 }
+
 function commitMemoryState<T extends object>(
   key: string,
   next: T,

@@ -1,12 +1,13 @@
 import { useState } from 'react';
+
 import type { QuestionBank, LearnSession, Question } from '../catalog/types';
-import type { SessionStore } from '../core/session-store';
-import { useStorageNotice } from '../ui/StorageNotice';
-import { useLanguagePreference } from '../core/useLanguagePreference';
 import { displayedQuestion } from '../core/question-session.ts';
+import type { SessionStore } from '../core/session-store';
+import { useLanguagePreference } from '../core/useLanguagePreference';
 import { same } from '../core/utils.ts';
 import { useMemoryFilterOptions } from '../memory/useMemory';
 import { toggleSel } from '../ui/question-card.ts';
+import { useStorageNotice } from '../ui/StorageNotice';
 import { useSessionActions, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import {
   learnStats,
@@ -43,12 +44,14 @@ export function useLearnSession(
     m: questions[id].m,
     cls: s.checked[id] ? (same(s.ans[id] || [], questions[id].a) ? 'done' : 'bad') : '',
   }));
+
   function go(idx: number) {
     if (update((state) => (idx >= 0 && idx < state.order.length ? { ...state, idx } : null))) {
       setPeek(null);
       scroll();
     }
   }
+
   function select(key: string) {
     update((state) => {
       const active = state.order[state.idx];
@@ -59,14 +62,17 @@ export function useLearnSession(
       };
     });
   }
+
   function check() {
     update((state) => checkAnswer(bank, state, reveal, report), false);
   }
+
   function reorder(rnd: boolean, patch: Partial<LearnSession> = {}, force = false) {
     update((state) => changeOrder(bank, { ...state, ...patch }, rnd, force));
     setPeek(null);
     setMapOpen(false);
   }
+
   function changeFilter(value?: string) {
     if (update((state) => newRound(bank, state, value, report))) {
       setReveal(false);
@@ -74,6 +80,7 @@ export function useLearnSession(
       setMapOpen(false);
     }
   }
+
   function reset() {
     if (update((state) => resetRound(bank, state, report))) {
       setPeek(null);
@@ -81,16 +88,19 @@ export function useLearnSession(
     }
     setConfirmReset(false);
   }
+
   function retry() {
     if (update((state) => retryWrong(bank, state))) {
       setPeek(null);
       window.scrollTo(0, 0);
     }
   }
+
   function exit() {
     update(exitRetry);
     setPeek(null);
   }
+
   useKeyboard((e) => {
     if (!q) return;
     if (e.key === 'ArrowRight') go(s.idx + 1);

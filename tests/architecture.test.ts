@@ -2,15 +2,19 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
 import ts from 'typescript';
 import { test } from 'vite-plus/test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
+
     return entry.isDirectory() ? walk(path) : [path];
   });
+
 const modules = walk(join(root, 'src')).filter((path) =>
   /(?:catalog\/certificates|catalog\/selectors|core\/(?:question-session|router|session-store|storage|utils)|exam\/(?:exam-actions|exam-session|review|sampling|scoring)|learn\/(?:learn-actions|learn-session)|memory\/(?:history|ledger|memory-view|session-journal|statistics)|backup\/backup-service|ui\/question-card)\.ts$/.test(
     path,
@@ -48,6 +52,7 @@ test('domain modules parse, import and form an acyclic dependency graph', async 
     graph.set(path, deps);
   }
   const visited = new Set<string>();
+
   function visit(path: string, ancestors: string[] = []) {
     assert.ok(
       !ancestors.includes(path),
@@ -57,6 +62,7 @@ test('domain modules parse, import and form an acyclic dependency graph', async 
     for (const dep of graph.get(path) || []) visit(dep, [...ancestors, path]);
     visited.add(path);
   }
+
   for (const path of modules) visit(path);
   for (const path of modules) await import(/* @vite-ignore */ pathToFileURL(path).href);
 });

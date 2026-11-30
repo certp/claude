@@ -1,5 +1,6 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import type { ReactNode } from 'react';
+
 import { buttonClass } from './classes';
 
 export function ConfirmDialog({
@@ -38,7 +39,11 @@ export function ConfirmDialog({
           </AlertDialog.Description>
           <div className="flex justify-end gap-2.5">
             <AlertDialog.Cancel asChild>
-              <button type="button" className={buttonClass()} data-x="0">
+              <button
+                type="button"
+                className={buttonClass()}
+                data-x="0"
+              >
                 {cancelLabel}
               </button>
             </AlertDialog.Cancel>

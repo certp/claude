@@ -1,3 +1,6 @@
+import type { ReactNode, RefObject } from 'react';
+import React from 'react';
+
 import type {
   Certificate,
   QuestionBank,
@@ -7,15 +10,13 @@ import type {
   ReviewStatus,
   Question,
 } from '../catalog/types';
-import type { ReactNode, RefObject } from 'react';
-import { buttonClass } from '../ui/classes';
-import React from 'react';
 import { displayedQuestion } from '../core/question-session.ts';
+import { MemoryTag } from '../memory/MemoryTag';
+import { buttonClass } from '../ui/classes';
+import { Icon } from '../ui/Icon';
+import { QuestionCard, Explanation } from '../ui/QuestionCard';
 import { exSel } from './exam-session.ts';
 import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
-import { QuestionCard, Explanation } from '../ui/QuestionCard';
-import { MemoryTag } from '../memory/MemoryTag';
-import { Icon } from '../ui/Icon';
 
 export function ExamReview({
   cert,
@@ -55,6 +56,7 @@ export function ExamReview({
     ['unanswered', `Bỏ trống (${un})`],
     ['missed', `Chưa đúng (${n - correct})`],
   ];
+
   return (
     <section
       ref={sectionRef}
@@ -82,8 +84,11 @@ export function ExamReview({
         ))}
       </div>
       {question ? (
-        <div className="rv group/review" data-status={status}>
-          <section className="panel qcard rounded-[16px] border border-line bg-surface shadow-panel p-[clamp(16px,2.5vw,26px)] max-[760px]:p-[15px]">
+        <div
+          className="rv group/review"
+          data-status={status}
+        >
+          <section className="panel qcard rounded-[16px] border border-line bg-surface p-[clamp(16px,2.5vw,26px)] shadow-panel max-[760px]:p-[15px]">
             <QuestionCard
               question={question}
               number={session.ids.indexOf(id) + 1}
@@ -91,7 +96,16 @@ export function ExamReview({
               mode="review"
               showResult
               status={status}
-              memoryTag={memoryTagFor ? memoryTagFor(id) : <MemoryTag cert={cert.id} id={id} />}
+              memoryTag={
+                memoryTagFor ? (
+                  memoryTagFor(id)
+                ) : (
+                  <MemoryTag
+                    cert={cert.id}
+                    id={id}
+                  />
+                )
+              }
             />
             <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted">
               <b>Bạn chọn:</b> {answerLetters(question, selected)} ·{' '}
@@ -99,7 +113,7 @@ export function ExamReview({
               {answerLetters(question, question.a)}
             </div>
             {(question.e || question.tip) && (
-              <div className="feedback review-explain mt-5 rounded-[14px] border px-[18px] py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold border-line bg-surface-alt">
+              <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-[18px] py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
                 <Explanation question={question} />
               </div>
             )}
@@ -128,7 +142,7 @@ export function ExamReview({
           </div>
         </div>
       ) : (
-        <p className="panel review-empty rounded-[16px] border border-line bg-surface shadow-panel p-[18px] text-muted">
+        <p className="panel review-empty rounded-[16px] border border-line bg-surface p-[18px] text-muted shadow-panel">
           Không có câu hỏi trong bộ lọc này.
         </p>
       )}

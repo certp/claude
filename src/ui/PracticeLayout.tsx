@@ -1,8 +1,9 @@
-import type { Certificate, PracticeMode } from '../catalog/types';
-import type { CSSProperties, ReactNode } from 'react';
-import { buttonClass, segmentClass } from './classes';
-import React, { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import type { CSSProperties, ReactNode } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+
+import type { Certificate, PracticeMode } from '../catalog/types';
+import { buttonClass, segmentClass } from './classes';
 import { Icon } from './Icon';
 
 export function Topbar({
@@ -21,6 +22,7 @@ export function Topbar({
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!settingsOpen) return;
+
     const pointer = (e: PointerEvent) => {
       if (
         e.target instanceof Node &&
@@ -29,12 +31,14 @@ export function Topbar({
       )
         setSettingsOpen(false);
     };
+
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSettingsOpen(false);
         toggle.current?.focus();
       }
     };
+
     document.addEventListener('pointerdown', pointer);
     document.addEventListener('keydown', key);
     return () => {
@@ -44,7 +48,7 @@ export function Topbar({
   }, [settingsOpen]);
   return (
     <header className="topbar sticky top-0 z-20 border-b border-line bg-surface/88 backdrop-blur-[10px] max-[760px]:static max-[760px]:bg-surface">
-      <div className="topbar-in mx-auto flex max-w-[1400px] flex-wrap items-center gap-3.5 px-5 py-2.5 max-[560px]:px-3 max-[560px]:py-2 max-[760px]:gap-1.5 max-[760px]:px-2.5 max-[760px]:py-2 compact:relative compact:flex-nowrap compact:gap-2 compact:px-3.5 compact:py-[3px]">
+      <div className="topbar-in mx-auto flex max-w-[1400px] flex-wrap items-center gap-3.5 px-5 py-2.5 max-[760px]:gap-1.5 max-[760px]:px-2.5 max-[760px]:py-2 max-[560px]:px-3 max-[560px]:py-2 compact:relative compact:flex-nowrap compact:gap-2 compact:px-3.5 compact:py-[3px]">
         <Link
           className="back grid size-[38px] place-items-center rounded-[11px] border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary max-[760px]:min-h-11 max-[760px]:min-w-11 compact:min-h-11 compact:w-11"
           id="btn-home"
@@ -55,11 +59,11 @@ export function Topbar({
           <Icon name="back" />
         </Link>
         <div
-          className="brand flex min-w-0 items-center gap-2.5 [&_b]:block [&_b]:text-[15px] [&_b]:leading-[1.2] [&_small]:text-xs [&_small]:text-muted max-[760px]:[&>div:last-child]:hidden compact:[&_small]:hidden"
+          className="brand flex min-w-0 items-center gap-2.5 [&_b]:block [&_b]:text-[15px] [&_b]:leading-[1.2] [&_small]:text-xs [&_small]:text-muted compact:[&_small]:hidden max-[760px]:[&>div:last-child]:hidden"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
           <div
-            className="badge grid min-w-[38px] h-[38px] place-items-center rounded-[11px] bg-accent px-2 text-[11px] font-extrabold tracking-[.02em] whitespace-nowrap text-white"
+            className="badge grid h-[38px] min-w-[38px] place-items-center rounded-[11px] bg-accent px-2 text-[11px] font-extrabold tracking-[.02em] whitespace-nowrap text-white"
             style={{ background: cert.accent }}
           >
             {cert.code}
@@ -109,7 +113,7 @@ export function Topbar({
           className={
             'actions flex flex-wrap items-center gap-2 empty:hidden ' +
             (mode === 'learn'
-              ? 'compact:absolute compact:top-[calc(100%_+_4px)] compact:right-3.5 compact:z-30 compact:w-[min(440px,calc(100%_-_28px))] compact:max-h-[65vh] compact:overflow-auto compact:overscroll-contain compact:rounded-[14px] compact:border compact:border-line compact:bg-surface compact:p-3.5 compact:shadow-panel max-[760px]:w-full max-[760px]:border-t max-[760px]:border-line max-[760px]:pt-2.5 max-[760px]:pb-0.5 ' +
+              ? 'max-[760px]:w-full max-[760px]:border-t max-[760px]:border-line max-[760px]:pt-2.5 max-[760px]:pb-0.5 compact:absolute compact:top-[calc(100%_+_4px)] compact:right-3.5 compact:z-30 compact:max-h-[65vh] compact:w-[min(440px,calc(100%_-_28px))] compact:overflow-auto compact:overscroll-contain compact:rounded-[14px] compact:border compact:border-line compact:bg-surface compact:p-3.5 compact:shadow-panel ' +
                 (settingsOpen ? '' : 'max-[760px]:hidden! compact:hidden!')
               : '')
           }
@@ -120,6 +124,7 @@ export function Topbar({
     </header>
   );
 }
+
 export function QuestionMap({
   items,
   current = -1,
@@ -150,10 +155,11 @@ export function QuestionMap({
           ['bad', 'Sai'],
           ['gray', mode === 'result' ? 'Bỏ trống' : 'Chưa làm'],
         ];
+
   return (
     <aside
       className={
-        'panel side rounded-[16px] border border-line bg-surface shadow-panel sticky top-[76px] flex max-h-[calc(100vh_-_96px)] flex-col gap-3.5 p-[18px] max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-2 max-[760px]:px-3 max-[760px]:py-[5px] compact:top-[60px] ' +
+        'panel side sticky top-[76px] flex max-h-[calc(100vh_-_96px)] flex-col gap-3.5 rounded-[16px] border border-line bg-surface p-[18px] shadow-panel max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-2 max-[760px]:px-3 max-[760px]:py-[5px] compact:top-[60px] ' +
         (open
           ? 'map-open max-[760px]:pb-3'
           : 'max-[760px]:[&_.legend]:hidden max-[760px]:[&_[id=map-slot]]:hidden')
@@ -161,7 +167,10 @@ export function QuestionMap({
     >
       <h3 className="flex shrink-0 items-center justify-between text-sm max-[760px]:justify-start max-[760px]:gap-2">
         {title}{' '}
-        <span className="text-[13px] font-semibold text-muted max-[760px]:ml-auto" id="side-count">
+        <span
+          className="text-[13px] font-semibold text-muted max-[760px]:ml-auto"
+          id="side-count"
+        >
           {count}
         </span>
         <button
@@ -199,7 +208,7 @@ export function QuestionMap({
             >
               {i + 1}
               {it.m > 1 && (
-                <b className="mb absolute -right-[5px] -top-[5px] h-4 min-w-4 rounded-full bg-warn px-[3px] text-center text-[10px] font-extrabold leading-4 text-white shadow-[0_0_0_2px_var(--surface)]">
+                <b className="mb absolute -top-[5px] -right-[5px] h-4 min-w-4 rounded-full bg-warn px-[3px] text-center text-[10px] leading-4 font-extrabold text-white shadow-[0_0_0_2px_var(--surface)]">
                   {it.m}
                 </b>
               )}
@@ -222,6 +231,7 @@ export function QuestionMap({
     </aside>
   );
 }
+
 export function Progress({ value }: { value: number }) {
   return (
     <div className="progress h-2 overflow-hidden rounded-[9px] bg-gray-ui [&>i]:block [&>i]:h-full [&>i]:rounded-[9px] [&>i]:bg-accent [&>i]:transition-[width]">
@@ -229,6 +239,7 @@ export function Progress({ value }: { value: number }) {
     </div>
   );
 }
+
 export function Chip({ color, children }: { color?: string; children: ReactNode }) {
   return (
     <span className="chip inline-flex items-center gap-[7px] rounded-full border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold max-[760px]:px-2 max-[760px]:py-[3px] [&_i]:size-[9px] [&_i]:rounded-full">

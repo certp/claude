@@ -1,13 +1,14 @@
-import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
 import type { CSSProperties } from 'react';
-import type { SessionStore } from '../core/session-store';
-import { buttonClass, segmentClass } from '../ui/classes';
+
 import { sizes, topicOptions } from '../catalog/selectors.ts';
+import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
+import type { SessionStore } from '../core/session-store';
 import { MemoryTag } from '../memory/MemoryTag';
-import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
-import { QuestionCard, Feedback } from '../ui/QuestionCard';
+import { buttonClass, segmentClass } from '../ui/classes';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
+import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
+import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { useLearnSession } from './useLearnSession';
 
 export function LearnPage({
@@ -47,9 +48,14 @@ export function LearnPage({
     retry,
     exit,
   } = model;
+
   return (
     <>
-      <LearnToolbar cert={cert} bank={bank} model={model} />
+      <LearnToolbar
+        cert={cert}
+        bank={bank}
+        model={model}
+      />
       <div
         className="layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5"
         style={{ '--accent': cert.accent } as CSSProperties}
@@ -64,11 +70,14 @@ export function LearnPage({
         />
         <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
           <LearnMemoryFilter model={model} />
-          <div className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5" id="main-slot">
+          <div
+            className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5"
+            id="main-slot"
+          >
             {!q ? (
-              <section className="panel qcard rounded-[16px] border border-line bg-surface shadow-panel p-[clamp(18px,3vw,32px)] max-[760px]:p-[15px]">
+              <section className="panel qcard rounded-[16px] border border-line bg-surface p-[clamp(18px,3vw,32px)] shadow-panel max-[760px]:p-[15px]">
                 <h3>Không có câu hỏi phù hợp</h3>
-                <p className="sub text-muted text-sm">
+                <p className="sub text-sm text-muted">
                   Hãy đổi domain hoặc bộ lọc ghi nhớ để tiếp tục.
                 </p>
                 <button
@@ -94,7 +103,11 @@ export function LearnPage({
                   </Chip>
                   <span className="spacer flex-1 max-[760px]:hidden" />
                   {s.retry && (
-                    <button className={buttonClass()} id="btn-retry-exit" onClick={exit}>
+                    <button
+                      className={buttonClass()}
+                      id="btn-retry-exit"
+                      onClick={exit}
+                    >
                       Quay lại toàn bộ câu hỏi
                     </button>
                   )}
@@ -112,7 +125,7 @@ export function LearnPage({
                 <Progress value={((st.ok + st.ko) / n) * 100} />
                 <section
                   ref={card}
-                  className="panel qcard rounded-[16px] border border-line bg-surface shadow-panel p-[clamp(18px,3vw,32px)] max-[760px]:p-[15px]"
+                  className="panel qcard rounded-[16px] border border-line bg-surface p-[clamp(18px,3vw,32px)] shadow-panel max-[760px]:p-[15px]"
                 >
                   <QuestionCard
                     question={q}
@@ -125,10 +138,19 @@ export function LearnPage({
                     peek={peek === id}
                     onPeek={() => setPeek(peek === id ? null : id)}
                     onSelect={select}
-                    memoryTag={<MemoryTag cert={cert.id} id={id} />}
+                    memoryTag={
+                      <MemoryTag
+                        cert={cert.id}
+                        id={id}
+                      />
+                    }
                   />
                   {checked ? (
-                    <Feedback question={q} selected={selected} reveal={reveal} />
+                    <Feedback
+                      question={q}
+                      selected={selected}
+                      reveal={reveal}
+                    />
                   ) : (
                     q.m > 1 && (
                       <div className="hint mt-3.5 text-[13px] text-muted">
@@ -136,7 +158,7 @@ export function LearnPage({
                       </div>
                     )
                   )}
-                  <div className="qfoot mt-[26px] flex flex-wrap justify-between gap-2.5 border-t border-line pt-5 max-[760px]:mt-[18px] max-[760px]:gap-1.5 max-[760px]:pt-[13px] max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal max-[760px]:[&>button]:px-1.5">
+                  <div className="qfoot mt-[26px] flex flex-wrap justify-between gap-2.5 border-t border-line pt-5 max-[760px]:mt-[18px] max-[760px]:gap-1.5 max-[760px]:pt-[13px] max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:px-1.5 max-[760px]:[&>button]:whitespace-normal">
                     <button
                       className={buttonClass()}
                       id="btn-prev"
@@ -205,8 +227,13 @@ function LearnToolbar({
 }) {
   const { s, language, setLanguage, reveal, setReveal, setPeek, setConfirmReset, reorder, reset } =
     model;
+
   return (
-    <Topbar cert={cert} count={bank.qs.length} mode="learn">
+    <Topbar
+      cert={cert}
+      count={bank.qs.length}
+      mode="learn"
+    >
       <label
         className={buttonClass(
           'default',
@@ -215,13 +242,16 @@ function LearnToolbar({
       >
         Domain{' '}
         <select
-          className="min-w-0 max-w-[min(56vw,24em)] rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base max-[760px]:w-0 max-[760px]:max-w-full max-[760px]:flex-1"
+          className="max-w-[min(56vw,24em)] min-w-0 rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:w-0 max-[760px]:max-w-full max-[760px]:flex-1 max-[760px]:text-base"
           id="topic-filter"
           value={s.topic || ''}
           onChange={(e) => reorder(s.shuffle, { topic: e.target.value }, true)}
         >
           {topicOptions(bank).map((o: { value: string; label: string }) => (
-            <option key={o.value} value={o.value}>
+            <option
+              key={o.value}
+              value={o.value}
+            >
               {o.label}
             </option>
           ))}
@@ -230,7 +260,7 @@ function LearnToolbar({
       <label className={buttonClass()}>
         Số câu{' '}
         <select
-          className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base"
+          className="max-w-full min-w-0 rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base"
           id="question-count"
           value={s.size || 'ALL'}
           onChange={(e) => reorder(s.shuffle, { size: e.target.value }, true)}
@@ -271,7 +301,11 @@ function LearnToolbar({
         >
           Thứ tự gốc
         </button>
-        <button data-order="rnd" className={segmentClass(s.shuffle)} onClick={() => reorder(true)}>
+        <button
+          data-order="rnd"
+          className={segmentClass(s.shuffle)}
+          onClick={() => reorder(true)}
+        >
           Xáo trộn
         </button>
       </div>
@@ -314,20 +348,24 @@ function LearnToolbar({
 
 function LearnMemoryFilter({ model }: { model: LearnModel }) {
   const { s, memoryOptions, changeFilter } = model;
+
   return (
-    <section className="panel memory-practice rounded-[16px] border border-line bg-surface shadow-panel flex min-w-0 flex-col gap-2 px-[18px] py-3.5 max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px]">
+    <section className="panel memory-practice flex min-w-0 flex-col gap-2 rounded-[16px] border border-line bg-surface px-[18px] py-3.5 shadow-panel max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px]">
       <div className="memory-practice-head flex flex-wrap items-center gap-x-3.5 gap-y-2 max-[760px]:flex-col max-[760px]:items-stretch">
         <label htmlFor="memory-filter">
           <b>Luyện theo mức độ ghi nhớ</b>
         </label>
         <select
-          className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base flex-1"
+          className="max-w-full min-w-0 flex-1 rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base"
           id="memory-filter"
           value={s.memoryFilter || 'all'}
           onChange={(e) => changeFilter(e.target.value)}
         >
           {memoryOptions.map((o) => (
-            <option key={o.value} value={o.value}>
+            <option
+              key={o.value}
+              value={o.value}
+            >
               {o.label}
             </option>
           ))}
@@ -341,7 +379,7 @@ function LearnMemoryFilter({ model }: { model: LearnModel }) {
           Lượt mới
         </button>
       </div>
-      <p className="sub text-muted text-sm">
+      <p className="sub text-sm text-muted">
         Kết hợp với Domain và Số câu. Đổi bộ lọc hoặc chọn Lượt mới để cập nhật danh sách; lịch sử
         vẫn được giữ.
       </p>

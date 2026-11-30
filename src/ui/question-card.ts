@@ -1,4 +1,5 @@
 import type { Question } from '../catalog/types';
+
 // Present only existing stem layout markers; the question bank remains unchanged.
 function formatQuestionStem(stem: string) {
   const blocks = [...stem.matchAll(/<p(?: class="stem-paragraph")?>[\s\S]*?<\/p>/g)];
@@ -14,6 +15,7 @@ function formatQuestionStem(stem: string) {
       last[0].replace(/^<p(?: class="stem-paragraph")?>/, '<p class="stem-ask">') +
       stem.slice(last.index + last[0].length);
   }
+
   const item = (value: string) => {
     const labeled = value.replace(
       /^(\s*)((?:(?:Request|Yêu cầu|Step)\s+[A-Z0-9]+:)|(?:\(\d+\)|\d+[.)]|[A-Z][.)]))(?=\s)/u,
@@ -25,8 +27,10 @@ function formatQuestionStem(stem: string) {
         label +
         '</strong>',
     );
+
     return '<div class="stem-item">' + labeled + '</div>';
   };
+
   // Group explicitly marked lines into distinct rows, without inserting any visible wording.
   stem = stem.replace(
     /<p(?: class="stem-paragraph")?>([\s\S]*?)<\/p>/g,

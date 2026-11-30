@@ -1,11 +1,11 @@
-import type { QuestionBank, LearnSession } from '../catalog/types';
 import { validTopic, countFor } from '../catalog/selectors.ts';
+import type { QuestionBank, LearnSession } from '../catalog/types';
+import { optionOrders } from '../core/question-session.ts';
+import { KEY, LS } from '../core/storage.ts';
+import { shuffle } from '../core/utils.ts';
 import { memoryFilterValue } from '../memory/ledger.ts';
 import { learnPool } from '../memory/memory-view.ts';
 import { recoverMemorySession } from '../memory/session-journal.ts';
-import { KEY, LS } from '../core/storage.ts';
-import { shuffle } from '../core/utils.ts';
-import { optionOrders } from '../core/question-session.ts';
 
 function loadLearn(bank: QuestionBank): LearnSession {
   const c = bank.cert;
@@ -17,6 +17,7 @@ function loadLearn(bank: QuestionBank): LearnSession {
   // regenerate it on navigation, bank growth, or a change in memory status.
   if (s && Array.isArray(s.order)) {
     const exists = (id: string) => Object.prototype.hasOwnProperty.call(bank.byId, id);
+
     const original = s.order,
       activeId = original[s.idx || 0];
     s.topic = topic;
@@ -83,8 +84,11 @@ function loadLearn(bank: QuestionBank): LearnSession {
   LS.set(key, next);
   return next;
 }
+
 function learnOrder(bank: QuestionBank, session: LearnSession, rnd = session.shuffle): string[] {
   const ids = learnPool(bank, session.topic, session.memoryFilter);
+
   return (rnd ? shuffle(ids) : ids).slice(0, countFor(session.size, ids.length));
 }
+
 export { loadLearn, learnOrder };

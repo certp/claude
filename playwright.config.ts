@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const base = process.env.APP_BASE || '/';
 const url = 'http://127.0.0.1:4173' + base;
+
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.spec.ts',

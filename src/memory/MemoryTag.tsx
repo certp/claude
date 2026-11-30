@@ -1,5 +1,7 @@
 import React from 'react';
+
 import { useMemoryStats } from './useMemory';
+
 export function MemoryTag({ cert, id }: { cert: string; id: string }) {
   const tag = useMemoryStats(cert, id);
   if (tag.error)

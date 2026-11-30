@@ -150,6 +150,7 @@ const BLUEPRINTS: Record<CertId, ExamBlueprint> = {
     ],
   },
 };
+
 const domainLabel = (cert: CertId, id?: string) =>
   BLUEPRINTS[cert].domains.find((d) => d.id === id);
 

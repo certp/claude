@@ -1,18 +1,20 @@
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { ExamResult } from '../src/exam/ExamResult.tsx';
-import { certById } from '../src/catalog/certificates.ts';
-import { KEY } from '../src/core/storage.ts';
-import { createQuestionBank } from '../src/catalog/question-bank.ts';
-import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import { validTopic, topicIds, topicOptions } from '../src/catalog/selectors.ts';
-import { examSelection } from '../src/exam/sampling.ts';
-import { scoreExam, weakestDomains, displayScorePercent, passMark } from '../src/exam/scoring.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vite-plus/test';
+
+import { certById } from '../src/catalog/certificates.ts';
+import { BLUEPRINTS } from '../src/catalog/certificates.ts';
+import { createQuestionBank } from '../src/catalog/question-bank.ts';
+import { validTopic, topicIds, topicOptions } from '../src/catalog/selectors.ts';
+import { KEY } from '../src/core/storage.ts';
+import { ExamResult } from '../src/exam/ExamResult.tsx';
+import { examSelection } from '../src/exam/sampling.ts';
+import { scoreExam, weakestDomains, displayScorePercent, passMark } from '../src/exam/scoring.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const banks = Object.fromEntries(

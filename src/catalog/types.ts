@@ -1,14 +1,20 @@
 import type { MemoryEvent } from '../memory/types';
+
 export type CertId = 'ccaf' | 'ccao' | 'ccdf';
+
 export type PracticeMode = 'learn' | 'exam';
+
 export type Language = 'en' | 'vi' | 'both';
+
 export type Choice = { k: string; h: string };
+
 export type AnswerTip = {
   kind?: string;
   text: string;
   contrast?: string;
   cues?: { key?: string; label?: string; phrase: string }[];
 };
+
 export type Question = {
   id: string;
   topic: string;
@@ -21,11 +27,13 @@ export type Question = {
   tip?: AnswerTip;
   qualityFlags?: string[];
 };
+
 export type QuestionBank = {
   cert: CertId;
   qs: Question[];
   byId: Record<string, Question>;
 };
+
 export type Certificate = {
   id: CertId;
   code: string;
@@ -34,8 +42,11 @@ export type Certificate = {
   accent: string;
   desc: string;
 };
+
 export type OptionOrders = Record<string, number[]> | null;
+
 export type Answers = Record<string, string[]>;
+
 export type LearnSession = {
   order: string[];
   idx: number;
@@ -50,13 +61,16 @@ export type LearnSession = {
   fullOrder?: string[];
   memoryPending?: MemoryEvent[];
 };
+
 export type ExamSettings = {
   memoryPending?: MemoryEvent[];
   domains?: string[];
   topic?: string;
   size?: string;
 };
+
 export type ExamIntroSession = ExamSettings & { phase: 'intro' };
+
 export type ExamRunSession = ExamSettings & {
   phase: 'run';
   ids: string[];
@@ -67,15 +81,20 @@ export type ExamRunSession = ExamSettings & {
   optionOrders?: OptionOrders;
   memoryPending?: MemoryEvent[];
 };
+
 export type ExamResultSession = Omit<ExamRunSession, 'phase'> & {
   phase: 'result';
   end: number;
   correct: number;
   wrong: string[];
 };
+
 export type ExamSession = ExamIntroSession | ExamRunSession | ExamResultSession;
+
 export type ReviewStatus = 'correct' | 'incorrect' | 'unanswered';
+
 export type ReviewFilter = 'all' | 'missed' | ReviewStatus;
+
 export type DomainScore = {
   id: string;
   vi: string;
@@ -87,6 +106,7 @@ export type DomainScore = {
   unanswered: number;
   accuracy: number | null;
 };
+
 export type ExamReport = {
   total: number;
   correct: number;
@@ -99,4 +119,5 @@ export type ExamReport = {
 };
 
 export type ExamDomain = { id: string; en: string; vi: string; weight: number };
+
 export type ExamBlueprint = { items: number; source: string; domains: ExamDomain[] };

@@ -1,11 +1,14 @@
-import type { BackupStorage, MemoryEvent } from '../memory/types';
 import type { CertId, PracticeMode, Language } from '../catalog/types';
+import type { BackupStorage, MemoryEvent } from '../memory/types';
 type JsonRecord = Record<string, unknown>;
 type BackupSessions = Partial<Record<CertId, Partial<Record<PracticeMode, JsonRecord>>>>;
 const modesList: PracticeMode[] = ['learn', 'exam'];
+
 const isLanguage = (value: unknown): value is Language =>
   value === 'en' || value === 'vi' || value === 'both';
+
 import { KEY, notifyStorageChange } from '../core/storage.ts';
+import { readMemoryLedger, writeMemoryEvents } from '../memory/history.ts';
 import {
   MEMORY_KEY,
   MEMORY_CERTS,
@@ -16,29 +19,36 @@ import {
   validateMemoryLedger,
   mergeMemoryLedgers,
 } from '../memory/ledger.ts';
-import { readMemoryLedger, writeMemoryEvents } from '../memory/history.ts';
 
 /* BEGIN FULL BACKUP */
 // Explicit allowlist: never import arbitrary localStorage keys or question banks.
 const BACKUP_SCHEMA = 'claude-cert-practice-backup';
 const BACKUP_LANG_KEY = 'ccprac.v1.lang';
+
 const backupObject = (v: unknown): v is JsonRecord =>
   v !== null && typeof v === 'object' && !Array.isArray(v);
+
 const backupOwn = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+
 const backupId = (v: unknown): v is string =>
   typeof v === 'string' &&
   v.length > 0 &&
   v.length <= 128 &&
   !['__proto__', 'constructor', 'prototype'].includes(v);
+
 const backupIds = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every(backupId) && new Set(v).size === v.length;
+
 const backupInt = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+
 const backupError = () => Error('Dữ liệu phiên học, phiên thi hoặc cài đặt không hợp lệ.');
+
 function backupMap(value: unknown, check: (v: unknown) => boolean) {
   if (!backupObject(value) || !Object.entries(value).every(([id, v]) => backupId(id) && check(v)))
     throw backupError();
 }
+
 function backupSession(value: unknown, cert: string, mode: string) {
   if (!backupObject(value)) throw backupError();
   const allowed =
@@ -74,7 +84,9 @@ function backupSession(value: unknown, cert: string, mode: string) {
           'memoryPending',
         ];
   if (Object.keys(value).some((k) => !allowed.includes(k))) throw backupError();
+
   const has = (k: string) => backupOwn(value, k);
+
   if (has('topic') && typeof value.topic !== 'string') throw backupError();
   if (
     has('size') &&
@@ -151,10 +163,13 @@ function backupSession(value: unknown, cert: string, mode: string) {
   delete session.memoryPending;
   return { session, pending };
 }
+
 function backupRead(storage: BackupStorage, key: string): unknown {
   const raw = storage.getItem(key);
+
   return raw === null ? null : JSON.parse(raw);
 }
+
 function backupSnapshot(storage: BackupStorage) {
   const sessions: BackupSessions = {},
     pending: MemoryEvent[] = [];
@@ -173,6 +188,7 @@ function backupSnapshot(storage: BackupStorage) {
   if (lang !== null && !isLanguage(lang)) throw backupError();
   return { sessions, settings: lang === null ? {} : { lang }, pending };
 }
+
 function backupValidate(value: unknown) {
   if (
     !backupObject(value) ||
@@ -205,8 +221,10 @@ function backupValidate(value: unknown) {
     ...emptyMemoryLedger(),
     events: pending,
   }).ledger;
+
   return { sessions, settings: value.settings as { lang?: Language }, memory };
 }
+
 function memoryExportText(storage: BackupStorage = localStorage) {
   const snapshot = backupSnapshot(storage);
   // Export pending journal events without requiring extra free storage or mutating local data.
@@ -221,8 +239,10 @@ function memoryExportText(storage: BackupStorage = localStorage) {
     sessions: snapshot.sessions,
     settings: snapshot.settings,
   };
+
   return { text: JSON.stringify(value), count: ledger.events.length };
 }
+
 // A multi-key localStorage update is not a transaction. Validate and prepare
 // everything first, then restore original values on a failed write.
 function backupApply(storage: BackupStorage, changes: Map<string, string>) {
@@ -252,6 +272,7 @@ function backupApply(storage: BackupStorage, changes: Map<string, string>) {
     throw Error('Không thể lưu backup; dữ liệu trước import đã được giữ lại.');
   }
 }
+
 function memoryImportText(text: string, policy = 'keep', storage: BackupStorage = localStorage) {
   if (typeof text !== 'string' || !text.trim()) throw Error('Hãy dán dữ liệu JSON.');
   if (new Blob([text]).size > 10 * 1024 * 1024) throw Error('Dữ liệu vượt quá 10 MB.');

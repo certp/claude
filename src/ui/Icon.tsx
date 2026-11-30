@@ -22,7 +22,14 @@ const icons = {
   play: Play,
   list: List,
 };
+
 export function Icon({ name }: { name: keyof typeof icons }) {
   const Component = icons[name];
-  return <Component className="i size-[18px] shrink-0" aria-hidden="true" />;
+
+  return (
+    <Component
+      className="i size-[18px] shrink-0"
+      aria-hidden="true"
+    />
+  );
 }

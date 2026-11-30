@@ -1,15 +1,17 @@
 import type { CertId, ExamSession, QuestionBank } from '../catalog/types';
 import type { SessionAction, SessionStore } from '../core/session-store';
-import { useSessionActions } from '../ui/usePractice';
 import { useStorageNotice } from '../ui/StorageNotice';
+import { useSessionActions } from '../ui/usePractice';
 import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts';
 
 export function useExamSession(cert: CertId, bank: QuestionBank, store: SessionStore<ExamSession>) {
   const report = useStorageNotice();
   const { update } = useSessionActions(store);
+
   function transition(action: SessionAction<ExamSession>, persist = true) {
     if (update(action, persist)) window.scrollTo(0, 0);
   }
+
   function setDomains(domains: string[]) {
     update((state) => {
       if (state.phase !== 'intro') return null;
@@ -18,9 +20,11 @@ export function useExamSession(cert: CertId, bank: QuestionBank, store: SessionS
       return next;
     });
   }
+
   function setSize(size: string) {
     update((state) => (state.phase === 'intro' ? { ...state, size } : null));
   }
+
   return {
     update,
     setDomains,

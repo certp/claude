@@ -1,7 +1,7 @@
-import { defineConfig } from 'vite-plus';
+import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite-plus';
 
 const certifications = ['ccaf', 'ccao', 'ccdf'];
 const paths = [
@@ -39,11 +39,17 @@ export default defineConfig({
         {
           blankLine: 'always',
           prev: '*',
-          next: { selector: 'VariableDeclaration:has(VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression))' },
+          next: {
+            selector:
+              'VariableDeclaration:has(VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression))',
+          },
         },
         {
           blankLine: 'always',
-          prev: { selector: 'VariableDeclaration:has(VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression))' },
+          prev: {
+            selector:
+              'VariableDeclaration:has(VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression))',
+          },
           next: '*',
         },
         { blankLine: 'always', prev: ['const', 'let', 'var'], next: 'return' },

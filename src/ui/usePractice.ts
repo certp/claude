@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, useCallback } from 'react';
+
 import type { SessionAction, SessionStore } from '../core/session-store';
 import { useStorageNotice } from './StorageNotice';
 
@@ -11,12 +12,15 @@ export function useSessionActions<T>(store: SessionStore<T>) {
       ),
     [store, report],
   );
+
   return { update };
 }
+
 export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = false) {
   const onKey = useEffectEvent(handler);
   useEffect(() => {
     if (disabled) return;
+
     const key = (e: KeyboardEvent) => {
       if (
         e.ctrlKey ||
@@ -28,10 +32,12 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
         return;
       onKey(e);
     };
+
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
   }, [disabled]);
 }
+
 export function useQuestionNavigation() {
   const [mapOpen, setMapOpen] = useState(false);
   const card = useRef<HTMLElement>(null);
@@ -41,5 +47,6 @@ export function useQuestionNavigation() {
       card.current?.scrollIntoView({ block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
   return { mapOpen, setMapOpen, card, scroll };
 }

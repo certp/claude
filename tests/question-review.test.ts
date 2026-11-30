@@ -1,21 +1,27 @@
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { QuestionCard, Feedback, AnswerTip } from '../src/ui/QuestionCard.tsx';
-import { ExamReview } from '../src/exam/ExamReview.tsx';
-import { examReviewStatus, examReviewIds, answerLetters } from '../src/exam/review.ts';
-import { displayedQuestion } from '../src/core/question-session.ts';
-import { formatQuestionStem } from '../src/ui/question-card.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vite-plus/test';
 
+import { displayedQuestion } from '../src/core/question-session.ts';
+import { ExamReview } from '../src/exam/ExamReview.tsx';
+import { examReviewStatus, examReviewIds, answerLetters } from '../src/exam/review.ts';
+import { formatQuestionStem } from '../src/ui/question-card.ts';
+import { QuestionCard, Feedback, AnswerTip } from '../src/ui/QuestionCard.tsx';
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
 const render = (component, props) => renderToStaticMarkup(React.createElement(component, props));
+
 const questionHTML = (q, number, options) =>
   render(QuestionCard, { question: q, number, ...options });
+
 const answerTipHTML = (q) => render(AnswerTip, { question: q });
+
 const feedbackHTML = (q, selected) => render(Feedback, { question: q, selected });
 
 const questions = [
@@ -72,6 +78,7 @@ const EXM = {
   optionOrders: { multi: [2, 1, 0] },
 };
 const snapshot = JSON.stringify(EXM);
+
 const makeReview = (filter) => ({
   examReviewStatus,
   examReviewIds,
@@ -87,6 +94,7 @@ const makeReview = (filter) => ({
       memoryTagFor: () => null,
     }),
 });
+
 const review = makeReview('all');
 
 const markup = review.examReviewHTML({ id: 'mock' }, 3, 1, 1, EXM.ids, 'multi');
@@ -230,6 +238,7 @@ test('localized rich question layout', () => {
     questionHTML: (q, number, options) =>
       render(QuestionCard, { question: q, number, language, ...options }),
   });
+
   for (const mode of ['learn', 'exam', 'review']) {
     const rendered = questionHTML(formatted, 1, { mode });
     assert.match(rendered, /class="stem-items"/);
@@ -250,7 +259,9 @@ test('localized rich question layout', () => {
 test('all original question stems preserve content and literal quotations', () => {
   const ccaf = JSON.parse(readFileSync(join(root, 'data', 'ccaf.json'), 'utf8')).qs;
   const example = ccaf.find((q) => q.id === '297');
+
   const stripMarkup = (value) => value.replace(/<[^>]*>/g, '');
+
   // The only visible text changes allowed are redundant quote pairs wrapping
   // examples that now have their own visual block. Audit every EN/VI stem.
   const quoteExceptions = {

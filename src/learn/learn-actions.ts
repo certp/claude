@@ -1,10 +1,10 @@
 import type { QuestionBank, LearnSession } from '../catalog/types';
-import type { ReportStorageError } from '../memory/session-journal';
+import { optionOrders } from '../core/question-session.ts';
 import { KEY } from '../core/storage.ts';
 import { same } from '../core/utils.ts';
-import { optionOrders } from '../core/question-session.ts';
-import { memoryFilterValue } from '../memory/ledger.ts';
 import { memoryEvent } from '../memory/history.ts';
+import { memoryFilterValue } from '../memory/ledger.ts';
+import type { ReportStorageError } from '../memory/session-journal';
 import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
 import { learnOrder } from './learn-session.ts';
 
@@ -18,6 +18,7 @@ export function learnStats(bank: QuestionBank, session: LearnSession) {
     }
   return { ok, ko, left: session.order.length - ok - ko };
 }
+
 export function checkAnswer(
   bank: QuestionBank,
   session: LearnSession,
@@ -34,6 +35,7 @@ export function checkAnswer(
     clean = ensureMemorySession(key, session, report);
   if (!clean) return null;
   const next = { ...clean, checked: { ...clean.checked, [id]: true } };
+
   return saveMemoryTransition(
     key,
     next,
@@ -41,6 +43,7 @@ export function checkAnswer(
     report,
   );
 }
+
 export function newRound(
   bank: QuestionBank,
   session: LearnSession,
@@ -63,6 +66,7 @@ export function newRound(
   next.optionOrders = next.shuffle ? optionOrders(next.order, bank) : null;
   return next;
 }
+
 export function changeOrder(
   bank: QuestionBank,
   session: LearnSession,
@@ -86,6 +90,7 @@ export function changeOrder(
   next.order = learnOrder(bank, next, rnd);
   return next;
 }
+
 export function retryWrong(bank: QuestionBank, session: LearnSession): LearnSession {
   const wrong = session.order.filter(
     (id) => session.checked[id] && !same(session.ans[id] || [], bank.byId[id].a),
@@ -106,12 +111,14 @@ export function retryWrong(bank: QuestionBank, session: LearnSession): LearnSess
   }
   return next;
 }
+
 export function exitRetry(session: LearnSession): LearnSession {
   if (!session.retry) return session;
   const next = { ...session, order: session.fullOrder ?? session.order, retry: false, idx: 0 };
   delete next.fullOrder;
   return next;
 }
+
 export function resetRound(
   bank: QuestionBank,
   session: LearnSession,
@@ -136,5 +143,6 @@ export function resetRound(
     ans: {},
     checked: {},
   };
+
   return next;
 }

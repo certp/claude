@@ -1,5 +1,5 @@
-import type { MemoryLedger, MemoryStatus } from './types';
 import { MEMORY_DAY } from './ledger.ts';
+import type { MemoryLedger, MemoryStatus } from './types';
 
 /* BEGIN MEMORY STATISTICS */
 const blankMemoryStats = () => ({
@@ -11,8 +11,11 @@ const blankMemoryStats = () => ({
   lapsed: false,
   everMastered: false,
 });
+
 export type MemoryStats = ReturnType<typeof blankMemoryStats>;
+
 const memoryMastered = (s: MemoryStats) => s.streak >= 3 && s.right * 5 >= (s.right + s.wrong) * 4;
+
 function buildMemoryIndex(ledger: MemoryLedger) {
   const index = new Map<string, MemoryStats>();
   const events = ledger.events.slice().sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
@@ -37,6 +40,7 @@ function buildMemoryIndex(ledger: MemoryLedger) {
   }
   return index;
 }
+
 function memoryStatus(s: MemoryStats, now = Date.now()): MemoryStatus {
   const total = s.right + s.wrong;
   if (!total) return 'new';
@@ -45,8 +49,10 @@ function memoryStatus(s: MemoryStats, now = Date.now()): MemoryStatus {
   if (s.wrong >= 2 && s.wrong * 2 >= total) return 'wrong';
   return 'learning';
 }
+
 function memoryMatches(s: MemoryStats, filter: string, now = Date.now()) {
   const status = memoryStatus(s, now);
+
   return (
     filter === 'all' ||
     (filter === 'weak'

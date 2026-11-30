@@ -1,3 +1,4 @@
+import { examCount } from '../catalog/selectors.ts';
 import type {
   CertId,
   QuestionBank,
@@ -6,15 +7,14 @@ import type {
   ExamIntroSession,
   ExamResultSession,
 } from '../catalog/types';
-import type { ReportStorageError } from '../memory/session-journal';
+import { optionOrders } from '../core/question-session.ts';
 import { KEY } from '../core/storage.ts';
 import { same } from '../core/utils.ts';
-import { optionOrders } from '../core/question-session.ts';
-import { examCount } from '../catalog/selectors.ts';
-import { examSelection, scopedExamIds, retryExamIds } from './sampling.ts';
-import { exSel } from './exam-session.ts';
-import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
 import { examMemoryEvents } from '../memory/history.ts';
+import type { ReportStorageError } from '../memory/session-journal';
+import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
+import { exSel } from './exam-session.ts';
+import { examSelection, scopedExamIds, retryExamIds } from './sampling.ts';
 
 export function startExam(bank: QuestionBank, session: ExamSession): ExamRunSession | null {
   const cert = bank.cert;
@@ -23,6 +23,7 @@ export function startExam(bank: QuestionBank, session: ExamSession): ExamRunSess
   const count = examCount(size, scope.total, cert);
   if (!count) return null;
   const ids = scopedExamIds(cert, count, scope);
+
   return {
     domains: scope.domains,
     size,
@@ -34,6 +35,7 @@ export function startExam(bank: QuestionBank, session: ExamSession): ExamRunSess
     optionOrders: optionOrders(ids, bank),
   };
 }
+
 export function retryExam(
   bank: QuestionBank,
   session: ExamSession,
@@ -44,6 +46,7 @@ export function retryExam(
   const clean = ensureMemorySession(KEY(cert, 'exam'), session, report);
   if (!clean) return null;
   const ids = retryExamIds(bank, clean.wrong);
+
   return {
     domains: clean.domains,
     size: clean.size || '10',
@@ -56,6 +59,7 @@ export function retryExam(
     optionOrders: optionOrders(ids, bank),
   };
 }
+
 export function retakeExam(
   cert: CertId,
   session: ExamSession,
@@ -65,6 +69,7 @@ export function retakeExam(
   if (!clean) return null;
   return { phase: 'intro', domains: clean.domains, size: clean.size || 'OFFICIAL' };
 }
+
 export function submitExam(
   bank: QuestionBank,
   session: ExamSession,
@@ -84,6 +89,7 @@ export function submitExam(
       correct: clean.ids.length - wrong.length,
       wrong,
     };
+
   return saveMemoryTransition(
     key,
     next,

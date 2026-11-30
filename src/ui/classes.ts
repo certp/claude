@@ -1,11 +1,13 @@
 import { cva } from 'class-variance-authority';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
+
 const buttonVariants = cva(
-  'btn inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-[9px] text-sm font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 max-[560px]:px-[13px] max-[760px]:min-h-11',
+  'btn inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-[9px] text-sm font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 max-[760px]:min-h-11 max-[560px]:px-[13px]',
   {
     variants: {
       variant: {
@@ -19,12 +21,14 @@ const buttonVariants = cva(
     defaultVariants: { variant: 'default' },
   },
 );
+
 export function buttonClass(
   variant: 'default' | 'primary' | 'danger' | 'accent' = 'default',
   extra = '',
 ) {
   return cn(buttonVariants({ variant }), extra);
 }
+
 export function segmentClass(active = false, extra = '') {
   return cn(
     'inline-flex cursor-pointer items-center justify-center rounded-[10px] px-[18px] py-[7px] text-sm font-bold no-underline max-[760px]:min-h-11 max-[760px]:px-[11px] max-[760px]:py-[5px]',

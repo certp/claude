@@ -1,6 +1,7 @@
 import type { CertId, Question, QuestionBank } from './types';
 
 export const QUESTION_COUNTS = Object.freeze({ ccaf: 283, ccao: 193, ccdf: 155 });
+
 export function isCertId(value: string): value is CertId {
   return Object.hasOwn(QUESTION_COUNTS, value);
 }
@@ -26,6 +27,7 @@ export function createQuestionBank(cert: CertId, questions: Question[]): Questio
   }
   return { cert, qs: questions, byId };
 }
+
 export async function loadQuestionBank(cert: CertId, signal?: AbortSignal): Promise<QuestionBank> {
   const response = await fetch(`${import.meta.env?.BASE_URL || '/'}data/${cert}.json`, { signal });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);

@@ -2,18 +2,22 @@ import type { CertId, QuestionBank } from '../catalog/types';
 import { BLUEPRINTS, domainLabel } from './certificates.ts';
 
 const sizes = ['10', '20', '30', 'ALL'];
+
 function countFor(choice: string | undefined, total: number) {
   return ['10', '20', '30'].includes(choice ?? '') ? Math.min(Number(choice), total) : total;
 }
+
 // A saved review filter is valid only while its bank still has review questions.
 // Otherwise upgrade it to all domains instead of rendering an empty question list.
 const validTopic = (bank: QuestionBank, topic?: string): string =>
   domainLabel(bank.cert, topic) || (topic === 'review' && bank.qs.some((q) => q.topic === 'review'))
     ? (topic ?? '')
     : '';
+
 function topicIds(bank: QuestionBank, topic?: string) {
   return bank.qs.filter((q) => !topic || q.topic === topic).map((q) => q.id);
 }
+
 function topicOptions(bank: QuestionBank) {
   const cert = bank.cert;
   const counts = new Map<string, number>();
@@ -26,6 +30,7 @@ function topicOptions(bank: QuestionBank) {
     options.push({ value: 'review', label: `Cần kiểm tra phạm vi (${counts.get('review')})` });
   return [{ value: '', label: `Tất cả (${bank.qs.length})` }, ...options];
 }
+
 function examSizeOptions(cert: CertId, allDomains: boolean) {
   return [
     [
@@ -38,6 +43,7 @@ function examSizeOptions(cert: CertId, allDomains: boolean) {
     ['ALL', 'Toàn bộ câu trong domain đã chọn'],
   ].map(([value, label]) => ({ value, label }));
 }
+
 function examCount(choice: string | undefined, total: number, cert: CertId) {
   return choice === 'OFFICIAL' ? Math.min(BLUEPRINTS[cert].items, total) : countFor(choice, total);
 }

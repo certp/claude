@@ -1,6 +1,6 @@
 import type { PracticeMode, QuestionBank, LearnSession, ExamSession } from '../catalog/types';
-import { loadLearn } from '../learn/learn-session';
 import { loadExam } from '../exam/exam-session';
+import { loadLearn } from '../learn/learn-session';
 import { createSessionStore, type SessionStore } from './session-store';
 import { KEY, LS } from './storage';
 
@@ -10,6 +10,7 @@ type PracticeSession =
 
 export function createPracticeSession(bank: QuestionBank, mode: PracticeMode): PracticeSession {
   const key = KEY(bank.cert, mode);
+
   return mode === 'learn'
     ? {
         mode,

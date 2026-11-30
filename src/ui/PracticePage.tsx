@@ -1,15 +1,9 @@
-import { StorageNoticeProvider } from './StorageNotice';
-import { MemoryProvider } from '../memory/MemoryProvider';
-import { buttonClass } from './classes';
-import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
-import type { SessionStore } from '../core/session-store';
-import { createPracticeSession } from '../core/practice-session';
-import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { questionBankOptions } from '../catalog/queries';
+import { Link } from '@tanstack/react-router';
+import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+
 import { certById } from '../catalog/certificates.ts';
-import { LearnPage } from '../learn/LearnPage';
-import { ExamPage } from '../exam/ExamPage';
+import { questionBankOptions } from '../catalog/queries';
 import type {
   CertId,
   PracticeMode,
@@ -18,6 +12,13 @@ import type {
   LearnSession,
   ExamSession,
 } from '../catalog/types';
+import { createPracticeSession } from '../core/practice-session';
+import type { SessionStore } from '../core/session-store';
+import { ExamPage } from '../exam/ExamPage';
+import { LearnPage } from '../learn/LearnPage';
+import { MemoryProvider } from '../memory/MemoryProvider';
+import { buttonClass } from './classes';
+import { StorageNoticeProvider } from './StorageNotice';
 
 function LoadingPractice() {
   return (
@@ -35,6 +36,7 @@ function LoadingPractice() {
     </main>
   );
 }
+
 function BankError({ error, retry }: { error: string; retry: () => void }) {
   return (
     <main
@@ -47,20 +49,31 @@ function BankError({ error, retry }: { error: string; retry: () => void }) {
       <p className="lead mb-10 max-w-[620px] text-[17px] text-muted max-[760px]:mb-[22px]">
         Vui lòng kiểm tra kết nối hoặc thử tải lại.
       </p>
-      <p className="sub text-muted text-sm">{error}</p>
+      <p className="sub text-sm text-muted">{error}</p>
       <div className="actions flex flex-wrap items-center gap-2 empty:hidden">
-        <button className={buttonClass('primary')} id="retry-bank" onClick={retry}>
+        <button
+          className={buttonClass('primary')}
+          id="retry-bank"
+          onClick={retry}
+        >
           Thử lại
         </button>
-        <Link className={buttonClass()} id="back-home" to="/">
+        <Link
+          className={buttonClass()}
+          id="back-home"
+          to="/"
+        >
           Về trang chủ
         </Link>
       </div>
     </main>
   );
 }
+
 const subscribeHydration = () => () => {};
+
 const clientHydrated = () => true;
+
 const serverHydrated = () => false;
 
 export function PracticePage({ cert, mode }: { cert: CertId; mode: PracticeMode }) {
@@ -69,13 +82,24 @@ export function PracticePage({ cert, mode }: { cert: CertId; mode: PracticeMode 
   const hydrated = useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated);
   const query = useQuery({ ...questionBankOptions(cert), enabled: hydrated });
   if (query.isError)
-    return <BankError error={query.error.message} retry={() => void query.refetch()} />;
+    return (
+      <BankError
+        error={query.error.message}
+        retry={() => void query.refetch()}
+      />
+    );
   const certificate = certById(cert);
   if (!hydrated || !query.data || !certificate) return <LoadingPractice />;
   return (
-    <PracticeSession key={cert + ':' + mode} cert={certificate} bank={query.data} mode={mode} />
+    <PracticeSession
+      key={cert + ':' + mode}
+      cert={certificate}
+      bank={query.data}
+      mode={mode}
+    />
   );
 }
+
 function PracticeSession({
   cert,
   bank,
@@ -86,20 +110,34 @@ function PracticeSession({
   mode: PracticeMode;
 }) {
   const session = useMemo(() => createPracticeSession(bank, mode), [bank, mode]);
+
   return (
     <StorageNoticeProvider>
       <MemoryProvider>
-        <div id="app" className="min-h-screen">
+        <div
+          id="app"
+          className="min-h-screen"
+        >
           {session.mode === 'learn' ? (
             <SessionBoundary<LearnSession> store={session.store}>
               {(state) => (
-                <LearnPage cert={cert} bank={bank} session={state} store={session.store} />
+                <LearnPage
+                  cert={cert}
+                  bank={bank}
+                  session={state}
+                  store={session.store}
+                />
               )}
             </SessionBoundary>
           ) : (
             <SessionBoundary<ExamSession> store={session.store}>
               {(state) => (
-                <ExamPage cert={cert} bank={bank} session={state} store={session.store} />
+                <ExamPage
+                  cert={cert}
+                  bank={bank}
+                  session={state}
+                  store={session.store}
+                />
               )}
             </SessionBoundary>
           )}

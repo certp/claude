@@ -2,6 +2,7 @@ import * as ledger from '../../src/memory/ledger.ts';
 const api = ledger;
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+
 import { test, expect } from '@playwright/test';
 const T = 1700000000000;
 const events = [
@@ -63,6 +64,7 @@ test('memory codec migrates V1/V2, preserves writer identity and survives reload
         localStorage.setItem(api.MEMORY_KEY, JSON.stringify(old));
         const events = api.readMemoryLedger().events;
         const saved = JSON.parse(localStorage.getItem(api.MEMORY_KEY));
+
         return {
           events,
           saved,
@@ -83,7 +85,9 @@ test('memory codec migrates V1/V2, preserves writer identity and survives reload
     },
     { v1, v2, v3 },
   );
+
   const byId = (events) => events.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
   assert.deepEqual(byId(result.imported), byId(expected));
   for (const m of result.migrations) {
     assert.deepEqual(byId(m.events), byId(expected));
@@ -147,28 +151,35 @@ test('production learning, backup, exam resume, submission and review', async ({
     'Home has no horizontal overflow on mobile',
   );
   await page.setViewportSize(originalViewport);
+
   const assertNoBackup = async () => {
     assert.equal(await page.locator('.memory-data, #memory-export, #memory-import').count(), 0);
   };
+
   const assertHomeBackup = async () => {
     await page.locator('.home > .memory-data').waitFor();
     assert.equal(await page.locator('.memory-data').count(), 1);
     await page.locator('#memory-export').waitFor();
     await page.locator('#memory-import').waitFor();
   };
+
   await assertHomeBackup();
+
   const enter = async (cert) => {
     await page.locator('[data-cert="' + cert + '"]').click();
     await page.locator('#main-slot .qcard').waitFor();
     await assertNoBackup();
   };
+
   const home = async () => {
     await page.locator('#btn-home').click();
     await page.locator('[data-cert="ccaf"]').waitFor();
     await assertHomeBackup();
   };
+
   const stored = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')));
+
   // Verify backwards-compatible hash bookmarks and direct static routes.
   await page.goto(appUrl + '#/ccaf/learn');
   await page.waitForURL(

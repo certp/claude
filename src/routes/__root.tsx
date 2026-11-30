@@ -1,7 +1,9 @@
-import { buttonClass } from '../ui/classes';
-import { createRootRoute, HeadContent, Outlet, Scripts, Link } from '@tanstack/react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createRootRoute, HeadContent, Outlet, Scripts, Link } from '@tanstack/react-router';
 import { useState } from 'react';
+
+import { buttonClass } from '../ui/classes';
+
 import appStyles from '../../styles/app.css?url';
 
 export const Route = createRootRoute({
@@ -20,7 +22,10 @@ export const Route = createRootRoute({
       <h1 className="mt-[18px] mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
         Không tìm thấy trang
       </h1>
-      <Link className={buttonClass()} to="/">
+      <Link
+        className={buttonClass()}
+        to="/"
+      >
         Về trang chủ
       </Link>
     </main>
@@ -29,6 +34,7 @@ export const Route = createRootRoute({
 
 function RootDocument() {
   const [queryClient] = useState(() => new QueryClient());
+
   return (
     <html lang="vi">
       <head>

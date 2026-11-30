@@ -1,10 +1,11 @@
-import type { Certificate, QuestionBank, ExamSession } from '../catalog/types';
 import React from 'react';
-import { Topbar } from '../ui/PracticeLayout';
+
+import type { Certificate, QuestionBank, ExamSession } from '../catalog/types';
 import type { SessionStore } from '../core/session-store';
+import { Topbar } from '../ui/PracticeLayout';
 import { ExamIntro } from './ExamIntro';
-import { ExamRun } from './ExamRun';
 import { ExamResult } from './ExamResult';
+import { ExamRun } from './ExamRun';
 import { useExamSession } from './useExamSession';
 
 export function ExamPage({
@@ -31,7 +32,11 @@ export function ExamPage({
     );
   return (
     <>
-      <Topbar cert={cert} count={bank.qs.length} mode="exam" />
+      <Topbar
+        cert={cert}
+        count={bank.qs.length}
+        mode="exam"
+      />
       {session.phase === 'intro' ? (
         <ExamIntro
           cert={cert}

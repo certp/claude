@@ -1,3 +1,6 @@
+import type { CSSProperties } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+
 import type {
   Certificate,
   QuestionBank,
@@ -6,27 +9,26 @@ import type {
   ReviewFilter,
   DomainScore,
 } from '../catalog/types';
-import type { CSSProperties } from 'react';
-import { buttonClass } from '../ui/classes';
-import React, { useEffect, useRef, useState } from 'react';
 import { same, fmtTime } from '../core/utils.ts';
-import { exSel } from './exam-session.ts';
-import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.ts';
-import { examReviewStatus, examReviewIds } from './review.ts';
-import { ExamReview } from './ExamReview';
-import { QuestionMap } from '../ui/PracticeLayout';
+import { buttonClass } from '../ui/classes';
 import { Icon } from '../ui/Icon';
+import { QuestionMap } from '../ui/PracticeLayout';
+import { exSel } from './exam-session.ts';
+import { ExamReview } from './ExamReview';
+import { examReviewStatus, examReviewIds } from './review.ts';
+import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.ts';
 
 function DomainScores({ report }: { report: ExamReport }) {
   const weak: DomainScore[] = weakestDomains(report);
+
   return (
     <section
-      className="panel domain-scoreboard rounded-[16px] border border-line bg-surface shadow-panel flex flex-col gap-[18px] p-[clamp(18px,3vw,30px)] [&_h3]:text-[19px] [&_.sub]:text-[13px]"
+      className="panel domain-scoreboard flex flex-col gap-[18px] rounded-[16px] border border-line bg-surface p-[clamp(18px,3vw,30px)] shadow-panel [&_.sub]:text-[13px] [&_h3]:text-[19px]"
       aria-labelledby="domain-score-heading"
     >
       <div>
         <h3 id="domain-score-heading">Kết quả theo từng domain</h3>
-        <p className="sub text-muted text-sm">
+        <p className="sub text-sm text-muted">
           Thống kê theo các câu thực tế trong lượt thi này, không phải scaled score của Anthropic.
           Domain không có câu hỏi sẽ không được đánh giá.
         </p>
@@ -43,7 +45,7 @@ function DomainScores({ report }: { report: ExamReport }) {
                 <b>
                   D{d.id.slice(1)} · {d.vi}
                 </b>
-                <span className="domain-count whitespace-nowrap text-[13px] font-bold">
+                <span className="domain-count text-[13px] font-bold whitespace-nowrap">
                   {d.correct}/{d.total} · {displayScorePercent(d.accuracy ?? 0)}%
                 </span>
               </div>
@@ -68,11 +70,11 @@ function DomainScores({ report }: { report: ExamReport }) {
           ))}
       </div>
       {report.unclassified > 0 && (
-        <p className="sub text-muted text-sm">
+        <p className="sub text-sm text-muted">
           {report.unclassified} câu từ lượt thi đã lưu chưa được ánh xạ vào domain chính thức.
         </p>
       )}
-      <div className="domain-priorities border-t border-line pt-4 [&_p]:mt-2 [&_p]:text-muted [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-[22px] [&_li]:my-1.5">
+      <div className="domain-priorities border-t border-line pt-4 [&_li]:my-1.5 [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-[22px] [&_p]:mt-2 [&_p]:text-muted">
         <h3>Ưu tiên ôn thêm</h3>
         {weak.length ? (
           <ol>
@@ -88,7 +90,7 @@ function DomainScores({ report }: { report: ExamReport }) {
         ) : (
           <p>Không có domain nào dưới mục tiêu luyện tập 80% trong các câu đã làm.</p>
         )}
-        <p className="sub text-muted text-sm">
+        <p className="sub text-sm text-muted">
           Các domain được sắp xếp theo tỷ lệ đúng thấp nhất; kết quả ít câu chỉ mang tính tham khảo.
           Hãy luyện thêm trước khi đánh giá tiến bộ.
         </p>
@@ -96,6 +98,7 @@ function DomainScores({ report }: { report: ExamReport }) {
     </section>
   );
 }
+
 export function ExamResult({
   cert: c,
   bank,
@@ -117,16 +120,19 @@ export function ExamResult({
   const [review, setReview] = useState<{ filter: ReviewFilter; id?: string } | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const reviewSection = useRef<HTMLElement>(null);
+
   function openReview(filter: ReviewFilter, id?: string) {
     const ids: string[] = examReviewIds(bank, s.ids, s.ans, filter);
     setReview({ filter, id: id && ids.includes(id) ? id : ids[0] });
     setMapOpen(false);
   }
+
   useEffect(() => {
     if (review) reviewSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [review]);
   const items = s.ids.map((id) => {
     const status = examReviewStatus(bank.byId[id], exSel(s, id));
+
     return {
       id,
       m: bank.byId[id].m,
@@ -136,6 +142,7 @@ export function ExamResult({
   const R = 76,
     C = 2 * Math.PI * R,
     col = passed ? 'var(--ok)' : 'var(--bad)';
+
   return (
     <div
       className="layout mx-auto grid max-w-[1400px] grid-cols-[292px_minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5"
@@ -151,10 +158,21 @@ export function ExamResult({
         setOpen={setMapOpen}
       />
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
-        <section className="panel result rounded-[16px] border border-line bg-surface shadow-panel grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] p-[clamp(24px,4vw,44px)] max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&>div]:min-w-0 max-[760px]:[&>div]:max-w-full [&_.sub]:mb-4 max-[760px]:[&_.actions]:justify-center">
-          <div className="ring relative size-[176px] [&_svg]:-rotate-90">
-            <svg width="176" height="176" viewBox="0 0 176 176">
-              <circle cx="88" cy="88" r={R} fill="none" stroke="var(--gray)" strokeWidth="14" />
+        <section className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-[16px] border border-line bg-surface p-[clamp(24px,4vw,44px)] shadow-panel max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
+          <div className="relative size-[176px] ring [&_svg]:-rotate-90">
+            <svg
+              width="176"
+              height="176"
+              viewBox="0 0 176 176"
+            >
+              <circle
+                cx="88"
+                cy="88"
+                r={R}
+                fill="none"
+                stroke="var(--gray)"
+                strokeWidth="14"
+              />
               <circle
                 cx="88"
                 cy="88"
@@ -189,7 +207,7 @@ export function ExamResult({
                   ? 'Đạt mục tiêu luyện tập'
                   : 'Chưa đạt mục tiêu luyện tập'}
             </div>
-            <p className="sub text-muted text-sm">
+            <p className="sub text-sm text-muted">
               {practice
                 ? `Lượt ôn lại câu sai: ${correct}/${n} câu đúng, không dùng để kết luận đạt hay trượt.`
                 : passed
@@ -243,7 +261,11 @@ export function ExamResult({
                 <Icon name="reset" />
                 <span>Làm lại câu sai</span>
               </button>
-              <button className={buttonClass('accent')} id="btn-retake" onClick={onRetake}>
+              <button
+                className={buttonClass('accent')}
+                id="btn-retake"
+                onClick={onRetake}
+              >
                 <Icon name="reset" />
                 Thi lại
               </button>

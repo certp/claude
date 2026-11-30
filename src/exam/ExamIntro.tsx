@@ -1,12 +1,13 @@
-import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/types';
 import type { CSSProperties } from 'react';
-import { buttonClass } from '../ui/classes';
 import React from 'react';
+
 import { BLUEPRINTS } from '../catalog/certificates.ts';
 import { examCount, examSizeOptions } from '../catalog/selectors.ts';
+import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/types';
+import { buttonClass } from '../ui/classes';
+import { Icon } from '../ui/Icon';
 import { examSelection, examPools, normalizeExamDomains, examDomainQuotas } from './sampling.ts';
 import { passMark } from './scoring.ts';
-import { Icon } from '../ui/Icon';
 
 export function ExamIntro({
   cert: c,
@@ -29,21 +30,22 @@ export function ExamIntro({
   const n = examCount(choice, total, c.id),
     quota = examDomainQuotas(c.id, n, scope),
     pools = examPools(bank);
+
   return (
     <div
       className="layout single mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5"
       style={{ '--accent': c.accent } as CSSProperties}
     >
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
-        <section className="panel hero rounded-[16px] border border-line bg-surface shadow-panel flex flex-col items-center gap-4 p-[clamp(24px,5vw,56px)] text-center max-[760px]:p-[18px] [&_h2]:text-[clamp(22px,3.5vw,30px)] [&_p]:m-0 [&_p]:max-w-[560px] [&_p]:text-muted">
+        <section className="panel hero flex flex-col items-center gap-4 rounded-[16px] border border-line bg-surface p-[clamp(24px,5vw,56px)] text-center shadow-panel max-[760px]:p-[18px] [&_h2]:text-[clamp(22px,3.5vw,30px)] [&_p]:m-0 [&_p]:max-w-[560px] [&_p]:text-muted">
           <div
-            className="badge grid min-w-[68px] h-[68px] place-items-center rounded-[20px] bg-accent px-2.5 text-[19px] font-extrabold tracking-[.02em] whitespace-nowrap text-white"
+            className="badge grid h-[68px] min-w-[68px] place-items-center rounded-[20px] bg-accent px-2.5 text-[19px] font-extrabold tracking-[.02em] whitespace-nowrap text-white"
             style={{ background: c.accent }}
           >
             {c.code}
           </div>
           <h2>Thi thử {c.name}</h2>
-          <fieldset className="exam-domains w-full min-w-0 max-w-[760px] rounded-[14px] border border-line p-3.5 text-left [&_legend]:px-1.5 [&_legend]:font-bold">
+          <fieldset className="exam-domains w-full max-w-[760px] min-w-0 rounded-[14px] border border-line p-3.5 text-left [&_legend]:px-1.5 [&_legend]:font-bold">
             <legend>Domain thi</legend>
             <div className="exam-domain-toolbar mb-3 flex flex-wrap items-center gap-2 [&>span]:flex-[1_1_160px] [&>span]:text-[13px] [&>span]:text-muted">
               <span>
@@ -70,7 +72,7 @@ export function ExamIntro({
               {BLUEPRINTS[bank.cert].domains.map((d) => (
                 <label
                   key={d.id}
-                  className="exam-domain-option flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line p-2.5 has-checked:border-accent has-checked:bg-surface-alt has-disabled:cursor-default has-disabled:opacity-55 [&_input]:size-[18px] [&_input]:shrink-0 [&_input]:accent-accent [&_span]:grid [&_span]:min-w-0 [&_span]:gap-[3px] [&_b]:text-sm [&_b]:[overflow-wrap:anywhere] [&_small]:text-xs [&_small]:text-muted"
+                  className="exam-domain-option flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line p-2.5 has-checked:border-accent has-checked:bg-surface-alt has-disabled:cursor-default has-disabled:opacity-55 [&_b]:text-sm [&_b]:[overflow-wrap:anywhere] [&_input]:size-[18px] [&_input]:shrink-0 [&_input]:accent-accent [&_small]:text-xs [&_small]:text-muted [&_span]:grid [&_span]:min-w-0 [&_span]:gap-[3px]"
                 >
                   <input
                     type="checkbox"
@@ -100,13 +102,16 @@ export function ExamIntro({
           <label className={buttonClass()}>
             Số câu{' '}
             <select
-              className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base"
+              className="max-w-full min-w-0 rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base"
               id="question-count"
               value={choice}
               onChange={(e) => onSizeChange(e.target.value)}
             >
               {examSizeOptions(c.id, all).map((o) => (
-                <option key={o.value} value={o.value}>
+                <option
+                  key={o.value}
+                  value={o.value}
+                >
                   {o.label}
                 </option>
               ))}
@@ -140,11 +145,11 @@ export function ExamIntro({
               </ul>
             </details>
           )}
-          <p className="sub text-muted text-sm">
+          <p className="sub text-sm text-muted">
             Mục tiêu 80% chỉ dùng để tự đánh giá khi luyện tập. Anthropic chấm theo scaled score và
             không công bố công thức quy đổi từ tỷ lệ đúng.
           </p>
-          <p className="sub text-muted text-sm">
+          <p className="sub text-sm text-muted">
             <a
               className="text-primary underline"
               href={BLUEPRINTS[bank.cert].source}

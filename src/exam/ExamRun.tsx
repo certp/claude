@@ -1,3 +1,6 @@
+import type { CSSProperties } from 'react';
+import React, { useEffect, useState } from 'react';
+
 import type {
   Certificate,
   QuestionBank,
@@ -5,26 +8,26 @@ import type {
   ExamRunSession,
   ExamSession,
 } from '../catalog/types';
-import type { CSSProperties } from 'react';
-import type { SessionAction } from '../core/session-store';
-import { buttonClass } from '../ui/classes';
-import React, { useEffect, useState } from 'react';
 import { displayedQuestion } from '../core/question-session.ts';
+import type { SessionAction } from '../core/session-store';
 import { fmtTime } from '../core/utils.ts';
-import { exSel, exAnswered } from './exam-session.ts';
-import { QuestionCard } from '../ui/QuestionCard';
-import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
+import { buttonClass } from '../ui/classes';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
-import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
-import { toggleSel } from '../ui/question-card.ts';
 import { Icon } from '../ui/Icon';
+import { Topbar, QuestionMap, Progress, Chip } from '../ui/PracticeLayout';
+import { toggleSel } from '../ui/question-card.ts';
+import { QuestionCard } from '../ui/QuestionCard';
+import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
+import { exSel, exAnswered } from './exam-session.ts';
 
 function Timer({ start }: { start: number }) {
   const [elapsed, setElapsed] = useState(() => fmtTime((Date.now() - start) / 1000));
   useEffect(() => {
     const tick = () => setElapsed(fmtTime((Date.now() - start) / 1000));
+
     tick();
     const handle = setInterval(tick, 1000);
+
     return () => clearInterval(handle);
   }, [start]);
   return (
@@ -34,6 +37,7 @@ function Timer({ start }: { start: number }) {
     </span>
   );
 }
+
 export function ExamRun({
   cert,
   bank,
@@ -61,6 +65,7 @@ export function ExamRun({
     m: questions[id].m,
     cls: exSel(s, id).length ? 'done' : '',
   }));
+
   function go(idx: number) {
     if (
       update((state) =>
@@ -69,16 +74,19 @@ export function ExamRun({
     )
       scroll();
   }
+
   function select(key: string) {
     update((state) => {
       if (state.phase !== 'run') return null;
       const active = state.ids[state.idx];
+
       return {
         ...state,
         ans: { ...state.ans, [active]: toggleSel(questions[active], exSel(state, active), key) },
       };
     });
   }
+
   useKeyboard((e) => {
     if (e.key === 'ArrowRight') go(s.idx + 1);
     else if (e.key === 'ArrowLeft') go(s.idx - 1);
@@ -86,9 +94,17 @@ export function ExamRun({
   }, confirm);
   return (
     <>
-      <Topbar cert={cert} count={bank.qs.length} mode="exam">
+      <Topbar
+        cert={cert}
+        count={bank.qs.length}
+        mode="exam"
+      >
         <Timer start={s.start} />
-        <button className={buttonClass('primary')} id="btn-submit" onClick={() => setConfirm(true)}>
+        <button
+          className={buttonClass('primary')}
+          id="btn-submit"
+          onClick={() => setConfirm(true)}
+        >
           <Icon name="send" />
           Nộp bài
         </button>
@@ -107,7 +123,10 @@ export function ExamRun({
           setOpen={setMapOpen}
         />
         <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
-          <div className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5" id="main-slot">
+          <div
+            className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5"
+            id="main-slot"
+          >
             <div className="stats flex flex-wrap items-center gap-2.5 max-[760px]:gap-[5px] max-[760px]:[&_button:disabled]:hidden">
               <Chip color="ok">Đã làm {answered}</Chip>
               <Chip color="gray-ink">Chưa làm {left}</Chip>
@@ -115,7 +134,7 @@ export function ExamRun({
             <Progress value={(answered / n) * 100} />
             <section
               ref={card}
-              className="panel qcard rounded-[16px] border border-line bg-surface shadow-panel p-[clamp(18px,3vw,32px)] max-[760px]:p-[15px]"
+              className="panel qcard rounded-[16px] border border-line bg-surface p-[clamp(18px,3vw,32px)] shadow-panel max-[760px]:p-[15px]"
             >
               <QuestionCard
                 question={q}
@@ -129,7 +148,7 @@ export function ExamRun({
                   Đã chọn {selected.length}/{q.m}
                 </div>
               )}
-              <div className="qfoot mt-[26px] flex flex-wrap justify-between gap-2.5 border-t border-line pt-5 max-[760px]:mt-[18px] max-[760px]:gap-1.5 max-[760px]:pt-[13px] max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal max-[760px]:[&>button]:px-1.5">
+              <div className="qfoot mt-[26px] flex flex-wrap justify-between gap-2.5 border-t border-line pt-5 max-[760px]:mt-[18px] max-[760px]:gap-1.5 max-[760px]:pt-[13px] max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:px-1.5 max-[760px]:[&>button]:whitespace-normal">
                 <button
                   className={buttonClass()}
                   id="btn-prev"

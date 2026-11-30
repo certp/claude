@@ -1,7 +1,8 @@
 import { readFileSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createServer } from 'node:http';
+
 import { transpileModule, ModuleKind, ScriptTarget } from 'typescript';
 
 const base = process.env.APP_BASE || '/';

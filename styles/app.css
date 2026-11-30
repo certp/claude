@@ -101,7 +101,7 @@
   h1,
   h2,
   h3 {
-    @apply font-bold leading-tight;
+    @apply leading-tight font-bold;
   }
   code {
     @apply rounded-md bg-surface-alt px-[.4em] py-[.1em] font-mono text-[.9em];

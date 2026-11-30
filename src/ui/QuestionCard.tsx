@@ -1,15 +1,22 @@
-import type { Question, Language, ReviewStatus } from '../catalog/types';
 import type { ReactNode } from 'react';
 import React from 'react';
+
+import type { Question, Language, ReviewStatus } from '../catalog/types';
 import { L, same } from '../core/utils.ts';
-import { formatQuestionStem } from './question-card.ts';
 import { Icon } from './Icon';
+import { formatQuestionStem } from './question-card.ts';
 
 // Only the curated question bank contains rich HTML. All application controls
 // and labels are React elements; data is never used as executable event markup.
 function Rich({ html, className }: { html: string; className?: string }) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <div
+      className={className}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
+
 function LocalizedRich({ en, vi, language }: { en: string; vi: string; language: Language }) {
   return (
     <>
@@ -23,6 +30,7 @@ function LocalizedRich({ en, vi, language }: { en: string; vi: string; language:
     </>
   );
 }
+
 export function QuestionCard({
   question: q,
   number,
@@ -54,6 +62,7 @@ export function QuestionCard({
   const lang = mode === 'learn' && q.v ? (peek ? 'both' : language) : 'en';
   const locked = checked || mode === 'review';
   const labels = { correct: '✓ Chính xác', incorrect: '✗ Chưa đúng', unanswered: 'Chưa trả lời' };
+
   return (
     <>
       <div className="qhead mb-4 flex flex-wrap items-center gap-2.5 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5">
@@ -112,7 +121,7 @@ export function QuestionCard({
           </button>
         )}
       </div>
-      <div className="qtext rich min-w-0 [overflow-wrap:anywhere] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-primary [&_a]:underline max-[760px]:[&_pre]:max-w-full max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto mb-[22px] text-[17px] font-bold leading-[1.7] max-[560px]:text-base max-[760px]:mb-4 max-[760px]:leading-[1.55] [&_p]:mb-[.9em] [&_.stem-group]:mb-[1em] [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-request-label]:mb-[3px] [&_.stem-request-label]:block [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-[9px]">
+      <div className="qtext rich mb-[22px] min-w-0 text-[17px] leading-[1.7] font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] max-[560px]:text-base [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-[9px] [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-[3px] [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.9em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 max-[760px]:[&_pre]:max-w-full [&_pre_code]:bg-transparent [&_pre_code]:p-0 max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
         <LocalizedRich
           en={formatQuestionStem(q.q)}
           vi={formatQuestionStem(q.v?.q ?? q.q)}
@@ -141,6 +150,7 @@ export function QuestionCard({
               default:
                 'border-line bg-surface enabled:hover:border-accent enabled:hover:bg-[color-mix(in_srgb,var(--accent)_6%,var(--surface))]',
             }[state];
+
           return (
             <button
               type="button"
@@ -166,8 +176,12 @@ export function QuestionCard({
               >
                 {showResult ? correct ? <Icon name="check" /> : chosen ? '✗' : L(i) : L(i)}
               </span>
-              <div className="t rich min-w-0 [overflow-wrap:anywhere] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-primary [&_a]:underline max-[760px]:[&_pre]:max-w-full max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto min-w-0 flex-1 pt-[3px] max-[760px]:pt-0">
-                <LocalizedRich en={op.h} vi={q.v?.o[i] ?? op.h} language={lang} />
+              <div className="t rich min-w-0 flex-1 pt-[3px] [overflow-wrap:anywhere] max-[760px]:pt-0 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 max-[760px]:[&_pre]:max-w-full [&_pre_code]:bg-transparent [&_pre_code]:p-0 max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+                <LocalizedRich
+                  en={op.h}
+                  vi={q.v?.o[i] ?? op.h}
+                  language={lang}
+                />
                 {mode === 'review' && showResult && (chosen || correct) && (
                   <span className="choice-flags mt-2 flex flex-wrap gap-1.5">
                     {chosen && (
@@ -190,15 +204,17 @@ export function QuestionCard({
     </>
   );
 }
+
 export function AnswerTip({ question: q }: { question: Question }) {
   const tip = q.tip;
   if (!tip || typeof tip.text !== 'string') return null;
   const caution = tip.kind === 'caution';
   const cues = !caution && Array.isArray(tip.cues) ? tip.cues : [];
+
   return (
     <aside
       className={
-        'answer-tip mt-3.5 rounded-[10px] border border-line border-l-[3px] bg-surface px-3.5 py-3 text-sm leading-[1.65] text-ink [overflow-wrap:anywhere] [&_h5]:mb-1.5 [&_h5]:font-bold [&_code]:whitespace-normal [&_code]:[overflow-wrap:anywhere] ' +
+        'answer-tip mt-3.5 rounded-[10px] border border-l-[3px] border-line bg-surface px-3.5 py-3 text-sm leading-[1.65] [overflow-wrap:anywhere] text-ink [&_code]:[overflow-wrap:anywhere] [&_code]:whitespace-normal [&_h5]:mb-1.5 [&_h5]:font-bold ' +
         (caution ? 'caution border-l-bad!' : 'border-l-accent!')
       }
     >
@@ -223,11 +239,12 @@ export function AnswerTip({ question: q }: { question: Question }) {
     </aside>
   );
 }
+
 export function Explanation({ question: q }: { question: Question }) {
   return (
     <>
       {q.e && (
-        <div className="why rich min-w-0 [overflow-wrap:anywhere] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em] [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_a]:text-primary [&_a]:underline max-[760px]:[&_pre]:max-w-full max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto text-sm text-ink opacity-92">
+        <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 max-[760px]:[&_pre]:max-w-full [&_pre_code]:bg-transparent [&_pre_code]:p-0 max-[760px]:[&_table]:block max-[760px]:[&_table]:max-w-full max-[760px]:[&_table]:overflow-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
           <b>Giải thích:</b> <Rich html={q.e} />
         </div>
       )}
@@ -235,6 +252,7 @@ export function Explanation({ question: q }: { question: Question }) {
     </>
   );
 }
+
 export function Feedback({
   question: q,
   selected,
@@ -250,6 +268,7 @@ export function Feedback({
     .map((k) => L(q.o.findIndex((o) => o.k === k)))
     .sort()
     .join(', ');
+
   return (
     <div
       className={

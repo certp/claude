@@ -1,10 +1,13 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 const NoticeContext = createContext<(message: string) => void>(() => {});
+
 export function useStorageNotice() {
   return useContext(NoticeContext);
 }
+
 export function StorageNoticeProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState('');
+
   return (
     <NoticeContext.Provider value={setNotice}>
       {notice && (

@@ -1,8 +1,9 @@
-import { buttonClass } from '../ui/classes';
 import { useEffect, useRef, useState } from 'react';
+
 import { QUESTION_COUNTS } from '../catalog/question-bank';
 import { KEY } from '../core/storage.ts';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
+import { buttonClass } from '../ui/classes';
 import { memoryExportText, memoryImportText } from './backup-service.ts';
 
 type Mode = 'export' | 'import' | null;
@@ -10,6 +11,7 @@ type Policy = 'keep' | 'restore';
 type Message = { text: string; error?: boolean };
 const pendingMessage =
   'Có thống kê chưa ghi được vào bộ nhớ. Hãy kiểm tra dung lượng rồi tải lại trang hoặc export để thử lưu lại.';
+
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const sessionKeys = Object.keys(QUESTION_COUNTS).flatMap((cert) =>
@@ -37,6 +39,7 @@ export function BackupPanel() {
 
   useEffect(() => {
     const generation = transferGeneration.current;
+
     return () => {
       generation.version++;
     };
@@ -67,6 +70,7 @@ export function BackupPanel() {
     setText(value);
     setPolicy('keep');
   }
+
   function hide() {
     transferGeneration.current.version++;
     setDownload(null);
@@ -74,6 +78,7 @@ export function BackupPanel() {
     setText('');
     if (input.current) input.current.value = '';
   }
+
   function exportAll() {
     try {
       const result = memoryExportText();
@@ -86,6 +91,7 @@ export function BackupPanel() {
       setMessage({ text: 'Không thể export: ' + errorText(error), error: true });
     }
   }
+
   function importText(value: string) {
     try {
       const result = memoryImportText(value, policy);
@@ -109,6 +115,7 @@ export function BackupPanel() {
       setMessage({ text: 'Không thể import: ' + errorText(error), error: true });
     }
   }
+
   async function transfer() {
     if (mode === 'import') {
       importText(text);
@@ -135,6 +142,7 @@ export function BackupPanel() {
       error: !copied,
     });
   }
+
   async function readFile(file?: File) {
     if (!file || mode !== 'import') return;
     const generation = transferGeneration.current.version;
@@ -149,11 +157,12 @@ export function BackupPanel() {
         setMessage({ text: 'Không thể import: ' + errorText(error), error: true });
     }
   }
+
   return (
-    <section className="panel memory-data rounded-[16px] border border-line bg-surface shadow-panel mt-6 flex min-w-0 flex-col gap-2 px-[18px] py-3.5 max-[760px]:p-3 [&_h3]:text-base [&_.sub]:m-0 [&_.sub]:text-[13px]">
+    <section className="panel memory-data mt-6 flex min-w-0 flex-col gap-2 rounded-[16px] border border-line bg-surface px-[18px] py-3.5 shadow-panel max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
       <div>
         <h3>Sao lưu toàn bộ dữ liệu</h3>
-        <p className="sub text-muted text-sm">
+        <p className="sub text-sm text-muted">
           Sao lưu thống kê, tiến độ Học/Thi và ngôn ngữ của cả ba chứng chỉ. Hỗ trợ copy/paste và
           file JSON.
         </p>
@@ -190,13 +199,16 @@ export function BackupPanel() {
         id="memory-transfer"
         hidden={mode === null}
       >
-        <label htmlFor="memory-text" id="memory-text-label">
+        <label
+          htmlFor="memory-text"
+          id="memory-text-label"
+        >
           {mode === 'export'
             ? 'JSON backup toàn bộ — sao chép nội dung'
             : 'Dán JSON backup (hoặc thống kê V1/V2/V3) từ thiết bị khác'}
         </label>
         <textarea
-          className="block w-full min-w-0 min-h-[110px] max-h-[45vh] resize-y rounded-[9px] border border-line bg-surface-alt p-2.5 font-mono text-[13px] leading-normal text-ink [overflow-wrap:anywhere] focus:outline-2 focus:outline-offset-1 focus:outline-primary"
+          className="block max-h-[45vh] min-h-[110px] w-full min-w-0 resize-y rounded-[9px] border border-line bg-surface-alt p-2.5 font-mono text-[13px] leading-normal [overflow-wrap:anywhere] text-ink focus:outline-2 focus:outline-offset-1 focus:outline-primary"
           ref={textarea}
           id="memory-text"
           rows={5}
@@ -209,10 +221,13 @@ export function BackupPanel() {
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
-        <label id="backup-policy-wrap" hidden={mode !== 'import'}>
+        <label
+          id="backup-policy-wrap"
+          hidden={mode !== 'import'}
+        >
           Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng:{' '}
           <select
-            className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base"
+            className="max-w-full min-w-0 rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base"
             id="backup-policy"
             value={policy}
             onChange={(event) => setPolicy(event.target.value as Policy)}

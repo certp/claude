@@ -3,11 +3,13 @@ export type SessionAction<T> = (state: T) => T | null;
 export function createSessionStore<T>(load: () => T, persist: (state: T) => boolean) {
   let snapshot: T | null = null;
   const listeners = new Set<() => void>();
+
   function publish(next: T) {
     if (Object.is(snapshot, next)) return;
     snapshot = next;
     for (const listener of listeners) listener();
   }
+
   return {
     getSnapshot: () => snapshot,
     getServerSnapshot: () => null,

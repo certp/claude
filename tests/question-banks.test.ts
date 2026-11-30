@@ -1,10 +1,12 @@
-import { loadQuestionBank } from '../src/catalog/question-bank.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatQuestionStem } from '../src/ui/question-card.ts';
+
 import { test } from 'vite-plus/test';
+
+import { loadQuestionBank } from '../src/catalog/question-bank.ts';
+import { formatQuestionStem } from '../src/ui/question-card.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -30,8 +32,10 @@ function fnv1a(source) {
 // whitespace, characters, HTML, choices and answer keys remain fingerprinted.
 const originalStem = (s) =>
   s.replaceAll('</p><p class="stem-paragraph">', '').replaceAll('<br class="stem-line">', '');
+
 const englishFingerprint = (qs) =>
   fnv1a(JSON.stringify(qs.map((q) => [q.id, originalStem(q.q), q.o, q.a, q.m])));
+
 const englishTextFingerprint = (qs) =>
   fnv1a(JSON.stringify(qs.map((q) => [q.id, originalStem(q.q), q.o])));
 
@@ -152,6 +156,7 @@ const architectTipCautions = [
   '1443',
   '1448',
 ];
+
 const normalizedOption = (s) =>
   s
     .replace(/<[^>]*>/g, ' ')
@@ -161,10 +166,12 @@ const normalizedOption = (s) =>
     .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase();
+
 // A source phrase is not a universal shortcut: the same words can appear in a
 // distractor elsewhere. Require an explicit contextual distinction in such cases.
 function tipCollisions(q, cue, questions) {
   const phrase = normalizedOption(cue.phrase);
+
   return questions
     .filter(
       (other) =>

@@ -1,7 +1,9 @@
 import type { JournaledState, MemoryEvent } from './types';
+
 export type ReportStorageError = (message: string) => void;
-import { flushMemoryState, commitMemoryState } from './history.ts';
+
 import { notifyStorageChange } from '../core/storage.ts';
+import { flushMemoryState, commitMemoryState } from './history.ts';
 
 function recoverMemorySession<T extends JournaledState | null>(key: string, state: T): T {
   try {
@@ -12,6 +14,7 @@ function recoverMemorySession<T extends JournaledState | null>(key: string, stat
     notifyStorageChange();
   }
 }
+
 function ensureMemorySession<T extends JournaledState>(
   key: string,
   state: T,
@@ -28,6 +31,7 @@ function ensureMemorySession<T extends JournaledState>(
     notifyStorageChange();
   }
 }
+
 function saveMemoryTransition<T extends object>(
   key: string,
   next: T,

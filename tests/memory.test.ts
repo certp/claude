@@ -1,8 +1,20 @@
-import { checkAnswer } from '../src/learn/learn-actions.ts';
-import { submitExam } from '../src/exam/exam-actions.ts';
-import { loadLearn } from '../src/learn/learn-session.ts';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { test, afterEach, vi } from 'vite-plus/test';
+
 import { memoryExportText, memoryImportText } from '../src/backup/backup-service.ts';
 import { KEY } from '../src/core/storage.ts';
+import { submitExam } from '../src/exam/exam-actions.ts';
+import { checkAnswer } from '../src/learn/learn-actions.ts';
+import { loadLearn } from '../src/learn/learn-session.ts';
+import {
+  readMemoryLedger,
+  writeMemoryEvents,
+  examMemoryEvents,
+  commitMemoryState,
+  flushMemoryState,
+} from '../src/memory/history.ts';
 import {
   MEMORY_KEY,
   MEMORY_DAY,
@@ -12,22 +24,13 @@ import {
   compactMemoryLedger,
 } from '../src/memory/ledger.ts';
 import {
-  readMemoryLedger,
-  writeMemoryEvents,
-  examMemoryEvents,
-  commitMemoryState,
-  flushMemoryState,
-} from '../src/memory/history.ts';
-import {
   buildMemoryIndex,
   memoryStatus,
   memoryMatches,
   blankMemoryStats,
 } from '../src/memory/statistics.ts';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { test, afterEach, vi } from 'vite-plus/test';
 const T = 1700000000000;
+
 const event = (id, correct, at = T, cert = 'ccaf', questionId = '1', mode = 'learn') => ({
   id,
   correct,
@@ -36,7 +39,9 @@ const event = (id, correct, at = T, cert = 'ccaf', questionId = '1', mode = 'lea
   questionId,
   mode,
 });
+
 const ledger = (events) => ({ ...emptyMemoryLedger(), events });
+
 const get = (events) => buildMemoryIndex(ledger(events)).get('ccaf:1') || blankMemoryStats();
 
 afterEach(() => vi.unstubAllGlobals());
@@ -68,6 +73,7 @@ const history = [
   event('tie_a', false, T + 6, 'ccaf', '1', 'learn'),
   event('earlier', true, T - 50, 'ccaf', '1', 'exam'),
 ];
+
 function packV2(events) {
   const groups = new Map();
   for (const e of events) {
@@ -78,7 +84,9 @@ function packV2(events) {
   }
   return { schema: emptyMemoryLedger().schema, version: 2, groups: [...groups.values()] };
 }
+
 const sortedEvents = (l) => validateMemoryLedger(l).events.sort((a, b) => a.id.localeCompare(b.id));
+
 const many = Array.from({ length: 10000 }, (_, i) =>
   event(
     i.toString(16).padStart(32, '0'),
@@ -195,11 +203,13 @@ test('V1/V2 compatibility, V3 roundtrip and compression', () => {
     () => mergeMemoryLedgers(packed, compactMemoryLedger(ledger([event('a', false, T)]))),
     /trùng/,
   );
+
   const malformed = (rows) => ({
     schema: packed.schema,
     version: 2,
     groups: [['ccaf', '1', T, rows]],
   });
+
   for (const bad of [
     malformed([]),
     malformed([['x', 0, 4]]),
@@ -262,7 +272,9 @@ test('V3 writer IDs, time boundaries, malformed binary and compression', () => {
   // V3 preserves sparse sequences, old IDs, clock rollback and exact milliseconds.
   const packed = compactMemoryLedger(ledger(history));
   const writer = '0123456789abcdef0123456789abcdef';
+
   const wid = (n, w = writer) => 'w' + w + '_' + n.toString(36).padStart(10, '0');
+
   const allVersions = [
     ...history,
     event('ABCDEF0123456789ABCDEF0123456789', true, T),
@@ -301,13 +313,16 @@ test('V3 writer IDs, time boundaries, malformed binary and compression', () => {
     () => mergeMemoryLedgers(mixedPacked, compactMemoryLedger(ledger([event(wid(1), false, T)]))),
     /trùng/,
   );
+
   const binary = (...bytes) => btoa(String.fromCharCode(...bytes));
+
   const badStream = (data, w = null, base = T) => ({
     schema: packed.schema,
     version: 3,
     questions: [[0, '1']],
     streams: [[w, base, data]],
   });
+
   for (const bad of [
     badStream('!'),
     badStream('AB=='),

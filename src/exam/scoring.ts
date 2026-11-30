@@ -1,8 +1,9 @@
-import type { QuestionBank, Answers, ExamReport } from '../catalog/types';
 import { BLUEPRINTS } from '../catalog/certificates.ts';
+import type { QuestionBank, Answers, ExamReport } from '../catalog/types';
 import { same } from '../core/utils.ts';
 
 const passMark = (n: number) => Math.ceil((n * 4) / 5);
+
 /* BEGIN SCORING */
 // App-specific training metrics. Never map raw accuracy to Anthropic's scaled score.
 function scoreExam(bank: QuestionBank, ids: string[], answers: Answers): ExamReport {
@@ -35,6 +36,7 @@ function scoreExam(bank: QuestionBank, ids: string[], answers: Answers): ExamRep
     if (selected.length === 0) domain.unanswered++;
   }
   const total = ids.length;
+
   return {
     total,
     correct,
@@ -50,6 +52,7 @@ function scoreExam(bank: QuestionBank, ids: string[], answers: Answers): ExamRep
     })),
   };
 }
+
 function weakestDomains(report: ExamReport, limit = 3) {
   return report.domains
     .filter((d) => d.total > 0 && d.accuracy !== null && d.accuracy < 80)
@@ -59,6 +62,7 @@ function weakestDomains(report: ExamReport, limit = 3) {
     )
     .slice(0, limit);
 }
+
 const displayScorePercent = (percentage: number) =>
   Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1);
 /* END SCORING */
