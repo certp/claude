@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -52,7 +56,7 @@ jobs:
     # Keep this image in sync with the exact @playwright/test version in package.json.
     # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.57.0-noble
       options: --user 1001 --ipc=host

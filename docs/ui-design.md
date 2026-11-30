@@ -20,3 +20,7 @@ Use generic Lucide educational icons only (BookOpen for the app identity). Do no
 ## Interaction states
 
 Use the shared primary color for current selections: filled segments, primary-soft answer/domain surfaces with strong borders, a visible selected label, and solid or outlined current-question markers. Exam answered state is purple rather than green (not graded); correct/incorrect and flagged states retain green/red/amber. Keyboard focus remains separately visible. Selection does not change control dimensions except the answer's explicit selected label.
+
+## E2E performance
+
+CI keeps Chromium, Firefox and WebKit coverage, using two workers per browser and a fresh browser context per test. The 45-second test budget also bounds fixture teardown; action/navigation limits are 10/15 seconds. Trace and failure screenshots remain available; video is opt-in via `E2E_VIDEO=1 npm run test:e2e` (or the equivalent environment setting on Windows). To compare worker counts, override with `npm run test:e2e -- --project=webkit --workers=1`. Superseded pull request runs are cancelled; main runs are not interrupted. Compare actual Playwright durations before increasing worker count further.
