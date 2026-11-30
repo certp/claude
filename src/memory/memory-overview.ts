@@ -20,6 +20,7 @@ export const MEMORY_LEVELS = {
 export type MemoryLevel = keyof typeof MEMORY_LEVELS;
 
 const HOUR = 3_600_000;
+
 const emptyLevels = (): Record<MemoryLevel, number> => ({
   new: 0,
   weak: 0,
@@ -27,6 +28,7 @@ const emptyLevels = (): Record<MemoryLevel, number> => ({
   stale: 0,
   good: 0,
 });
+
 const emptyReadiness = () => ({ unseen: 0, review: 0, ready: 0 });
 
 function memoryLevel(stats: MemoryStats, now: number): MemoryLevel {
@@ -69,7 +71,15 @@ export function memoryOverview(
     domains.set(question.topic, domain);
     if (stats.dueAt) {
       const remaining = stats.dueAt - now;
-      const bucket = memoryDue(stats, now) ? 0 : remaining <= HOUR ? 1 : remaining <= 3 * HOUR ? 2 : remaining <= 6 * HOUR ? 3 : 4;
+      const bucket = memoryDue(stats, now)
+        ? 0
+        : remaining <= HOUR
+          ? 1
+          : remaining <= 3 * HOUR
+            ? 2
+            : remaining <= 6 * HOUR
+              ? 3
+              : 4;
       workload[bucket]++;
     }
     const projection = examReadiness(stats, now, deadline);

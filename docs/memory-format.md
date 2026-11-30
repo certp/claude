@@ -95,3 +95,10 @@ full question bank, assigning zero to unseen and currently failed items, assumin
 practice. It is a conservative index, not expected exam marks. Workload bins count each scheduled
 question once; unseen items are separate. Domain readiness uses the same threshold as question
 readiness and is sorted by ascending ready fraction (not official exam weight).
+
+The analytics UI uses shadcn/ui Chart with Recharts 3.11.0 (react-is matches React 19.2.0).
+The dialog shell is eager; its chart content is loaded on first open via React.lazy. Forecast,
+domain readiness, workload and memory distribution use a shared chart configuration. Chart
+tooltips show actual question counts for normalized stacked bars; textual summaries provide
+the same values without requiring pointer interaction. The forecasting and review calculations
+remain independent of the visualization library.

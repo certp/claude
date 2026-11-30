@@ -626,6 +626,13 @@ test('exam deadline changes projected readiness and persists on reload', async (
   }
   await page.reload();
   await expect(page.locator('#main-slot .memory-tag')).toContainText('Cần ôn trước thi');
+  await page.locator('#memory-overview').click();
+  const analytics = page.getByRole('dialog', { name: 'Thống kê ghi nhớ' });
+  await expect(analytics.getByText('Sẵn sàng trước kỳ thi')).toBeVisible();
+  await expect(analytics.getByText('Mức sẵn sàng theo domain')).toBeVisible();
+  await expect(analytics.locator('[data-slot="chart"] .recharts-surface')).toHaveCount(5);
+  await analytics.getByRole('button', { name: 'Đóng thống kê' }).click();
+  await expect(analytics).toBeHidden();
   await page.locator('summary').filter({ hasText: 'đến giờ thi' }).click();
   await expect(picker).not.toHaveValue('');
   await expect(timezone).toContainText(zone);
@@ -691,11 +698,21 @@ test('memory overview covers the full certificate and leaves learning progress u
   const { stored } = productionPractice(page);
   const before = await stored();
   const trigger = page.locator('#memory-overview');
+  const loadedChartChunk = () =>
+    page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .some((entry) => /MemoryOverviewCharts-[^/]+\.js$/.test(entry.name)),
+    );
+
+  expect(await loadedChartChunk()).toBe(false);
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'Thống kê ghi nhớ' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText('Dự báo ghi nhớ')).toBeVisible();
   await expect(dialog.getByText('Khối lượng ôn tập')).toBeVisible();
+  await expect(dialog.locator('[data-slot="chart"] .recharts-surface')).toHaveCount(4);
+  await expect.poll(loadedChartChunk).toBe(true);
   await expect(dialog.getByText('Phân bố mức ghi nhớ')).toBeVisible();
   await expect(dialog.getByText('Mức ghi nhớ theo domain')).toBeVisible();
   await expect(dialog.getByText('Sẵn sàng trước kỳ thi')).toHaveCount(0);

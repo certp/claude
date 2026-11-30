@@ -140,7 +140,8 @@ export function LearnFilterDialog({
               options={memoryOptions.filter(
                 (option) =>
                   ['focus', 'due', 'exam-risk', 'ever-wrong'].includes(option.value) ||
-                  (['wrong', 'forgotten'].includes(option.value) && draftMemory.includes(option.value)),
+                  (['wrong', 'forgotten'].includes(option.value) &&
+                    draftMemory.includes(option.value)),
               )}
               selected={draftMemory}
               onToggle={(value) => setDraftMemory(toggle(draftMemory, value))}

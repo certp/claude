@@ -880,7 +880,10 @@ test('certificate memory overview partitions questions and separates projected r
   assert.equal(close.domains[0].total, 2);
   assert.equal(close.domains[0].levels.new, 1);
   assert.equal(close.domains[0].readiness.unseen, 1);
-  assert.equal(close.workload.reduce((sum, count) => sum + count, 0), 3);
+  assert.equal(
+    close.workload.reduce((sum, count) => sum + count, 0),
+    3,
+  );
   assert.ok(close.forecast[0].score > close.forecast.at(-1).score);
   assert.deepEqual(memoryOverview(index, bank, now, now + 3 * MEMORY_DAY).readiness, {
     unseen: 1,

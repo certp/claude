@@ -85,7 +85,8 @@ function memoryStatus(s: MemoryStats, now = Date.now()): MemoryStatus {
   if (!s.right && !s.wrong) return 'new';
   if (s.lapsed) return 'forgotten';
   if (s.stage < 0) return 'wrong';
-  if (s.stage >= MASTERED_STAGE) return memoryRetention(s, now) < READY_THRESHOLD ? 'stale' : 'good';
+  if (s.stage >= MASTERED_STAGE)
+    return memoryRetention(s, now) < READY_THRESHOLD ? 'stale' : 'good';
   return 'learning';
 }
 
