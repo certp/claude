@@ -162,13 +162,21 @@ export function Select({
               dismiss();
             }
           }}
-          className="fixed inset-0 m-auto h-fit w-[calc(100%_-_32px)] max-w-[440px] max-h-[calc(100dvh_-_32px)] overflow-hidden rounded-xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/35"
+          className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh_-_32px)] w-[calc(100%_-_32px)] max-w-[440px] overflow-hidden rounded-xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/35"
         >
           <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)]">
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
               <h2 className="text-base font-semibold">{label}</h2>
-              <button type="button" aria-label="Đóng lựa chọn" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-secondary sm:size-9" onClick={dismiss}>
-                <X className="size-5" aria-hidden="true" />
+              <button
+                type="button"
+                aria-label="Đóng lựa chọn"
+                className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-secondary sm:size-9"
+                onClick={dismiss}
+              >
+                <X
+                  className="size-5"
+                  aria-hidden="true"
+                />
               </button>
             </div>
             <div
@@ -181,36 +189,36 @@ export function Select({
               onKeyDown={keyboard}
               className="max-h-[min(420px,65dvh)] min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain p-2 outline-none"
             >
-          {options.map((option, index) => (
-            <button
-              key={option.value}
-              type="button"
-              id={id + '-option-' + index}
-              role="option"
-              aria-selected={selected === index}
-              tabIndex={-1}
-              className={cn(
-                'flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm leading-snug sm:min-h-8',
-                selected === index
-                  ? 'bg-primary-soft font-semibold text-primary'
-                  : 'hover:bg-secondary',
-                active === index && 'ring-1 ring-primary ring-inset',
-              )}
-              onPointerEnter={(event) => {
-                if (event.pointerType === 'mouse') setActive(index);
-              }}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => choose(index)}
-            >
-              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{option.label}</span>
-              {selected === index && (
-                <Check
-                  className="size-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-          ))}
+              {options.map((option, index) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  id={id + '-option-' + index}
+                  role="option"
+                  aria-selected={selected === index}
+                  tabIndex={-1}
+                  className={cn(
+                    'flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm leading-snug sm:min-h-8',
+                    selected === index
+                      ? 'bg-primary-soft font-semibold text-primary'
+                      : 'hover:bg-secondary',
+                    active === index && 'ring-1 ring-primary ring-inset',
+                  )}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === 'mouse') setActive(index);
+                  }}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => choose(index)}
+                >
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{option.label}</span>
+                  {selected === index && (
+                    <Check
+                      className="size-4 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              ))}
             </div>
           </div>
         </dialog>

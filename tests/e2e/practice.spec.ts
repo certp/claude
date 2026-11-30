@@ -807,7 +807,10 @@ test('active controls are visually distinct and expose their state', async ({ pa
   await expect(page.locator('[aria-current="step"]')).toHaveCount(1);
 });
 
-test('certificate identity drives all primary controls across tracks', async ({ page, baseURL }) => {
+test('certificate identity drives all primary controls across tracks', async ({
+  page,
+  baseURL,
+}) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
     await page.goto(baseURL + cert + '/learn/');
@@ -819,6 +822,8 @@ test('certificate identity drives all primary controls across tracks', async ({ 
     const question = page.locator('#main-slot .qcard');
     await expect(question).toHaveCSS('overflow-y', 'auto');
     await expect(page.locator('#btn-check')).toBeInViewport();
-    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1));
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1),
+    );
   }
 });

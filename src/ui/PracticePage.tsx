@@ -1,5 +1,11 @@
 import { Link } from '@tanstack/react-router';
-import { useEffect, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 
 import type {
   PracticeMode,

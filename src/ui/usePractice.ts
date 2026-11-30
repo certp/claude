@@ -61,7 +61,10 @@ export function useQuestionNavigation<T extends LearnSession | ExamSession>(
       return;
     onNavigate?.();
     setMapOpen(false);
-    if (window.matchMedia('(min-width:1200px)').matches && card.current?.hasAttribute('data-question-scroll'))
+    if (
+      window.matchMedia('(min-width:1200px)').matches &&
+      card.current?.hasAttribute('data-question-scroll')
+    )
       card.current.scrollTo({ top: 0 });
     else if (window.matchMedia('(max-width:760px)').matches)
       card.current?.scrollIntoView({ block: 'start' });

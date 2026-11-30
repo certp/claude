@@ -199,7 +199,7 @@ export function ExamRun({
           </span>
         </div>
       </header>
-      <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1200px]:grid-cols-[180px_minmax(0,1fr)_220px] min-[1200px]:w-full min-[1200px]:min-h-0 min-[1200px]:flex-1 min-[1200px]:overflow-hidden min-[1200px]:[&>.side]:static min-[1200px]:[&>.side]:max-h-full min-[1440px]:grid-cols-[240px_minmax(0,1fr)_280px] min-[1440px]:gap-6 min-[1440px]:p-6 min-[1536px]:grid-cols-[270px_minmax(0,1fr)_300px]">
+      <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1200px]:min-h-0 min-[1200px]:w-full min-[1200px]:flex-1 min-[1200px]:grid-cols-[180px_minmax(0,1fr)_220px] min-[1200px]:overflow-hidden min-[1440px]:grid-cols-[240px_minmax(0,1fr)_280px] min-[1440px]:gap-6 min-[1440px]:p-6 min-[1536px]:grid-cols-[270px_minmax(0,1fr)_300px] min-[1200px]:[&>.side]:static min-[1200px]:[&>.side]:max-h-full">
         {!mobile && navigator}
         <main
           className="mx-auto w-full max-w-[1000px] min-w-0 pb-24 min-[901px]:pb-0 min-[1200px]:flex min-[1200px]:h-full min-[1200px]:min-h-0 min-[1200px]:flex-col"
@@ -207,7 +207,7 @@ export function ExamRun({
         >
           <Card
             ref={card}
-            className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1440px]:p-8 sm:p-5 min-[1200px]:min-h-0 min-[1200px]:flex-1 min-[1200px]:overflow-y-auto min-[1200px]:overscroll-contain"
+            className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1200px]:min-h-0 min-[1200px]:flex-1 min-[1200px]:overflow-y-auto min-[1200px]:overscroll-contain min-[1440px]:p-8 sm:p-5"
             data-question-scroll
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">

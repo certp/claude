@@ -96,7 +96,12 @@ export function LearnPage({
           open={mapOpen}
           setOpen={setMapOpen}
         />
-        <main className={practiceMainClass + ' mx-auto w-full max-w-[1000px] min-[1200px]:h-full min-[1200px]:min-h-0'}>
+        <main
+          className={
+            practiceMainClass +
+            ' mx-auto w-full max-w-[1000px] min-[1200px]:h-full min-[1200px]:min-h-0'
+          }
+        >
           <div
             className={practiceMainClass + ' min-[1200px]:h-full min-[1200px]:min-h-0'}
             id="main-slot"
@@ -141,7 +146,10 @@ export function LearnPage({
                 </div>
                 <Card
                   ref={card}
-                  className={questionPanelClass + ' scroll-mt-24 min-[1200px]:min-h-0 min-[1200px]:flex-1 min-[1200px]:overflow-y-auto min-[1200px]:overscroll-contain'}
+                  className={
+                    questionPanelClass +
+                    ' scroll-mt-24 min-[1200px]:min-h-0 min-[1200px]:flex-1 min-[1200px]:overflow-y-auto min-[1200px]:overscroll-contain'
+                  }
                   data-question-scroll
                 >
                   <QuestionCard
@@ -176,43 +184,43 @@ export function LearnPage({
                     )
                   )}
                 </Card>
-                  <div className="qfoot sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card/95 py-3 backdrop-blur-sm sm:static min-[1200px]:mt-0 min-[1200px]:shrink-0 min-[1200px]:rounded-xl min-[1200px]:border min-[1200px]:px-3">
+                <div className="qfoot sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card/95 py-3 backdrop-blur-sm min-[1200px]:mt-0 min-[1200px]:shrink-0 min-[1200px]:rounded-xl min-[1200px]:border min-[1200px]:px-3 sm:static">
+                  <Button
+                    className={buttonClass('default', 'min-h-11 px-3')}
+                    id="btn-prev"
+                    disabled={s.idx === 0}
+                    onClick={() => go(s.idx - 1)}
+                  >
+                    <Icon name="arrowL" />
+                    Câu trước
+                  </Button>
+                  {checked ? (
                     <Button
-                      className={buttonClass('default', 'min-h-11 px-3')}
-                      id="btn-prev"
-                      disabled={s.idx === 0}
-                      onClick={() => go(s.idx - 1)}
+                      className={buttonClass('primary', 'min-h-11 flex-1 sm:flex-none')}
+                      id="btn-next"
+                      disabled={s.idx === n - 1}
+                      onClick={() => go(s.idx + 1)}
                     >
-                      <Icon name="arrowL" />
-                      Câu trước
+                      Câu tiếp <Icon name="arrowR" />
                     </Button>
-                    {checked ? (
-                      <Button
-                        className={buttonClass('primary', 'min-h-11 flex-1 sm:flex-none')}
-                        id="btn-next"
-                        disabled={s.idx === n - 1}
-                        onClick={() => go(s.idx + 1)}
-                      >
-                        Câu tiếp <Icon name="arrowR" />
-                      </Button>
-                    ) : (
-                      <Button
-                        className={buttonClass(
-                          'primary',
-                          'min-h-11 min-w-0 flex-1 px-2 whitespace-normal sm:flex-none sm:px-3',
-                        )}
-                        id="btn-check"
-                        disabled={selected.length !== q.m}
-                        onClick={check}
-                      >
-                        <Icon name="check" />
-                        Kiểm tra đáp án{' '}
-                        <span className="kbd rounded-[5px] border border-current px-[5px] text-[11px] opacity-70 max-[760px]:hidden">
-                          Enter
-                        </span>
-                      </Button>
-                    )}
-                  </div>
+                  ) : (
+                    <Button
+                      className={buttonClass(
+                        'primary',
+                        'min-h-11 min-w-0 flex-1 px-2 whitespace-normal sm:flex-none sm:px-3',
+                      )}
+                      id="btn-check"
+                      disabled={selected.length !== q.m}
+                      onClick={check}
+                    >
+                      <Icon name="check" />
+                      Kiểm tra đáp án{' '}
+                      <span className="kbd rounded-[5px] border border-current px-[5px] text-[11px] opacity-70 max-[760px]:hidden">
+                        Enter
+                      </span>
+                    </Button>
+                  )}
+                </div>
               </>
             )}
           </div>
@@ -340,7 +348,10 @@ function LearnSettings({
       </div>
       <div className="grid grid-cols-2 gap-2 border-t border-border pt-3 [&>button]:min-w-0 [&>button]:px-2 [&>button]:whitespace-normal [&>button:last-child]:col-span-2">
         <Button
-          className={buttonClass(reveal ? 'primary' : 'default', 'min-h-11 w-full min-[1200px]:min-h-9 px-2 sm:min-h-9')}
+          className={buttonClass(
+            reveal ? 'primary' : 'default',
+            'min-h-11 w-full min-[1200px]:min-h-9 px-2 sm:min-h-9',
+          )}
           id="btn-reveal"
           aria-pressed={reveal}
           title="Hiện đáp án và giải thích cho toàn bộ câu hỏi"
