@@ -92,11 +92,15 @@ function PracticeSession({
         <div id="app" className="min-h-screen">
           {session.mode === 'learn' ? (
             <SessionBoundary<LearnSession> store={session.store}>
-              {(state) => <LearnPage cert={cert} bank={bank} session={state} store={session.store} />}
+              {(state) => (
+                <LearnPage cert={cert} bank={bank} session={state} store={session.store} />
+              )}
             </SessionBoundary>
           ) : (
             <SessionBoundary<ExamSession> store={session.store}>
-              {(state) => <ExamPage cert={cert} bank={bank} session={state} store={session.store} />}
+              {(state) => (
+                <ExamPage cert={cert} bank={bank} session={state} store={session.store} />
+              )}
             </SessionBoundary>
           )}
         </div>
