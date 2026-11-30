@@ -1,4 +1,4 @@
-import type { Certificate, QuestionBank, ExamIntroSession, ExamSession } from '../catalog/types';
+import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/types';
 import type { CSSProperties } from 'react';
 import { buttonClass } from '../ui/classes';
 import React from 'react';
@@ -12,13 +12,15 @@ export function ExamIntro({
   cert: c,
   bank,
   session: s,
-  replace,
+  onDomainsChange,
+  onSizeChange,
   onStart,
 }: {
   cert: Certificate;
   bank: QuestionBank;
   session: ExamIntroSession;
-  replace: (state: ExamSession) => void;
+  onDomainsChange: (domains: string[]) => void;
+  onSizeChange: (size: string) => void;
   onStart: () => void;
 }) {
   const choice = s.size || 'OFFICIAL',
@@ -27,11 +29,6 @@ export function ExamIntro({
   const n = examCount(choice, total, c.id),
     quota = examDomainQuotas(c.id, n, scope),
     pools = examPools(bank);
-  function setDomains(ids: string[]) {
-    const next = { ...s, domains: ids };
-    delete next.topic;
-    replace(next);
-  }
   return (
     <div
       className="layout single mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5"
@@ -56,7 +53,7 @@ export function ExamIntro({
                 type="button"
                 className={buttonClass()}
                 id="exam-select-all"
-                onClick={() => setDomains(normalizeExamDomains(bank))}
+                onClick={() => onDomainsChange(normalizeExamDomains(bank))}
               >
                 Chọn tất cả
               </button>
@@ -64,7 +61,7 @@ export function ExamIntro({
                 type="button"
                 className={buttonClass()}
                 id="exam-clear-all"
-                onClick={() => setDomains([])}
+                onClick={() => onDomainsChange([])}
               >
                 Bỏ chọn hết
               </button>
@@ -81,7 +78,7 @@ export function ExamIntro({
                     checked={domains.includes(d.id)}
                     disabled={!pools[d.id].length}
                     onChange={(e) =>
-                      setDomains(
+                      onDomainsChange(
                         e.target.checked
                           ? [...domains, d.id]
                           : domains.filter((id: string) => id !== d.id),
@@ -106,7 +103,7 @@ export function ExamIntro({
               className="min-w-0 max-w-full rounded-lg border border-line bg-surface p-2 text-ink [font:inherit] max-[760px]:min-h-11 max-[760px]:text-base"
               id="question-count"
               value={choice}
-              onChange={(e) => replace({ ...s, size: e.target.value })}
+              onChange={(e) => onSizeChange(e.target.value)}
             >
               {examSizeOptions(c.id, all).map((o) => (
                 <option key={o.value} value={o.value}>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, useCallback } from 'react';
 import type { SessionAction, SessionStore } from '../core/session-store';
 import { useStorageNotice } from './StorageNotice';
 
@@ -15,6 +15,7 @@ export function useSessionActions<T>(store: SessionStore<T>) {
   return { update, replace };
 }
 export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = false) {
+  const onKey = useEffectEvent(handler);
   useEffect(() => {
     if (disabled) return;
     const key = (e: KeyboardEvent) => {
@@ -26,11 +27,11 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
           e.target.closest('input,select,textarea,button,a,[contenteditable]'))
       )
         return;
-      handler(e);
+      onKey(e);
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [handler, disabled]);
+  }, [disabled]);
 }
 export function useQuestionNavigation() {
   const [mapOpen, setMapOpen] = useState(false);

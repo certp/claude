@@ -394,3 +394,39 @@ test('memory tags react to persisted history changes without navigating or answe
     await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.memory.v1')).version),
   ).toBe(1);
 });
+
+test('language preference and memory history update across tabs', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  const tag = page.locator('#main-slot .memory-tag');
+  await expect(tag).toContainText('Đúng 0');
+  const other = await context.newPage();
+  await other.goto(baseURL);
+  await other.evaluate(() => {
+    const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
+    localStorage.setItem('ccprac.v1.lang', JSON.stringify('vi'));
+    localStorage.setItem(
+      'ccprac.memory.v1',
+      JSON.stringify({
+        schema: 'claude-cert-practice-memory',
+        version: 1,
+        events: [
+          {
+            id: 'cross-tab-memory-test',
+            cert: 'ccaf',
+            questionId: session.order[session.idx],
+            correct: true,
+            at: Date.now(),
+            mode: 'learn',
+          },
+        ],
+      }),
+    );
+  });
+  await expect(tag).toContainText('Đúng 1');
+  await expect(page.locator('[data-lang="vi"]')).toHaveClass(/\bon\b/);
+  await other.close();
+});

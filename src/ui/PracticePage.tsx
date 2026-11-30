@@ -1,4 +1,5 @@
 import { StorageNoticeProvider } from './StorageNotice';
+import { MemoryProvider } from '../memory/MemoryProvider';
 import { buttonClass } from './classes';
 import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import type { SessionStore } from '../core/session-store';
@@ -87,17 +88,19 @@ function PracticeSession({
   const session = useMemo(() => createPracticeSession(bank, mode), [bank, mode]);
   return (
     <StorageNoticeProvider>
-      <div id="app" className="min-h-screen">
-        {session.mode === 'learn' ? (
-          <SessionBoundary<LearnSession> store={session.store}>
-            {(state) => <LearnPage cert={cert} bank={bank} session={state} store={session.store} />}
-          </SessionBoundary>
-        ) : (
-          <SessionBoundary<ExamSession> store={session.store}>
-            {(state) => <ExamPage cert={cert} bank={bank} session={state} store={session.store} />}
-          </SessionBoundary>
-        )}
-      </div>
+      <MemoryProvider>
+        <div id="app" className="min-h-screen">
+          {session.mode === 'learn' ? (
+            <SessionBoundary<LearnSession> store={session.store}>
+              {(state) => <LearnPage cert={cert} bank={bank} session={state} store={session.store} />}
+            </SessionBoundary>
+          ) : (
+            <SessionBoundary<ExamSession> store={session.store}>
+              {(state) => <ExamPage cert={cert} bank={bank} session={state} store={session.store} />}
+            </SessionBoundary>
+          )}
+        </div>
+      </MemoryProvider>
     </StorageNoticeProvider>
   );
 }

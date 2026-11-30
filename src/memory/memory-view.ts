@@ -13,9 +13,10 @@ function memoryTag(
   cert: string,
   id: string,
   error: boolean,
+  now: number,
 ) {
   const stats = questionMemory(index, cert, id);
-  const status = memoryStatus(stats);
+  const status = memoryStatus(stats, now);
   return {
     error,
     status,
@@ -44,11 +45,11 @@ function learnPool(bank: QuestionBank, topic?: string, filter?: string) {
 function memoryFilterOptions(
   index: ReadonlyMap<string, MemoryStats>,
   bank: QuestionBank,
+  now: number,
   topic?: string,
 ) {
   const cert = bank.cert;
-  const ids = topicIds(bank, topic),
-    now = Date.now();
+  const ids = topicIds(bank, topic);
   return Object.entries(MEMORY_LABELS).map(([value, label]) => {
     const count = ids.filter((id) =>
       memoryMatches(index.get(cert + ':' + id) || blankMemoryStats(), value, now),

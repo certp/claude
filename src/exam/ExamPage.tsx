@@ -1,13 +1,11 @@
-import { useStorageNotice } from '../ui/StorageNotice';
 import type { Certificate, QuestionBank, ExamSession } from '../catalog/types';
 import React from 'react';
 import { Topbar } from '../ui/PracticeLayout';
-import { useSessionActions } from '../ui/usePractice';
 import type { SessionStore } from '../core/session-store';
 import { ExamIntro } from './ExamIntro';
 import { ExamRun } from './ExamRun';
 import { ExamResult } from './ExamResult';
-import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts';
+import { useExamSession } from './useExamSession';
 
 export function ExamPage({
   cert,
@@ -20,19 +18,15 @@ export function ExamPage({
   session: ExamSession;
   store: SessionStore<ExamSession>;
 }) {
-  const report = useStorageNotice();
-  const { update, replace } = useSessionActions(store);
-  function transition(action: (state: ExamSession) => ExamSession | null, persist = true) {
-    if (update(action, persist)) window.scrollTo(0, 0);
-  }
+  const actions = useExamSession(cert.id, bank, store);
   if (session.phase === 'run')
     return (
       <ExamRun
         cert={cert}
         bank={bank}
         session={session}
-        update={update}
-        onSubmit={() => transition((state) => submitExam(bank, state, report), false)}
+        update={actions.update}
+        onSubmit={actions.submit}
       />
     );
   return (
@@ -43,16 +37,17 @@ export function ExamPage({
           cert={cert}
           bank={bank}
           session={session}
-          replace={replace}
-          onStart={() => transition((state) => startExam(bank, state))}
+          onDomainsChange={actions.setDomains}
+          onSizeChange={actions.setSize}
+          onStart={actions.start}
         />
       ) : (
         <ExamResult
           cert={cert}
           bank={bank}
           session={session}
-          onRetry={() => transition((state) => retryExam(bank, state, report))}
-          onRetake={() => transition((state) => retakeExam(cert.id, state, report))}
+          onRetry={actions.retry}
+          onRetake={actions.retake}
         />
       )}
     </>
