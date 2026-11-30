@@ -15,11 +15,13 @@ export function LearnFilterDialog({
   bank,
   domains,
   memoryFilters,
+  deadline,
   onApply,
 }: {
   bank: QuestionBank;
   domains: string[];
   memoryFilters: string[];
+  deadline?: number;
   onApply: (domains: string[], memoryFilters: string[]) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -28,7 +30,7 @@ export function LearnFilterDialog({
   const [draftDomains, setDraftDomains] = useState<string[]>([]);
   const [draftMemory, setDraftMemory] = useState<string[]>([]);
   const domainOptions = topicOptions(bank).filter((option) => option.value);
-  const memoryOptions = useMemoryFilterOptions(bank, draftDomains).filter(
+  const memoryOptions = useMemoryFilterOptions(bank, draftDomains, deadline).filter(
     (option) => option.value !== 'all',
   );
   const domainSummary =

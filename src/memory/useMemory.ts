@@ -4,7 +4,14 @@ import type { QuestionBank } from '../catalog/types';
 import { subscribeStorage } from '../core/useStorageSnapshot';
 import { MEMORY_KEY, MEMORY_LABELS, emptyMemoryLedger, validateMemoryLedger } from './ledger';
 import { memoryFilterOptions } from './memory-view';
-import { blankMemoryStats, buildMemoryIndex, memoryStatus, type MemoryStats } from './statistics';
+import {
+  blankMemoryStats,
+  buildMemoryIndex,
+  examReadiness,
+  memoryDueLabel,
+  memoryStatus,
+  type MemoryStats,
+} from './statistics';
 
 function getSnapshot() {
   try {
@@ -41,17 +48,36 @@ function useMemoryIndex() {
   return snapshot;
 }
 
-export function useMemoryStats(cert: string, id: string) {
+export function useMemoryNow() {
+  return useMemoryIndex().now;
+}
+
+export function useMemoryStats(cert: string, id: string, deadline?: number) {
   const { index, error, now } = useMemoryIndex();
 
   const stats = index.get(cert + ':' + id) || blankMemoryStats();
   const status = memoryStatus(stats, now);
 
-  return { error, status, label: MEMORY_LABELS[status], right: stats.right, wrong: stats.wrong };
+  return {
+    error,
+    status,
+    label: MEMORY_LABELS[status],
+    right: stats.right,
+    wrong: stats.wrong,
+    reviewLabel: memoryDueLabel(stats, now),
+    readiness: examReadiness(stats, now, deadline),
+  };
 }
 
-export function useMemoryFilterOptions(bank: QuestionBank, topic?: string | readonly string[]) {
+export function useMemoryFilterOptions(
+  bank: QuestionBank,
+  topic?: string | readonly string[],
+  deadline?: number,
+) {
   const { index, now } = useMemoryIndex();
 
-  return useMemo(() => memoryFilterOptions(index, bank, now, topic), [index, bank, now, topic]);
+  return useMemo(
+    () => memoryFilterOptions(index, bank, now, topic, deadline),
+    [index, bank, now, topic, deadline],
+  );
 }

@@ -59,6 +59,7 @@ function backupSession(value: unknown, cert: string, mode: string) {
           'memoryFilter',
           'domains',
           'memoryFilters',
+          'examDeadline',
           'shuffle',
           'order',
           'idx',
@@ -129,6 +130,7 @@ function backupSession(value: unknown, cert: string, mode: string) {
         ))
     )
       throw backupError();
+    if (has('examDeadline') && !validMemoryTime(value.examDeadline)) throw backupError();
     if (has('retry') && typeof value.retry !== 'boolean') throw backupError();
     if (has('fullOrder') && value.fullOrder !== null && !backupIds(value.fullOrder))
       throw backupError();

@@ -474,11 +474,25 @@ test('static exam bookmark loads in a fresh browser context', async ({ page, bas
   expect(pageErrors).toEqual([]);
 });
 
+async function waitForLearningSession(page: Page) {
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
+
+        return !!session?.order?.[session.idx];
+      }),
+    )
+    .toBe(true);
+}
+
 test('memory tags react to persisted history changes without navigating or answering', async ({
   page,
   baseURL,
 }) => {
   await page.goto(baseURL + 'ccaf/learn/');
+  await waitForLearningSession(page);
   const tag = page.locator('#main-slot .memory-tag');
   await expect(tag).toContainText('Đúng 0');
   await page.evaluate(() => {
@@ -507,12 +521,137 @@ test('memory tags react to persisted history changes without navigating or answe
   ).toBe(1);
 });
 
+test('due review shortcut updates from history and starts a filtered round', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  await waitForLearningSession(page);
+  const button = page.locator('#memory-review-due');
+  await expect(button).toBeDisabled();
+  await page.evaluate(() => {
+    const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
+    localStorage.setItem(
+      'ccprac.memory.v1',
+      JSON.stringify({
+        schema: 'claude-cert-practice-memory',
+        version: 1,
+        events: [
+          {
+            id: 'due-review-test',
+            cert: 'ccaf',
+            questionId: session.order[session.idx],
+            correct: false,
+            at: Date.now() - 11 * 60_000,
+            mode: 'learn',
+          },
+        ],
+      }),
+    );
+    window.dispatchEvent(new Event('ccprac:storage-change'));
+  });
+  await expect(button).toHaveText('Đến hạn ôn (1)');
+  await expect(page.locator('#main-slot .memory-tag')).toContainText('Đến hạn ôn');
+  await button.click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
+
+        return [session.memoryFilter, session.order.length];
+      }),
+    )
+    .toEqual(['due', 1]);
+  await page.reload();
+  await expect(button).toHaveText('Đến hạn ôn (1)');
+  await expect(page.locator('#main-slot .memory-tag')).toContainText('Đến hạn ôn');
+  const focus = page.locator('#memory-review-focus');
+  await expect(focus).toBeEnabled();
+  await focus.click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')).memoryFilter),
+    )
+    .toBe('focus');
+  await expect(page.locator('#main-slot .memory-tag')).toContainText('Đến hạn ôn');
+});
+
+test('exam deadline changes projected readiness and persists on reload', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  await waitForLearningSession(page);
+  await page.evaluate(() => {
+    const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
+    const now = Date.now();
+    localStorage.setItem(
+      'ccprac.memory.v1',
+      JSON.stringify({
+        schema: 'claude-cert-practice-memory',
+        version: 1,
+        events: [40, 30, 0].map((minutes, i) => ({
+          id: 'exam-deadline-' + i,
+          cert: 'ccaf',
+          questionId: session.order[session.idx],
+          correct: true,
+          at: now - minutes * 60_000,
+          mode: 'learn',
+        })),
+      }),
+    );
+    window.dispatchEvent(new Event('ccprac:storage-change'));
+  });
+  await page.getByText('Thi khi nào? Đặt thời điểm thi').click();
+  const picker = page.locator('#exam-deadline');
+  const timezone = page.locator('#exam-deadline-timezone');
+  const zone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
+  await expect(timezone).toContainText(zone);
+  const save = page.getByRole('button', { name: 'Lưu', exact: true });
+
+  for (const [hours, expected] of [
+    [1, 'Dự kiến nhớ đến giờ thi'],
+    [72, 'Cần ôn trước thi'],
+  ] as const) {
+    const local = await page.evaluate((hours) => {
+      const at = new Date(Date.now() + hours * 3_600_000);
+
+      return new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+    }, hours);
+    await picker.fill(local);
+    await expect(timezone).toContainText(zone);
+    await expect(timezone).toContainText(/UTC[+-]\d{2}:\d{2}/);
+    await save.click();
+    await expect(page.locator('#main-slot .memory-tag')).toContainText(expected);
+  }
+  await page.reload();
+  await expect(page.locator('#main-slot .memory-tag')).toContainText('Cần ôn trước thi');
+  await page.locator('summary').filter({ hasText: 'đến giờ thi' }).click();
+  await expect(picker).not.toHaveValue('');
+  await expect(timezone).toContainText(zone);
+  await page.locator('#exam-risk-review').click();
+  const round = await page.evaluate(() => {
+    return JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
+  });
+  expect(round.memoryFilter).toBe('exam-risk');
+  await page.getByRole('button', { name: 'Xóa', exact: true }).click();
+  await expect(page.locator('#main-slot .memory-tag')).not.toContainText('Cần ôn trước thi');
+  const cleared = await page.evaluate(() => {
+    return JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
+  });
+  expect(cleared.memoryFilter).toBe('focus');
+  expect(cleared.examDeadline).toBeUndefined();
+  expect(cleared.order).toEqual(round.order);
+  expect(cleared.checked).toEqual(round.checked);
+});
+
 test('language preference and memory history update across tabs', async ({
   page,
   context,
   baseURL,
 }) => {
   await page.goto(baseURL + 'ccaf/learn/');
+  await waitForLearningSession(page);
   const tag = page.locator('#main-slot .memory-tag');
   await expect(tag).toContainText('Đúng 0');
   const other = await context.newPage();
@@ -1055,7 +1194,7 @@ test('combined multi-select filters preserve progress and apply union within eac
     await popup.getByRole('button', { name: /^D1 ·/ }).click();
     await popup.getByRole('button', { name: /^D2 ·/ }).click();
     const newTag = popup.getByRole('button', { name: /^Chưa luyện tập/ });
-    const wrongTag = popup.getByRole('button', { name: /^Hay sai \(/ });
+    const wrongTag = popup.getByRole('button', { name: /^Cần củng cố \(/ });
     const matchingCount = questions.filter(
       (question) => selectedTopics.includes(question.topic) && question.id !== first.id,
     ).length;

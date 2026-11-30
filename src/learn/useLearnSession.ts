@@ -1,13 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { QuestionBank, LearnSession, Question } from '../catalog/types';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionStore } from '../core/session-store';
 import { useLanguagePreference } from '../core/useLanguagePreference';
 import { same } from '../core/utils.ts';
+import { useMemoryFilterOptions, useMemoryNow } from '../memory/useMemory';
 import { useStorageNotice } from '../ui/StorageNotice';
 import { useSessionActions, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
-import { checkAnswer, changeOrder, resetRound, retryWrong, exitRetry } from './learn-actions.ts';
+import {
+  changeExamDeadline,
+  checkAnswer,
+  changeOrder,
+  newRound,
+  resetRound,
+  retryWrong,
+  exitRetry,
+} from './learn-actions.ts';
+import { selectedDomains } from './learn-session';
 
 export function useLearnSession(
   bank: QuestionBank,
@@ -32,6 +42,13 @@ export function useLearnSession(
     q: Question | null = id ? displayedQuestion(questions[id], s) : null;
   const selected = s.ans[id] || [],
     checked = !!s.checked[id] || reveal;
+  const now = useMemoryNow();
+  const memoryOptions = useMemoryFilterOptions(bank, selectedDomains(bank, s), s.examDeadline);
+  const hasExamRisk = (s.memoryFilters ?? [s.memoryFilter]).includes('exam-risk');
+  useEffect(() => {
+    if (!hasExamRisk || (s.examDeadline && s.examDeadline > now)) return;
+    update((state) => changeExamDeadline(state, state.examDeadline, now));
+  }, [hasExamRisk, s.examDeadline, now, update]);
   const items = s.order.map((id) => ({
     id,
     m: questions[id].m,
@@ -65,6 +82,18 @@ export function useLearnSession(
         return changeOrder(bank, next, state.shuffle, true);
       })
     ) {
+      setReveal(false);
+      setPeek(null);
+      setMapOpen(false);
+    }
+  }
+
+  function setExamDeadline(examDeadline?: number) {
+    update((state) => changeExamDeadline(state, examDeadline));
+  }
+
+  function changeFilter(value: string) {
+    if (update((state) => newRound(bank, state, value, report))) {
       setReveal(false);
       setPeek(null);
       setMapOpen(false);
@@ -127,6 +156,9 @@ export function useLearnSession(
     check,
     reorder,
     applyFilters,
+    changeFilter,
+    setExamDeadline,
+    memoryOptions,
     reset,
     retry,
     exit,

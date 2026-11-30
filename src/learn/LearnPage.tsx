@@ -3,7 +3,9 @@ import type { CSSProperties } from 'react';
 
 import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
 import type { SessionStore } from '../core/session-store';
+import { ExamDeadline } from '../memory/ExamDeadline';
 import { MemoryTag } from '../memory/MemoryTag';
+import { hasPriorityFilter } from '../memory/memory-view';
 import {
   buttonClass,
   segmentClass,
@@ -84,6 +86,7 @@ export function LearnPage({
               bank={bank}
               domains={selectedDomains(bank, s)}
               memoryFilters={selectedMemoryFilters(s)}
+              deadline={s.examDeadline}
               onApply={applyFilters}
             />
           }
@@ -93,6 +96,7 @@ export function LearnPage({
             className={practiceMainClass + ' min-[901px]:gap-2'}
             id="main-slot"
           >
+            <LearnReviewPanel model={model} />
             {!q ? (
               <Card className={questionPanelClass}>
                 <h3>Không có câu hỏi phù hợp</h3>
@@ -150,6 +154,7 @@ export function LearnPage({
                       <MemoryTag
                         cert={cert.id}
                         id={id}
+                        deadline={s.examDeadline}
                       />
                     }
                   />
@@ -227,23 +232,67 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
+function LearnReviewPanel({ model }: { model: LearnModel }) {
+  const { s, memoryOptions, setExamDeadline, changeFilter } = model;
+  const due = memoryOptions.find((option) => option.value === 'due');
+  const focus = memoryOptions.find((option) => option.value === 'focus');
+  const examRisk = memoryOptions.find((option) => option.value === 'exam-risk')?.count ?? 0;
+
+  return (
+    <section className="flex min-w-0 flex-wrap items-start justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2">
+      <ExamDeadline
+        deadline={s.examDeadline}
+        riskCount={examRisk}
+        onChange={setExamDeadline}
+        onReview={() => changeFilter('exam-risk')}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          id="memory-review-due"
+          variant="outline"
+          size="sm"
+          disabled={!due?.count}
+          onClick={() => changeFilter('due')}
+        >
+          {`${due?.label ?? 'Đến hạn ôn'} (${due?.count ?? 0})`}
+        </Button>
+        <Button
+          id="memory-review-focus"
+          size="sm"
+          disabled={!focus?.count}
+          onClick={() => changeFilter('focus')}
+        >
+          {`${focus?.label ?? 'Ôn cấp tốc'} (${focus?.count ?? 0})`}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 function LearnQuickActions({ model }: { model: LearnModel }) {
   const { s, reveal, setReveal, setPeek, reorder, st, retry, setConfirmReset, reset } = model;
+  const priorityOrder = hasPriorityFilter(selectedMemoryFilters(s));
 
   return (
     <>
       <Button
         className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
         id="btn-reshuffle"
-        aria-label="Trộn lại thứ tự"
-        title="Tạo thứ tự câu hỏi và đáp án ngẫu nhiên mới, giữ tiến độ"
+        aria-label={priorityOrder ? 'Trộn đáp án' : 'Trộn lại thứ tự'}
+        title={
+          priorityOrder
+            ? 'Trộn đáp án, giữ thứ tự ưu tiên ôn tập và tiến độ'
+            : 'Tạo thứ tự câu hỏi và đáp án ngẫu nhiên mới, giữ tiến độ'
+        }
         onClick={() => reorder(true, {}, true)}
       >
         <Shuffle
           className="size-4"
           aria-hidden="true"
         />
-        <span className="max-[399px]:sr-only">Trộn lại thứ tự</span>
+        <span className="max-[399px]:sr-only">
+          {priorityOrder ? 'Trộn đáp án' : 'Trộn lại thứ tự'}
+        </span>
       </Button>
       <Button
         className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
