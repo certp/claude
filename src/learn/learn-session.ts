@@ -7,7 +7,10 @@ import { validMemoryTime } from '../memory/ledger.ts';
 import { effectiveMemoryFilter, hasPriorityFilter, learnPool } from '../memory/memory-view.ts';
 import { recoverMemorySession } from '../memory/session-journal.ts';
 
-export function selectedDomains(bank: QuestionBank, session: LearnSession): string[] {
+export function selectedDomains(
+  bank: QuestionBank,
+  session: Pick<LearnSession, 'domains' | 'topic'>,
+): string[] {
   return [
     ...new Set(
       (session.domains ?? [session.topic ?? '']).map((id) => validTopic(bank, id)).filter(Boolean),

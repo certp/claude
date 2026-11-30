@@ -65,8 +65,9 @@ export function newRound(
   delete next.fullOrder;
   delete next.size;
   if (filter !== undefined) {
-    next.memoryFilter = effectiveMemoryFilter(filter, next.examDeadline);
-    delete next.memoryFilters;
+    const selected = effectiveMemoryFilter(filter, next.examDeadline);
+    next.memoryFilters = selected === 'all' ? [] : [selected];
+    delete next.memoryFilter;
   }
   next.order = learnOrder(bank, next);
   next.optionOrders = next.shuffle ? optionOrders(next.order, bank) : null;

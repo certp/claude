@@ -558,10 +558,10 @@ test('due review shortcut updates from history and starts a filtered round', asy
       page.evaluate(() => {
         const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
 
-        return [session.memoryFilter, session.order.length];
+        return [session.memoryFilters, session.order.length];
       }),
     )
-    .toEqual(['due', 1]);
+    .toEqual([['due'], 1]);
   await page.reload();
   await expect(button).toHaveText('Đến hạn ôn (1)');
   await expect(page.locator('#main-slot .memory-tag')).toContainText('Đến hạn ôn');
@@ -570,9 +570,9 @@ test('due review shortcut updates from history and starts a filtered round', asy
   await focus.click();
   await expect
     .poll(() =>
-      page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')).memoryFilter),
+      page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')).memoryFilters),
     )
-    .toBe('focus');
+    .toEqual(['focus']);
   await expect(page.locator('#main-slot .memory-tag')).toContainText('Đến hạn ôn');
 });
 
@@ -633,13 +633,13 @@ test('exam deadline changes projected readiness and persists on reload', async (
   const round = await page.evaluate(() => {
     return JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
   });
-  expect(round.memoryFilter).toBe('exam-risk');
+  expect(round.memoryFilters).toEqual(['exam-risk']);
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(page.locator('#main-slot .memory-tag')).not.toContainText('Cần ôn trước thi');
   const cleared = await page.evaluate(() => {
     return JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
   });
-  expect(cleared.memoryFilter).toBe('focus');
+  expect(cleared.memoryFilters).toEqual(['focus']);
   expect(cleared.examDeadline).toBeUndefined();
   expect(cleared.order).toEqual(round.order);
   expect(cleared.checked).toEqual(round.checked);

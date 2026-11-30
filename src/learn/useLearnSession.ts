@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { QuestionBank, LearnSession, Question } from '../catalog/types';
 import { displayedQuestion } from '../core/question-session.ts';
@@ -43,7 +43,11 @@ export function useLearnSession(
   const selected = s.ans[id] || [],
     checked = !!s.checked[id] || reveal;
   const now = useMemoryNow();
-  const memoryOptions = useMemoryFilterOptions(bank, selectedDomains(bank, s), s.examDeadline);
+  const domains = useMemo(
+    () => selectedDomains(bank, { domains: s.domains, topic: s.topic }),
+    [bank, s.domains, s.topic],
+  );
+  const memoryOptions = useMemoryFilterOptions(bank, domains, s.examDeadline);
   const hasExamRisk = (s.memoryFilters ?? [s.memoryFilter]).includes('exam-risk');
   useEffect(() => {
     if (!hasExamRisk || (s.examDeadline && s.examDeadline > now)) return;

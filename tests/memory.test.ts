@@ -6,7 +6,13 @@ import { test, afterEach, vi } from 'vite-plus/test';
 import { memoryExportText, memoryImportText } from '../src/backup/backup-service.ts';
 import { KEY } from '../src/core/storage.ts';
 import { submitExam } from '../src/exam/exam-actions.ts';
-import { changeExamDeadline, checkAnswer, changeOrder, newRound, resetRound } from '../src/learn/learn-actions.ts';
+import {
+  changeExamDeadline,
+  checkAnswer,
+  changeOrder,
+  newRound,
+  resetRound,
+} from '../src/learn/learn-actions.ts';
 import { loadLearn } from '../src/learn/learn-session.ts';
 import {
   readMemoryLedger,
@@ -678,6 +684,10 @@ test('memory filter counts agree with the reference predicate and all skips stor
       assert.deepEqual(memoryFilterOptions(index, bank, now, topic, deadline), expected);
     }
   }
+  assert.deepEqual(
+    memoryFilterOptions(index, bank, now, ['d1', 'd2']),
+    memoryFilterOptions(index, bank, now),
+  );
   const getItem = vi.fn(() => {
     throw Error('unexpected storage read');
   });
