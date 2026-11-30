@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { test, expect, type Page } from '@playwright/test';
+
 import type { Question } from '../../src/catalog/types';
 const T = 1700000000000;
 const events = [
@@ -171,19 +172,19 @@ async function seedBackupRound(page: Page, appUrl: string, withLegacy = false) {
   });
 
   await page.goto(appUrl);
-  await page.evaluate(({ snapshot, memory }) => {
-    localStorage.setItem('ccprac.v1.ccaf.learn', JSON.stringify(snapshot));
-    localStorage.setItem('ccprac.memory.v1', JSON.stringify(memory));
-  }, { snapshot, memory });
+  await page.evaluate(
+    ({ snapshot, memory }) => {
+      localStorage.setItem('ccprac.v1.ccaf.learn', JSON.stringify(snapshot));
+      localStorage.setItem('ccprac.memory.v1', JSON.stringify(memory));
+    },
+    { snapshot, memory },
+  );
   await page.reload();
   await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
   return { snapshot, first };
 }
 
-test('production dashboard, learning and persisted progress', async ({
-  page,
-  baseURL,
-}) => {
+test('production dashboard, learning and persisted progress', async ({ page, baseURL }) => {
   const appUrl = baseURL;
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -320,7 +321,10 @@ test('production dashboard, learning and persisted progress', async ({
   assert.deepEqual(pageErrors, [], 'No uncaught application errors');
 });
 
-test('production backup export, clipboard fallback and legacy import', async ({ page, baseURL }) => {
+test('production backup export, clipboard fallback and legacy import', async ({
+  page,
+  baseURL,
+}) => {
   const appUrl = baseURL;
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -370,7 +374,10 @@ test('production backup export, clipboard fallback and legacy import', async ({ 
   assert.deepEqual(pageErrors, [], 'No uncaught application errors');
 });
 
-test('production full backup restore, exam resume, submission and review', async ({ page, baseURL }) => {
+test('production full backup restore, exam resume, submission and review', async ({
+  page,
+  baseURL,
+}) => {
   const appUrl = baseURL;
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
