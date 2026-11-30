@@ -151,6 +151,22 @@ jobs:
             await page.emulateMedia({ colorScheme: 'light' });
             await page.setViewportSize({ width: 320, height: 568 });
             await shot('home-mobile-small');
+            await page.goto(base + 'ccaf/learn/');
+            await page.locator('#main-slot .qcard').waitFor();
+            await page.setViewportSize({ width: 1440, height: 1050 });
+            for (const id of ["arctic-blue","emerald-studio","midnight-gold","peach-plum","matcha-dark","royal-indigo","espresso","coral-graphite"]) {
+              await page.locator('#theme-toggle').click();
+              await page.locator('[data-theme-option="' + id + '"]').click();
+              await page.getByRole('button', { name: 'Đóng bộ chọn giao diện' }).click();
+              await page.setViewportSize({ width: 1440, height: 1050 });
+              await shot('theme-' + id);
+              await page.setViewportSize({ width: 390, height: 844 });
+              await page.screenshot({ path: 'ui-screenshots/theme-' + id + '-mobile.png', animations: 'disabled' });
+            }
+            await page.locator('#theme-toggle').click();
+            await page.screenshot({ path: 'ui-screenshots/theme-picker-mobile.png', animations: 'disabled' });
+            await page.setViewportSize({ width: 1440, height: 1050 });
+            await page.screenshot({ path: 'ui-screenshots/theme-picker-desktop.png', animations: 'disabled' });
           } finally {
             await browser.close();
           }

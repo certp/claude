@@ -16,7 +16,7 @@ const walk = (dir: string): string[] =>
   });
 
 const modules = walk(join(root, 'src')).filter((path) =>
-  /(?:catalog\/certificates|catalog\/selectors|core\/(?:question-session|router|session-store|storage|utils)|exam\/(?:exam-actions|exam-session|review|sampling|scoring)|learn\/(?:learn-actions|learn-session)|memory\/(?:history|ledger|memory-view|session-journal|statistics)|backup\/backup-service|ui\/question-card)\.ts$/.test(
+  /(?:catalog\/certificates|catalog\/selectors|core\/(?:question-session|router|session-store|storage|theme|utils)|exam\/(?:exam-actions|exam-session|review|sampling|scoring)|learn\/(?:learn-actions|learn-session)|memory\/(?:history|ledger|memory-view|session-journal|statistics)|backup\/backup-service|ui\/question-card)\.ts$/.test(
     path,
   ),
 );

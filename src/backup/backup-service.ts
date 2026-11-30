@@ -8,6 +8,7 @@ const isLanguage = (value: unknown): value is Language =>
   value === 'en' || value === 'vi' || value === 'both';
 
 import { KEY, notifyStorageChange } from '../core/storage.ts';
+import { THEME_KEY, isTheme, type Theme } from '../core/theme.ts';
 import { readMemoryLedger, writeMemoryEvents } from '../memory/history.ts';
 import {
   MEMORY_KEY,
@@ -194,7 +195,13 @@ function backupSnapshot(storage: BackupStorage) {
   }
   const lang = backupRead(storage, BACKUP_LANG_KEY);
   if (lang !== null && !isLanguage(lang)) throw backupError();
-  return { sessions, settings: lang === null ? {} : { lang }, pending };
+  const theme = backupRead(storage, THEME_KEY);
+  if (theme !== null && !isTheme(theme)) throw backupError();
+  return {
+    sessions,
+    settings: { ...(lang === null ? {} : { lang }), ...(theme === null ? {} : { theme }) },
+    pending,
+  };
 }
 
 function backupValidate(value: unknown) {
@@ -205,8 +212,9 @@ function backupValidate(value: unknown) {
     !backupObject(value.sessions) ||
     !backupObject(value.settings) ||
     Object.keys(value.sessions).some((cert) => !MEMORY_CERTS.includes(cert as CertId)) ||
-    Object.keys(value.settings).some((key) => key !== 'lang') ||
-    (backupOwn(value.settings, 'lang') && !isLanguage(value.settings.lang))
+    Object.keys(value.settings).some((key) => key !== 'lang' && key !== 'theme') ||
+    (backupOwn(value.settings, 'lang') && !isLanguage(value.settings.lang)) ||
+    (backupOwn(value.settings, 'theme') && !isTheme(value.settings.theme))
   )
     throw backupError();
   const sessions: BackupSessions = {},
@@ -230,7 +238,7 @@ function backupValidate(value: unknown) {
     events: pending,
   }).ledger;
 
-  return { sessions, settings: value.settings as { lang?: Language }, memory };
+  return { sessions, settings: value.settings as { lang?: Language; theme?: Theme }, memory };
 }
 
 function memoryExportText(storage: BackupStorage = localStorage) {
@@ -318,6 +326,12 @@ function memoryImportText(text: string, policy = 'keep', storage: BackupStorage 
       changes.set(BACKUP_LANG_KEY, JSON.stringify(incoming.settings.lang));
       if (local.settings.lang !== incoming.settings.lang) restored++;
     } else if (local.settings.lang !== incoming.settings.lang) kept++;
+  }
+  if (backupOwn(incoming.settings, 'theme')) {
+    if (!backupOwn(local.settings, 'theme') || policy === 'restore') {
+      changes.set(THEME_KEY, JSON.stringify(incoming.settings.theme));
+      if (local.settings.theme !== incoming.settings.theme) restored++;
+    } else if (local.settings.theme !== incoming.settings.theme) kept++;
   }
   changes.set(MEMORY_KEY, JSON.stringify(compactMemoryLedger(merged.ledger)));
   backupApply(storage, changes);
