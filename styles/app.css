@@ -2,8 +2,6 @@
 @source "../src";
 
 /* Compact settings on tablets and smaller desktop windows. */
-@custom-variant dark (&:where([data-color-scheme=dark], [data-color-scheme=dark] *));
-
 @custom-variant compact {
   @media (min-width: 761px) and (max-width: 1199px),
     (min-width: 761px) and (max-width: 1440px) and (any-pointer: coarse) {
@@ -35,22 +33,8 @@
   --font:
     'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
-  color-scheme: light;
+  color-scheme: only light;
 }
-:root[data-color-scheme='dark'] {
-  --muted: color-mix(in srgb, var(--ink) 74%, var(--bg));
-  --primary-soft: color-mix(in srgb, var(--primary) 16%, var(--surface));
-  --ok: #83e6ad;
-  --ok-soft: color-mix(in srgb, var(--ok) 16%, var(--surface));
-  --bad: #ff9aa8;
-  --bad-soft: color-mix(in srgb, var(--bad) 16%, var(--surface));
-  --warn: #ffcd80;
-  --warn-soft: color-mix(in srgb, var(--warn) 16%, var(--surface));
-  --gray-ink: var(--muted);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.25);
-  color-scheme: dark;
-}
-
 @theme inline {
   --color-background: var(--bg);
   --color-foreground: var(--ink);
@@ -77,11 +61,11 @@
   --color-primary: var(--primary);
   --color-primary-ink: var(--primary-ink);
   --color-primary-soft: var(--primary-soft);
-  --color-accent: light-dark(var(--accent, var(--primary)), var(--primary));
-  --color-accent-foreground: light-dark(#ffffff, var(--primary-ink));
-  --color-ok-foreground: light-dark(#ffffff, #10231a);
-  --color-bad-foreground: light-dark(#ffffff, #32191b);
-  --color-warn-foreground: light-dark(#ffffff, #2d2413);
+  --color-accent: var(--accent, var(--primary));
+  --color-accent-foreground: #ffffff;
+  --color-ok-foreground: #ffffff;
+  --color-bad-foreground: #ffffff;
+  --color-warn-foreground: #ffffff;
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-bad: var(--bad);

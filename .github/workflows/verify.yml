@@ -101,17 +101,10 @@ jobs:
             await page.goto(base);
             await page.locator('[data-cert="ccaf"]').waitFor();
             await shot('home-light');
-            await page.emulateMedia({ colorScheme: 'dark' });
-            await shot('home-dark');
-            await page.emulateMedia({ colorScheme: 'light' });
             await page.locator('[data-cert="ccaf"]').click();
             await page.locator('#main-slot .qcard').waitFor();
             await shot('learning');
-            await page.emulateMedia({ colorScheme: 'dark' });
-            await shot('learning-dark');
             await page.setViewportSize({ width: 390, height: 844 });
-            await page.screenshot({ path: 'ui-screenshots/learning-mobile-dark.png', animations: 'disabled' });
-            await page.emulateMedia({ colorScheme: 'light' });
             await page.screenshot({ path: 'ui-screenshots/learning-mobile.png', animations: 'disabled' });
             await page.locator('#settings-toggle').click();
             await page.screenshot({ path: 'ui-screenshots/learning-mobile-settings.png', animations: 'disabled' });
@@ -129,9 +122,6 @@ jobs:
             await page.locator('#exam-map-open').click();
             await page.screenshot({ path: 'ui-screenshots/exam-mobile-navigator.png', animations: 'disabled' });
             await page.getByRole('button', { name: 'Đóng danh sách câu hỏi' }).click();
-            await page.emulateMedia({ colorScheme: 'dark' });
-            await page.screenshot({ path: 'ui-screenshots/exam-mobile-dark.png', animations: 'disabled' });
-            await page.emulateMedia({ colorScheme: 'light' });
             await page.locator('#btn-submit').click();
             await page.locator('#modal-root [data-x="1"]').click();
             await page.locator('#btn-retake').waitFor();
@@ -146,27 +136,8 @@ jobs:
             await page.locator('[data-cert="ccaf"]').waitFor();
             await shot('home-mobile');
             await page.screenshot({ path: 'ui-screenshots/home-mobile-viewport.png', animations: 'disabled' });
-            await page.emulateMedia({ colorScheme: 'dark' });
-            await shot('home-mobile-dark');
-            await page.emulateMedia({ colorScheme: 'light' });
             await page.setViewportSize({ width: 320, height: 568 });
             await shot('home-mobile-small');
-            await page.goto(base + 'ccaf/learn/');
-            await page.locator('#main-slot .qcard').waitFor();
-            await page.setViewportSize({ width: 1440, height: 1050 });
-            for (const id of ["arctic-blue","emerald-studio","midnight-gold","peach-plum","matcha-dark","royal-indigo","espresso","coral-graphite"]) {
-              await page.locator('#theme-toggle').click();
-              await page.locator('[data-theme-option="' + id + '"]').click();
-              await page.getByRole('button', { name: 'Đóng bộ chọn giao diện' }).click();
-              await page.setViewportSize({ width: 1440, height: 1050 });
-              await shot('theme-' + id);
-              await page.setViewportSize({ width: 390, height: 844 });
-              await page.screenshot({ path: 'ui-screenshots/theme-' + id + '-mobile.png', animations: 'disabled' });
-            }
-            await page.locator('#theme-toggle').click();
-            await page.screenshot({ path: 'ui-screenshots/theme-picker-mobile.png', animations: 'disabled' });
-            await page.setViewportSize({ width: 1440, height: 1050 });
-            await page.screenshot({ path: 'ui-screenshots/theme-picker-desktop.png', animations: 'disabled' });
           } finally {
             await browser.close();
           }

@@ -136,7 +136,7 @@ test('production learning, backup, exam resume, submission and review', async ({
   const darkBackground = await page
     .locator('body')
     .evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.notEqual(darkBackground, lightBackground, 'System dark mode changes theme tokens');
+  assert.equal(darkBackground, lightBackground, 'Appearance remains light regardless of system preference');
   await page.emulateMedia({ colorScheme: 'light' });
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(
@@ -569,51 +569,19 @@ test('learning focus layout keeps settings out of the reading area', async ({ pa
   }
 });
 
-test('all themes switch live, persist, and follow the system when requested', async ({
-  page,
-  context,
-  baseURL,
-}) => {
+test('legacy appearance preferences cannot enable dark mode', async ({ page, baseURL }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto(baseURL + 'ccaf/learn/');
+  await page.addInitScript(() => localStorage.setItem('ccprac.v1.theme', '"espresso"'));
+  await page.goto(baseURL);
+  await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'only light');
+  await expect(page.locator('#theme-toggle')).toHaveCount(0);
+  await page.locator('[data-cert="ccaf"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  const root = page.locator('html');
-  await expect(root).toHaveAttribute('data-theme', 'arctic-blue');
-  await page.locator('#theme-toggle').click();
-  const picker = page.getByRole('dialog', { name: 'Chọn giao diện' });
-  await expect(picker).toBeVisible();
-  for (const id of [
-    'arctic-blue',
-    'emerald-studio',
-    'midnight-gold',
-    'peach-plum',
-    'matcha-dark',
-    'royal-indigo',
-    'espresso',
-    'coral-graphite',
-  ]) {
-    await picker.locator('[data-theme-option="' + id + '"]').click();
-    await expect(root).toHaveAttribute('data-theme', id);
-    await expect(root).toHaveCSS('color-scheme', 'dark');
-  }
-  await picker.locator('[data-theme-option="espresso"]').click();
-  await page.getByRole('button', { name: 'Đóng bộ chọn giao diện' }).click();
-  await page.reload();
-  await expect(root).toHaveAttribute('data-theme', 'espresso');
-  const other = await context.newPage();
-  await other.goto(baseURL);
-  await expect(other.locator('html')).toHaveAttribute('data-theme', 'espresso');
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.locator('#theme-toggle').click();
-  await picker.locator('[data-theme-option="light"]').click();
-  await expect(root).toHaveCSS('color-scheme', 'light');
-  await expect(other.locator('html')).toHaveAttribute('data-theme', 'light');
-  await picker.locator('[data-theme-option="system"]').click();
-  await page.getByRole('button', { name: 'Đóng bộ chọn giao diện' }).click();
-  await page.emulateMedia({ colorScheme: 'light' });
-  await expect(root).toHaveAttribute('data-theme', 'light');
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(root).toHaveAttribute('data-theme', 'arctic-blue');
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  await other.close();
+  await expect(page.locator('#theme-toggle')).toHaveCount(0);
+  await page.locator('[data-mode="exam"]').click();
+  await page.locator('#btn-start').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await expect(page.locator('#theme-toggle')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'only light');
 });
