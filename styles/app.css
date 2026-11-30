@@ -97,8 +97,8 @@
   html {
     scrollbar-gutter: stable;
   }
-  html:has(dialog[data-select-popup][open]),
-  html:has(dialog[data-select-popup][open]) body {
+  html:has(dialog[data-select-popup][open], dialog[data-settings-popup][open]),
+  html:has(dialog[data-select-popup][open], dialog[data-settings-popup][open]) body {
     overflow: hidden;
     overscroll-behavior: none;
   }

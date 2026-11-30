@@ -1,4 +1,4 @@
-import { Eye, EyeOff, ListOrdered, ListRestart, RefreshCw, RotateCcw, Shuffle } from 'lucide-react';
+import { Eye, EyeOff, ListOrdered, ListRestart, RefreshCw, Shuffle } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { sizes, topicOptions } from '../catalog/selectors.ts';
@@ -64,6 +64,7 @@ export function LearnPage({
         cert={cert}
         count={bank.qs.length}
         mode="learn"
+        actions={<LearnQuickActions model={model} />}
       >
         <LearnSettings
           bank={bank}
@@ -126,7 +127,7 @@ export function LearnPage({
                 </div>
                 <Card
                   ref={card}
-                  className={questionPanelClass + ' scroll-mt-20'}
+                  className={questionPanelClass + ' scroll-mt-32 sm:scroll-mt-20'}
                 >
                   <QuestionCard
                     question={q}
@@ -204,14 +205,14 @@ export function LearnPage({
       </div>
       {confirmReset && (
         <ConfirmDialog
-          title="Làm lại từ đầu?"
-          confirmLabel="Làm lại"
+          title="Bắt đầu lượt học mới?"
+          confirmLabel="Bắt đầu lượt mới"
           danger
           onCancel={() => setConfirmReset(false)}
           onConfirm={reset}
         >
-          Tiến độ lượt học này sẽ bị xóa; thống kê ghi nhớ dài hạn vẫn được giữ.{' '}
-          {s.shuffle ? 'Thứ tự câu hỏi sẽ được xáo trộn lại.' : 'Thứ tự câu hỏi quay về mặc định.'}
+          Đáp án và kết quả của lượt hiện tại sẽ bị xóa. Danh sách câu hỏi được tạo lại theo domain,
+          số câu và bộ lọc ghi nhớ hiện tại. Lịch sử ghi nhớ vẫn được giữ.
         </ConfirmDialog>
       )}
     </div>
@@ -220,14 +221,93 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
-function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
-  const { s, language, setLanguage, reveal, setReveal, setPeek, setConfirmReset, reorder, reset } =
-    model;
-  const { st, retry } = model;
+function LearnQuickActions({ model }: { model: LearnModel }) {
+  const { s, reveal, setReveal, setPeek, reorder, st, retry, setConfirmReset, reset } = model;
 
   return (
     <>
-      <div className="grid min-w-0 gap-3 min-[1200px]:grid-cols-[150px_90px_140px] min-[1200px]:items-center min-[1200px]:gap-2 min-[1440px]:grid-cols-[180px_100px_160px] min-[1200px]:[&_[data-select-label]]:sr-only">
+      <Button
+        className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
+        id="btn-reshuffle"
+        aria-label="Trộn lại thứ tự"
+        title="Tạo thứ tự câu hỏi và đáp án ngẫu nhiên mới, giữ tiến độ"
+        onClick={() => reorder(true, {}, true)}
+      >
+        <Shuffle
+          className="size-4"
+          aria-hidden="true"
+        />
+        <span className="max-[399px]:sr-only">Trộn lại thứ tự</span>
+      </Button>
+      <Button
+        className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
+        id="btn-retry"
+        disabled={!st.ko}
+        aria-label={`Làm lại câu sai (${st.ko})`}
+        title={`Làm lại câu sai (${st.ko})`}
+        onClick={retry}
+      >
+        <ListRestart
+          className="size-4"
+          aria-hidden="true"
+        />
+        <span className="max-[399px]:sr-only">
+          Câu sai <span className="tabular-nums">({st.ko})</span>
+        </span>
+      </Button>
+      <Button
+        className={buttonClass(
+          reveal ? 'primary' : 'default',
+          'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none',
+        )}
+        id="btn-reveal"
+        aria-pressed={reveal}
+        aria-label={reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}
+        title={reveal ? 'Ẩn đáp án' : 'Hiện đáp án và giải thích'}
+        onClick={() => {
+          setReveal(!reveal);
+          setPeek(null);
+        }}
+      >
+        {reveal ? (
+          <EyeOff
+            className="size-4"
+            aria-hidden="true"
+          />
+        ) : (
+          <Eye
+            className="size-4"
+            aria-hidden="true"
+          />
+        )}
+        <span className="max-[399px]:sr-only">{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
+      </Button>
+      <Button
+        className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
+        id="btn-reset"
+        aria-label="Bắt đầu lượt học mới"
+        title="Bắt đầu lượt học mới — xóa tiến độ lượt hiện tại, giữ lịch sử ghi nhớ"
+        onClick={() => {
+          if (Object.keys(s.checked).length || Object.keys(s.ans).length) setConfirmReset(true);
+          else reset();
+        }}
+      >
+        <RefreshCw
+          className="size-4"
+          aria-hidden="true"
+        />
+        <span className="max-[1023px]:sr-only">Lượt học mới</span>
+      </Button>
+    </>
+  );
+}
+
+function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
+  const { s, language, setLanguage, setPeek, reorder } = model;
+
+  return (
+    <>
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:[&>*:first-child]:col-span-2">
         <Select
           id="topic-filter"
           label="Domain"
@@ -247,35 +327,25 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
         />
         <LearnMemoryFilter model={model} />
       </div>
-      <div className="grid min-w-0 gap-3 border-t border-border pt-3 min-[1200px]:flex min-[1200px]:items-center min-[1200px]:gap-2 min-[1200px]:border-t-0 min-[1200px]:pt-0">
+      <div className="grid min-w-0 gap-3 border-t border-border pt-4 sm:grid-cols-2">
+        <Select
+          id="language-select"
+          label="Ngôn ngữ"
+          value={language}
+          options={[
+            { value: 'en', label: 'English' },
+            { value: 'vi', label: 'Tiếng Việt' },
+            { value: 'both', label: 'English + Tiếng Việt' },
+          ]}
+          onValueChange={(value) => {
+            if (value === 'en' || value === 'vi' || value === 'both') {
+              setLanguage(value);
+              setPeek(null);
+            }
+          }}
+        />
         <div className="grid gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground min-[1200px]:sr-only">
-            Ngôn ngữ
-          </span>
-          <div
-            className="seg grid w-full auto-cols-fr grid-flow-col gap-0.5 rounded-lg bg-surface-alt p-1"
-            title="Ngôn ngữ câu hỏi"
-          >
-            {(['en', 'vi', 'both'] as const).map((lang) => (
-              <button
-                key={lang}
-                data-lang={lang}
-                aria-pressed={language === lang}
-                className={segmentClass(language === lang, 'min-[1200px]:px-1')}
-                onClick={() => {
-                  setLanguage(lang);
-                  setPeek(null);
-                }}
-              >
-                {lang === 'both' ? 'EN+VI' : lang.toUpperCase()}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="grid gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground min-[1200px]:sr-only">
-            Thứ tự
-          </span>
+          <span className="text-xs font-medium text-muted-foreground">Thứ tự câu hỏi</span>
           <div
             className="seg grid w-full auto-cols-fr grid-flow-col gap-1 rounded-lg bg-surface-alt p-1"
             title="Thứ tự câu hỏi"
@@ -283,120 +353,33 @@ function LearnSettings({ bank, model }: { bank: QuestionBank; model: LearnModel 
             <button
               data-order="seq"
               aria-pressed={!s.shuffle}
-              className={segmentClass(!s.shuffle, 'min-[1200px]:px-2')}
-              title="Thứ tự gốc"
-              aria-label="Thứ tự gốc"
+              className={segmentClass(!s.shuffle, 'px-2')}
+              title="Theo đề gốc"
+              aria-label="Theo đề gốc"
               onClick={() => reorder(false)}
             >
               <ListOrdered
                 className="size-4"
                 aria-hidden="true"
               />
-              <span className="ml-1 min-[1200px]:sr-only">Thứ tự gốc</span>
+              <span className="ml-1">Theo đề gốc</span>
             </button>
             <button
               data-order="rnd"
               aria-pressed={s.shuffle}
-              className={segmentClass(s.shuffle, 'min-[1200px]:px-2')}
-              title="Xáo trộn"
-              aria-label="Xáo trộn"
+              className={segmentClass(s.shuffle, 'px-2')}
+              title="Ngẫu nhiên"
+              aria-label="Ngẫu nhiên"
               onClick={() => reorder(true)}
             >
               <Shuffle
                 className="size-4"
                 aria-hidden="true"
               />
-              <span className="ml-1 min-[1200px]:sr-only">Xáo trộn</span>
+              <span className="ml-1">Ngẫu nhiên</span>
             </button>
           </div>
         </div>
-      </div>
-      <div className="grid grid-cols-2 gap-2 border-t border-border pt-3 min-[1200px]:flex min-[1200px]:items-center min-[1200px]:gap-1 min-[1200px]:border-t-0 min-[1200px]:border-l min-[1200px]:pt-0 min-[1200px]:pl-2 [&>button]:min-w-0 [&>button]:whitespace-normal min-[1200px]:[&>button]:size-9 min-[1200px]:[&>button]:px-0">
-        <Button
-          className={buttonClass(
-            reveal ? 'primary' : 'default',
-            'min-h-11 w-full min-[1200px]:min-h-9 px-2 sm:min-h-9',
-          )}
-          id="btn-reveal"
-          aria-pressed={reveal}
-          aria-label={reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}
-          title={reveal ? 'Ẩn đáp án' : 'Hiện đáp án và giải thích'}
-          onClick={() => {
-            setReveal(!reveal);
-            setPeek(null);
-          }}
-        >
-          {reveal ? (
-            <EyeOff
-              className="size-4"
-              aria-hidden="true"
-            />
-          ) : (
-            <Eye
-              className="size-4"
-              aria-hidden="true"
-            />
-          )}
-          <span className="min-[1200px]:sr-only">{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
-        </Button>
-        <Button
-          className={buttonClass('default', 'min-h-11 w-full min-[1200px]:min-h-9')}
-          id="btn-reshuffle"
-          aria-label="Trộn lại"
-          title="Xáo trộn lại câu hỏi và các lựa chọn (giữ tiến độ)"
-          onClick={() => reorder(true, {}, true)}
-        >
-          <Shuffle
-            className="size-4"
-            aria-hidden="true"
-          />
-          <span className="min-[1200px]:sr-only">Trộn lại</span>
-        </Button>
-        <Button
-          className={buttonClass('default', 'min-h-11 w-full min-[1200px]:min-h-9')}
-          id="btn-reset"
-          aria-label="Làm lại từ đầu"
-          title="Làm lại từ đầu"
-          onClick={() =>
-            Object.keys(s.checked).length || Object.keys(s.ans).length
-              ? setConfirmReset(true)
-              : reset()
-          }
-        >
-          <RotateCcw
-            className="size-4"
-            aria-hidden="true"
-          />
-          <span className="min-[1200px]:sr-only">Làm lại</span>
-        </Button>
-        <Button
-          className={buttonClass('default', 'min-h-11 w-full min-[1200px]:min-h-9')}
-          id="btn-retry"
-          disabled={!st.ko}
-          aria-label={`Làm lại câu sai (${st.ko})`}
-          title={`Làm lại câu sai (${st.ko})`}
-          onClick={retry}
-        >
-          <ListRestart
-            className="size-4"
-            aria-hidden="true"
-          />
-          <span className="min-[1200px]:sr-only">Làm lại câu sai ({st.ko})</span>
-        </Button>
-        <Button
-          variant="outline"
-          id="memory-new-round"
-          aria-label="Lượt mới"
-          title="Bắt đầu lượt ghi nhớ mới"
-          className="min-h-11 min-[1200px]:min-h-9"
-          onClick={() => model.changeFilter(s.memoryFilter)}
-        >
-          <RefreshCw
-            className="size-4"
-            aria-hidden="true"
-          />
-          <span className="min-[1200px]:sr-only">Lượt mới</span>
-        </Button>
       </div>
     </>
   );

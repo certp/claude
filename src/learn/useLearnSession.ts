@@ -75,6 +75,7 @@ export function useLearnSession(
 
   function reset() {
     if (update((state) => resetRound(bank, state, report))) {
+      setReveal(false);
       setPeek(null);
       setMapOpen(false);
     }
