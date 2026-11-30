@@ -160,7 +160,7 @@ export function ExamResult({
         setOpen={setMapOpen}
       />
       <main className={practiceMainClass}>
-        <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-xl border border-border bg-card p-[clamp(24px,4vw,44px)] shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
+        <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-2xl border border-border bg-card p-[clamp(24px,4vw,44px)] shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
           <div className="relative size-[176px] ring [&_svg]:-rotate-90">
             <svg
               width="176"
@@ -197,7 +197,7 @@ export function ExamResult({
           <div>
             <div
               className={
-                'verdict mb-1.5 inline-block rounded-[14px] px-[18px] py-1 text-[clamp(26px,4vw,38px)] font-extrabold tracking-tight ' +
+                'verdict mb-2 inline-block rounded-lg px-3 py-1.5 text-[clamp(16px,2.5vw,24px)] font-bold tracking-tight ' +
                 (passed ? 'pass bg-ok-soft text-ok' : 'fail bg-bad-soft text-bad')
               }
             >
@@ -222,21 +222,21 @@ export function ExamResult({
               có công thức quy đổi từ % câu đúng sang điểm chính thức được công bố. Câu nhiều đáp án
               phải chọn đúng toàn bộ mới được tính đúng trong ứng dụng.
             </p>
-            <div className="kpis mb-5 flex flex-wrap gap-2.5 max-[900px]:justify-center">
-              <div className="kpi min-w-24 rounded-xl bg-surface-alt px-4 py-2.5 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
+            <div className="kpis my-5 grid grid-cols-3 gap-2">
+              <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
                 <b style={{ color: 'var(--ok)' }}>{correct}</b>
                 <span>Câu Đúng</span>
               </div>
-              <div className="kpi min-w-24 rounded-xl bg-surface-alt px-4 py-2.5 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
+              <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
                 <b style={{ color: 'var(--bad)' }}>{n - correct}</b>
                 <span>Câu sai{un > 0 && ` (${un} bỏ trống)`}</span>
               </div>
-              <div className="kpi min-w-24 rounded-xl bg-surface-alt px-4 py-2.5 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
+              <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
                 <b>{fmtTime((s.end - s.start) / 1000)}</b>
                 <span>Thời gian</span>
               </div>
             </div>
-            <div className="actions flex flex-wrap items-center gap-2 empty:hidden">
+            <div className="actions grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
               <Button
                 className={buttonClass()}
                 id="btn-review-all"

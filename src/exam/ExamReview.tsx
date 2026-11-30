@@ -68,7 +68,7 @@ export function ExamReview({
     >
       <h3 id="review-heading">Xem lại câu trả lời</h3>
       <div
-        className="review-filters flex flex-wrap gap-2"
+        className="review-filters flex flex-wrap gap-2 [&>button]:min-h-11"
         role="group"
         aria-label="Lọc câu hỏi theo kết quả"
       >
@@ -90,7 +90,7 @@ export function ExamReview({
           className="rv group/review"
           data-status={status}
         >
-          <Card className="panel qcard rounded-xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:p-[15px]">
+          <Card className="panel qcard rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:p-[15px]">
             <QuestionCard
               question={question}
               number={session.ids.indexOf(id) + 1}

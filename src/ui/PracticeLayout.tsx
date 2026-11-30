@@ -142,8 +142,9 @@ export function QuestionMap({
   mode = 'learn',
   open,
   setOpen,
+  sheet = false,
 }: {
-  items: { id?: string; m: number; cls?: string }[];
+  items: { id?: string; m: number; cls?: string; flagged?: boolean }[];
   current?: number;
   onGo: (i: number) => void;
   title?: string;
@@ -151,12 +152,14 @@ export function QuestionMap({
   mode?: 'learn' | 'run' | 'result';
   open: boolean;
   setOpen: (open: boolean) => void;
+  sheet?: boolean;
 }) {
   const legend =
     mode === 'run'
       ? [
           ['ok', 'Đã chọn'],
           ['gray', 'Chưa làm'],
+          ['warn', 'Đánh dấu'],
         ]
       : [
           ['ok', 'Đúng'],
@@ -168,7 +171,9 @@ export function QuestionMap({
     <aside
       className={
         'panel side sticky top-[76px] flex max-h-[calc(100vh_-_96px)] flex-col gap-3.5 rounded-2xl border border-border bg-card p-[18px] shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-2 max-[760px]:px-3 max-[760px]:py-[5px] compact:top-[60px] ' +
-        (open
+        (sheet
+          ? 'static! max-h-none! border-0 p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
+          : open
           ? 'map-open max-[760px]:pb-3'
           : 'max-[760px]:[&_.legend]:hidden max-[760px]:[&_[id=map-slot]]:hidden')
       }
@@ -209,10 +214,15 @@ export function QuestionMap({
                 (i === current ? ' cur !border-accent ring-2 ring-accent/25' : '')
               }
               data-go={i}
-              title={`Câu ${i + 1}${it.m > 1 ? ` • chọn ${it.m} đáp án` : ''}`}
+              aria-current={i === current ? 'step' : undefined}
+              data-flagged={it.flagged || undefined}
+              title={`Câu ${i + 1}${it.m > 1 ? ` • chọn ${it.m} đáp án` : ''}${it.flagged ? ' • Đánh dấu' : ''}`}
               onClick={() => onGo(i)}
             >
               {i + 1}
+              {it.flagged && (
+                <span aria-hidden="true" className="absolute -bottom-0.5 -left-0.5 size-2.5 rounded-full border border-card bg-warn" />
+              )}
               {it.m > 1 && (
                 <b className="mb absolute -top-[5px] -right-[5px] h-4 min-w-4 rounded-full bg-warn px-[3px] text-center text-[10px] leading-4 font-extrabold text-white shadow-[0_0_0_2px_var(--surface)]">
                   {it.m}

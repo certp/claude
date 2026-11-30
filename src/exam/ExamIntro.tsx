@@ -35,13 +35,13 @@ export function ExamIntro({
 
   return (
     <div
-      className="layout single mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5"
+      className="layout single mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5"
       style={{ '--accent': c.accent } as CSSProperties}
     >
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
-        <Card className="panel hero flex flex-col items-center gap-4 rounded-xl border border-border bg-card p-[clamp(24px,5vw,56px)] text-center shadow-sm max-[760px]:p-[18px] [&_h2]:text-[clamp(22px,3.5vw,30px)] [&_p]:m-0 [&_p]:max-w-[560px] [&_p]:text-muted">
+        <Card className="panel hero flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-[clamp(24px,4vw,40px)] text-center shadow-sm max-[760px]:p-4 [&_h2]:text-[clamp(22px,3.5vw,30px)] [&_p]:m-0 [&_p]:max-w-[560px] [&_p]:text-muted">
           <div
-            className="badge grid h-[68px] min-w-[68px] place-items-center rounded-[20px] bg-accent px-2.5 text-[19px] font-extrabold tracking-[.02em] whitespace-nowrap text-white"
+            className="badge grid h-12 min-w-12 place-items-center rounded-xl bg-accent px-2.5 text-sm font-bold tracking-[.02em] whitespace-nowrap text-white"
             style={{ background: c.accent }}
           >
             {c.code}
@@ -74,7 +74,7 @@ export function ExamIntro({
               {BLUEPRINTS[bank.cert].domains.map((d) => (
                 <label
                   key={d.id}
-                  className="exam-domain-option flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line p-2.5 has-checked:border-accent has-checked:bg-surface-alt has-disabled:cursor-default has-disabled:opacity-55 [&_b]:text-sm [&_b]:[overflow-wrap:anywhere] [&_input]:size-[18px] [&_input]:shrink-0 [&_input]:accent-accent [&_small]:text-xs [&_small]:text-muted [&_span]:grid [&_span]:min-w-0 [&_span]:gap-[3px]"
+                  className="exam-domain-option flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line p-2.5 has-checked:border-accent has-checked:bg-[color-mix(in_srgb,var(--accent)_7%,var(--surface))] has-disabled:cursor-default has-disabled:opacity-55 [&_b]:text-sm [&_b]:[overflow-wrap:anywhere] [&_input]:size-[18px] [&_input]:shrink-0 [&_input]:accent-accent [&_small]:text-xs [&_small]:text-muted [&_span]:grid [&_span]:min-w-0 [&_span]:gap-[3px]"
                 >
                   <input
                     type="checkbox"
@@ -182,7 +182,7 @@ export function ExamIntro({
             </div>
           </div>
           <Button
-            className={buttonClass('accent', 'lg rounded-[14px] px-[26px] py-[13px] text-[15px]')}
+            className={buttonClass('accent', 'lg min-h-12 w-full max-w-[760px] rounded-xl px-6 py-3 text-base')}
             id="btn-start"
             disabled={!n}
             onClick={onStart}

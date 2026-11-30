@@ -523,3 +523,29 @@ test('all static routes support direct navigation, refresh and browser history',
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('exam mobile navigation, flags and clearing answers persist safely', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseURL + 'ccaf/exam/');
+  await page.locator('#btn-start').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await page.locator('[data-opt]').first().click();
+  await expect(page.locator('#btn-clear-answer')).toBeEnabled();
+  await page.locator('#btn-clear-answer').click();
+  await expect(page.locator('#btn-clear-answer')).toBeDisabled();
+  await page.locator('#btn-flag').click();
+  await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#exam-map-open').click();
+  const dialog = page.getByRole('dialog', { name: 'Điều hướng bài thi' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-go="0"]')).toHaveAttribute('data-flagged', 'true');
+  await dialog.locator('[data-go="1"]').click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#btn-prev').click();
+  await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#btn-submit')).toBeInViewport();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+});

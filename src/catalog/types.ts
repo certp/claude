@@ -78,6 +78,7 @@ export type ExamRunSession = ExamSettings & {
   idx: number;
   start: number;
   practice?: boolean;
+  flagged?: string[];
   optionOrders?: OptionOrders;
   memoryPending?: MemoryEvent[];
 };

@@ -80,6 +80,7 @@ function backupSession(value: unknown, cert: string, mode: string) {
           'correct',
           'wrong',
           'practice',
+          'flagged',
           'optionOrders',
           'memoryPending',
         ];
@@ -131,6 +132,7 @@ function backupSession(value: unknown, cert: string, mode: string) {
       throw backupError();
     if (has('domains') && !backupIds(value.domains)) throw backupError();
     if (has('practice') && typeof value.practice !== 'boolean') throw backupError();
+    if (has('flagged') && (value.phase === 'intro' || !backupIds(value.flagged))) throw backupError();
     if (value.phase !== 'intro') {
       if (
         !backupIds(value.ids) ||
@@ -141,6 +143,7 @@ function backupSession(value: unknown, cert: string, mode: string) {
         !validMemoryTime(value.start)
       )
         throw backupError();
+      if (Array.isArray(value.flagged) && !value.flagged.every((id) => (value.ids as string[]).includes(id))) throw backupError();
       if (
         value.phase === 'result' &&
         (!validMemoryTime(value.end) ||
