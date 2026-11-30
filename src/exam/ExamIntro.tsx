@@ -135,7 +135,9 @@ export function ExamIntro({
               className="blueprint-distribution max-w-full text-left [&_summary]:cursor-pointer [&_ul]:list-disc [&_ul]:pl-6"
               open={!all}
             >
-              <summary>Phân bổ {n} câu theo {practiceSets ? 'bộ đề' : 'domain'}</summary>
+              <summary>
+                Phân bổ {n} câu theo {practiceSets ? 'bộ đề' : 'domain'}
+              </summary>
               <ul>
                 {BLUEPRINTS[bank.cert].domains
                   .filter((d) => domains.includes(d.id))

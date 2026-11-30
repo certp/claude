@@ -62,8 +62,7 @@ function DomainScores({ report, practiceSets }: { report: ExamReport; practiceSe
               </div>
               <small>
                 {!practiceSets && `Trọng số blueprint: ${d.weight}% · `}
-                Sai hoặc bỏ trống: {d.incorrect}{' '}
-                {d.unanswered > 0 && `(bỏ trống ${d.unanswered})`}
+                Sai hoặc bỏ trống: {d.incorrect} {d.unanswered > 0 && `(bỏ trống ${d.unanswered})`}
               </small>
             </div>
           ))}
@@ -79,8 +78,8 @@ function DomainScores({ report, practiceSets }: { report: ExamReport; practiceSe
           <ol>
             {weak.map((d) => (
               <li key={d.id}>
-                <b>{practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}</b>
-                : {d.correct}/{d.total} câu đúng ({displayScorePercent(d.accuracy ?? 0)}%)
+                <b>{practiceSets ? d.vi : `D${d.id.slice(1)} · ${d.vi}`}</b>: {d.correct}/{d.total}{' '}
+                câu đúng ({displayScorePercent(d.accuracy ?? 0)}%)
               </li>
             ))}
           </ol>
