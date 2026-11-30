@@ -62,7 +62,7 @@ export function HomePage() {
         </div>
       </header>
       <main className="home mx-auto max-w-7xl space-y-4 px-3 py-4 sm:space-y-7 sm:px-5 sm:py-8">
-        <section className="relative isolate grid overflow-hidden rounded-2xl bg-[#241a37] text-white dark:bg-[#20262f] shadow-md shadow-violet-950/10 sm:rounded-3xl sm:shadow-xl lg:grid-cols-[1.5fr_1fr]">
+        <section className="relative isolate grid overflow-hidden rounded-2xl bg-[#241a37] text-white shadow-md shadow-violet-950/10 sm:rounded-3xl sm:shadow-xl lg:grid-cols-[1.5fr_1fr] dark:bg-[#20262f]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#8054ad_0%,transparent_55%),radial-gradient(ellipse_at_bottom_left,#994c45_0%,transparent_55%)] dark:opacity-20"
@@ -81,7 +81,9 @@ export function HomePage() {
             </Badge>
             <h1 className="max-w-xl text-2xl leading-[1.1] font-bold tracking-[-.035em] sm:text-4xl lg:text-6xl">
               Từng câu hỏi.
-              <span className="mt-1 block text-[#f9bb9d] dark:text-[#b3c9ee]">Tiến gần mục tiêu.</span>
+              <span className="mt-1 block text-[#f9bb9d] dark:text-[#b3c9ee]">
+                Tiến gần mục tiêu.
+              </span>
             </h1>
             <p className="mt-5 hidden max-w-md text-sm leading-relaxed text-white/75 lg:block lg:text-base">
               Luyện thi Claude Certification theo từng chủ đề, theo dõi tiến độ và tự tin bước vào
@@ -135,9 +137,11 @@ export function HomePage() {
                   aria-valuemin={0}
                   aria-valuemax={100}
                   className="grid size-24 shrink-0 place-items-center rounded-full p-2 sm:size-28"
-                  style={{ background: `conic-gradient(light-dark(#f9bb9d, #b3c9ee) ${overall}%, #ffffff22 0)` }}
+                  style={{
+                    background: `conic-gradient(light-dark(#f9bb9d, #b3c9ee) ${overall}%, #ffffff22 0)`,
+                  }}
                 >
-                  <div className="grid size-full place-items-center rounded-full bg-[#372746] text-2xl dark:bg-[#29323e] font-bold tabular-nums">
+                  <div className="grid size-full place-items-center rounded-full bg-[#372746] text-2xl font-bold tabular-nums dark:bg-[#29323e]">
                     {overall}%
                   </div>
                 </div>

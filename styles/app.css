@@ -85,7 +85,10 @@
   --color-primary: var(--primary);
   --color-primary-ink: var(--primary-ink);
   --color-primary-soft: var(--primary-soft);
-  --color-accent: light-dark(var(--accent, var(--primary)), color-mix(in srgb, var(--accent, var(--primary)) 42%, #e2e8f0));
+  --color-accent: light-dark(
+    var(--accent, var(--primary)),
+    color-mix(in srgb, var(--accent, var(--primary)) 42%, #e2e8f0)
+  );
   --color-accent-foreground: light-dark(#ffffff, #17202d);
   --color-ok-foreground: light-dark(#ffffff, #10231a);
   --color-bad-foreground: light-dark(#ffffff, #32191b);

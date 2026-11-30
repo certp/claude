@@ -12,7 +12,8 @@ const buttonVariants = cva(
         outline: 'border border-border bg-background text-foreground shadow-xs hover:bg-secondary',
         secondary:
           'border border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        destructive: 'border border-transparent bg-destructive text-bad-foreground hover:bg-destructive/90',
+        destructive:
+          'border border-transparent bg-destructive text-bad-foreground hover:bg-destructive/90',
         ghost: 'border border-transparent hover:bg-secondary hover:text-foreground',
         cert: 'border border-transparent bg-[color-mix(in_srgb,var(--accent)_80%,black)] text-white hover:brightness-110 dark:bg-accent dark:text-accent-foreground',
       },

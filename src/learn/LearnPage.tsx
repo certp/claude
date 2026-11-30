@@ -98,7 +98,9 @@ export function LearnPage({
               <>
                 <div className="stats flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3 sm:px-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold tabular-nums">{st.ok + st.ko}/{n} đã học</span>
+                    <span className="font-semibold tabular-nums">
+                      {st.ok + st.ko}/{n} đã học
+                    </span>
                     <div className="flex flex-wrap items-center gap-3 tabular-nums">
                       <span className="text-ok">Đúng {st.ok}</span>
                       <span className="text-bad">Sai {st.ko}</span>
@@ -107,7 +109,11 @@ export function LearnPage({
                   </div>
                   <Progress value={((st.ok + st.ko) / n) * 100} />
                   {s.retry && (
-                    <Button className={buttonClass()} id="btn-retry-exit" onClick={exit}>
+                    <Button
+                      className={buttonClass()}
+                      id="btn-retry-exit"
+                      onClick={exit}
+                    >
                       Quay lại toàn bộ câu hỏi
                     </Button>
                   )}
@@ -256,7 +262,7 @@ function LearnToolbar({
         </select>
       </label>
       <div
-        className="seg grid w-full grid-flow-col auto-cols-fr gap-0.5 rounded-lg bg-surface-alt p-1"
+        className="seg grid w-full auto-cols-fr grid-flow-col gap-0.5 rounded-lg bg-surface-alt p-1"
         title="Ngôn ngữ câu hỏi"
         style={{ '--accent': cert.accent } as CSSProperties}
       >
