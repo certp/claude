@@ -96,9 +96,7 @@ export function LearnPage({
           open={mapOpen}
           setOpen={setMapOpen}
         />
-        <main
-          className={practiceMainClass + ' mx-auto w-full max-w-[1120px] min-[901px]:gap-2'}
-        >
+        <main className={practiceMainClass + ' mx-auto w-full max-w-[1120px] min-[901px]:gap-2'}>
           <div
             className={practiceMainClass + ' min-[901px]:gap-2'}
             id="main-slot"
