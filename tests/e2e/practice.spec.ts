@@ -569,7 +569,10 @@ test('learning focus layout keeps settings out of the reading area', async ({ pa
   }
 });
 
-test('aurora dark theme preserves readable surfaces and action colors', async ({ page, baseURL }) => {
+test('aurora dark theme preserves readable surfaces and action colors', async ({
+  page,
+  baseURL,
+}) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
@@ -577,7 +580,11 @@ test('aurora dark theme preserves readable surfaces and action colors', async ({
     const root = getComputedStyle(document.documentElement);
     const background = getComputedStyle(document.body).backgroundImage;
 
-    return { ink: root.getPropertyValue('--ink').trim(), surface: root.getPropertyValue('--surface').trim(), background };
+    return {
+      ink: root.getPropertyValue('--ink').trim(),
+      surface: root.getPropertyValue('--surface').trim(),
+      background,
+    };
   });
   expect(palette.ink).toBe('#f5f7ff');
   expect(palette.surface).toBe('#202740');

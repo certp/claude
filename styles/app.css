@@ -56,7 +56,8 @@
     --gray-ink: #c1cbe4;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
     --aurora-action: linear-gradient(110deg, #bda8ff, #8ea8ff 48%, #67e8f9);
-    --aurora-page: radial-gradient(ellipse at top left, #42408070, transparent 48%),
+    --aurora-page:
+      radial-gradient(ellipse at top left, #42408070, transparent 48%),
       radial-gradient(ellipse at top right, #164e6355, transparent 45%);
     color-scheme: dark;
   }
@@ -88,10 +89,7 @@
   --color-primary: var(--primary);
   --color-primary-ink: var(--primary-ink);
   --color-primary-soft: var(--primary-soft);
-  --color-accent: light-dark(
-    var(--accent, var(--primary)),
-    #8de8f5
-  );
+  --color-accent: light-dark(var(--accent, var(--primary)), #8de8f5);
   --color-accent-foreground: light-dark(#ffffff, #17152f);
   --color-ok-foreground: light-dark(#ffffff, #10231a);
   --color-bad-foreground: light-dark(#ffffff, #32191b);
