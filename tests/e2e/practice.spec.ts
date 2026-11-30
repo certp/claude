@@ -3,7 +3,8 @@ const api = ledger;
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import type { Question } from '../../src/catalog/types';
 const T = 1700000000000;
 const events = [
   {
@@ -109,7 +110,77 @@ test('memory codec migrates V1/V2, preserves writer identity and survives reload
   expect(pageErrors).toEqual([]);
 });
 
-test('production learning, backup, exam resume, submission and review', async ({
+function productionPractice(page: Page) {
+  const assertNoBackup = async () => {
+    assert.equal(await page.locator('.memory-data, #memory-export, #memory-import').count(), 0);
+  };
+
+  const assertHomeBackup = async () => {
+    await page.locator('.home > .memory-data').waitFor();
+    assert.equal(await page.locator('.memory-data').count(), 1);
+    await page.locator('#memory-export').waitFor();
+    await page.locator('#memory-import').waitFor();
+  };
+
+  const enter = async (cert) => {
+    await page.locator('[data-cert="' + cert + '"]').click();
+    await page.locator('#main-slot .qcard').waitFor();
+    await assertNoBackup();
+  };
+
+  const home = async () => {
+    await page.locator('#btn-home').click();
+    await page.locator('[data-cert="ccaf"]').waitFor();
+    await assertHomeBackup();
+  };
+
+  const stored = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')));
+
+  return { assertNoBackup, assertHomeBackup, enter, home, stored };
+}
+
+async function seedBackupRound(page: Page, appUrl: string, withLegacy = false) {
+  const questions: Question[] = JSON.parse(
+    readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
+  ).qs;
+  const first = questions[0];
+  const next = questions[1];
+  const snapshot = {
+    order: questions.slice(0, 10).map((question) => question.id),
+    idx: 1,
+    ans: { [first.id]: first.a, [next.id]: [next.o[0].k] },
+    checked: { [first.id]: true },
+    topic: '',
+    size: '10',
+    memoryFilter: 'all',
+    shuffle: false,
+    optionOrders: null,
+  };
+  const learned = {
+    id: 'abcdef0123456789abcdef0123456789',
+    cert: 'ccaf',
+    questionId: first.id,
+    correct: true,
+    at: T,
+    mode: 'learn',
+  } as const;
+  const memory = api.compactMemoryLedger({
+    ...api.emptyMemoryLedger(),
+    events: withLegacy ? [learned, ...expected] : [learned],
+  });
+
+  await page.goto(appUrl);
+  await page.evaluate(({ snapshot, memory }) => {
+    localStorage.setItem('ccprac.v1.ccaf.learn', JSON.stringify(snapshot));
+    localStorage.setItem('ccprac.memory.v1', JSON.stringify(memory));
+  }, { snapshot, memory });
+  await page.reload();
+  await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
+  return { snapshot, first };
+}
+
+test('production dashboard, learning and persisted progress', async ({
   page,
   baseURL,
 }) => {
@@ -168,33 +239,8 @@ test('production learning, backup, exam resume, submission and review', async ({
   }
   await page.setViewportSize(originalViewport);
 
-  const assertNoBackup = async () => {
-    assert.equal(await page.locator('.memory-data, #memory-export, #memory-import').count(), 0);
-  };
-
-  const assertHomeBackup = async () => {
-    await page.locator('.home > .memory-data').waitFor();
-    assert.equal(await page.locator('.memory-data').count(), 1);
-    await page.locator('#memory-export').waitFor();
-    await page.locator('#memory-import').waitFor();
-  };
-
+  const { assertNoBackup, assertHomeBackup, enter, home, stored } = productionPractice(page);
   await assertHomeBackup();
-
-  const enter = async (cert) => {
-    await page.locator('[data-cert="' + cert + '"]').click();
-    await page.locator('#main-slot .qcard').waitFor();
-    await assertNoBackup();
-  };
-
-  const home = async () => {
-    await page.locator('#btn-home').click();
-    await page.locator('[data-cert="ccaf"]').waitFor();
-    await assertHomeBackup();
-  };
-
-  const stored = () =>
-    page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')));
 
   // Verify backwards-compatible hash bookmarks and direct static routes.
   await page.goto(appUrl + '#/ccaf/learn');
@@ -267,6 +313,21 @@ test('production learning, backup, exam resume, submission and review', async ({
   assert.deepEqual(await stored(), snapshot);
   await assertNoBackup();
   await home();
+  await page.locator('#memory-export').click();
+  const exported = JSON.parse(await page.locator('#memory-text').inputValue());
+  assert.deepEqual(exported.sessions.ccaf.learn, snapshot);
+  assert.equal(api.validateMemoryLedger(exported.memory).events.length, 1);
+  assert.deepEqual(pageErrors, [], 'No uncaught application errors');
+});
+
+test('production backup export, clipboard fallback and legacy import', async ({ page, baseURL }) => {
+  const appUrl = baseURL;
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const { assertHomeBackup, enter, home, stored } = productionPractice(page);
+  const { snapshot } = await seedBackupRound(page, appUrl);
+  await assertHomeBackup();
+
   // Copy/paste stays available without Clipboard API permission, on Home only.
   await page.locator('#memory-export').click();
   const exportText = await page.locator('#memory-text').inputValue();
@@ -306,6 +367,20 @@ test('production learning, backup, exam resume, submission and review', async ({
   await enter('ccaf');
   assert.deepEqual(await stored(), snapshot);
   await home();
+  assert.deepEqual(pageErrors, [], 'No uncaught application errors');
+});
+
+test('production full backup restore, exam resume, submission and review', async ({ page, baseURL }) => {
+  const appUrl = baseURL;
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const { assertHomeBackup, assertNoBackup, enter, home, stored } = productionPractice(page);
+  const { snapshot, first } = await seedBackupRound(page, appUrl, true);
+  await assertHomeBackup();
+
+  await page.locator('#memory-export').click();
+  const homeText = await page.locator('#memory-text').inputValue();
+  assert.equal(api.validateMemoryLedger(JSON.parse(homeText).memory).events.length, 5);
   // Restore a full backup from a different device, with a conflicting active round
   // and an unfinished exam. Verify that the UI reloads imported state immediately.
   const full = JSON.parse(homeText);
