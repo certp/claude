@@ -22,4 +22,6 @@ for (const cert of certs) {
 }
 writeFileSync(join(output, '.nojekyll'), '');
 writeFileSync(join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-console.log('PASS: seven prerendered routes, hashed question bank chunks, noindex, static-host assets');
+console.log(
+  'PASS: seven prerendered routes, hashed question bank chunks, noindex, static-host assets',
+);

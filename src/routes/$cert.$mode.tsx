@@ -12,12 +12,12 @@ export const Route = createFileRoute('/$cert/$mode')({
     if (!isCertId(cert) || (mode !== 'learn' && mode !== 'exam')) throw notFound();
     const certificate = certById(cert);
     if (!certificate) throw notFound();
-    return { cert: certificate, mode, bank: await loadQuestionBank(cert) };
+    return { cert: certificate, mode, bank: await loadQuestionBank(cert) } as const;
   },
   pendingComponent: PracticeStatus,
   errorComponent: ({ error }) => (
     <PracticeStatus
-      error={error.message}
+      error={error instanceof Error ? error.message : String(error)}
       retry={() => window.location.reload()}
     />
   ),

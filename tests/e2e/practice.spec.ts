@@ -442,7 +442,10 @@ test('language preference and memory history update across tabs', async ({
   await other.close();
 });
 
-test('question banks are loaded as independent hashed chunks on demand', async ({ page, baseURL }) => {
+test('question banks are loaded as independent hashed chunks on demand', async ({
+  page,
+  baseURL,
+}) => {
   const requested = new Set<string>();
   const rawRequests: string[] = [];
   page.on('request', (request) => {
@@ -464,7 +467,10 @@ test('question banks are loaded as independent hashed chunks on demand', async (
   expect(rawRequests).toEqual([]);
 });
 
-test('a missing bank chunk can recover by reloading the current build', async ({ page, baseURL }) => {
+test('a missing bank chunk can recover by reloading the current build', async ({
+  page,
+  baseURL,
+}) => {
   const chunk = /\/ccdf-[\w-]+\.js$/;
   await page.route(chunk, (route) => route.abort());
   await page.goto(baseURL + 'ccdf/learn/');
