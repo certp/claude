@@ -79,7 +79,110 @@ function contentStrings(question: Question) {
 }
 
 for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
-  const bankChunks = chunks.filter((name) => new RegExp('^_?' + cert + '-[\\w-]+\\.js$').test(name));
+  const bankChunks = chunks.filter((name) =>
+    new RegExp('^_?' + cert + '-[\\w-]+\\.js
+  assert.equal(bankChunks.length, 1, 'Expected one hashed bank chunk for ' + cert);
+  const chunk = readFileSync(join(output, 'assets', bankChunks[0]), 'utf8');
+  assert.ok(chunk.includes(BANK_FORMAT), 'Expected encrypted bank chunk for ' + cert);
+  const source = {
+    qs: [
+      ...readQuestions(fileURLToPath(new URL('../questions/data/', import.meta.url)), cert),
+    ] as Question[],
+  };
+  const { default: encrypted } = (await import(
+    new URL('../dist/assets/' + bankChunks[0], import.meta.url).href
+  )) as { default: ProtectedQuestionBank };
+  assertKeys(encrypted, ['format', 'origin', 'share', 'index', 'chunks'], 'Unexpected bank fields');
+  assert.equal(source.qs.length, QUESTION_COUNTS[cert], 'Source bank inventory mismatch');
+  assert.equal(encrypted.index.length, source.qs.length, 'Protected bank inventory mismatch');
+  assert.equal(encrypted.origin, process.env.QUESTION_BANK_ORIGIN ?? '', 'Incorrect build origin');
+  assert.equal(Buffer.from(encrypted.share, 'base64').length, 32, 'Invalid key fragment length');
+  const binary = new Map(
+    encrypted.chunks.map(([name, size]) => {
+      const bytes = readFileSync(join(output, 'banks', name));
+      assert.equal(bytes.length, size, 'Incorrect binary chunk size');
+      assert.equal(
+        name,
+        cert + '-' + createHash('sha256').update(bytes).digest('hex').slice(0, 32) + '.bin',
+        'Invalid binary chunk digest',
+      );
+
+      return [name, bytes] as const;
+    }),
+  );
+  const ivs = new Set<string>();
+  for (const record of encrypted.index) {
+    assert.equal(record.length, 7, 'Unexpected packed metadata fields');
+    const [id, topic, count, keys, chunkIndex, offset, length] = record;
+    const bytes = binary.get(encrypted.chunks[chunkIndex][0])!;
+    assert.ok(bytes.length <= Math.max(CHUNK_TARGET, length), 'Chunk exceeds target');
+    assert.ok(
+      typeof id === 'string' && typeof topic === 'string' && Number.isSafeInteger(count),
+      'Invalid packed metadata',
+    );
+    assert.ok(
+      Array.isArray(keys) && keys.every((key) => typeof key === 'string'),
+      'Invalid choice metadata',
+    );
+    assert.ok(
+      Number.isSafeInteger(offset) &&
+        Number.isSafeInteger(length) &&
+        offset >= 0 &&
+        length > 28 &&
+        offset + length <= bytes.length,
+      'Invalid packed record boundaries',
+    );
+    const iv = bytes.subarray(offset, offset + 12).toString('base64');
+    assert.ok(!ivs.has(iv), 'Duplicate IV');
+    ivs.add(iv);
+  }
+  const reader = await openProtectedBank(
+    encrypted,
+    cert,
+    encrypted.origin || 'https://build-verification.invalid',
+    material.masks[cert],
+    async (name) => Uint8Array.from(binary.get(name)!),
+  );
+  for (const question of source.qs) {
+    // Compare without printing the confidential expected/actual payload on failure.
+    assert.ok(
+      JSON.stringify(await reader.read(question.id)) === JSON.stringify(question),
+      'Protected record mismatch: ' + cert + '/' + question.id,
+    );
+    for (const value of contentStrings(question)) {
+      const escaped = JSON.stringify(value).slice(1, -1);
+      assert.ok(
+        !outputText.some((script) => script.includes(value) || script.includes(escaped)),
+        'Plaintext question content leaked: ' + cert + '/' + question.id,
+      );
+    }
+  }
+  for (const mode of ['learn', 'exam']) {
+    const directory = join(output, cert, mode);
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(join(directory, 'index.html'), html);
+  }
+  console.log('Bundled question bank: ' + bankChunks[0]);
+}
+const published = readdirSync(join(output, 'banks'));
+assert.equal(
+  published.length,
+  files.filter((entry) => entry.name.endsWith('.bin')).length,
+  'Unexpected binary asset location',
+);
+assert.ok(published.every((name) => /^(ccaf|ccao|ccap|ccdf)-[0-9a-f]{32}\.bin$/.test(name)));
+const buildId = process.env.VITE_APP_BUILD_ID ?? '';
+assert.ok(isBuildVersion(buildId), 'Invalid deployment version');
+assert.ok(
+  outputText.some((value) => value.includes(buildId)),
+  'Build ID missing from client',
+);
+writeFileSync(join(output, 'version.txt'), buildId + '\n');
+writeFileSync(join(output, '.nojekyll'), '');
+writeFileSync(join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+console.log('PASS: static SPA entry points, encrypted hashed question banks, no server output');
+).test(name),
+  );
   assert.equal(bankChunks.length, 1, 'Expected one hashed bank chunk for ' + cert);
   const chunk = readFileSync(join(output, 'assets', bankChunks[0]), 'utf8');
   assert.ok(chunk.includes(BANK_FORMAT), 'Expected encrypted bank chunk for ' + cert);
