@@ -51,7 +51,9 @@ test('binary chunks remove Base64 overhead and preserve split-key isolation', as
   const base64Bytes = Math.ceil(binaryBytes / 3) * 4;
   assert.ok(binaryBytes < base64Bytes);
   assert.ok(!JSON.stringify(bank).includes(first.masks.ccaf));
+
   const load = async (name: string) => chunks.get(name)!;
+
   const correct = await openProtectedBank(bank, 'ccaf', origin, first.masks.ccaf, load);
   assert.deepEqual(correct.metadata, questions.map(questionMetadata));
   assert.deepEqual(await correct.read(questions[100].id), questions[100]);

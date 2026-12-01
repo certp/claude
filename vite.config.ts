@@ -117,12 +117,7 @@ export default defineConfig({
       '.vite/**',
     ],
   },
-  plugins: [
-    protectedQuestionBankPlugin(),
-    questionIdsPlugin(),
-    tailwindcss(),
-    react(),
-  ],
+  plugins: [protectedQuestionBankPlugin(), questionIdsPlugin(), tailwindcss(), react()],
   worker: {
     format: 'es',
     plugins: () => [

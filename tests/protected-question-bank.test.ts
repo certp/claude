@@ -35,7 +35,10 @@ test('metadata needs no binary requests; concurrent reads share a lazy chunk', a
     return chunks.get(name)!;
   });
   assert.equal(requests.length, 0);
-  assert.deepEqual(reader.metadata.map(({ id }) => id), ['one', 'two']);
+  assert.deepEqual(
+    reader.metadata.map(({ id }) => id),
+    ['one', 'two'],
+  );
   assert.deepEqual(await Promise.all([reader.read('one'), reader.read('one')]), [
     questions[0],
     questions[0],
@@ -47,7 +50,9 @@ test('metadata needs no binary requests; concurrent reads share a lazy chunk', a
 
 test('tampering affects only the targeted record; invalid origins and boundaries are rejected', async () => {
   const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
+
   const load = async (name: string) => chunks.get(name)!;
+
   await assert.rejects(openProtectedBank(bank, 'ccaf', 'https://other.example', mask, load));
   await assert.rejects(openProtectedBank(bank, 'ccaf', 'null', mask, load));
   const record = bank.index[1];
