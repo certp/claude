@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
-import type { Question, QuestionView, Language, ReviewStatus } from '../catalog/types';
+import type { Question, QuestionView, DisplayLanguage, ReviewStatus } from '../catalog/types';
+import { i18n } from '../core/i18n';
 import { L, same } from '../core/utils.ts';
 import { Toggle } from './components/toggle-group';
 import { Icon } from './Icon';
@@ -18,20 +20,6 @@ function Rich({ html, className }: { html: string; className?: string }) {
   );
 }
 
-function LocalizedRich({ en, vi, language }: { en: string; vi: string; language: Language }) {
-  return (
-    <>
-      <Rich html={language === 'vi' || language === 'both' ? vi : en} />
-      {language === 'both' && (
-        <Rich
-          className="en mt-2 border-t border-dashed border-line pt-2 text-[.92em] font-normal text-muted"
-          html={en}
-        />
-      )}
-    </>
-  );
-}
-
 export function QuestionCard({
   question: q,
   number,
@@ -42,8 +30,6 @@ export function QuestionCard({
   status,
   memoryTag,
   language = 'en',
-  peek = false,
-  onPeek,
   onSelect,
 }: {
   question: QuestionView;
@@ -54,13 +40,11 @@ export function QuestionCard({
   showResult?: boolean;
   status?: ReviewStatus;
   memoryTag?: ReactNode;
-  language?: Language;
-  peek?: boolean;
-  onPeek?: () => void;
+  language?: DisplayLanguage;
   onSelect?: (key: string) => void;
 }) {
   const multi = q.m > 1;
-  const lang = mode === 'learn' && q.v ? (peek ? 'both' : language) : 'en';
+  const lang = mode === 'exam' ? 'en' : language;
   const locked = checked || mode === 'review';
   const labels = { correct: '✓ Chính xác', incorrect: '✗ Chưa đúng', unanswered: 'Chưa trả lời' };
 
@@ -108,28 +92,9 @@ export function QuestionCard({
           </span>
         )}
         {mode !== 'exam' && memoryTag}
-        {mode === 'learn' && (q.v || q.hasTranslation) && language !== 'both' && (
-          <Toggle
-            id="btn-peek"
-            className={
-              'peek ml-auto cursor-pointer rounded-full border border-accent px-3 py-1 text-xs font-bold hover:bg-accent hover:text-accent-foreground max-[760px]:min-h-11 max-[760px]:min-w-11 ' +
-              (peek
-                ? 'on border-primary bg-primary text-primary-foreground'
-                : 'bg-transparent text-primary')
-            }
-            pressed={peek}
-            onPressedChange={onPeek}
-          >
-            {peek ? 'Ẩn bản dịch' : 'EN+VI'}
-          </Toggle>
-        )}
       </div>
       <div className="qtext rich mb-4 min-w-0 text-base leading-relaxed font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] max-[560px]:text-base min-[1536px]:text-[17px] min-[1800px]:text-lg [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-2 [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-1 [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-        <LocalizedRich
-          en={formatQuestionStem(q.q)}
-          vi={formatQuestionStem(q.v?.q ?? q.q)}
-          language={lang}
-        />
+        <Rich html={formatQuestionStem(lang === 'vi' ? (q.v?.q ?? q.q) : q.q)} />
       </div>
       <div className={'opts grid gap-2 ' + (multi ? 'multi' : '')}>
         {q.o.map((op, i) => {
@@ -179,11 +144,7 @@ export function QuestionCard({
                 {showResult ? correct ? <Icon name="check" /> : chosen ? '✗' : L(i) : L(i)}
               </span>
               <div className="t rich min-w-0 flex-1 pt-1 [overflow-wrap:anywhere] max-[760px]:pt-0 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-                <LocalizedRich
-                  en={op.h}
-                  vi={q.v?.o[i] ?? op.h}
-                  language={lang}
-                />
+                <Rich html={lang === 'vi' ? (q.v?.o[i] ?? op.h) : op.h} />
                 {showResult && q.id.startsWith('ccarp-') && (
                   <p className="mt-1 text-xs text-muted">Ký hiệu đề gốc: {op.k}</p>
                 )}
@@ -255,11 +216,15 @@ export function Explanation({
   language = 'en',
 }: {
   question: Question;
-  language?: Language;
+  language?: DisplayLanguage;
 }) {
+  const { t } = useTranslation('practice', { i18n, lng: language });
+  const explanation = language === 'vi' && q.v ? q.v.e : q.e;
+  const missing = q.missingExplanation || (!explanation && (q.e || q.v?.e));
+
   return (
     <>
-      {(q.e || q.v?.e) && (
+      {(explanation || missing) && (
         <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
           <b>Giải thích:</b>
           {q.id.startsWith('ccarp-') && (
@@ -267,15 +232,7 @@ export function Explanation({
               Các chữ cái trong lời giải là ký hiệu đề gốc, không phải thứ tự sau khi xáo trộn.
             </p>
           )}
-          {q.e && q.v?.e ? (
-            <LocalizedRich
-              en={q.e}
-              vi={q.v.e}
-              language={language}
-            />
-          ) : (
-            <Rich html={q.e ?? q.v?.e ?? ''} />
-          )}
+          {explanation ? <Rich html={explanation} /> : <p>{t('missingExplanation')}</p>}
         </div>
       )}
       <AnswerTip question={q} />
@@ -292,7 +249,7 @@ export function Feedback({
   question: Question;
   selected: string[];
   reveal?: boolean;
-  language?: Language;
+  language?: DisplayLanguage;
 }) {
   const ok = same(selected, q.a),
     none = !selected.length && reveal;

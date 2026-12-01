@@ -1,6 +1,7 @@
 import { same } from '../core/utils.ts';
 import type {
   Answers,
+  DisplayLanguage,
   Language,
   Question,
   QuestionGrades,
@@ -15,6 +16,26 @@ export function questionMetadata(question: Question): QuestionMetadata {
     topic: question.topic,
     m: question.m,
     o: question.o.map(({ k }) => ({ k })),
+  };
+}
+
+// The encrypted codec's complete-source read is reserved for build verification.
+// Worker responses carry one selected rendition, never a second translation object.
+export function localizedQuestion(question: Question, language: DisplayLanguage): Question {
+  const { v, ...primary } = question;
+  if (language === 'vi' && v) {
+    return {
+      ...primary,
+      q: v.q,
+      o: primary.o.map(({ k }, i) => ({ k, h: v.o[i] })),
+      e: v.e,
+      missingExplanation: !v.e && !!primary.e,
+    };
+  }
+
+  return {
+    ...primary,
+    missingExplanation: !primary.e && !!(v?.e || primary.hasLocalizedExplanation),
   };
 }
 
@@ -147,7 +168,7 @@ export function memoryQuestionReader(source: QuestionSource): QuestionReader {
       const question = await source.read(id, language);
       signal?.throwIfAborted();
 
-      return questionView(question, reveal);
+      return questionView(language ? localizedQuestion(question, language) : question, reveal);
     },
     grade: (answers, signal) => gradeQuestions(source, answers, signal),
   });

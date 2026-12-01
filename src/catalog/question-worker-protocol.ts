@@ -60,11 +60,7 @@ export function workerCodec(codes: WorkerCodes) {
         throw new Error('Invalid certificate');
       if (op === metadata && message.length === 3)
         return { requestId, cert, operation: 'metadata' };
-      if (
-        op === metadata &&
-        message.length === 4 &&
-        (data === 'en' || data === 'vi')
-      )
+      if (op === metadata && message.length === 4 && (data === 'en' || data === 'vi'))
         return { requestId, cert, operation: 'metadata', language: data };
       if (
         op === question &&

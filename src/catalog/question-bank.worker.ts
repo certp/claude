@@ -1,6 +1,7 @@
 import { openProtectedBank, type ProtectedQuestionBank } from './protected-question-bank';
 import {
   gradeQuestions,
+  localizedQuestion,
   memoryQuestionSource,
   questionView,
   type QuestionSource,
@@ -57,8 +58,12 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
     if (request.language) await bank.prepare?.(request.language);
     return bank.metadata;
   }
-  if (request.operation === 'question')
-    return questionView(await bank.read(request.id, request.language ?? 'en'), request.reveal);
+  if (request.operation === 'question') {
+    const language = request.language ?? 'en';
+    const question = await bank.read(request.id, language);
+
+    return questionView(localizedQuestion(question, language), request.reveal);
+  }
 
   return gradeQuestions(bank, request.answers, signal);
 }

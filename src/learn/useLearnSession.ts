@@ -31,14 +31,8 @@ export function useLearnSession(
   const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'learn'));
   const [language, setLanguage] = useLanguagePreference();
   const [reveal, setReveal] = useState(false);
-  const [peek, setPeek] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(
-    bank,
-    update,
-    reveal,
-    () => setPeek(null),
-  );
+  const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update, reveal);
   const questions = bank.byId,
     n = s.order.length;
   const id = s.order[s.idx];
@@ -48,7 +42,7 @@ export function useLearnSession(
     question: rawQuestion,
     error: questionError,
     retry: retryQuestion,
-  } = useQuestionReader(bank, id, checked, peek === id ? 'both' : language);
+  } = useQuestionReader(bank, id, checked, language);
   const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
   const grades = useQuestionGrades(
     bank,
@@ -91,7 +85,6 @@ export function useLearnSession(
 
   function reorder(rnd: boolean, patch: Partial<LearnSession> = {}, force = false) {
     update((state) => changeOrder(bank, { ...state, ...patch }, rnd, force));
-    setPeek(null);
     setMapOpen(false);
   }
 
@@ -105,7 +98,6 @@ export function useLearnSession(
       })
     ) {
       setReveal(false);
-      setPeek(null);
       setMapOpen(false);
     }
   }
@@ -117,7 +109,6 @@ export function useLearnSession(
   function changeFilter(value: string) {
     if (update((state) => newRound(bank, state, value, report))) {
       setReveal(false);
-      setPeek(null);
       setMapOpen(false);
     }
   }
@@ -125,7 +116,6 @@ export function useLearnSession(
   function reset() {
     if (update((state) => resetRound(bank, state, report))) {
       setReveal(false);
-      setPeek(null);
       setMapOpen(false);
     }
     setConfirmReset(false);
@@ -133,14 +123,12 @@ export function useLearnSession(
 
   function retry() {
     if (grades && update((state) => retryWrong(state, grades))) {
-      setPeek(null);
       window.scrollTo(0, 0);
     }
   }
 
   function exit() {
     update(exitRetry);
-    setPeek(null);
   }
 
   useKeyboard((e) => {
@@ -170,8 +158,6 @@ export function useLearnSession(
     setLanguage,
     reveal,
     setReveal,
-    peek,
-    setPeek,
     confirmReset,
     setConfirmReset,
     mapOpen,

@@ -29,7 +29,12 @@ export type QuestionContent = {
   hasLocalizedExplanation?: boolean;
 };
 
-export type QuestionSolution = { a: string[]; e?: string; tip?: AnswerTip };
+export type QuestionSolution = {
+  a: string[];
+  e?: string;
+  tip?: AnswerTip;
+  missingExplanation?: boolean;
+};
 
 export type Question = QuestionContent & QuestionSolution;
 

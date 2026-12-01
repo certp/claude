@@ -46,8 +46,6 @@ export function LearnPage({
     items,
     language,
     reveal,
-    peek,
-    setPeek,
     confirmReset,
     setConfirmReset,
     mapOpen,
@@ -161,8 +159,6 @@ export function LearnPage({
                       mode="learn"
                       showResult={checked}
                       language={language}
-                      peek={peek === id}
-                      onPeek={() => setPeek(peek === id ? null : id)}
                       onSelect={select}
                       memoryTag={
                         <MemoryTag
@@ -177,7 +173,7 @@ export function LearnPage({
                         question={q}
                         selected={selected}
                         reveal={reveal}
-                        language={peek === id ? 'both' : language}
+                        language={language}
                       />
                     ) : (
                       q.m > 1 && (
@@ -249,7 +245,7 @@ export function LearnPage({
 type LearnModel = ReturnType<typeof useLearnSession>;
 
 function LearnQuickActions({ model }: { model: LearnModel }) {
-  const { s, reveal, setReveal, setPeek, reorder, setConfirmReset, reset } = model;
+  const { s, reveal, setReveal, reorder, setConfirmReset, reset } = model;
   const priorityOrder = hasPriorityFilter(selectedMemoryFilters(s));
 
   return (
@@ -283,7 +279,6 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         title={reveal ? 'Ẩn đáp án' : 'Hiện đáp án và giải thích'}
         onClick={() => {
           setReveal(!reveal);
-          setPeek(null);
         }}
       >
         {reveal ? (
@@ -321,17 +316,14 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
 }
 
 function LearnSettings({ model }: { model: LearnModel }) {
-  const { s, language, setLanguage, setPeek, reorder } = model;
+  const { s, language, setLanguage, reorder } = model;
 
   return (
     <>
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
         <LanguageSelect
           language={language}
-          onChange={(value) => {
-            setLanguage(value);
-            setPeek(null);
-          }}
+          onChange={setLanguage}
         />
         <div className="grid gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">Thứ tự câu hỏi</span>

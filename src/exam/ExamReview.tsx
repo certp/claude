@@ -11,7 +11,7 @@ import type {
   ReviewFilter,
   ReviewStatus,
   QuestionGrades,
-  Language,
+  DisplayLanguage,
 } from '../catalog/types';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
@@ -59,7 +59,7 @@ export function ExamReview({
     question: rawQuestion,
     error,
     retry,
-  } = useQuestionReader(bank, id, true, language === 'en' ? 'en' : 'both');
+  } = useQuestionReader(bank, id, true, language);
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
   const ready = !id || rawQuestion?.id === id;
@@ -112,8 +112,8 @@ export function ExamReviewContent({
   question: Question | null;
   questionError?: Error;
   retryQuestion?: () => void;
-  language?: Language;
-  onLanguageChange?: (language: Language) => void;
+  language?: DisplayLanguage;
+  onLanguageChange?: (language: DisplayLanguage) => void;
 }) {
   if (!filter) return null;
   const pos = reviewedIds.indexOf(id);
@@ -156,6 +156,15 @@ export function ExamReviewContent({
           </button>
         ))}
       </div>
+      {id && onLanguageChange && (
+        <div className="max-w-64">
+          <LanguageSelect
+            id="review-language-select"
+            language={language}
+            onChange={onLanguageChange}
+          />
+        </div>
+      )}
       {id && !question ? (
         <div className="min-h-[calc(100dvh-6rem)] text-sm text-muted">
           <QuestionLoadError
@@ -177,6 +186,7 @@ export function ExamReviewContent({
               number={session.ids.indexOf(id) + 1}
               selected={selected}
               mode="review"
+              language={language}
               showResult
               status={status}
               memoryTag={
@@ -195,17 +205,8 @@ export function ExamReviewContent({
               <b className="answer-right text-ok">Đáp án đúng:</b>{' '}
               {answerLetters(question, question.a)}
             </div>
-            {(question.e || question.v?.e || question.tip) && (
+            {(question.e || question.v?.e || question.tip || question.missingExplanation) && (
               <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
-                {(question.v?.e || question.hasLocalizedExplanation) && onLanguageChange && (
-                  <div className="mb-3 max-w-64">
-                    <LanguageSelect
-                      id="review-language-select"
-                      language={language}
-                      onChange={onLanguageChange}
-                    />
-                  </div>
-                )}
                 <Explanation
                   question={question}
                   language={language}
