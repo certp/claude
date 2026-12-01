@@ -675,7 +675,7 @@ test('question banks are loaded as independent hashed chunks on demand', async (
 
   async function requestedBanks() {
     return (await requestedPaths())
-      .flatMap((path) => path.match(/\/(ccaf|ccao|ccdf|ccap)-[\w-]+\.js$/)?.[1] ?? [])
+      .flatMap((path) => path.match(/\/_?(ccaf|ccao|ccdf|ccap)-[\w-]+\.js$/)?.[1] ?? [])
       .sort();
   }
 

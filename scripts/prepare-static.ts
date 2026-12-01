@@ -79,7 +79,7 @@ function contentStrings(question: Question) {
 }
 
 for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
-  const bankChunks = chunks.filter((name) => new RegExp('^' + cert + '-[\\w-]+\\.js$').test(name));
+  const bankChunks = chunks.filter((name) => new RegExp('^_?' + cert + '-[\\w-]+\\.js$').test(name));
   assert.equal(bankChunks.length, 1, 'Expected one hashed bank chunk for ' + cert);
   const chunk = readFileSync(join(output, 'assets', bankChunks[0]), 'utf8');
   assert.ok(chunk.includes(BANK_FORMAT), 'Expected encrypted bank chunk for ' + cert);
