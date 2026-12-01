@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { router } from './router';
+import { VersionNotice } from './ui/VersionNotice';
 
 import '../styles/app.css';
 
@@ -11,6 +12,7 @@ if (!root) throw new Error('Missing application root');
 
 createRoot(root).render(
   <StrictMode>
+    <VersionNotice />
     <RouterProvider router={router} />
   </StrictMode>,
 );

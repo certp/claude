@@ -52,6 +52,12 @@ Access to the private repository is required. To refresh the local data after a 
 
 For production, run `npm run build`; the static site is emitted to `dist`. Set `APP_BASE=/claude/` for a GitHub Pages project site. The Vite build emits one HTML shell and the build script copies it to the six known practice paths, so deep links and refresh work on GitHub Pages without a server or rewrite rule. No server bundle is emitted. GitHub Pages must use **Settings → Pages → Source: GitHub Actions**; the deploy workflow publishes only the generated dist directory. Legacy hash bookmarks redirect to the corresponding route. The app origin and localStorage keys must remain unchanged to keep local progress.
 
+## Release version
+
+The root `VERSION` file is the single release version in stable SemVer (`MAJOR.MINOR.PATCH`). Every PR must increase it relative to its target branch, including documentation and CI-only PRs. Choose major for breaking changes, minor for new functionality, and patch for fixes. Rebase and increase again if another PR has already merged the same version. The independent `Verify version bump` CI job checks both commit versions without accessing the private question bank. Require that check and up-to-date branches in the GitHub ruleset for `main` to prevent bypasses and simultaneous merges of the same version.
+
+The production build publishes `version.txt` with the release version and a unique build UUID as SemVer build metadata (for example `0.1.0+<uuid>`). This lets open tabs detect a new deployment even when the same release is rebuilt; the metadata is not part of release precedence. Development mode does not poll for deployments.
+
 ## Code style and quality
 
 Use the single Vite+ configuration in `vite.config.ts`. Oxfmt organizes imports and Tailwind utility classes; Oxlint enforces blank lines around functions and exports. The VS Code workspace recommends the official Vite+ extension pack and enables formatting and Oxc fix actions on save.

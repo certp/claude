@@ -1,9 +1,19 @@
 import { spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+import { isReleaseVersion } from '../src/core/semver.ts';
+
+const version = readFileSync(new URL('../VERSION', import.meta.url), 'utf8').trim();
+if (!isReleaseVersion(version)) throw new Error('Invalid release VERSION: ' + version);
 
 // One ephemeral seed is shared by the client, worker and post-build verifier.
 // Never print it or write it into the distribution.
-const env = { ...process.env, QUESTION_BUILD_SEED: randomBytes(32).toString('hex') };
+const env = {
+  ...process.env,
+  QUESTION_BUILD_SEED: randomBytes(32).toString('hex'),
+  VITE_APP_BUILD_ID: version + '+' + randomUUID(),
+};
 const build = spawnSync('vp', ['build'], {
   env,
   stdio: 'inherit',
