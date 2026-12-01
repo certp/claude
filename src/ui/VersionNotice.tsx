@@ -48,7 +48,9 @@ export function VersionNotice() {
         role="status"
       >
         <p className="font-semibold">Có phiên bản mới</p>
-        <p className="text-muted">Vui lòng tải lại trang để cập nhật {latestBuild.split('+')[0]}.</p>
+        <p className="text-muted">
+          Vui lòng tải lại trang để cập nhật {latestBuild.split('+')[0]}.
+        </p>
       </div>
       <Button
         size="sm"
