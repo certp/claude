@@ -21,7 +21,7 @@ import { Icon } from '../ui/Icon';
 import { QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard } from '../ui/QuestionCard';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
-import { exSel } from './exam-session.ts';
+import { examProgress, exSel } from './exam-session.ts';
 
 const mobileQuery = '(max-width: 900px)';
 
@@ -77,15 +77,7 @@ export function ExamRun({
   const selected = exSel(s, id);
   const flagged = s.flagged ?? [];
   const marked = flagged.includes(id);
-  const items = s.ids.map((id) => ({
-    id,
-    m: questions[id].m,
-    cls: exSel(s, id).length ? 'done' : '',
-    flagged: flagged.includes(id),
-  }));
-
-  const answered = items.filter((item) => item.cls === 'done').length;
-  const left = n - answered;
+  const { items, answered, partial, left } = examProgress(bank, s);
   const nextUnanswered = items.findIndex((item, index) => index !== s.idx && item.cls !== 'done');
   const nextFlagged = items.findIndex((item, index) => index !== s.idx && item.flagged);
 
@@ -300,7 +292,7 @@ export function ExamRun({
             </div>
             <div className="rounded-lg bg-secondary p-3">
               <p className="text-xl font-bold tabular-nums">{left}</p>
-              <p className="text-xs text-muted-foreground">Chưa làm</p>
+              <p className="text-xs text-muted-foreground">Chưa xong</p>
             </div>
             <div className="col-span-2 flex items-center justify-between rounded-lg bg-warn-soft p-3">
               <span className="text-sm font-medium text-warn">Đã đánh dấu</span>
@@ -369,7 +361,7 @@ export function ExamRun({
                 go(nextUnanswered);
               }}
             >
-              Chưa làm ({left})
+              Chưa xong ({left})
             </Button>
             <Button
               variant="outline"
@@ -398,8 +390,8 @@ export function ExamRun({
         >
           {left ? (
             <>
-              Bạn còn <b>{left}</b> câu chưa làm (Đã làm {answered}/{n}). Các câu chưa làm sẽ bị
-              tính là sai.
+              Bạn còn <b>{left}</b> câu chưa hoàn tất ({left - partial} bỏ trống, {partial} chọn
+              chưa đủ). Những câu này sẽ được tính là sai.
             </>
           ) : (
             <>
