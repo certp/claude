@@ -272,14 +272,18 @@ export function ExamRun({
                   <Icon name="arrowL" />
                   Trước
                 </Button>
-                <SheetTrigger render={<Button
-                    variant="outline"
-                    id="exam-map-open"
-                    className="min-h-11 border-muted px-2 min-[901px]:hidden"
-                  >
-                    <LayoutGrid className="size-4" />
-                    {s.idx + 1}/{n}
-                  </Button>} />
+                <SheetTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      id="exam-map-open"
+                      className="min-h-11 border-muted px-2 min-[901px]:hidden"
+                    >
+                      <LayoutGrid className="size-4" />
+                      {s.idx + 1}/{n}
+                    </Button>
+                  }
+                />
                 <Button
                   className={buttonClass('primary', 'min-h-11 px-2 font-semibold')}
                   id="btn-next"
@@ -350,13 +354,17 @@ export function ExamRun({
             >
               <div className="mb-2 flex items-center justify-between gap-2 px-2">
                 <SheetTitle className="font-semibold">Điều hướng bài thi</SheetTitle>
-                <SheetClose render={<Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Đóng danh sách câu hỏi"
-                  >
-                    <X className="size-5" />
-                  </Button>} />
+                <SheetClose
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Đóng danh sách câu hỏi"
+                    >
+                      <X className="size-5" />
+                    </Button>
+                  }
+                />
               </div>
               <div className="mb-2 grid grid-cols-2 gap-2 px-2">
                 <Button

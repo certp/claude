@@ -27,20 +27,24 @@ export function MemoryOverviewDialog({
       open={open}
       onOpenChange={setOpen}
     >
-      <DialogTrigger render={<Button
-          id="memory-overview"
-          aria-controls="memory-overview-dialog"
-          variant="outline"
-          size="sm"
-          className="gap-1 px-2"
-          aria-label="Thống kê ghi nhớ"
-        >
-          <ChartNoAxesCombined
-            className="size-4"
-            aria-hidden="true"
-          />
-          <span className="max-[359px]:sr-only">Thống kê</span>
-        </Button>} />
+      <DialogTrigger
+        render={
+          <Button
+            id="memory-overview"
+            aria-controls="memory-overview-dialog"
+            variant="outline"
+            size="sm"
+            className="gap-1 px-2"
+            aria-label="Thống kê ghi nhớ"
+          >
+            <ChartNoAxesCombined
+              className="size-4"
+              aria-hidden="true"
+            />
+            <span className="max-[359px]:sr-only">Thống kê</span>
+          </Button>
+        }
+      />
       <DialogContent
         id="memory-overview-dialog"
         aria-describedby={undefined}
@@ -53,16 +57,20 @@ export function MemoryOverviewDialog({
               <DialogTitle className="text-base font-semibold">Thống kê ghi nhớ</DialogTitle>
               <p className="text-xs text-muted-foreground">Toàn bộ chứng chỉ</p>
             </div>
-            <DialogClose render={<Button
-                variant="ghost"
-                size="icon"
-                aria-label="Đóng thống kê"
-              >
-                <X
-                  className="size-5"
-                  aria-hidden="true"
-                />
-              </Button>} />
+            <DialogClose
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Đóng thống kê"
+                >
+                  <X
+                    className="size-5"
+                    aria-hidden="true"
+                  />
+                </Button>
+              }
+            />
           </div>
           <div className="grid min-h-0 gap-3 overflow-y-auto overscroll-contain bg-background p-3 sm:gap-4 sm:p-4">
             {open && (

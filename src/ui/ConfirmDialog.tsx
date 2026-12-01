@@ -41,21 +41,25 @@ export function ConfirmDialog({
           {children}
         </AlertDialogDescription>
         <div className="grid min-w-0 grid-cols-2 gap-3 sm:ml-auto sm:w-fit [&>button]:min-w-0 [&>button]:px-3 [&>button]:whitespace-normal">
-          <AlertDialogCancel render={<Button
-              type="button"
-              className={buttonClass()}
-              data-x="0"
-            >
-              {cancelLabel}
-            </Button>} />
+          <AlertDialogCancel
+            render={
+              <Button
+                type="button"
+                className={buttonClass()}
+                data-x="0"
+              >
+                {cancelLabel}
+              </Button>
+            }
+          />
           <AlertDialogAction
-              type="button"
-              className={buttonClass(danger ? 'danger' : 'primary')}
-              data-x="1"
-              onClick={onConfirm}
-            >
-              {confirmLabel}
-            </AlertDialogAction>
+            type="button"
+            className={buttonClass(danger ? 'danger' : 'primary')}
+            data-x="1"
+            onClick={onConfirm}
+          >
+            {confirmLabel}
+          </AlertDialogAction>
         </div>
       </AlertDialogContent>
     </AlertDialog>

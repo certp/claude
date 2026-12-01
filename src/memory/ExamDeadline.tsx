@@ -78,20 +78,24 @@ export function ExamDeadline({
         }
       }}
     >
-      <DialogTrigger render={<Button
-          id="exam-deadline-trigger"
-          size="sm"
-          variant="outline"
-          className="min-w-0 justify-start gap-1.5 px-2 tabular-nums"
-        >
-          <CalendarClock
-            className="size-4"
-            aria-hidden="true"
-          />
-          <span className="truncate">
-            {active ? 'Còn ' + remaining + ' đến giờ thi' : 'Thi khi nào?'}
-          </span>
-        </Button>} />
+      <DialogTrigger
+        render={
+          <Button
+            id="exam-deadline-trigger"
+            size="sm"
+            variant="outline"
+            className="min-w-0 justify-start gap-1.5 px-2 tabular-nums"
+          >
+            <CalendarClock
+              className="size-4"
+              aria-hidden="true"
+            />
+            <span className="truncate">
+              {active ? 'Còn ' + remaining + ' đến giờ thi' : 'Thi khi nào?'}
+            </span>
+          </Button>
+        }
+      />
       <DialogContent className="max-w-sm p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle>Thời điểm thi</DialogTitle>

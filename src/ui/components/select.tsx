@@ -81,7 +81,9 @@ export function Select({
           className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-2 text-left text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-popup-open:border-primary sm:min-h-9 [&>span]:min-w-0 [&>span]:truncate"
         >
           <SelectPrimitive.Value placeholder={label} />
-          <SelectPrimitive.Icon render={<ChevronDown className="size-4 shrink-0 text-muted-foreground" />} />
+          <SelectPrimitive.Icon
+            render={<ChevronDown className="size-4 shrink-0 text-muted-foreground" />}
+          />
         </SelectPrimitive.Trigger>
         <SelectContent aria-label={label}>
           {options.map((option) => (
