@@ -3,9 +3,7 @@ import type { CSSProperties } from 'react';
 
 import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
 import type { SessionStore } from '../core/session-store';
-import { ExamDeadline } from '../memory/ExamDeadline';
 import { hasPriorityFilter } from '../memory/memory-view';
-import { MemoryOverviewDialog } from '../memory/MemoryOverviewDialog';
 import { MemoryTag } from '../memory/MemoryTag';
 import {
   buttonClass,
@@ -19,10 +17,11 @@ import { Card } from '../ui/components/card';
 import { Select } from '../ui/components/select';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
+import { Topbar, QuestionMap } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
 import { LearnFilterDialog } from './LearnFilterDialog';
+import { LearnProgressPanel } from './LearnProgressPanel';
 import { useLearnSession } from './useLearnSession';
 
 export function LearnPage({
@@ -43,7 +42,6 @@ export function LearnPage({
     n,
     selected,
     checked,
-    st,
     items,
     language,
     reveal,
@@ -59,7 +57,6 @@ export function LearnPage({
     check,
     applyFilters,
     reset,
-    exit,
   } = model;
 
   return (
@@ -97,7 +94,7 @@ export function LearnPage({
             className={practiceMainClass + ' min-[901px]:gap-2'}
             id="main-slot"
           >
-            <LearnReviewPanel
+            <LearnProgressPanel
               bank={bank}
               model={model}
             />
@@ -117,28 +114,6 @@ export function LearnPage({
               </Card>
             ) : (
               <>
-                <div className="stats flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3 min-[901px]:gap-1.5 min-[901px]:px-3 min-[901px]:py-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold tabular-nums">
-                      {st.ok + st.ko}/{n} đã học
-                    </span>
-                    <div className="flex flex-wrap items-center gap-3 tabular-nums">
-                      <span className="text-ok">Đúng {st.ok}</span>
-                      <span className="text-bad">Sai {st.ko}</span>
-                      <span className="text-muted">Còn {st.left}</span>
-                    </div>
-                  </div>
-                  <Progress value={((st.ok + st.ko) / n) * 100} />
-                  {s.retry && (
-                    <Button
-                      className={buttonClass()}
-                      id="btn-retry-exit"
-                      onClick={exit}
-                    >
-                      Quay lại toàn bộ câu hỏi
-                    </Button>
-                  )}
-                </div>
                 <Card
                   ref={card}
                   className={questionPanelClass + ' scroll-mt-32 sm:scroll-mt-20'}
@@ -235,47 +210,6 @@ export function LearnPage({
 }
 
 type LearnModel = ReturnType<typeof useLearnSession>;
-
-function LearnReviewPanel({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
-  const { s, memoryOptions, setExamDeadline, changeFilter } = model;
-  const due = memoryOptions.find((option) => option.value === 'due');
-  const focus = memoryOptions.find((option) => option.value === 'focus');
-  const examRisk = memoryOptions.find((option) => option.value === 'exam-risk')?.count ?? 0;
-
-  return (
-    <section className="flex min-w-0 flex-wrap items-start justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2">
-      <ExamDeadline
-        deadline={s.examDeadline}
-        riskCount={examRisk}
-        onChange={setExamDeadline}
-        onReview={() => changeFilter('exam-risk')}
-      />
-      <div className="flex flex-wrap gap-2">
-        <MemoryOverviewDialog
-          bank={bank}
-          deadline={s.examDeadline}
-        />
-        <Button
-          id="memory-review-due"
-          variant="outline"
-          size="sm"
-          disabled={!due?.count}
-          onClick={() => changeFilter('due')}
-        >
-          {`${due?.label ?? 'Đến hạn ôn'} (${due?.count ?? 0})`}
-        </Button>
-        <Button
-          id="memory-review-focus"
-          size="sm"
-          disabled={!focus?.count}
-          onClick={() => changeFilter('focus')}
-        >
-          {`${focus?.label ?? 'Ôn cấp tốc'} (${focus?.count ?? 0})`}
-        </Button>
-      </div>
-    </section>
-  );
-}
 
 function LearnQuickActions({ model }: { model: LearnModel }) {
   const { s, reveal, setReveal, setPeek, reorder, st, retry, setConfirmReset, reset } = model;

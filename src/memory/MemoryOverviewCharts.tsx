@@ -1,9 +1,11 @@
+import { useId } from 'react';
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ReferenceLine,
   XAxis,
   YAxis,
@@ -20,11 +22,11 @@ import { MEMORY_LEVELS, type memoryOverview } from './memory-overview';
 import { useMemoryOverview } from './useMemory';
 
 const memoryConfig = {
-  new: { label: MEMORY_LEVELS.new, color: '#94a3b8' },
-  weak: { label: MEMORY_LEVELS.weak, color: '#ef4444' },
-  learning: { label: MEMORY_LEVELS.learning, color: '#f59e0b' },
-  stale: { label: MEMORY_LEVELS.stale, color: '#3b82f6' },
-  good: { label: MEMORY_LEVELS.good, color: '#059669' },
+  new: { label: MEMORY_LEVELS.new, color: '#cbd5e1' },
+  weak: { label: MEMORY_LEVELS.weak, color: '#d96b77' },
+  learning: { label: MEMORY_LEVELS.learning, color: '#d9a441' },
+  stale: { label: MEMORY_LEVELS.stale, color: '#668bbf' },
+  good: { label: MEMORY_LEVELS.good, color: '#16866a' },
 } satisfies ChartConfig;
 const readinessConfig = {
   ready: { label: 'Sẵn sàng', color: memoryConfig.good.color },
@@ -39,16 +41,21 @@ const workloadConfig = {
 } satisfies ChartConfig;
 
 type OverviewData = ReturnType<typeof memoryOverview>;
-type DistributionRow = { label: string; total: number } & Record<string, string | number>;
+type DistributionRow = { label: string; total: number; title?: string } & Record<
+  string,
+  string | number | undefined
+>;
 
 function Distribution({
   rows,
   config,
   single = false,
+  id,
 }: {
   rows: DistributionRow[];
   config: ChartConfig;
   single?: boolean;
+  id: string;
 }) {
   const keys = Object.keys(config);
   const data = rows.map((row) => ({
@@ -59,17 +66,18 @@ function Distribution({
   }));
 
   return (
-    <div className="grid min-w-0 gap-2">
+    <div className="grid min-w-0 gap-3">
       <ChartContainer
+        id={id}
         config={config}
         className="aspect-auto w-full min-w-0"
-        style={{ height: single ? 44 : Math.max(100, rows.length * 40 + 24) }}
+        style={{ height: single ? 26 : Math.max(100, rows.length * 38 + 24) }}
       >
         <BarChart
           accessibilityLayer
           data={data}
           layout="vertical"
-          margin={{ left: 0, right: 8, top: 2, bottom: 2 }}
+          margin={{ left: 0, right: 4, top: 2, bottom: 2 }}
           stackOffset="none"
         >
           <XAxis
@@ -89,9 +97,11 @@ function Distribution({
             axisLine={false}
           />
           <ChartTooltip
+            cursor={false}
             content={
               <ChartTooltipContent
                 hideLabel={single}
+                labelFormatter={(label, payload) => payload[0]?.payload?.title ?? label}
                 formatter={(_value, name, item) => {
                   const key = String(name);
                   const row = rows.find((entry) => entry.label === item.payload?.label);
@@ -99,7 +109,13 @@ function Distribution({
 
                   return (
                     <div className="flex w-full items-center justify-between gap-3">
-                      <span>{config[key]?.label ?? key}</span>
+                      <span className="flex items-center gap-2 text-muted-foreground">
+                        <span
+                          className="size-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: config[key]?.color }}
+                        />
+                        {config[key]?.label ?? key}
+                      </span>
                       <span className="font-medium tabular-nums">{count} câu</span>
                     </div>
                   );
@@ -113,13 +129,14 @@ function Distribution({
               dataKey={key}
               stackId="memory"
               fill={'var(--color-' + key + ')'}
-              barSize={single ? 20 : 22}
+              barSize={single ? 18 : 20}
+              radius={[4, 4, 4, 4]}
               isAnimationActive={false}
             />
           ))}
         </BarChart>
       </ChartContainer>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs tabular-nums">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground tabular-nums">
         {keys.map((key) => (
           <span
             key={key}
@@ -131,58 +148,107 @@ function Distribution({
               style={{ backgroundColor: config[key].color }}
             />
             {config[key].label}
-            {single && ': ' + Number(rows[0]?.[key] ?? 0)}
+            {single && (
+              <span className="font-semibold text-foreground">{Number(rows[0]?.[key] ?? 0)}</span>
+            )}
           </span>
         ))}
       </div>
       {!single && (
-        <div className="grid gap-1 text-xs text-muted-foreground">
-          {rows.map((row) => (
-            <p key={row.label}>
-              {row.label}: {row.total} câu ·{' '}
-              {keys.map((key) => String(config[key].label) + ' ' + row[key]).join(' · ')}
-            </p>
-          ))}
-        </div>
+        <details className="border-t border-border pt-2 text-xs text-muted-foreground">
+          <summary className="cursor-pointer font-medium">Chi tiết theo domain</summary>
+          <div className="mt-2 grid gap-2">
+            {rows.map((row) => (
+              <div
+                key={row.label}
+                className="grid gap-1"
+              >
+                <p className="font-medium text-foreground">
+                  {row.label} · {row.title} · {row.total} câu
+                </p>
+                <p>{keys.map((key) => String(config[key].label) + ' ' + row[key]).join(' · ')}</p>
+              </div>
+            ))}
+          </div>
+        </details>
       )}
     </div>
   );
 }
 
 function Forecast({ data }: { data: OverviewData }) {
+  const gradientId = 'memory-forecast-' + useId().replace(/:/g, '');
   const points = data.forecast.map((point) => ({
     hours: (point.at - data.now) / 3_600_000,
     score: Math.round(point.score * 1000) / 10,
   }));
 
   return (
-    <section className="grid gap-2">
-      <h3 className="text-sm font-semibold">Dự báo ghi nhớ</h3>
+    <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">Dự báo ghi nhớ</h3>
+          <p className="mt-1 text-xs text-muted-foreground">Nếu không ôn thêm</p>
+        </div>
+        <p className="text-xl font-semibold text-foreground tabular-nums">
+          {points[0]?.score ?? 0}
+          <span className="text-xs font-normal text-muted-foreground">/100</span>
+        </p>
+      </div>
       <ChartContainer
+        id="memory-forecast"
         config={forecastConfig}
-        className="aspect-auto h-52 w-full min-w-0"
+        className="aspect-auto h-48 w-full min-w-0 sm:h-56"
       >
         <AreaChart
           accessibilityLayer
           data={points}
           margin={{ top: 16, right: 16, bottom: 0, left: 0 }}
         >
-          <CartesianGrid vertical={false} />
+          <CartesianGrid
+            vertical={false}
+            stroke="var(--line)"
+            strokeDasharray="3 4"
+          />
+          <defs>
+            <linearGradient
+              id={gradientId}
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              <stop
+                offset="0%"
+                stopColor="var(--color-score)"
+                stopOpacity={0.24}
+              />
+              <stop
+                offset="100%"
+                stopColor="var(--color-score)"
+                stopOpacity={0.02}
+              />
+            </linearGradient>
+          </defs>
           <XAxis
             dataKey="hours"
             type="number"
             domain={[0, data.horizon / 3_600_000]}
-            tickFormatter={(hours) => Number(hours.toFixed(1)) + 'h'}
+            tickFormatter={(hours) => (hours === 0 ? 'Bây giờ' : Number(hours.toFixed(1)) + 'h')}
+            minTickGap={24}
+            tickMargin={8}
             tickLine={false}
             axisLine={false}
           />
           <YAxis
             domain={[0, 100]}
-            width={34}
+            width={30}
+            ticks={[0, 25, 50, 75, 100]}
             tickLine={false}
             axisLine={false}
           />
           <ChartTooltip
+            cursor={{ stroke: 'var(--line)', strokeDasharray: '3 4' }}
             content={
               <ChartTooltipContent
                 labelFormatter={(_, payload) =>
@@ -194,18 +260,24 @@ function Forecast({ data }: { data: OverviewData }) {
           {data.deadline !== undefined && (
             <ReferenceLine
               x={(data.deadline - data.now) / 3_600_000}
-              stroke="#d97706"
+              stroke="var(--warn)"
               strokeDasharray="4 3"
-              label={{ value: 'Giờ thi', position: 'insideTopLeft' }}
+              label={{
+                value: 'Giờ thi',
+                position: 'insideTopLeft',
+                fontSize: 11,
+                fill: 'var(--warn)',
+              }}
             />
           )}
           <Area
             type="linear"
             dataKey="score"
             stroke="var(--color-score)"
-            fill="var(--color-score)"
-            fillOpacity={0.12}
-            strokeWidth={2}
+            fill={'url(#' + gradientId + ')'}
+            fillOpacity={1}
+            strokeWidth={2.5}
+            activeDot={{ r: 4, stroke: 'var(--surface)', strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </AreaChart>
@@ -222,18 +294,31 @@ function Workload({ counts }: { counts: number[] }) {
   const data = counts.map((count, i) => ({ period: labels[i], count }));
 
   return (
-    <section className="grid gap-2">
-      <h3 className="text-sm font-semibold">Khối lượng ôn tập</h3>
+    <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">Khối lượng ôn tập</h3>
+          <p className="mt-1 text-xs text-muted-foreground">Lịch ôn theo thời gian</p>
+        </div>
+        <p className="text-xl font-semibold text-foreground tabular-nums">
+          {counts[0]} <span className="text-xs font-normal text-muted-foreground">đến hạn</span>
+        </p>
+      </div>
       <ChartContainer
+        id="memory-workload"
         config={workloadConfig}
-        className="aspect-auto h-44 w-full min-w-0"
+        className="aspect-auto h-44 w-full min-w-0 sm:h-52"
       >
         <BarChart
           accessibilityLayer
           data={data}
           margin={{ left: 0, right: 8, top: 8 }}
         >
-          <CartesianGrid vertical={false} />
+          <CartesianGrid
+            vertical={false}
+            stroke="var(--line)"
+            strokeDasharray="3 4"
+          />
           <XAxis
             dataKey="period"
             tickLine={false}
@@ -245,18 +330,35 @@ function Workload({ counts }: { counts: number[] }) {
             tickLine={false}
             axisLine={false}
           />
-          <ChartTooltip content={<ChartTooltipContent />} />
+          <ChartTooltip
+            cursor={false}
+            content={<ChartTooltipContent />}
+          />
           <Bar
             dataKey="count"
             fill="var(--color-count)"
-            radius={[4, 4, 0, 0]}
+            radius={[6, 6, 0, 0]}
+            maxBarSize={36}
             isAnimationActive={false}
-          />
+          >
+            {data.map((item, i) => (
+              <Cell
+                key={item.period}
+                fill={i === 0 ? 'var(--warn)' : 'var(--color-count)'}
+                fillOpacity={i === 0 ? 1 : 0.75}
+              />
+            ))}
+          </Bar>
         </BarChart>
       </ChartContainer>
-      <p className="text-xs text-muted-foreground">
-        {data.map((item) => item.period + ': ' + item.count).join(' · ')}
-      </p>
+      <div className="grid grid-cols-5 gap-1 text-center text-xs tabular-nums">
+        {data.map((item) => (
+          <div key={item.period}>
+            <p className="font-medium text-foreground">{item.count}</p>
+            <p className="text-muted-foreground">{item.period}</p>
+          </div>
+        ))}
+      </div>
       <p className="text-xs text-muted-foreground">
         Mỗi câu đã lên lịch chỉ xuất hiện một lần; câu chưa học không nằm trong biểu đồ này.
       </p>
@@ -278,7 +380,7 @@ export default function MemoryOverviewCharts({
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2">
         {[
           { label: 'Đã học', value: total - levels.new + '/' + total },
           { label: 'Độ bao phủ', value: coverage + '%' },
@@ -286,18 +388,19 @@ export default function MemoryOverviewCharts({
         ].map((metric) => (
           <div
             key={metric.label}
-            className="rounded-lg border border-border p-3"
+            className="min-w-0 rounded-xl border border-border bg-card p-2.5 sm:p-4"
           >
             <p className="text-xs text-muted-foreground">{metric.label}</p>
-            <p className="text-xl font-semibold tabular-nums">{metric.value}</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums sm:text-2xl">{metric.value}</p>
           </div>
         ))}
       </div>
       <Forecast data={overview} />
       {readiness && (
-        <section className="grid gap-2">
+        <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
           <h3 className="text-sm font-semibold">Sẵn sàng trước kỳ thi</h3>
           <Distribution
+            id="memory-readiness"
             rows={[{ label: 'Toàn bộ', total, ...readiness }]}
             config={readinessConfig}
             single
@@ -307,30 +410,26 @@ export default function MemoryOverviewCharts({
           </p>
         </section>
       )}
-      <section className="grid gap-2">
+      <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
         <h3 className="text-sm font-semibold">
           {readiness ? 'Mức sẵn sàng theo domain' : 'Mức ghi nhớ theo domain'}
         </h3>
         <Distribution
+          id="memory-domains"
           rows={domains.map((domain) => ({
             label: domain.id === 'review' ? 'Khác' : domain.id.toUpperCase(),
+            title: domain.label,
             total: domain.total,
             ...(domain.readiness ?? domain.levels),
           }))}
           config={readiness ? readinessConfig : memoryConfig}
         />
-        <div className="grid gap-1 text-xs text-muted-foreground">
-          {domains.map((domain) => (
-            <p key={domain.id}>
-              {domain.id.toUpperCase()} · {domain.label}
-            </p>
-          ))}
-        </div>
       </section>
       <Workload counts={overview.workload} />
-      <section className="grid gap-2">
+      <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
         <h3 className="text-sm font-semibold">Phân bố mức ghi nhớ</h3>
         <Distribution
+          id="memory-distribution"
           rows={[{ label: 'Toàn bộ', total, ...levels }]}
           config={memoryConfig}
           single

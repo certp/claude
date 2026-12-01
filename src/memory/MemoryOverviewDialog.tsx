@@ -30,6 +30,7 @@ export function MemoryOverviewDialog({
         id="memory-overview"
         variant="outline"
         size="sm"
+        className="gap-1 px-2"
         aria-label="Thống kê ghi nhớ"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -43,7 +44,7 @@ export function MemoryOverviewDialog({
           className="size-4"
           aria-hidden="true"
         />
-        Thống kê
+        <span className="max-[359px]:sr-only">Thống kê</span>
       </Button>
       <dialog
         ref={dialog}
@@ -57,7 +58,7 @@ export function MemoryOverviewDialog({
         onClick={(event) => {
           if (event.target === event.currentTarget) close();
         }}
-        className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh_-_32px)] w-[calc(100%_-_32px)] max-w-[720px] overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/40"
+        className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh_-_32px)] w-[calc(100%_-_32px)] max-w-[760px] overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/40"
       >
         <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)]">
           <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
@@ -82,7 +83,7 @@ export function MemoryOverviewDialog({
               />
             </Button>
           </div>
-          <div className="grid min-h-0 gap-5 overflow-y-auto overscroll-contain p-4">
+          <div className="grid min-h-0 gap-3 overflow-y-auto overscroll-contain bg-background p-3 sm:gap-4 sm:p-4">
             {open && (
               <Suspense fallback={<p role="status">Đang tải biểu đồ…</p>}>
                 <Overview

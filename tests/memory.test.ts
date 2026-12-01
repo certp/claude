@@ -914,3 +914,74 @@ test('retention grows beyond the review cap only after spaced correct retrievals
   assert.equal(memoryRetention(failed, now + minute), 0);
   assert.equal(examReadiness(failed, now + minute, now + 2 * minute), 'review');
 });
+
+test('legacy V1 and V2 migrate before writes and new runtimes use distinct writer IDs', async () => {
+  const oldEvents = [
+    event('0123456789abcdef0123456789abcdef', true, T),
+    event('old_custom-ID', false, T + 1, 'ccao', '1', 'exam'),
+    event('w0123456789abcdef0123456789abcdef_0000000001', true, T - 10),
+    event(
+      'w0123456789abcdef0123456789abcdef_0000000003',
+      false,
+      8640000000000000,
+      'ccdf',
+      'removed',
+      'exam',
+    ),
+  ];
+  const packed = compactMemoryLedger(ledger(oldEvents));
+  const storage = new Storage();
+  vi.stubGlobal('localStorage', storage);
+  for (const old of [ledger(oldEvents), packV2(oldEvents)]) {
+    storage.setItem(MEMORY_KEY, JSON.stringify(old));
+    assert.deepEqual(sortedEvents(readMemoryLedger()), sortedEvents(packed));
+    assert.deepEqual(JSON.parse(storage.getItem(MEMORY_KEY)), packed);
+    assert.equal(writeMemoryEvents(oldEvents), 0);
+  }
+  const firstRuntime = await import('../src/memory/history.ts');
+  const a = firstRuntime.memoryEvent('ccaf', '1', true, 'learn', T);
+  const b = firstRuntime.memoryEvent('ccaf', '1', false, 'exam', T + 1);
+  assert.notEqual(a.id, b.id);
+  assert.equal(a.id.slice(0, 33), b.id.slice(0, 33));
+  commitMemoryState('learn', { checked: true }, [a]);
+  commitMemoryState('exam', { phase: 'result' }, [b]);
+  vi.resetModules();
+  const nextRuntime = await import('../src/memory/history.ts');
+  assert.deepEqual(
+    sortedEvents(nextRuntime.readMemoryLedger()),
+    sortedEvents(ledger([...oldEvents, a, b])),
+  );
+  const c = nextRuntime.memoryEvent('ccaf', '1', true, 'learn', T + 2);
+  assert.notEqual(c.id.slice(0, 33), a.id.slice(0, 33));
+});
+
+test('due and focus filters reflect new history and retain checked answers when filtering', () => {
+  vi.stubGlobal('localStorage', new Storage());
+  const bank = {
+    cert: 'ccaf',
+    qs: ['1', '2', '3'].map((id, i) => ({ id, topic: i === 2 ? 'd2' : 'd1' })),
+  };
+  const now = Date.now();
+  const dueHistory = ledger([event('due', false, now - 11 * 60_000)]);
+  assert.equal(
+    memoryFilterOptions(buildMemoryIndex(emptyMemoryLedger()), bank, now).find(
+      (o) => o.value === 'due',
+    ).count,
+    0,
+  );
+  localStorage.setItem(MEMORY_KEY, JSON.stringify(dueHistory));
+  const options = memoryFilterOptions(buildMemoryIndex(dueHistory), bank, now);
+  assert.equal(options.find((o) => o.value === 'due').count, 1);
+  assert.ok(options.find((o) => o.value === 'focus').count >= 1);
+  assert.deepEqual(learnPool(bank, [], ['due']), ['1']);
+  assert.ok(learnPool(bank, [], ['focus']).includes('1'));
+  const filtered = changeOrder(
+    bank,
+    { ...savedRound, shuffle: false, domains: ['d1'], memoryFilters: ['new', 'weak'] },
+    false,
+    true,
+  );
+  assert.deepEqual(filtered.order, ['1', '2']);
+  assert.deepEqual(filtered.ans, savedRound.ans);
+  assert.deepEqual(filtered.checked, savedRound.checked);
+});

@@ -18,6 +18,7 @@
     "test:watch": "vp test",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "test:browser-ui": "playwright test --config playwright.ui.config.ts",
     "test:e2e:report": "playwright show-report"
   },
   "dependencies": {

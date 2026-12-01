@@ -35,81 +35,7 @@ const events = [
   },
 ];
 const v1 = { ...api.emptyMemoryLedger(), events };
-const v2 = {
-  schema: v1.schema,
-  version: 2,
-  groups: events.map((e) => [
-    e.cert,
-    e.questionId,
-    e.at,
-    [[e.id, 0, (e.correct ? 1 : 0) | (e.mode === 'exam' ? 2 : 0)]],
-  ]),
-};
-const v3 = api.compactMemoryLedger(v1);
-const expected = api.validateMemoryLedger(v3).events;
-
-test('memory codec migrates V1/V2, preserves writer identity and survives reload', async ({
-  page,
-  baseURL,
-}) => {
-  const pageErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  await page.goto(new URL('/codec-fixture/', baseURL).href);
-  const result = await page.evaluate(
-    async ({ v1, v2, v3 }) => {
-      const api = {
-        ...(await import('/src/memory/ledger.ts')),
-        ...(await import('/src/memory/history.ts')),
-      };
-      const imported = api.validateMemoryLedger(v3).events;
-      const migrations = [v1, v2].map((old) => {
-        localStorage.setItem(api.MEMORY_KEY, JSON.stringify(old));
-        const events = api.readMemoryLedger().events;
-        const saved = JSON.parse(localStorage.getItem(api.MEMORY_KEY));
-
-        return {
-          events,
-          saved,
-          added: api.writeMemoryEvents(api.validateMemoryLedger(old).events),
-        };
-      });
-      const a = api.memoryEvent('ccaf', '1232', true, 'learn', 1700000000000);
-      const b = api.memoryEvent('ccaf', '1232', false, 'exam', 1700000000001);
-      api.commitMemoryState('learn', { checked: true }, [a]);
-      api.commitMemoryState('exam', { phase: 'result' }, [b]);
-      return {
-        imported,
-        migrations,
-        a,
-        b,
-        exported: JSON.parse(localStorage.getItem(api.MEMORY_KEY)),
-      };
-    },
-    { v1, v2, v3 },
-  );
-
-  const byId = (events) => events.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-
-  assert.deepEqual(byId(result.imported), byId(expected));
-  for (const m of result.migrations) {
-    assert.deepEqual(byId(m.events), byId(expected));
-    assert.deepEqual(m.saved, v3);
-    assert.equal(m.added, 0);
-  }
-  assert.notEqual(result.a.id, result.b.id);
-  assert.equal(result.a.id.slice(0, 33), result.b.id.slice(0, 33));
-  assert.deepEqual(
-    byId(api.validateMemoryLedger(result.exported).events),
-    byId([...expected, result.a, result.b]),
-  );
-  await page.reload();
-  const after = await page.evaluate(
-    async () => (await import('/src/memory/history.ts')).readMemoryLedger().events.length,
-  );
-  assert.equal(after, expected.length + 2);
-
-  expect(pageErrors).toEqual([]);
-});
+const expected = api.validateMemoryLedger(v1).events;
 
 function productionPractice(page: Page) {
   const assertNoBackup = async () => {
@@ -183,6 +109,21 @@ async function seedBackupRound(page: Page, appUrl: string, withLegacy = false) {
   await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
   return { snapshot, first };
 }
+
+test('learning progress stays compact on desktop and mobile', async ({ page, baseURL }) => {
+  await page.goto(baseURL + 'ccaf/learn/');
+  const panel = page.locator('#main-slot .stats');
+  await expect(panel).toHaveCount(1);
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(panel.locator('#memory-overview')).toBeVisible();
+    expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true,
+    );
+    const bounds = await panel.boundingBox();
+    expect(bounds?.height).toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
+  }
+});
 
 test('production dashboard, learning and persisted progress', async ({ page, baseURL }) => {
   const appUrl = baseURL;
@@ -463,17 +404,6 @@ test('production full backup restore, exam resume, submission and review', async
   assert.deepEqual(pageErrors, [], 'No uncaught application errors');
 });
 
-test('static exam bookmark loads in a fresh browser context', async ({ page, baseURL }) => {
-  const pageErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  await page.goto(baseURL + 'ccao/exam/');
-  await expect(page.locator('#btn-start')).toBeVisible();
-  await expect(page.locator('.memory-data')).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator('#btn-start')).toBeVisible();
-  expect(pageErrors).toEqual([]);
-});
-
 async function waitForLearningSession(page: Page) {
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   await expect
@@ -486,95 +416,6 @@ async function waitForLearningSession(page: Page) {
     )
     .toBe(true);
 }
-
-test('memory tags react to persisted history changes without navigating or answering', async ({
-  page,
-  baseURL,
-}) => {
-  await page.goto(baseURL + 'ccaf/learn/');
-  await waitForLearningSession(page);
-  const tag = page.locator('#main-slot .memory-tag');
-  await expect(tag).toContainText('Đúng 0');
-  await page.evaluate(() => {
-    const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
-    const ledger = {
-      schema: 'claude-cert-practice-memory',
-      version: 1,
-      events: [
-        {
-          id: 'reactive-memory-test',
-          cert: 'ccaf',
-          questionId: session.order[session.idx],
-          correct: true,
-          at: Date.now(),
-          mode: 'learn',
-        },
-      ],
-    };
-    localStorage.setItem('ccprac.memory.v1', JSON.stringify(ledger));
-    window.dispatchEvent(new Event('ccprac:storage-change'));
-  });
-  await expect(tag).toContainText('Đúng 1');
-  // Rendering statistics must not migrate or rewrite the persisted ledger.
-  expect(
-    await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.memory.v1')).version),
-  ).toBe(1);
-});
-
-test('due review shortcut updates from history and starts a filtered round', async ({
-  page,
-  baseURL,
-}) => {
-  await page.goto(baseURL + 'ccaf/learn/');
-  await waitForLearningSession(page);
-  const button = page.locator('#memory-review-due');
-  await expect(button).toBeDisabled();
-  await page.evaluate(() => {
-    const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
-    localStorage.setItem(
-      'ccprac.memory.v1',
-      JSON.stringify({
-        schema: 'claude-cert-practice-memory',
-        version: 1,
-        events: [
-          {
-            id: 'due-review-test',
-            cert: 'ccaf',
-            questionId: session.order[session.idx],
-            correct: false,
-            at: Date.now() - 11 * 60_000,
-            mode: 'learn',
-          },
-        ],
-      }),
-    );
-    window.dispatchEvent(new Event('ccprac:storage-change'));
-  });
-  await expect(button).toHaveText('Đến hạn ôn (1)');
-  await expect(page.locator('#main-slot .memory-tag')).toContainText('Đến hạn ôn');
-  await button.click();
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
-
-        return [session.memoryFilters, session.order.length];
-      }),
-    )
-    .toEqual([['due'], 1]);
-  await page.reload();
-  await expect(button).toHaveText('Đến hạn ôn (1)');
-  await expect(page.locator('#main-slot .memory-tag')).toContainText('Đến hạn ôn');
-  const focus = page.locator('#memory-review-focus');
-  await expect(focus).toBeEnabled();
-  await focus.click();
-  await expect
-    .poll(() =>
-      page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')).memoryFilters),
-    )
-    .toEqual(['focus']);
-  await expect(page.locator('#main-slot .memory-tag')).toContainText('Đến hạn ôn');
-});
 
 test('exam deadline changes projected readiness and persists on reload', async ({
   page,
@@ -626,7 +467,17 @@ test('exam deadline changes projected readiness and persists on reload', async (
   }
   await page.reload();
   await expect(page.locator('#main-slot .memory-tag')).toContainText('Cần ôn trước thi');
-  await page.locator('#memory-overview').click();
+  const countdown = page.locator('summary').filter({ hasText: 'đến giờ thi' });
+  const overviewTrigger = page.locator('#memory-overview');
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const countdownBox = await countdown.boundingBox();
+  const overviewBox = await overviewTrigger.boundingBox();
+  expect(countdownBox).not.toBeNull();
+  expect(overviewBox).not.toBeNull();
+  expect(
+    Math.abs(countdownBox.y + countdownBox.height / 2 - overviewBox.y - overviewBox.height / 2),
+  ).toBeLessThan(2);
+  await overviewTrigger.click();
   const analytics = page.getByRole('dialog', { name: 'Thống kê ghi nhớ' });
   await expect(analytics.getByText('Sẵn sàng trước kỳ thi')).toBeVisible();
   await expect(analytics.getByText('Mức sẵn sàng theo domain')).toBeVisible();
@@ -822,372 +673,6 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
   await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#btn-submit')).toBeInViewport();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-});
-
-test('learning focus layout keeps settings out of the reading area', async ({ page, baseURL }) => {
-  await page.goto(baseURL + 'ccaf/learn/');
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  for (const width of [1920, 1366, 1100, 1024, 390, 320]) {
-    await page.setViewportSize({ width, height: 844 });
-    await expect(page.locator('#header-actions')).toBeHidden();
-    await expect(page.locator('#learn-filter')).toBeVisible();
-    await page.locator('#settings-toggle').click();
-    await expect(page.locator('#language-select')).toBeVisible();
-    await expect(page.locator('#header-actions #memory-filter')).toHaveCount(0);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#header-actions')).toBeHidden();
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  }
-});
-
-test('legacy appearance preferences cannot enable dark mode', async ({ page, baseURL }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.addInitScript(() => localStorage.setItem('ccprac.v1.theme', '"espresso"'));
-  await page.goto(baseURL);
-  await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
-  await expect(page.locator('html')).toHaveCSS('color-scheme', /^(?:only light|light only)$/);
-  await expect(page.locator('#theme-toggle')).toHaveCount(0);
-  await page.locator('[data-cert="ccaf"]').click();
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  await expect(page.locator('#theme-toggle')).toHaveCount(0);
-  await page.locator('[data-mode="exam"]').click();
-  await page.locator('#btn-start').click();
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  await expect(page.locator('#theme-toggle')).toHaveCount(0);
-  await expect(page.locator('html')).toHaveCSS('color-scheme', /^(?:only light|light only)$/);
-});
-
-test('compact toolbar and custom selects support keyboard and narrow screens', async ({
-  page,
-  baseURL,
-}) => {
-  await page.goto(baseURL + 'ccaf/learn/');
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  for (const width of [320, 390, 1024, 1100]) {
-    await page.setViewportSize({ width, height: 844 });
-    const header = await page.locator('.topbar').boundingBox();
-    assert.ok(header && header.height <= (width < 1024 ? 120 : 72), 'Compact responsive toolbar');
-    await page.locator('#settings-toggle').click();
-    const language = page.getByRole('combobox', { name: 'Ngôn ngữ' });
-    await language.focus();
-    await language.press('ArrowDown');
-    await expect(language).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Home');
-    await page.keyboard.press('Enter');
-    await expect(language).toContainText('English');
-    await language.press('ArrowDown');
-    await page.keyboard.press('Escape');
-    await expect(language).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('#header-actions')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#header-actions')).toBeHidden();
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  }
-  await page.locator('[data-mode="exam"]').click();
-  await expect(page.getByRole('combobox', { name: 'Số câu' })).toBeVisible();
-  await expect(page.locator('select')).toHaveCount(0);
-});
-
-test('large screens use dedicated desktop workspaces without horizontal overflow', async ({
-  page,
-  baseURL,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(baseURL);
-  await expect(page.locator('.cert-card').first()).toBeVisible();
-  await expect(page.locator('.cert-card').first()).toHaveCSS('display', 'grid');
-  await page.locator('[data-cert="ccaf"]').click();
-  const settings = page.locator('#header-actions');
-  const question = page.locator('#main-slot .qcard');
-  const navigator = page.locator('.side');
-  for (const width of [1536, 1920]) {
-    await page.setViewportSize({ width, height: 900 });
-    await expect(settings).toBeHidden();
-    await expect(page.locator('#settings-toggle')).toBeVisible();
-    const [left, center] = await Promise.all([navigator.boundingBox(), question.boundingBox()]);
-    assert.ok(left && center && left.x + left.width < center.x, 'Two-column reading layout');
-    await page.locator('#settings-toggle').click();
-    await expect(page.getByRole('dialog', { name: 'Cài đặt ôn tập' })).toBeVisible();
-    await expect(settings.getByRole('combobox', { name: 'Ngôn ngữ' })).toBeVisible();
-    await expect(settings.locator('#question-count, #memory-filter')).toHaveCount(0);
-    await expect(settings.locator('#topic-filter')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Xong', exact: true }).click();
-    await expect(settings).toBeHidden();
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  }
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(settings).toBeHidden();
-  await expect(page.locator('#settings-toggle')).toBeVisible();
-  await page.setViewportSize({ width: 1536, height: 900 });
-  await page.locator('[data-mode="exam"]').click();
-  const domains = await page.locator('#exam-setup-domains').boundingBox();
-  const summary = await page.locator('#exam-setup-summary').boundingBox();
-  assert.ok(domains && summary && domains.x + domains.width < summary.x);
-  await page.locator('#btn-start').click();
-  await expect(page.locator('#exam-desktop-overview')).toBeVisible();
-  await page.getByRole('button', { name: 'Đến câu chưa làm' }).click();
-  await expect(page.locator('[aria-current="step"]')).toHaveAttribute('data-go', '1');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('#exam-desktop-overview')).toBeHidden();
-  await expect(page.locator('#exam-map-open')).toBeVisible();
-});
-
-test('select overlays do not resize their containers and dialogs fit every target viewport', async ({
-  page,
-  baseURL,
-}) => {
-  for (const viewport of [
-    { width: 1280, height: 720 },
-    { width: 1366, height: 768 },
-    { width: 1440, height: 900 },
-    { width: 1920, height: 1080 },
-    { width: 390, height: 844 },
-    { width: 320, height: 568 },
-  ]) {
-    await page.setViewportSize(viewport);
-    await page.goto(baseURL + 'ccaf/learn/');
-    await expect(page.locator('#main-slot .qcard')).toBeVisible();
-    const panel = page.locator('#header-actions');
-    await page.locator('#settings-toggle').click();
-    await expect(panel).toBeVisible();
-    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
-    const trigger = panel.getByRole('combobox', { name: 'Ngôn ngữ' });
-    await expect(trigger).toBeVisible();
-    const before = await panel.boundingBox();
-    await trigger.click();
-    const popup = page.getByRole('listbox', { name: 'Ngôn ngữ' });
-    await expect(popup).toBeVisible();
-    await expect(page.locator('dialog[data-select-popup]')).toBeVisible();
-    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
-    const scrollBefore = await page.evaluate(() => window.scrollY);
-    await page.mouse.move(2, 2);
-    await page.mouse.wheel(0, 600);
-    assert.equal(await page.evaluate(() => window.scrollY), scrollBefore);
-    const after = await panel.boundingBox();
-    const bounds = await popup.boundingBox();
-    assert.ok(
-      before &&
-        after &&
-        Math.abs(before.height - after.height) < 1 &&
-        Math.abs(before.width - after.width) < 1,
-      'Opening Select must not resize settings',
-    );
-    assert.ok(
-      bounds &&
-        bounds.x >= 0 &&
-        bounds.y >= 0 &&
-        bounds.x + bounds.width <= viewport.width &&
-        bounds.y + bounds.height <= viewport.height,
-      'Select must stay inside viewport',
-    );
-    assert.ok(
-      await panel.evaluate((element) => element.scrollWidth <= element.clientWidth),
-      'Settings must not scroll horizontally',
-    );
-    await page.keyboard.press('Escape');
-    await expect(popup).toHaveCount(0);
-    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
-    await expect(trigger).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(panel).toBeHidden();
-    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
-    await expect(page.locator('#settings-toggle')).toBeFocused();
-    await page.goto(baseURL + 'ccaf/exam/');
-    await page.locator('#btn-start, #btn-submit').first().waitFor();
-    if (await page.locator('#btn-start').isVisible()) await page.locator('#btn-start').click();
-    await expect(page.locator('#main-slot .qcard')).toBeVisible();
-    await page.locator('#btn-submit').click();
-    const dialog = page.getByRole('alertdialog');
-    await expect(dialog).toBeVisible();
-    assert.ok(
-      await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth),
-      'Dialog must not scroll horizontally',
-    );
-    const dialogBounds = await dialog.boundingBox();
-    assert.ok(
-      dialogBounds &&
-        dialogBounds.x >= 0 &&
-        dialogBounds.y >= 0 &&
-        dialogBounds.x + dialogBounds.width <= viewport.width &&
-        dialogBounds.y + dialogBounds.height <= viewport.height,
-      'Dialog must stay inside viewport',
-    );
-    await expect(dialog.locator('[data-x="0"]')).toBeInViewport();
-    await expect(dialog.locator('[data-x="1"]')).toBeInViewport();
-    await dialog.locator('[data-x="0"]').click();
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  }
-});
-
-test('active controls are visually distinct and expose their state', async ({ page, baseURL }) => {
-  await page.setViewportSize({ width: 1536, height: 900 });
-  await page.goto(baseURL + 'ccaf/learn/');
-  await page.locator('#settings-toggle').click();
-  await expect(page.locator('#header-actions')).toBeVisible();
-  const learn = page.locator('[data-mode="learn"]');
-  const exam = page.locator('[data-mode="exam"]');
-  await expect(learn).toHaveAttribute('aria-current', 'page');
-  const activeColor = await learn.evaluate((el) => getComputedStyle(el).backgroundColor);
-  const inactiveColor = await exam.evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.notEqual(activeColor, inactiveColor);
-  const language = page.getByRole('combobox', { name: 'Ngôn ngữ' });
-  await language.click();
-  await page.getByRole('option', { name: 'Tiếng Việt', exact: true }).click();
-  await expect(language).toContainText('Tiếng Việt');
-  await language.click();
-  await expect(page.getByRole('option', { name: 'Tiếng Việt', exact: true })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Xong', exact: true }).click();
-  const first = page.locator('#main-slot [data-opt]').first();
-  const before = await first.boundingBox();
-  await first.click();
-  await expect(first).toHaveAttribute('aria-pressed', 'true');
-  await expect(first.getByText('Đã chọn', { exact: true })).toHaveCount(0);
-  await expect(first.locator('.mark')).toHaveCSS('background-color', activeColor);
-  const after = await first.boundingBox();
-  assert.ok(before && after && Math.abs(before.height - after.height) < 1);
-  await expect(page.locator('[aria-current="step"]')).toHaveCSS('background-color', activeColor);
-  await page.locator('#learn-filter').click();
-  await expect(page.getByRole('dialog', { name: 'Lọc câu hỏi' })).toBeVisible();
-  await expect(page.locator('#learn-filter')).toHaveAttribute('aria-expanded', 'true');
-  await page.keyboard.press('Escape');
-  await page.locator('#btn-reveal').click();
-  await expect(page.locator('#btn-reveal')).toHaveAttribute('aria-pressed', 'true');
-  await exam.click();
-  const domain = page.locator('.exam-domain-option').first();
-  const checkbox = domain.getByRole('checkbox');
-  await expect(checkbox).toBeChecked();
-  const checkedColor = await domain.evaluate((el) => getComputedStyle(el).backgroundColor);
-  await checkbox.uncheck();
-  assert.notEqual(
-    await domain.evaluate((el) => getComputedStyle(el).backgroundColor),
-    checkedColor,
-  );
-  await checkbox.check();
-  await page.locator('#btn-start').click();
-  await page.locator('#btn-flag').click();
-  await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#btn-submit').click();
-  await page.locator('#modal-root [data-x="1"]').click();
-  await page.locator('#btn-review-all').click();
-  await expect(page.locator('[data-review-filter="all"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[aria-current="step"]')).toHaveCount(1);
-});
-
-test('certificate identity drives all primary controls across tracks', async ({
-  page,
-  baseURL,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
-  for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
-    await page.goto(baseURL + cert + '/learn/');
-    await expect(page.locator('#main-slot .qcard')).toBeVisible();
-    const badge = page.locator('.topbar .badge');
-    const primary = await badge.evaluate((el) => getComputedStyle(el).backgroundColor);
-    await expect(page.locator('[data-mode="learn"]')).toHaveCSS('background-color', primary);
-    await expect(page.locator('[aria-current="step"]')).toHaveCSS('background-color', primary);
-    const question = page.locator('#main-slot .qcard');
-    await expect(question).toHaveCSS('overflow-y', 'visible');
-    await expect(page.locator('#btn-check')).toBeVisible();
-    const bounds = await question.boundingBox();
-    assert.ok(bounds && bounds.width >= 1280 * 0.72, 'Laptop prioritizes question width');
-    assert.ok(
-      await question.evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
-      'Question content must not have a nested scrollbar',
-    );
-    const option = question.locator('[data-opt]').first();
-    await option.click();
-    await expect(option.getByText('Đã chọn', { exact: true })).toHaveCount(0);
-    await expect(option).toHaveAttribute('aria-pressed', 'true');
-    await expect(question.locator('.right, .wrong')).toHaveCount(0);
-    await expect(option.locator('.mark')).toHaveCSS('background-color', primary);
-    await page.locator('#btn-reveal').click();
-    const correct = question.locator('.right').first();
-    await expect(correct.getByText('Đáp án đúng', { exact: true })).toBeVisible();
-    // Wait for the CSS color transition to finish, not just for the result label.
-    const correctMark = correct.locator('.mark');
-    await expect(correctMark).toHaveCSS('background-color', 'rgb(21, 128, 61)');
-    await expect(correctMark).not.toHaveCSS('background-color', primary);
-  }
-});
-
-test('laptop reading uses document scrolling and a broad question column in both modes', async ({
-  page,
-  baseURL,
-}) => {
-  for (const viewport of [
-    { width: 1200, height: 700 },
-    { width: 1280, height: 720 },
-    { width: 1366, height: 768 },
-    { width: 1440, height: 900 },
-  ]) {
-    await page.setViewportSize(viewport);
-    await page.goto(baseURL + 'ccaf/learn/');
-    await expect(page.locator('#settings-toggle')).toBeVisible();
-    await expect(page.locator('#header-actions')).toBeHidden();
-    const question = page.locator('#main-slot .qcard');
-    await expect(question).toBeVisible();
-    await expect(question).toHaveCSS('overflow-y', 'visible');
-    const bounds = await question.boundingBox();
-    assert.ok(bounds && bounds.width >= viewport.width * 0.72);
-    await question.locator('[data-opt]').last().scrollIntoViewIfNeeded();
-    await expect(question.locator('[data-opt]').last()).toBeInViewport();
-    assert.equal(await question.evaluate((el) => el.scrollTop), 0);
-    await page.locator('[data-mode="exam"]').click();
-    await page.locator('#btn-start, #btn-submit').first().waitFor();
-    if (await page.locator('#btn-start').isVisible()) await page.locator('#btn-start').click();
-    await expect(question).toBeVisible();
-    await expect(question).toHaveCSS('overflow-y', 'visible');
-    const examBounds = await question.boundingBox();
-    assert.ok(examBounds && examBounds.width >= viewport.width * 0.72);
-    await question.locator('[data-opt]').last().scrollIntoViewIfNeeded();
-    await expect(question.locator('[data-opt]').last()).toBeInViewport();
-    assert.equal(await question.evaluate((el) => el.scrollTop), 0);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  }
-});
-
-test('question navigator is minimal and settings dialog exposes icon actions', async ({
-  page,
-  baseURL,
-}) => {
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto(baseURL + 'ccaf/learn/');
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  const navigator = page.locator('.side');
-  await expect(navigator.locator('.legend, .mb, #side-count')).toHaveCount(0);
-  const current = navigator.locator('[aria-current="step"]');
-  await expect(current).toHaveCSS('font-weight', '700');
-  await expect(navigator.locator('[data-go="1"]')).toHaveCSS('font-weight', '400');
-  await navigator.locator('[data-go="1"]').click();
-  await expect(current).toHaveAttribute('data-go', '1');
-  await expect(navigator.locator('[data-go="0"]')).toHaveCSS('font-weight', '400');
-  const toolbar = page.locator('#header-actions');
-  await expect(toolbar).toBeHidden();
-  await page.locator('#settings-toggle').click();
-  await expect(toolbar.locator('#topic-filter, #memory-filter, #question-count')).toHaveCount(0);
-  await expect(toolbar.getByRole('button', { name: 'Theo đề gốc' })).toBeVisible();
-  await expect(toolbar.getByRole('button', { name: 'Ngẫu nhiên' })).toBeVisible();
-  await expect(toolbar.locator('#btn-reset')).toHaveCount(0);
-  await expect(
-    toolbar.locator('#btn-reveal, #btn-reshuffle, #btn-retry, #memory-new-round'),
-  ).toHaveCount(0);
-  const header = await page.locator('.topbar').boundingBox();
-  assert.ok(header && header.height <= 72, 'Desktop toolbar remains compact');
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  await page.getByRole('button', { name: 'Xong', exact: true }).click();
-  for (const width of [1366, 390, 320]) {
-    await page.setViewportSize({ width, height: 844 });
-    await expect(toolbar).toBeHidden();
-    await expect(page.locator('#btn-reveal')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Trộn lại thứ tự' })).toBeEnabled();
-    await expect(page.locator('#btn-reset')).toBeVisible();
-    await expect(page.locator('#btn-retry')).toBeDisabled();
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-  }
 });
 
 test('quick new round action confirms destructive reset and restores background access', async ({
