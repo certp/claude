@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "vp dev",
-    "build": "vp build && node scripts/prepare-static.ts",
+    "build": "node scripts/build-static.ts",
     "test": "vp test run",
     "lint": "vp lint --deny-warnings",
     "lint:fix": "vp lint --fix --deny-warnings",
@@ -41,6 +41,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "6.0.1",
+    "javascript-obfuscator": "5.10.1",
     "tailwindcss": "4.2.2",
     "typescript": "~5.9.3",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",

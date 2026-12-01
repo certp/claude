@@ -6,6 +6,7 @@ import { protectQuestionBank } from '../scripts/protect-question-bank';
 import { openProtectedBank } from '../src/catalog/protected-question-bank';
 
 const origin = 'https://example.com';
+const mask = Buffer.alloc(32, 7).toString('base64');
 const source = {
   qs: [
     {
@@ -28,15 +29,15 @@ const source = {
 };
 
 test('each question is independently encrypted and only the requested record is decoded', async () => {
-  const bank = protectQuestionBank(JSON.stringify(source), 'ccaf', origin);
-  const second = protectQuestionBank(JSON.stringify(source), 'ccaf', origin);
-  assert.notEqual(bank.key, second.key);
-  assert.notEqual(bank.records[0].iv, bank.records[1].iv);
+  const bank = protectQuestionBank(JSON.stringify(source), 'ccaf', origin, mask);
+  const second = protectQuestionBank(JSON.stringify(source), 'ccaf', origin, mask);
+  assert.notEqual(bank.share, second.share);
+  assert.notEqual(bank.bytes, second.bytes);
   assert.ok(!JSON.stringify(bank).includes(source.qs[0].q));
-  const bytes = Buffer.from(bank.records[1].payload, 'base64');
-  bytes[0] ^= 1;
-  bank.records[1].payload = bytes.toString('base64');
-  const reader = await openProtectedBank(bank, 'ccaf', origin);
+  const bytes = Buffer.from(bank.bytes, 'base64');
+  bytes[bank.index[1][4] + 12] ^= 1;
+  bank.bytes = bytes.toString('base64');
+  const reader = await openProtectedBank(bank, 'ccaf', origin, mask);
   assert.deepEqual(await reader.read('one'), source.qs[0]);
   await assert.rejects(reader.read('two'));
   assert.deepEqual(
@@ -46,12 +47,12 @@ test('each question is independently encrypted and only the requested record is 
 });
 
 test('protected records reject copied origins, file URLs, wrong certificate and tampering', async () => {
-  const bank = protectQuestionBank(JSON.stringify(source), 'ccaf', origin);
-  await assert.rejects(openProtectedBank(bank, 'ccaf', 'https://other.example'));
-  await assert.rejects(openProtectedBank(bank, 'ccaf', 'null'));
-  const wrong = await openProtectedBank(bank, 'ccao', origin);
+  const bank = protectQuestionBank(JSON.stringify(source), 'ccaf', origin, mask);
+  await assert.rejects(openProtectedBank(bank, 'ccaf', 'https://other.example', mask));
+  await assert.rejects(openProtectedBank(bank, 'ccaf', 'null', mask));
+  const wrong = await openProtectedBank(bank, 'ccao', origin, mask);
   await assert.rejects(wrong.read('one'));
-  bank.records[0].meta.topic = 'd9';
-  const tampered = await openProtectedBank(bank, 'ccaf', origin);
+  bank.index[0][1] = 'd9';
+  const tampered = await openProtectedBank(bank, 'ccaf', origin, mask);
   await assert.rejects(tampered.read('one'));
 });

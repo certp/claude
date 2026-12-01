@@ -811,7 +811,9 @@ test('protected practice reads questions through a dedicated worker without reve
   const workers: string[] = [];
   await page.addInitScript(() => {
     const messages: unknown[] = [];
+    const requests: unknown[] = [];
     Object.defineProperty(window, '__questionWorkerMessages', { value: messages });
+    Object.defineProperty(window, '__questionWorkerRequests', { value: requests });
     const original = Worker.prototype.postMessage;
     const observed = new WeakSet<Worker>();
     Worker.prototype.postMessage = function (...args: Parameters<Worker['postMessage']>) {
@@ -819,6 +821,7 @@ test('protected practice reads questions through a dedicated worker without reve
         observed.add(this);
         this.addEventListener('message', (event) => messages.push(event.data));
       }
+      requests.push(args[0]);
       Reflect.apply(original, this, args);
     };
   });
@@ -826,6 +829,13 @@ test('protected practice reads questions through a dedicated worker without reve
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   expect(workers.some((url) => url.includes('question-bank.worker'))).toBe(true);
+  const requests = await page.evaluate(() => Reflect.get(window, '__questionWorkerRequests'));
+  expect(requests.length).toBeGreaterThanOrEqual(2);
+  expect(
+    requests.every(
+      (request: unknown[]) => Array.isArray(request) && typeof request[0] === 'number',
+    ),
+  ).toBe(true);
   const messages = await page.evaluate(() => Reflect.get(window, '__questionWorkerMessages'));
   const inventory = messages.find((message: { value?: unknown }) => Array.isArray(message.value));
   expect(inventory.value.length).toBeGreaterThan(1);

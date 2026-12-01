@@ -11,9 +11,11 @@ import {
   memoryQuestionSource,
 } from '../src/catalog/question-reader';
 import { createWorkerTransport } from '../src/catalog/question-worker-client';
+import { wire } from '../src/catalog/question-worker-protocol';
 import type { Question, QuestionReader } from '../src/catalog/types';
 
 const origin = 'https://example.com';
+const mask = Buffer.alloc(32, 7).toString('base64');
 const questions: Question[] = [
   {
     id: '1',
@@ -49,9 +51,10 @@ async function contract(reader: QuestionReader) {
 test('plain development and encrypted production readers share the same contract', async () => {
   const source = memoryQuestionSource(questions);
   const protectedSource = await openProtectedBank(
-    protectQuestionBank(JSON.stringify({ qs: questions }), 'ccaf', origin),
+    protectQuestionBank(JSON.stringify({ qs: questions }), 'ccaf', origin, mask),
     'ccaf',
     origin,
+    mask,
   );
   assert.deepEqual(protectedSource.metadata, source.metadata);
   await contract(memoryQuestionReader(source));
@@ -92,12 +95,12 @@ test('worker transport times out, cancels pending requests and recreates failed 
   const cancelled = transport.request(message, controller.signal);
   controller.abort();
   await assert.rejects(cancelled);
-  assert.ok('cancel' in instances[1].postMessage.mock.calls[1][0]);
+  assert.ok('cancel' in wire.decode(instances[1].postMessage.mock.calls[1][0]));
   const pending = transport.request(message);
   instances[1].onmessageerror?.();
   await assert.rejects(pending, /Invalid question worker response/);
   const recovered = transport.request(message);
-  const { requestId } = instances[2].postMessage.mock.calls[0][0];
+  const [, requestId] = instances[2].postMessage.mock.calls[0][0];
   instances[2].onmessage?.({ data: { requestId, value: [] } });
   assert.deepEqual(await recovered, []);
 });

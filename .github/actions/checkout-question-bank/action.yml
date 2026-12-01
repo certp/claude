@@ -32,4 +32,7 @@ runs:
         for cert in ccaf ccao ccap ccdf; do
           cp ".question-bank/data/$cert.json" "data/$cert.json"
         done
+        mkdir -p src/catalog/private scripts/private
+        cp .question-bank/engine/src/catalog/private/codec.ts src/catalog/private/
+        cp .question-bank/engine/scripts/private/{protection,build-material}.ts scripts/private/
         rm -rf .question-bank
