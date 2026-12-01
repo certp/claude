@@ -10,16 +10,24 @@ import { test } from 'vite-plus/test';
 import { certById } from '../src/catalog/certificates.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import { createQuestionBank } from '../src/catalog/question-bank.ts';
+import { gradeQuestions, memoryQuestionSource } from '../src/catalog/question-reader';
 import { validTopic, topicIds, topicOptions } from '../src/catalog/selectors.ts';
 import { KEY } from '../src/core/storage.ts';
 import { ExamResultContent } from '../src/exam/ExamResult.tsx';
 import { examSelection } from '../src/exam/sampling.ts';
-import { scoreExam as reportForGrades, weakestDomains, displayScorePercent, passMark } from '../src/exam/scoring.ts';
-
-import { gradeQuestions, memoryQuestionSource } from '../src/catalog/question-reader';
+import {
+  scoreExam as reportForGrades,
+  weakestDomains,
+  displayScorePercent,
+  passMark,
+} from '../src/exam/scoring.ts';
 
 async function scoreExam(bank, ids, answers) {
-  const grades = await gradeQuestions(memoryQuestionSource(bank.qs), Object.fromEntries(ids.map((id) => [id, answers[id] || []])));
+  const grades = await gradeQuestions(
+    memoryQuestionSource(bank.qs),
+    Object.fromEntries(ids.map((id) => [id, answers[id] || []])),
+  );
+
   return reportForGrades(bank, ids, answers, grades);
 }
 
@@ -134,7 +142,9 @@ for (const [cert, questions] of Object.entries(banks)) {
     // Persisted exams from an earlier release can contain questions marked review.
     const outOfScope = questions.find((q) => q.topic === 'review');
     if (outOfScope) {
-      const oldResult = await scoreExam(DATA[cert], [outOfScope.id], { [outOfScope.id]: outOfScope.a });
+      const oldResult = await scoreExam(DATA[cert], [outOfScope.id], {
+        [outOfScope.id]: outOfScope.a,
+      });
       assert.equal(oldResult.correct, 1);
       assert.equal(oldResult.unclassified, 1);
       assert.equal(
@@ -148,19 +158,23 @@ for (const [cert, questions] of Object.entries(banks)) {
     const failingAnswers = Object.fromEntries(thresholdQs.slice(0, 3).map((q) => [q.id, q.a]));
     assert.equal(passMark(5), 4);
     assert.equal(
-      (await scoreExam(
-        DATA[cert],
-        thresholdQs.map((q) => q.id),
-        passingAnswers,
-      )).targetReached,
+      (
+        await scoreExam(
+          DATA[cert],
+          thresholdQs.map((q) => q.id),
+          passingAnswers,
+        )
+      ).targetReached,
       true,
     );
     assert.equal(
-      (await scoreExam(
-        DATA[cert],
-        thresholdQs.map((q) => q.id),
-        failingAnswers,
-      )).targetReached,
+      (
+        await scoreExam(
+          DATA[cert],
+          thresholdQs.map((q) => q.id),
+          failingAnswers,
+        )
+      ).targetReached,
       false,
     );
   });
@@ -181,7 +195,12 @@ test('score UI terminology, formatting and storage compatibility', () => {
     end: 1700000001000,
   };
   const html = renderToStaticMarkup(
-    React.createElement(ExamResultContent, { cert, bank: DATA.ccaf, session, grades: { [question.id]: false } }),
+    React.createElement(ExamResultContent, {
+      cert,
+      bank: DATA.ccaf,
+      session,
+      grades: { [question.id]: false },
+    }),
   );
   assert.match(html, /Kết quả theo từng domain/);
   assert.match(html, /Ưu tiên ôn thêm/);

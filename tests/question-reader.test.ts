@@ -4,13 +4,30 @@ import { test, vi } from 'vite-plus/test';
 
 import { protectQuestionBank } from '../scripts/protect-question-bank';
 import { openProtectedBank } from '../src/catalog/protected-question-bank';
-import { createQuestionReader, gradeQuestions, memoryQuestionReader, memoryQuestionSource } from '../src/catalog/question-reader';
+import {
+  createQuestionReader,
+  gradeQuestions,
+  memoryQuestionReader,
+  memoryQuestionSource,
+} from '../src/catalog/question-reader';
 import { createWorkerTransport } from '../src/catalog/question-worker-client';
 import type { Question, QuestionReader } from '../src/catalog/types';
 
 const origin = 'https://example.com';
 const questions: Question[] = [
-  { id: '1', topic: 'd1', m: 2, q: 'Synthetic', o: [{ k: 'a', h: 'A' }, { k: 'b', h: 'B' }], a: ['a', 'b'], e: 'Explanation', tip: { text: 'Tip' } },
+  {
+    id: '1',
+    topic: 'd1',
+    m: 2,
+    q: 'Synthetic',
+    o: [
+      { k: 'a', h: 'A' },
+      { k: 'b', h: 'B' },
+    ],
+    a: ['a', 'b'],
+    e: 'Explanation',
+    tip: { text: 'Tip' },
+  },
   { id: '2', topic: 'd2', m: 1, q: 'Another', o: [{ k: 'a', h: 'A' }], a: ['a'] },
 ];
 
@@ -57,7 +74,12 @@ test('incremental grading reads only changed nonempty answers and caches no plai
 });
 
 test('worker transport times out, cancels pending requests and recreates failed workers', async () => {
-  const instances: { postMessage: ReturnType<typeof vi.fn>; terminate: ReturnType<typeof vi.fn>; onmessage?: (event: { data: unknown }) => void; onmessageerror?: () => void }[] = [];
+  const instances: {
+    postMessage: ReturnType<typeof vi.fn>;
+    terminate: ReturnType<typeof vi.fn>;
+    onmessage?: (event: { data: unknown }) => void;
+    onmessageerror?: () => void;
+  }[] = [];
   const transport = createWorkerTransport(() => {
     const instance = { postMessage: vi.fn(), terminate: vi.fn() };
     instances.push(instance);

@@ -6,13 +6,28 @@ import { createSessionOperation } from '../src/core/session-operation';
 import { createSessionStore } from '../src/core/session-store';
 
 function fixture() {
-  const store = createSessionStore(() => ({ count: 0 }), () => true);
+  const store = createSessionStore(
+    () => ({ count: 0 }),
+    () => true,
+  );
   store.initialize();
   const notices: string[] = [];
   let persisted = 'initial';
-  const operation = createSessionOperation(store, store.update, () => persisted, (message) => notices.push(message));
+  const operation = createSessionOperation(
+    store,
+    store.update,
+    () => persisted,
+    (message) => notices.push(message),
+  );
 
-  return { store, operation, notices, changePersisted: () => { persisted = 'other-tab'; } };
+  return {
+    store,
+    operation,
+    notices,
+    changePersisted: () => {
+      persisted = 'other-tab';
+    },
+  };
 }
 
 test('pending grading locks updates and duplicate submissions, and commits once', async () => {
@@ -29,7 +44,10 @@ test('pending grading locks updates and duplicate submissions, and commits once'
   const first = operation.run(prepare, 'failed');
   assert.equal(operation.getSnapshot(), true);
   await operation.run(prepare, 'failed');
-  assert.equal(operation.update(() => ({ count: 99 })), false);
+  assert.equal(
+    operation.update(() => ({ count: 99 })),
+    false,
+  );
   deferred.resolve();
   await first;
   assert.equal(calls, 1);
@@ -60,9 +78,14 @@ test('cancellation and external storage changes prevent stale asynchronous commi
 
 test('failed grading unlocks the session without writing a result', async () => {
   const { store, operation, notices } = fixture();
-  await operation.run(async () => { throw new Error('failure'); }, 'failed');
+  await operation.run(async () => {
+    throw new Error('failure');
+  }, 'failed');
   assert.deepEqual(notices, ['failed']);
   assert.equal(operation.getSnapshot(), false);
   assert.equal(store.getSnapshot()?.count, 0);
-  assert.equal(operation.update(() => ({ count: 1 })), true);
+  assert.equal(
+    operation.update(() => ({ count: 1 })),
+    true,
+  );
 });

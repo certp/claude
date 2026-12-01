@@ -1,7 +1,7 @@
+import { requireGrade } from '../catalog/question-reader';
 import type { QuestionBank, LearnSession, QuestionGrades } from '../catalog/types';
 import { optionOrders } from '../core/question-session.ts';
 import { KEY } from '../core/storage.ts';
-import { requireGrade } from '../catalog/question-reader';
 import { memoryEvent } from '../memory/history.ts';
 import { effectiveMemoryFilter } from '../memory/memory-view.ts';
 import type { ReportStorageError } from '../memory/session-journal';
@@ -39,12 +39,7 @@ export function checkAnswer(
   if (!clean) return null;
   const next = { ...clean, checked: { ...clean.checked, [id]: true } };
 
-  return saveMemoryTransition(
-    key,
-    next,
-    [memoryEvent(cert, id, correct, 'learn')],
-    report,
-  );
+  return saveMemoryTransition(key, next, [memoryEvent(cert, id, correct, 'learn')], report);
 }
 
 export function newRound(
@@ -100,13 +95,8 @@ export function changeOrder(
   return next;
 }
 
-export function retryWrong(
-  session: LearnSession,
-  grades: QuestionGrades,
-): LearnSession {
-  const wrong = session.order.filter(
-    (id) => session.checked[id] && !requireGrade(grades, id),
-  );
+export function retryWrong(session: LearnSession, grades: QuestionGrades): LearnSession {
+  const wrong = session.order.filter((id) => session.checked[id] && !requireGrade(grades, id));
   if (!wrong.length) return session;
   const next = {
     ...session,

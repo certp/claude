@@ -8,9 +8,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vite-plus/test';
 
 import { displayedQuestion } from '../src/core/question-session.ts';
-import { ExamReviewContent } from '../src/exam/ExamReview.tsx';
-import { examReviewStatus as statusForGrade, examReviewIds as idsForGrades, answerLetters } from '../src/exam/review.ts';
 import { same } from '../src/core/utils';
+import { ExamReviewContent } from '../src/exam/ExamReview.tsx';
+import {
+  examReviewStatus as statusForGrade,
+  examReviewIds as idsForGrades,
+  answerLetters,
+} from '../src/exam/review.ts';
 import { formatQuestionStem } from '../src/ui/question-card.ts';
 import { QuestionCard, Feedback, AnswerTip } from '../src/ui/QuestionCard.tsx';
 
@@ -85,7 +89,12 @@ const grades = Object.fromEntries(questions.map((q) => [q.id, same(EXM.ans[q.id]
 const examReviewStatus = (q, selected) => statusForGrade(selected, same(selected, q.a));
 
 const examReviewIds = (_bank, ids, answers, filter) =>
-  idsForGrades(ids, answers, filter, Object.fromEntries(ids.map((id) => [id, same(answers[id] || [], bank.byId[id].a)])));
+  idsForGrades(
+    ids,
+    answers,
+    filter,
+    Object.fromEntries(ids.map((id) => [id, same(answers[id] || [], bank.byId[id].a)])),
+  );
 
 const makeReview = (filter) => ({
   examReviewStatus,
