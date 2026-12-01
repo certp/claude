@@ -1,5 +1,10 @@
 import type { CertId, PracticeMode, Language } from '../catalog/types';
-import { normalizeLanguage } from '../core/language';
+import {
+  isDisplayLanguage,
+  normalizeLanguage,
+  QUESTION_LANGUAGE_KEY,
+  UI_LANGUAGE_KEY,
+} from '../core/language';
 import type { BackupStorage, MemoryEvent } from '../memory/types';
 type JsonRecord = Record<string, unknown>;
 type BackupSessions = Partial<Record<CertId, Partial<Record<PracticeMode, JsonRecord>>>>;
@@ -24,7 +29,7 @@ import {
 /* BEGIN FULL BACKUP */
 // Explicit allowlist: never import arbitrary localStorage keys or question banks.
 const BACKUP_SCHEMA = 'claude-cert-practice-backup';
-const BACKUP_LANG_KEY = 'ccprac.v1.lang';
+const BACKUP_LANG_KEY = QUESTION_LANGUAGE_KEY;
 
 const backupObject = (v: unknown): v is JsonRecord =>
   v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -73,6 +78,7 @@ function backupSession(value: unknown, cert: string, mode: string) {
         ]
       : [
           'phase',
+          'language',
           'domains',
           'topic',
           'size',
@@ -146,6 +152,8 @@ function backupSession(value: unknown, cert: string, mode: string) {
       throw backupError();
     if (has('domains') && !backupIds(value.domains)) throw backupError();
     if (has('practice') && typeof value.practice !== 'boolean') throw backupError();
+    if (has('language') && (value.phase === 'intro' || !isDisplayLanguage(value.language)))
+      throw backupError();
     if (has('flagged') && (value.phase === 'intro' || !backupIds(value.flagged)))
       throw backupError();
     if (value.phase !== 'intro') {
@@ -208,7 +216,17 @@ function backupSnapshot(storage: BackupStorage) {
   }
   const lang = backupRead(storage, BACKUP_LANG_KEY);
   if (lang !== null && !isLanguage(lang)) throw backupError();
-  return { sessions, settings: lang === null ? {} : { lang: normalizeLanguage(lang) }, pending };
+  const uiLang = backupRead(storage, UI_LANGUAGE_KEY);
+  if (uiLang !== null && !isDisplayLanguage(uiLang)) throw backupError();
+
+  return {
+    sessions,
+    settings: {
+      ...(lang === null ? {} : { lang: normalizeLanguage(lang) }),
+      ...(uiLang === null ? {} : { uiLang }),
+    },
+    pending,
+  };
 }
 
 function backupValidate(value: unknown) {
@@ -219,7 +237,8 @@ function backupValidate(value: unknown) {
     !backupObject(value.sessions) ||
     !backupObject(value.settings) ||
     Object.keys(value.sessions).some((cert) => !MEMORY_CERTS.includes(cert as CertId)) ||
-    Object.keys(value.settings).some((key) => key !== 'lang' && key !== 'theme') ||
+    Object.keys(value.settings).some((key) => !['lang', 'uiLang', 'theme'].includes(key)) ||
+    (backupOwn(value.settings, 'uiLang') && !isDisplayLanguage(value.settings.uiLang)) ||
     (backupOwn(value.settings, 'lang') && !isLanguage(value.settings.lang))
   )
     throw backupError();
@@ -247,7 +266,14 @@ function backupValidate(value: unknown) {
   // Older backups may contain an appearance preference; ignore it without rejecting study data.
   const lang = value.settings.lang;
 
-  return { sessions, settings: isLanguage(lang) ? { lang: normalizeLanguage(lang) } : {}, memory };
+  return {
+    sessions,
+    settings: {
+      ...(isLanguage(lang) ? { lang: normalizeLanguage(lang) } : {}),
+      ...(isDisplayLanguage(value.settings.uiLang) ? { uiLang: value.settings.uiLang } : {}),
+    },
+    memory,
+  };
 }
 
 function memoryExportText(storage: BackupStorage = localStorage) {
@@ -327,11 +353,15 @@ function memoryImportText(text: string, policy = 'keep', storage: BackupStorage 
       // Local pending journals were merged before any session is replaced.
       // Leave journals on kept sessions intact; later recovery is idempotent.
     }
-  if (backupOwn(incoming.settings, 'lang')) {
-    if (!backupOwn(local.settings, 'lang') || policy === 'restore') {
-      changes.set(BACKUP_LANG_KEY, JSON.stringify(incoming.settings.lang));
-      if (local.settings.lang !== incoming.settings.lang) restored++;
-    } else if (local.settings.lang !== incoming.settings.lang) kept++;
+  for (const [setting, key] of [
+    ['lang', BACKUP_LANG_KEY],
+    ['uiLang', UI_LANGUAGE_KEY],
+  ] as const) {
+    if (!backupOwn(incoming.settings, setting)) continue;
+    if (!backupOwn(local.settings, setting) || policy === 'restore') {
+      changes.set(key, JSON.stringify(incoming.settings[setting]));
+      if (local.settings[setting] !== incoming.settings[setting]) restored++;
+    } else if (local.settings[setting] !== incoming.settings[setting]) kept++;
   }
   changes.set(MEMORY_KEY, JSON.stringify(compactMemoryLedger(merged.ledger)));
   backupApply(storage, changes);

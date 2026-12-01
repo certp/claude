@@ -2,6 +2,7 @@ import { requireGrade } from '../catalog/question-reader.ts';
 import { examCount } from '../catalog/selectors.ts';
 import type {
   CertId,
+  DisplayLanguage,
   QuestionBank,
   QuestionGrades,
   ExamSession,
@@ -17,7 +18,11 @@ import { ensureMemorySession, saveMemoryTransition } from '../memory/session-jou
 import { exSel } from './exam-session.ts';
 import { examSelection, scopedExamIds, retryExamIds } from './sampling.ts';
 
-export function startExam(bank: QuestionBank, session: ExamSession): ExamRunSession | null {
+export function startExam(
+  bank: QuestionBank,
+  session: ExamSession,
+  language?: DisplayLanguage,
+): ExamRunSession | null {
   const cert = bank.cert;
   const scope = examSelection(bank, session.domains, session.topic);
   const size = session.size || 'OFFICIAL';
@@ -29,6 +34,7 @@ export function startExam(bank: QuestionBank, session: ExamSession): ExamRunSess
     domains: scope.domains,
     size,
     phase: 'run',
+    ...(language ? { language } : {}),
     ids,
     ans: {},
     idx: 0,
@@ -41,6 +47,7 @@ export function retryExam(
   bank: QuestionBank,
   session: ExamSession,
   report?: ReportStorageError,
+  language?: DisplayLanguage,
 ): ExamRunSession | null {
   const cert = bank.cert;
   if (session.phase !== 'result' || !session.wrong?.length) return null;
@@ -52,6 +59,7 @@ export function retryExam(
     domains: clean.domains,
     size: clean.size || '10',
     phase: 'run',
+    ...(language ? { language } : {}),
     ids,
     ans: {},
     idx: 0,

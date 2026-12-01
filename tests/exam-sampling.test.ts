@@ -259,3 +259,9 @@ test('interleaving is balanced and never mutates input', () => {
     'reverse random choices',
   );
 });
+
+test('exam start captures the selected question language', () => {
+  const session = startExam(DATA.ccaf, { phase: 'intro', size: '10' }, 'en');
+  assert.equal(session?.language, 'en');
+  assert.equal(session?.ids.length, 10);
+});

@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 
 import { i18n } from '../src/core/i18n';
-import { isDisplayLanguage, normalizeLanguage } from '../src/core/language';
+import {
+  isDisplayLanguage,
+  normalizeLanguage,
+  QUESTION_LANGUAGE_KEY,
+  UI_LANGUAGE_KEY,
+} from '../src/core/language';
 import en from '../src/core/locales/en.json';
 import vi from '../src/core/locales/vi.json';
 
@@ -35,4 +40,9 @@ test('UI locale catalogs have exactly the same nonempty keys and interpolation p
 
     assert.deepEqual(parameters(en[key]), parameters(vi[key]), 'Interpolation mismatch: ' + key);
   }
+});
+
+test('question and interface language have distinct storage keys', () => {
+  assert.equal(QUESTION_LANGUAGE_KEY, 'ccprac.v1.lang');
+  assert.notEqual(QUESTION_LANGUAGE_KEY, UI_LANGUAGE_KEY);
 });

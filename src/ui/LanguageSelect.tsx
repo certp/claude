@@ -9,13 +9,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 export function LanguageSelect({
   language,
   onChange,
-  id = 'language-select',
+  id,
+  kind,
+  disabled = false,
 }: {
   language: DisplayLanguage;
   onChange: (language: DisplayLanguage) => void;
-  id?: string;
+  id: string;
+  kind: 'ui' | 'question';
+  disabled?: boolean;
 }) {
   const { t } = useTranslation('practice', { i18n });
+  const label = t(kind === 'ui' ? 'language.ui' : 'language.question');
   const languageOptions = [
     { value: 'en', label: t('english') },
     { value: 'vi', label: t('vietnamese') },
@@ -23,8 +28,9 @@ export function LanguageSelect({
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{t('language')}</FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Select
+        disabled={disabled}
         items={languageOptions}
         value={language}
         onValueChange={(value) => {
@@ -34,7 +40,7 @@ export function LanguageSelect({
         <SelectTrigger id={id}>
           <SelectValue />
         </SelectTrigger>
-        <SelectContent aria-label={t('language')}>
+        <SelectContent aria-label={label}>
           {languageOptions.map((option) => (
             <SelectItem
               key={option.value}

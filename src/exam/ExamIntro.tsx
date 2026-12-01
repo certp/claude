@@ -5,10 +5,12 @@ import { BLUEPRINTS } from '../catalog/certificates.ts';
 import { examCount } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
+import { useQuestionLanguage } from '../core/useLanguagePreference';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { Icon } from '../ui/Icon';
+import { LanguageSelect } from '../ui/LanguageSelect';
 import { ExamDomainPicker } from './ExamDomainPicker';
 import { examSelection, examDomainQuotas } from './sampling.ts';
 import { passMark } from './scoring.ts';
@@ -31,6 +33,7 @@ export function ExamIntro({
   pending?: boolean;
 }) {
   const { t } = useUiTranslation();
+  const [language, setLanguage] = useQuestionLanguage();
   const choice = s.size || 'OFFICIAL',
     scope = examSelection(bank, s.domains, s.topic);
   const { total, domains, all } = scope;
@@ -95,6 +98,15 @@ export function ExamIntro({
                 quota={quota}
                 count={n}
                 onChange={onDomainsChange}
+              />
+            </div>
+            <div className="min-w-0 min-[1800px]:col-start-2">
+              <LanguageSelect
+                id="exam-language-select"
+                kind="question"
+                language={language}
+                onChange={setLanguage}
+                disabled={pending}
               />
             </div>
             <div className="flex items-center justify-between gap-2 text-xs min-[1800px]:col-start-2">

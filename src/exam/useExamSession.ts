@@ -1,14 +1,14 @@
 import type { ExamSession, ReadableQuestionBank } from '../catalog/types';
 import type { SessionAction, SessionStore } from '../core/session-store';
 import { KEY } from '../core/storage';
-import { useLanguagePreference } from '../core/useLanguagePreference';
+import { useQuestionLanguage } from '../core/useLanguagePreference';
 import { useSessionOperation } from '../core/useSessionOperation';
 import { useStorageNotice } from '../ui/StorageNotice';
 import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts';
 
 export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<ExamSession>) {
   const report = useStorageNotice();
-  const [language] = useLanguagePreference();
+  const [language] = useQuestionLanguage();
   const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'exam'));
 
   function transition(action: SessionAction<ExamSession>, persist = true) {
@@ -38,7 +38,7 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
         async (_, signal) => {
           await bank.reader.prepare?.(language, signal);
 
-          return (state) => (state.phase === 'intro' ? startExam(bank, state) : null);
+          return (state) => (state.phase === 'intro' ? startExam(bank, state, language) : null);
         },
         'exam.loadError',
         true,
@@ -59,7 +59,7 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
         async (_, signal) => {
           await bank.reader.prepare?.(language, signal);
 
-          return (state) => retryExam(bank, state, report);
+          return (state) => retryExam(bank, state, report, language);
         },
         'exam.loadError',
         true,

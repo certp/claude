@@ -5,6 +5,7 @@ import { hasSolution } from '../catalog/question-reader';
 import type { Certificate, ReadableQuestionBank, LearnSession } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
 import type { SessionStore } from '../core/session-store';
+import { useUiLanguage } from '../core/useLanguagePreference';
 import { hasPriorityFilter } from '../memory/memory-view';
 import { MemoryTag } from '../memory/MemoryTag';
 import { learnLayoutClass, practiceMainClass, questionPanelClass } from '../ui/classes';
@@ -316,11 +317,20 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
 function LearnSettings({ model }: { model: LearnModel }) {
   const { t } = useUiTranslation();
   const { s, language, setLanguage, reorder } = model;
+  const [uiLanguage, setUiLanguage] = useUiLanguage();
 
   return (
     <>
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
         <LanguageSelect
+          id="ui-language-select"
+          kind="ui"
+          language={uiLanguage}
+          onChange={setUiLanguage}
+        />
+        <LanguageSelect
+          id="language-select"
+          kind="question"
           language={language}
           onChange={setLanguage}
         />

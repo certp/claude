@@ -333,5 +333,7 @@
   "domain.ccap.d7": "Năng suất lập trình viên và hỗ trợ vận hành",
   "learn.domainCount": "{{count}} domain",
   "learn.reviewScope": "Cần kiểm tra phạm vi",
-  "common.done": "Xong"
+  "common.done": "Xong",
+  "language.ui": "Ngôn ngữ giao diện",
+  "language.question": "Ngôn ngữ đề thi"
 }

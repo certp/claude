@@ -46,7 +46,7 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
     const header = await page.locator('.topbar').boundingBox();
     assert.ok(header && header.height <= (width < 1024 ? 120 : 72), 'Compact responsive toolbar');
     await page.locator('#settings-toggle').click();
-    const language = page.locator('#language-select');
+    const language = page.locator('#ui-language-select');
     await language.focus();
     await language.press('ArrowDown');
     await expect(language).toHaveAttribute('aria-expanded', 'true');
