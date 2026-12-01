@@ -26,14 +26,16 @@ export function compileQuestionBanks(masks: Record<CertId, string>) {
     const manifest = JSON.stringify(bank);
     writeFileSync(join(manifests, cert + '.json'), manifest);
     console.log(
-      'BANK4 ' +
+      'BANK5 ' +
         cert +
         ' manifest=' +
         Buffer.byteLength(manifest) +
-        ' binary=' +
-        Object.values(bank.packs).reduce((total, pack) => total + pack.size, 0) +
-        ' chunks=' +
-        chunks.size,
+        ' core=' +
+        bank.packs.core.size +
+        ' en=' +
+        bank.packs.en.size +
+        ' vi=' +
+        bank.packs.vi.size,
     );
   }
 }

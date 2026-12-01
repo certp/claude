@@ -694,7 +694,7 @@ test('question banks load only the selected language packs', async ({
   expect(examPacks.some((path) => path.includes('/ccaf-en-'))).toBe(true);
   await page.context().setOffline(true);
   await page.locator('#btn-next').click();
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await expect(page.locator('#main-slot .qcard .qnum')).toHaveText('Câu 2');
   await page.context().setOffline(false);
   await page.locator('#btn-home').click();
   await page.locator('[data-cert="ccao"]').click();
@@ -1040,5 +1040,29 @@ test('a missing language pack can retry without leaving learning', async ({ page
   await expect(page.locator('#retry-question')).toBeVisible();
   await page.context().clearCookies({ name: 'e2e-missing-pack' });
   await page.locator('#retry-question').click();
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await expect(page.locator('#main-slot .qcard .qtext')).toBeVisible();
+});
+
+test('Vietnamese learning loads only core and VI until bilingual peek', async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
+  await page.addInitScript(() => {
+    localStorage.setItem('ccprac.v1.lang', JSON.stringify('vi'));
+  });
+
+  async function requestedPacks() {
+    const response = await page.request.get(baseURL + '__e2e_bank_requests');
+    expect(response.ok()).toBe(true);
+    const paths = (await response.json()) as string[];
+
+    return paths
+      .flatMap((path) => path.match(/\/ccap-(core|en|vi)-[0-9a-f]+\.bin$/)?.[1] ?? [])
+      .sort();
+  }
+
+  await page.goto(baseURL + 'ccap/learn/');
+  await expect(page.locator('#btn-peek')).toBeVisible();
+  expect(await requestedPacks()).toEqual(['core', 'vi']);
+  await page.locator('#btn-peek').click();
+  await expect(page.locator('#main-slot .qtext .en')).toBeVisible();
+  expect(await requestedPacks()).toEqual(['core', 'en', 'vi']);
 });

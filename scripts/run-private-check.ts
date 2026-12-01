@@ -21,7 +21,7 @@ for (const line of output.split('\n')) {
     /^\d+ (?:passed|failed)(?: \([\d.]+[ms]+\))?$/.test(summary) ||
     /^dist\/assets\/[\w.-]+\s+[\d.]+ kB(?:\s*│ gzip:\s*[\d.]+ kB)?$/.test(summary) ||
     /^PHASE3 worker bytes=\d+$/.test(summary) ||
-    /^BANK4 (ccaf|ccao|ccap|ccdf) manifest=\d+ binary=\d+ chunks=\d+$/.test(summary) ||
+    /^BANK5 (ccaf|ccao|ccap|ccdf) manifest=\d+ core=\d+ en=\d+ vi=\d+$/.test(summary) ||
     /^PHASE3 synthetic v2=\d+ v3=\d+ v2-open-ms=[\d.]+ v3-open-ms=[\d.]+ v2-read-ms=[\d.]+ v3-read-ms=[\d.]+$/.test(
       summary,
     ) ||
