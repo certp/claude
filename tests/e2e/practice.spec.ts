@@ -521,14 +521,18 @@ test('memory tags react to persisted history changes without navigating or answe
   ).toBe(1);
 });
 
-test('due review shortcut updates from history and starts a filtered round', async ({
+test('review filters update from history without redundant toolbar shortcuts', async ({
   page,
   baseURL,
 }) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await waitForLearningSession(page);
-  const button = page.locator('#memory-review-due');
-  await expect(button).toBeDisabled();
+  await expect(page.locator('#memory-review-due, #memory-review-focus')).toHaveCount(0);
+  const filter = page.getByRole('button', { name: 'Lọc câu hỏi' });
+  const dialog = page.getByRole('dialog', { name: 'Lọc câu hỏi' });
+  await filter.click();
+  await expect(dialog.getByRole('button', { name: 'Đến hạn ôn (0)' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Đóng bộ lọc' }).click();
   await page.evaluate(() => {
     const session = JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
     localStorage.setItem(
@@ -550,9 +554,10 @@ test('due review shortcut updates from history and starts a filtered round', asy
     );
     window.dispatchEvent(new Event('ccprac:storage-change'));
   });
-  await expect(button).toHaveText('Đến hạn ôn (1)');
   await expect(page.locator('#main-slot .memory-tag')).toContainText('Đến hạn ôn');
-  await button.click();
+  await filter.click();
+  await dialog.getByRole('button', { name: 'Đến hạn ôn (1)' }).click();
+  await dialog.getByRole('button', { name: 'Áp dụng' }).click();
   await expect
     .poll(() =>
       page.evaluate(() => {
@@ -563,11 +568,11 @@ test('due review shortcut updates from history and starts a filtered round', asy
     )
     .toEqual([['due'], 1]);
   await page.reload();
-  await expect(button).toHaveText('Đến hạn ôn (1)');
   await expect(page.locator('#main-slot .memory-tag')).toContainText('Đến hạn ôn');
-  const focus = page.locator('#memory-review-focus');
-  await expect(focus).toBeEnabled();
-  await focus.click();
+  await filter.click();
+  await dialog.getByRole('button', { name: 'Đến hạn ôn (1)' }).click();
+  await dialog.getByRole('button', { name: /^Ôn cấp tốc \(/ }).click();
+  await dialog.getByRole('button', { name: 'Áp dụng' }).click();
   await expect
     .poll(() =>
       page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn')).memoryFilters),
@@ -626,7 +631,17 @@ test('exam deadline changes projected readiness and persists on reload', async (
   }
   await page.reload();
   await expect(page.locator('#main-slot .memory-tag')).toContainText('Cần ôn trước thi');
-  await page.locator('#memory-overview').click();
+  const countdown = page.locator('summary').filter({ hasText: 'đến giờ thi' });
+  const overviewTrigger = page.locator('#memory-overview');
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const countdownBox = await countdown.boundingBox();
+  const overviewBox = await overviewTrigger.boundingBox();
+  expect(countdownBox).not.toBeNull();
+  expect(overviewBox).not.toBeNull();
+  expect(
+    Math.abs(countdownBox.y + countdownBox.height / 2 - overviewBox.y - overviewBox.height / 2),
+  ).toBeLessThan(2);
+  await overviewTrigger.click();
   const analytics = page.getByRole('dialog', { name: 'Thống kê ghi nhớ' });
   await expect(analytics.getByText('Sẵn sàng trước kỳ thi')).toBeVisible();
   await expect(analytics.getByText('Mức sẵn sàng theo domain')).toBeVisible();
