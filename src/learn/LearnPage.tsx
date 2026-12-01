@@ -98,7 +98,9 @@ export function LearnPage({
               bank={bank}
               model={model}
             />
-            {!q ? (
+            {id && !q ? (
+              <Card className={questionPanelClass} role="status">Đang tải câu hỏi…</Card>
+            ) : !q ? (
               <Card className={questionPanelClass}>
                 <h3>Không có câu hỏi phù hợp</h3>
                 <p className="sub text-sm text-muted">

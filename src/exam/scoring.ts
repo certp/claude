@@ -1,12 +1,17 @@
 import { BLUEPRINTS } from '../catalog/certificates.ts';
-import type { QuestionBank, Answers, ExamReport } from '../catalog/types';
+import type { QuestionBank, Answers, ExamReport, QuestionGrades } from '../catalog/types';
 import { same } from '../core/utils.ts';
 
 const passMark = (n: number) => Math.ceil((n * 4) / 5);
 
 /* BEGIN SCORING */
 // App-specific training metrics. Never map raw accuracy to Anthropic's scaled score.
-function scoreExam(bank: QuestionBank, ids: string[], answers: Answers): ExamReport {
+function scoreExam(
+  bank: QuestionBank,
+  ids: string[],
+  answers: Answers,
+  grades?: QuestionGrades,
+): ExamReport {
   const cert = bank.cert;
   const domains = BLUEPRINTS[cert].domains.map((d) => ({
     ...d,
@@ -23,7 +28,7 @@ function scoreExam(bank: QuestionBank, ids: string[], answers: Answers): ExamRep
     if (!question) throw new Error('Question missing from scoring bank: ' + id);
     const selected = Array.isArray(answers?.[id]) ? answers[id] : [];
     // Multiple-answer questions require the exact answer set (no partial credit).
-    const right = same(selected, question.a);
+    const right = grades?.[id] ?? same(selected, question.a);
     if (right) correct++;
     if (selected.length === 0) unanswered++;
     const domain = byDomain.get(question.topic);

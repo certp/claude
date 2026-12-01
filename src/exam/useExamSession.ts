@@ -30,7 +30,22 @@ export function useExamSession(bank: QuestionBank, store: SessionStore<ExamSessi
     setDomains,
     setSize,
     start: () => transition((state) => (state.phase === 'intro' ? startExam(bank, state) : null)),
-    submit: () => transition((state) => submitExam(bank, state, report), false),
+    submit: () => {
+      if (!bank.reader) {
+        transition((state) => submitExam(bank, state, report), false);
+        return;
+      }
+      const snapshot = store.getSnapshot();
+      if (!snapshot || snapshot.phase !== 'run') return;
+      const answers = Object.fromEntries(snapshot.ids.map((id) => [id, snapshot.ans[id] || []]));
+      void bank.reader.grade(answers).then(
+        (grades) => transition(
+          (state) => state === snapshot ? submitExam(bank, state, report, grades) : null,
+          false,
+        ),
+        () => report('Không thể chấm điểm. Hãy thử nộp bài lại.'),
+      );
+    },
     retry: () => transition((state) => retryExam(bank, state, report)),
     retake: () =>
       transition((state) =>

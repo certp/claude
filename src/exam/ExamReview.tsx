@@ -8,8 +8,9 @@ import type {
   ExamReport,
   ReviewFilter,
   ReviewStatus,
-  Question,
+  QuestionGrades,
 } from '../catalog/types';
+import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import { MemoryTag } from '../memory/MemoryTag';
 import { buttonClass } from '../ui/classes';
@@ -30,9 +31,11 @@ export function ExamReview({
   onReview,
   sectionRef,
   memoryTagFor,
+  grades,
 }: {
   cert: Certificate;
   bank: QuestionBank;
+  grades?: QuestionGrades;
   session: ExamResultSession;
   report: Pick<ExamReport, 'total' | 'correct' | 'unanswered'>;
   filter?: ReviewFilter | null;
@@ -41,11 +44,12 @@ export function ExamReview({
   sectionRef?: RefObject<HTMLElement | null>;
   memoryTagFor?: (id: string) => ReactNode;
 }) {
-  if (!filter) return null;
-  const reviewedIds: string[] = examReviewIds(bank, session.ids, session.ans, filter);
+  const reviewedIds: string[] = filter ? examReviewIds(bank, session.ids, session.ans, filter, grades) : [];
   const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
   const pos = reviewedIds.indexOf(id);
-  const question: Question | null = id ? displayedQuestion(bank.byId[id], session) : null;
+  const rawQuestion = useQuestionReader(bank, id, true);
+  const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
+  if (!filter) return null;
   const selected = id ? exSel(session, id) : [];
   const status: ReviewStatus | undefined = question
     ? examReviewStatus(question, selected)
@@ -85,7 +89,7 @@ export function ExamReview({
           </button>
         ))}
       </div>
-      {question ? (
+      {id && !question ? <p role="status">Đang tải câu hỏi…</p> : question ? (
         <div
           className="rv group/review"
           data-status={status}

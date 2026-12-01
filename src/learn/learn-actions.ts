@@ -1,4 +1,4 @@
-import type { QuestionBank, LearnSession } from '../catalog/types';
+import type { QuestionBank, LearnSession, QuestionGrades } from '../catalog/types';
 import { optionOrders } from '../core/question-session.ts';
 import { KEY } from '../core/storage.ts';
 import { same } from '../core/utils.ts';
@@ -26,6 +26,7 @@ export function checkAnswer(
   session: LearnSession,
   reveal = false,
   report?: ReportStorageError,
+  correct?: boolean,
 ): LearnSession | null {
   const cert = bank.cert;
   const id = session.order[session.idx];
@@ -41,7 +42,7 @@ export function checkAnswer(
   return saveMemoryTransition(
     key,
     next,
-    [memoryEvent(cert, id, same(selected, q.a), 'learn')],
+    [memoryEvent(cert, id, correct ?? same(selected, q.a), 'learn')],
     report,
   );
 }
@@ -99,9 +100,13 @@ export function changeOrder(
   return next;
 }
 
-export function retryWrong(bank: QuestionBank, session: LearnSession): LearnSession {
+export function retryWrong(
+  bank: QuestionBank,
+  session: LearnSession,
+  grades?: QuestionGrades,
+): LearnSession {
   const wrong = session.order.filter(
-    (id) => session.checked[id] && !same(session.ans[id] || [], bank.byId[id].a),
+    (id) => session.checked[id] && !(grades?.[id] ?? same(session.ans[id] || [], bank.byId[id].a)),
   );
   if (!wrong.length) return session;
   const next = {

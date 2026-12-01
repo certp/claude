@@ -1,14 +1,20 @@
-import type { Question, QuestionBank, Answers, ReviewFilter, ReviewStatus } from '../catalog/types';
+import type { Question, QuestionBank, Answers, ReviewFilter, ReviewStatus, QuestionGrades } from '../catalog/types';
 import { same, L } from '../core/utils.ts';
 
-function examReviewStatus(q: Question, selected: string[]): ReviewStatus {
-  return !selected.length ? 'unanswered' : same(selected, q.a) ? 'correct' : 'incorrect';
+function examReviewStatus(q: Question, selected: string[], correct?: boolean): ReviewStatus {
+  return !selected.length ? 'unanswered' : (correct ?? same(selected, q.a)) ? 'correct' : 'incorrect';
 }
 
-function examReviewIds(bank: QuestionBank, ids: string[], answers: Answers, filter: ReviewFilter) {
+function examReviewIds(
+  bank: QuestionBank,
+  ids: string[],
+  answers: Answers,
+  filter: ReviewFilter,
+  grades?: QuestionGrades,
+) {
   return ids.filter((id) => {
     const selected = Array.isArray(answers?.[id]) ? answers[id] : [];
-    const status = examReviewStatus(bank.byId[id], selected);
+    const status = examReviewStatus(bank.byId[id], selected, grades?.[id]);
 
     return filter === 'all' || (filter === 'missed' ? status !== 'correct' : status === filter);
   });

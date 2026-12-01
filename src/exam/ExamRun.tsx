@@ -6,10 +6,10 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type {
   Certificate,
   QuestionBank,
-  Question,
   ExamRunSession,
   ExamSession,
 } from '../catalog/types';
+import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionAction } from '../core/session-store';
 import { fmtTime } from '../core/utils.ts';
@@ -70,10 +70,10 @@ export function ExamRun({
   const mobile = useSyncExternalStore(subscribeMobile, isMobile, () => false);
   const sheet = useRef<HTMLDialogElement>(null);
   const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update);
-  const questions = bank.byId,
-    id = s.ids[s.idx],
-    q: Question = displayedQuestion(questions[id], s),
+  const id = s.ids[s.idx],
     n = s.ids.length;
+  const rawQuestion = useQuestionReader(bank, id, false);
+  const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
   const selected = exSel(s, id);
   const flagged = s.flagged ?? [];
   const marked = flagged.includes(id);
@@ -115,7 +115,7 @@ export function ExamRun({
     (e) => {
       if (e.key === 'ArrowRight') go(s.idx + 1);
       else if (e.key === 'ArrowLeft') go(s.idx - 1);
-      else if (/^[1-9]$/.test(e.key) && q.o[+e.key - 1]) select(q.o[+e.key - 1].k);
+      else if (/^[1-9]$/.test(e.key) && q?.o[+e.key - 1]) select(q.o[+e.key - 1].k);
     },
     confirm || (mobile && mapOpen),
   );
@@ -222,6 +222,7 @@ export function ExamRun({
           className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 min-[901px]:pb-0"
           id="main-slot"
         >
+          {q ? (
           <Card
             ref={card}
             className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1536px]:p-6"
@@ -242,6 +243,7 @@ export function ExamRun({
               </p>
             )}
           </Card>
+          ) : <p role="status">Đang tải câu hỏi…</p>}
           <nav
             aria-label="Điều hướng câu hỏi"
             className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[901px]:sticky min-[901px]:mt-2 min-[901px]:grid-cols-2 min-[901px]:rounded-xl min-[901px]:border min-[901px]:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import type { QuestionBank, LearnSession, Question } from '../catalog/types';
+import type { QuestionBank, LearnSession } from '../catalog/types';
+import { useQuestionGrades, useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionStore } from '../core/session-store';
 import { useLanguagePreference } from '../core/useLanguagePreference';
-import { same } from '../core/utils.ts';
 import { useMemoryFilterOptions, useMemoryNow } from '../memory/useMemory';
 import { useStorageNotice } from '../ui/StorageNotice';
 import { useSessionActions, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
@@ -38,10 +38,15 @@ export function useLearnSession(
   );
   const questions = bank.byId,
     n = s.order.length;
-  const id = s.order[s.idx],
-    q: Question | null = id ? displayedQuestion(questions[id], s) : null;
+  const id = s.order[s.idx];
   const selected = s.ans[id] || [],
     checked = !!s.checked[id] || reveal;
+  const rawQuestion = useQuestionReader(bank, id, checked);
+  const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
+  const grades = useQuestionGrades(
+    bank,
+    Object.fromEntries(s.order.filter((id) => s.checked[id]).map((id) => [id, s.ans[id] || []])),
+  );
   const now = useMemoryNow();
   const domains = useMemo(
     () => selectedDomains(bank, { domains: s.domains, topic: s.topic }),
@@ -56,7 +61,7 @@ export function useLearnSession(
   const items = s.order.map((id) => ({
     id,
     m: questions[id].m,
-    cls: s.checked[id] ? (same(s.ans[id] || [], questions[id].a) ? 'done' : 'bad') : '',
+    cls: s.checked[id] && grades ? (grades[id] ? 'done' : 'bad') : '',
   }));
 
   const st = { ok: 0, ko: 0, left: n };
@@ -68,7 +73,21 @@ export function useLearnSession(
   }
 
   function check() {
-    update((state) => checkAnswer(bank, state, reveal, report), false);
+    if (!bank.reader) {
+      update((state) => checkAnswer(bank, state, reveal, report), false);
+      return;
+    }
+    const snapshot = store.getSnapshot();
+    if (!q || !snapshot || checked || selected.length !== q.m) return;
+    void bank.reader.grade({ [id]: selected }).then(
+      (result) => {
+        update(
+          (state) => state === snapshot ? checkAnswer(bank, state, reveal, report, result[id]) : null,
+          false,
+        );
+      },
+      () => report('Không thể kiểm tra đáp án. Hãy thử lại.'),
+    );
   }
 
   function reorder(rnd: boolean, patch: Partial<LearnSession> = {}, force = false) {
@@ -114,7 +133,7 @@ export function useLearnSession(
   }
 
   function retry() {
-    if (update((state) => retryWrong(bank, state))) {
+    if (grades && update((state) => retryWrong(bank, state, grades))) {
       setPeek(null);
       window.scrollTo(0, 0);
     }

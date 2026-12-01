@@ -2,6 +2,7 @@ import { examCount } from '../catalog/selectors.ts';
 import type {
   CertId,
   QuestionBank,
+  QuestionGrades,
   ExamSession,
   ExamRunSession,
   ExamIntroSession,
@@ -10,7 +11,7 @@ import type {
 import { optionOrders } from '../core/question-session.ts';
 import { KEY } from '../core/storage.ts';
 import { same } from '../core/utils.ts';
-import { examMemoryEvents } from '../memory/history.ts';
+import { examMemoryEvents, memoryEvent } from '../memory/history.ts';
 import type { ReportStorageError } from '../memory/session-journal';
 import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
 import { exSel } from './exam-session.ts';
@@ -74,13 +75,14 @@ export function submitExam(
   bank: QuestionBank,
   session: ExamSession,
   report?: ReportStorageError,
+  grades?: QuestionGrades,
 ): ExamResultSession | null {
   const cert = bank.cert;
   if (session.phase !== 'run') return null;
   const key = KEY(cert, 'exam'),
     clean = ensureMemorySession(key, session, report);
   if (!clean) return null;
-  const wrong = clean.ids.filter((id) => !same(exSel(clean, id), bank.byId[id].a));
+  const wrong = clean.ids.filter((id) => !(grades?.[id] ?? same(exSel(clean, id), bank.byId[id].a)));
   const end = Date.now(),
     next: ExamResultSession = {
       ...clean,
@@ -93,7 +95,9 @@ export function submitExam(
   return saveMemoryTransition(
     key,
     next,
-    examMemoryEvents(cert, clean.ids, clean.ans, bank.byId, end),
+    grades
+      ? clean.ids.filter((id) => exSel(clean, id).length > 0).map((id) => memoryEvent(cert, id, grades[id], 'exam', end))
+      : examMemoryEvents(cert, clean.ids, clean.ans, bank.byId, end),
     report,
   );
 }

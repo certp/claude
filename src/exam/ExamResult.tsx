@@ -8,8 +8,10 @@ import type {
   ExamReport,
   ReviewFilter,
   DomainScore,
+  QuestionGrades,
 } from '../catalog/types';
-import { same, fmtTime } from '../core/utils.ts';
+import { useQuestionGrades } from '../catalog/useQuestionReader';
+import { fmtTime } from '../core/utils.ts';
 import { buttonClass, practiceLayoutClass, practiceMainClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
@@ -100,30 +102,43 @@ function DomainScores({ report }: { report: ExamReport }) {
   );
 }
 
-export function ExamResult({
-  cert: c,
-  bank,
-  session: s,
-  onRetry,
-  onRetake,
-}: {
+type ResultProps = {
   cert: Certificate;
   bank: QuestionBank;
   session: ExamResultSession;
   onRetry: () => void;
   onRetake: () => void;
-}) {
-  const report: ExamReport = scoreExam(bank, s.ids, s.ans);
+};
+
+export function ExamResult(props: ResultProps) {
+  const grades = useQuestionGrades(
+    props.bank,
+    Object.fromEntries(props.session.ids.map((id) => [id, props.session.ans[id] || []])),
+  );
+  if (!grades) return <p role="status">Đang chấm điểm…</p>;
+
+  return <ExamResultContent {...props} grades={grades} />;
+}
+
+function ExamResultContent({
+  cert: c,
+  bank,
+  session: s,
+  onRetry,
+  onRetake,
+  grades,
+}: ResultProps & { grades: QuestionGrades }) {
+  const report: ExamReport = scoreExam(bank, s.ids, s.ans, grades);
   const { total: n, correct, unanswered: un } = report,
     practice = !!s.practice;
   const passed = practice ? correct === n : report.targetReached;
-  const wrongIds = s.ids.filter((id) => !same(exSel(s, id), bank.byId[id].a));
+  const wrongIds = s.ids.filter((id) => !grades[id]);
   const [review, setReview] = useState<{ filter: ReviewFilter; id?: string } | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const reviewSection = useRef<HTMLElement>(null);
 
   function openReview(filter: ReviewFilter, id?: string) {
-    const ids: string[] = examReviewIds(bank, s.ids, s.ans, filter);
+    const ids: string[] = examReviewIds(bank, s.ids, s.ans, filter, grades);
     setReview({ filter, id: id && ids.includes(id) ? id : ids[0] });
     setMapOpen(false);
   }
@@ -132,7 +147,7 @@ export function ExamResult({
     if (review) reviewSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [review]);
   const items = s.ids.map((id) => {
-    const status = examReviewStatus(bank.byId[id], exSel(s, id));
+    const status = examReviewStatus(bank.byId[id], exSel(s, id), grades[id]);
 
     return {
       id,
@@ -289,6 +304,7 @@ export function ExamResult({
         <ExamReview
           cert={c}
           bank={bank}
+          grades={grades}
           session={s}
           report={report}
           filter={review?.filter}
