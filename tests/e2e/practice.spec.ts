@@ -410,6 +410,41 @@ test('production full backup restore, exam resume, submission and review', async
     await page.locator('#exam-review [data-opt]').first().isDisabled(),
     'review is read-only',
   );
+  await page.locator('#btn-retake').click();
+  await page.locator('#btn-start').waitFor();
+  const selectAll = page.locator('#exam-select-all');
+  if (await selectAll.isVisible()) await selectAll.click();
+  await page.locator('#exam-clear-all').click();
+  await expect(page.locator('#btn-start')).toBeDisabled();
+  await page.locator('[data-exam-domain="d2"]').click();
+  await page.locator('[data-exam-size="10"]').click();
+  await expect(page.locator('[data-domain-quota="d2"]')).toHaveText('10');
+  await expect(page.locator('[data-domain-quota="d1"]')).toHaveText('0');
+  await expect(page.locator('#btn-start')).toHaveText(/Bắt đầu thi · 10 câu/);
+  await page.reload();
+  await expect(page.locator('[data-exam-domain="d2"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-exam-size="10"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-domain-quota="d2"]')).toHaveText('10');
+  await selectAll.click();
+  await expect(page.locator('#btn-start')).toBeEnabled();
+  await expect(page.locator('[data-exam-domain="d1"]')).toHaveAttribute('aria-pressed', 'true');
+  await home();
+  assert.deepEqual(pageErrors, [], 'No uncaught application errors');
+});
+
+test('submitted exam scrolls to the selected review question on mobile and desktop', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/exam/');
+  await page.locator('[data-exam-size="10"]').click();
+  await page.locator('#btn-start').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await page.locator('#main-slot [data-opt]').first().click();
+  await page.locator('#btn-submit').click();
+  await page.locator('#modal-root [data-x="1"]').click();
+  await expect(page.locator('#btn-retake')).toBeVisible();
+
   // The encrypted reader resolves after selection. Check the actual question header,
   // not just that a review container exists somewhere below the domain summary.
   const review = page.locator('#exam-review');
@@ -433,26 +468,6 @@ test('production full backup restore, exam resume, submission and review', async
         .toBe(true);
     }
   }
-  await page.locator('#btn-retake').click();
-  await page.locator('#btn-start').waitFor();
-  const selectAll = page.locator('#exam-select-all');
-  if (await selectAll.isVisible()) await selectAll.click();
-  await page.locator('#exam-clear-all').click();
-  await expect(page.locator('#btn-start')).toBeDisabled();
-  await page.locator('[data-exam-domain="d2"]').click();
-  await page.locator('[data-exam-size="10"]').click();
-  await expect(page.locator('[data-domain-quota="d2"]')).toHaveText('10');
-  await expect(page.locator('[data-domain-quota="d1"]')).toHaveText('0');
-  await expect(page.locator('#btn-start')).toHaveText(/Bắt đầu thi · 10 câu/);
-  await page.reload();
-  await expect(page.locator('[data-exam-domain="d2"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-exam-size="10"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-domain-quota="d2"]')).toHaveText('10');
-  await selectAll.click();
-  await expect(page.locator('#btn-start')).toBeEnabled();
-  await expect(page.locator('[data-exam-domain="d1"]')).toHaveAttribute('aria-pressed', 'true');
-  await home();
-  assert.deepEqual(pageErrors, [], 'No uncaught application errors');
 });
 
 async function waitForLearningSession(page: Page) {
