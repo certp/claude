@@ -178,19 +178,25 @@ test('shared UI primitives remain composable and feature code uses their public 
 });
 
 test('private question bank inputs match the checked-out submodule', () => {
-  const files = [
-    'data/ccaf.json',
-    'data/ccao.json',
-    'data/ccap.json',
-    'data/ccdf.json',
+  for (const cert of ['ccaf', 'ccao', 'ccap', 'ccdf']) {
+    const source = join(root, 'questions', 'data', cert);
+    const ids: string[] = JSON.parse(readFileSync(join(source, 'index.json'), 'utf8'));
+    const qs = ids.map((id) => ({
+      ...JSON.parse(readFileSync(join(source, id, 'source.json'), 'utf8')),
+      v: JSON.parse(readFileSync(join(source, id, 'vi.json'), 'utf8')),
+    }));
+    assert.ok(
+      readFileSync(join(root, 'data', cert + '.json'), 'utf8') === JSON.stringify({ qs }) + '\n',
+      'Local private input is stale: ' + cert,
+    );
+  }
+  for (const file of [
     'src/catalog/private/codec.ts',
     'scripts/private/protection.ts',
     'scripts/private/build-material.ts',
-  ];
-  for (const file of files) {
-    const source = file.startsWith('data/') ? file : 'engine/' + file;
+  ]) {
     assert.ok(
-      readFileSync(join(root, 'questions', source)).equals(readFileSync(join(root, file))),
+      readFileSync(join(root, 'questions', 'engine', file)).equals(readFileSync(join(root, file))),
       'Local private input is stale: ' + file,
     );
   }

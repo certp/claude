@@ -1,29 +1,26 @@
+import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const assembler = fileURLToPath(new URL('../questions/scripts/assemble-banks.mjs', import.meta.url));
+const output = fileURLToPath(new URL('../data/', import.meta.url));
 const files = [
-  'data/ccaf.json',
-  'data/ccao.json',
-  'data/ccap.json',
-  'data/ccdf.json',
   'src/catalog/private/codec.ts',
   'scripts/private/protection.ts',
   'scripts/private/build-material.ts',
 ];
 
-const inputs = files.map((file) => {
-  const source = file.startsWith('data/') ? file : 'engine/' + file;
+const inputs = files.map((file) => ({
+  source: fileURLToPath(new URL('../questions/engine/' + file, import.meta.url)),
+  target: fileURLToPath(new URL('../' + file, import.meta.url)),
+}));
 
-  return {
-    source: fileURLToPath(new URL('../questions/' + source, import.meta.url)),
-    target: fileURLToPath(new URL('../' + file, import.meta.url)),
-  };
-});
-
-if (inputs.some(({ source }) => !existsSync(source))) {
-  throw new Error('Missing private question bank. Run git submodule update --init --checkout.');
+if (!existsSync(assembler) || inputs.some(({ source }) => !existsSync(source))) {
+  throw new Error('Missing private question bank v2. Run git submodule update --init --checkout.');
 }
+
+execFileSync(process.execPath, [assembler, output], { stdio: 'inherit' });
 
 for (const { source, target } of inputs) {
   mkdirSync(dirname(target), { recursive: true });
