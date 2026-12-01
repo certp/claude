@@ -25,14 +25,13 @@ function DomainScores({ report }: { report: ExamReport }) {
 
   return (
     <Card
-      className="panel domain-scoreboard flex flex-col gap-[18px] rounded-xl border border-border bg-card p-[clamp(18px,3vw,30px)] shadow-sm [&_.sub]:text-[13px] [&_h3]:text-[19px]"
+      className="panel domain-scoreboard flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:p-5 shadow-sm [&_.sub]:text-[13px] [&_h3]:text-[19px]"
       aria-labelledby="domain-score-heading"
     >
       <div>
         <h3 id="domain-score-heading">Kết quả theo từng domain</h3>
         <p className="sub text-sm text-muted">
-          Thống kê theo các câu thực tế trong lượt thi này, không phải scaled score của Anthropic.
-          Domain không có câu hỏi sẽ không được đánh giá.
+          Tỷ lệ đúng theo domain trong lượt thi này.
         </p>
       </div>
       <div className="domain-scores grid grid-cols-[repeat(auto-fit,minmax(min(100%,285px),1fr))] gap-3">
@@ -40,7 +39,7 @@ function DomainScores({ report }: { report: ExamReport }) {
           .filter((d) => d.total > 0)
           .map((d) => (
             <div
-              className="domain-score flex min-w-0 flex-col gap-[9px] rounded-xl border border-line p-3.5 [&_small]:text-xs [&_small]:text-muted"
+              className="domain-score flex min-w-0 flex-col gap-2 rounded-lg border border-line p-3 [&_small]:text-xs [&_small]:text-muted"
               key={d.id}
             >
               <div className="domain-heading flex items-start justify-between gap-3 [&_b]:text-sm">
@@ -60,13 +59,12 @@ function DomainScores({ report }: { report: ExamReport }) {
                 aria-valuemax={100}
               >
                 <div
-                  className="domain-fill h-full rounded-full bg-accent"
+                  className={'domain-fill h-full rounded-full ' + ((d.accuracy ?? 0) >= 80 ? 'bg-ok' : 'bg-warn')}
                   style={{ width: (d.accuracy ?? 0) + '%' }}
                 />
               </div>
               <small>
-                Trọng số blueprint: {d.weight}% · Sai hoặc bỏ trống: {d.incorrect}{' '}
-                {d.unanswered > 0 && `(bỏ trống ${d.unanswered})`}
+                Trọng số: {d.weight}% · Sai {d.incorrect - d.unanswered} · Bỏ trống {d.unanswered}
               </small>
             </div>
           ))}
@@ -164,8 +162,8 @@ export function ExamResult({
           id="exam-result-summary"
           className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
         >
-          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-[clamp(20px,4vw,48px)] rounded-2xl border border-border bg-card p-[clamp(24px,4vw,44px)] shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] 2xl:grid-cols-1 2xl:justify-items-center max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
-            <div className="relative size-[176px] ring [&_svg]:-rotate-90">
+          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] 2xl:grid-cols-1 2xl:justify-items-center max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
+            <div className="relative size-32 sm:size-[152px] [&_svg]:size-full [&_svg]:-rotate-90">
               <svg
                 width="176"
                 height="176"
@@ -191,7 +189,7 @@ export function ExamResult({
                   strokeDashoffset={C * (1 - report.accuracy / 100)}
                 />
               </svg>
-              <div className="c absolute inset-0 grid place-content-center text-center [&_b]:text-[38px] [&_b]:leading-none [&_span]:text-[13px] [&_span]:text-muted">
+              <div className="c absolute inset-0 grid place-content-center text-center [&_b]:text-[28px] [&_b]:leading-none [&_span]:text-[13px] [&_span]:text-muted">
                 <b>
                   {correct}/{n}
                 </b>
@@ -201,7 +199,7 @@ export function ExamResult({
             <div>
               <div
                 className={
-                  'verdict mb-2 inline-block rounded-lg px-3 py-1.5 text-[clamp(16px,2.5vw,24px)] font-bold tracking-tight ' +
+                  'verdict mb-2 inline-block rounded-lg px-3 py-1.5 text-base sm:text-lg font-bold tracking-tight ' +
                   (passed ? 'pass bg-ok-soft text-ok' : 'fail bg-bad-soft text-bad')
                 }
               >
@@ -220,29 +218,25 @@ export function ExamResult({
                     ? `Bạn đạt mục tiêu của ứng dụng: ${correct}/${n} câu đúng (tối thiểu ${passMark(n)}/${n}).`
                     : `Bạn đúng ${correct}/${n} câu, còn thiếu ${passMark(n) - correct} câu để đạt mục tiêu luyện tập ${passMark(n)}/${n}.`}
               </p>
-              <p className="score-note text-[13px] leading-[1.65] text-muted">
-                <b>Lưu ý:</b> Ngưỡng 80% là mục tiêu luyện tập riêng của ứng dụng, không phải chuẩn
-                đạt kỳ thi Claude. Anthropic sử dụng điểm quy đổi (scaled score) và ngưỡng 720;
-                không có công thức quy đổi từ % câu đúng sang điểm chính thức được công bố. Câu
-                nhiều đáp án phải chọn đúng toàn bộ mới được tính đúng trong ứng dụng.
-              </p>
-              <div className="kpis my-5 grid grid-cols-3 gap-2">
-                <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
-                  <b style={{ color: 'var(--ok)' }}>{correct}</b>
-                  <span>Câu Đúng</span>
-                </div>
-                <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
-                  <b style={{ color: 'var(--bad)' }}>{n - correct}</b>
-                  <span>Câu sai{un > 0 && ` (${un} bỏ trống)`}</span>
-                </div>
-                <div className="kpi min-w-0 rounded-xl border border-border bg-surface-alt px-2 py-2.5 sm:px-4 [&_b]:block [&_b]:text-xl [&_span]:text-xs [&_span]:text-muted">
-                  <b>{fmtTime((s.end - s.start) / 1000)}</b>
-                  <span>Thời gian</span>
-                </div>
+              <div className="kpis my-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[
+                  { label: 'Đúng', value: correct, color: 'text-ok' },
+                  { label: 'Sai', value: n - correct - un, color: 'text-bad' },
+                  { label: 'Bỏ trống', value: un, color: 'text-muted-foreground' },
+                  { label: 'Thời gian', value: fmtTime((s.end - s.start) / 1000), color: '' },
+                ].map(({ label, value, color }) => (
+                  <div
+                    key={label}
+                    className="kpi min-w-0 rounded-lg border border-border bg-surface-alt p-2.5 text-center"
+                  >
+                    <p className={'text-lg font-semibold tabular-nums ' + color}>{value}</p>
+                    <p className="text-xs text-muted-foreground">{label}</p>
+                  </div>
+                ))}
               </div>
-              <div className="actions grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
+              <div className="actions grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
                 <Button
-                  className={buttonClass()}
+                  className={buttonClass(wrongIds.length ? 'default' : 'primary')}
                   id="btn-review-all"
                   aria-expanded={!!review}
                   aria-controls="exam-review"
@@ -252,7 +246,7 @@ export function ExamResult({
                   <span>{review ? 'Ẩn xem lại' : `Xem lại bài thi (${n})`}</span>
                 </Button>
                 <Button
-                  className={buttonClass()}
+                  className={buttonClass('primary')}
                   id="btn-wrong"
                   disabled={!wrongIds.length}
                   onClick={() => openReview('missed')}
@@ -267,10 +261,10 @@ export function ExamResult({
                   onClick={onRetry}
                 >
                   <Icon name="reset" />
-                  <span>Làm lại câu sai</span>
+                  <span>Làm lại câu chưa đúng</span>
                 </Button>
                 <Button
-                  className={buttonClass('accent')}
+                  className={buttonClass()}
                   id="btn-retake"
                   onClick={onRetake}
                 >
@@ -278,6 +272,15 @@ export function ExamResult({
                   Thi lại
                 </Button>
               </div>
+              <details className="mt-3 text-left text-xs leading-relaxed text-muted-foreground">
+                <summary className="cursor-pointer font-medium">Cách chấm điểm</summary>
+                <p className="mt-1.5">
+                  Ngưỡng 80% là mục tiêu luyện tập riêng của ứng dụng, không phải chuẩn đạt kỳ thi
+                  Claude. Anthropic sử dụng scaled score với ngưỡng 720 và không công bố công thức
+                  quy đổi từ tỷ lệ đúng. Câu nhiều đáp án phải chọn đúng toàn bộ mới được tính đúng.
+                  Câu bỏ trống được tính là sai khi chấm điểm.
+                </p>
+              </details>
             </div>
           </Card>
           <DomainScores report={report} />
