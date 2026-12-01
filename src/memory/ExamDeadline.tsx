@@ -41,8 +41,8 @@ export function ExamDeadline({
   const minimum = localDateTime(Math.floor(now / 60_000) * 60_000 + 60_000);
 
   return (
-    <details className="group min-w-0 flex-1 basis-52">
-      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-md py-1 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-[760px]:min-h-11 [&::-webkit-details-marker]:hidden">
+    <details className="group min-w-0">
+      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-md py-1 text-xs font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-[760px]:min-h-11 [&::-webkit-details-marker]:hidden">
         <ChevronRight
           className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
           aria-hidden="true"
