@@ -45,7 +45,7 @@ export const practiceLayoutClass =
 
 export const learnLayoutClass =
   workspaceLayoutClass +
-  ' min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[1536px]:grid-cols-[240px_minmax(0,1fr)] min-[1800px]:grid-cols-[320px_minmax(0,1fr)]';
+  ' min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[1536px]:max-[1799px]:grid-cols-[240px_minmax(0,1fr)] min-[1800px]:grid-cols-[320px_minmax(0,1fr)]';
 
 export const practiceMainClass = 'main flex min-w-0 flex-col gap-4 max-[760px]:gap-3';
 

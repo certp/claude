@@ -858,7 +858,8 @@ test('Full HD learning workspace uses its width without sacrificing reading or n
   await page.goto(baseURL + 'ccaf/learn/');
   const question = page.locator('#main-slot .qcard');
   const navigator = page.locator('.side');
-  await expect(question).toBeVisible();
+  await expect(question.locator('.qtext')).toBeVisible();
+  await expect(navigator).toHaveCSS('width', '200px');
   const laptop = await question.boundingBox();
 
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -866,6 +867,15 @@ test('Full HD learning workspace uses its width without sacrificing reading or n
   await expect(page.locator('#settings-toggle')).toBeVisible();
   await expect(question.locator('.qtext')).toHaveCSS('font-size', '18px');
   await expect(question.locator('[data-opt]').first()).toHaveCSS('font-size', '17px');
+  await expect(navigator).toHaveCSS('width', '320px');
+  await expect(question).toHaveCSS('width', '1440px');
+  await expect
+    .poll(() =>
+      navigator
+        .locator('.map')
+        .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length),
+    )
+    .toBe(7);
   const [wide, map, header] = await Promise.all([
     question.boundingBox(),
     navigator.boundingBox(),
@@ -875,12 +885,6 @@ test('Full HD learning workspace uses its width without sacrificing reading or n
   assert.ok(laptop && wide && wide.width > laptop.width && wide.width >= 1400);
   assert.ok(map && map.width >= 320 && map.x + map.width < wide.x);
   assert.ok(header && header.height <= 72);
-  assert.equal(
-    await navigator
-      .locator('.map')
-      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length),
-    7,
-  );
   await expect(question).toHaveCSS('overflow-y', 'visible');
   await question.locator('[data-opt]').last().scrollIntoViewIfNeeded();
   await expect(question.locator('[data-opt]').last()).toBeInViewport();
