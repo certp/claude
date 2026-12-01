@@ -1,3 +1,4 @@
+import { useUiTranslation } from '../core/i18n';
 import { useEffect, useState } from 'react';
 
 import { buildReloadUrl, fetchLatestBuild } from '../core/build-version';
@@ -7,6 +8,7 @@ const currentBuild = import.meta.env.VITE_APP_BUILD_ID;
 const checkInterval = 60_000;
 
 export function VersionNotice() {
+  const { t } = useUiTranslation();
   const [latestBuild, setLatestBuild] = useState<string | null>(null);
   useEffect(() => {
     if (!import.meta.env.PROD || !currentBuild) return;
@@ -47,16 +49,16 @@ export function VersionNotice() {
         className="min-w-0 flex-1"
         role="status"
       >
-        <p className="font-semibold">Có phiên bản mới</p>
+        <p className="font-semibold">{t('version.new')}</p>
         <p className="text-muted">
-          Vui lòng tải lại trang để cập nhật {latestBuild.split('+')[0]}.
+          {t('version.reload', { version: latestBuild.split('+')[0] })}
         </p>
       </div>
       <Button
         size="sm"
         onClick={() => window.location.replace(buildReloadUrl(window.location.href, latestBuild))}
       >
-        Tải lại trang
+        {t('common.reload')}
       </Button>
     </aside>
   );

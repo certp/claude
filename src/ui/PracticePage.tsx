@@ -1,3 +1,4 @@
+import { useUiTranslation } from '../core/i18n';
 import { Link } from '@tanstack/react-router';
 import {
   useEffect,
@@ -23,6 +24,7 @@ import { Button, buttonVariants } from './components/button';
 import { StorageNoticeProvider } from './StorageNotice';
 
 export function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }) {
+  const { t } = useUiTranslation();
   const failed = error !== undefined;
 
   return (
@@ -32,10 +34,10 @@ export function PracticeStatus({ error, retry }: { error?: string; retry?: () =>
       aria-live={failed ? undefined : 'polite'}
     >
       <h1 className="mt-4 mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
-        {failed ? 'Không thể tải bộ câu hỏi' : 'Đang tải bộ câu hỏi…'}
+        {failed ? t('loading.bankError') : t('loading.bank')}
       </h1>
       <p className="lead mb-10 max-w-[620px] text-[17px] text-muted max-[760px]:mb-6">
-        {failed ? 'Vui lòng kiểm tra kết nối hoặc thử tải lại.' : 'Vui lòng chờ trong giây lát.'}
+        {failed ? t('loading.checkNetwork') : t('loading.wait')}
       </p>
       {failed && (
         <>
@@ -46,14 +48,14 @@ export function PracticeStatus({ error, retry }: { error?: string; retry?: () =>
               id="retry-bank"
               onClick={retry}
             >
-              Tải lại trang
+              {t('common.reload')}
             </Button>
             <Link
               className={buttonVariants({ variant: 'outline' })}
               id="back-home"
               to="/"
             >
-              Về trang chủ
+              {t('common.home')}
             </Link>
           </div>
         </>

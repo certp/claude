@@ -12,7 +12,7 @@ export function useLanguagePreference() {
   const language = normalizeLanguage(instance.resolvedLanguage ?? instance.language);
 
   function setLanguage(next: DisplayLanguage) {
-    if (!LS.set(LANGUAGE_KEY, next)) report('Không thể lưu cài đặt ngôn ngữ.');
+    if (!LS.set(LANGUAGE_KEY, next)) report('storage.language');
   }
 
   return [language, setLanguage] as const;

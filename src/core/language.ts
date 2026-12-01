@@ -8,5 +8,5 @@ export function isDisplayLanguage(value: unknown): value is DisplayLanguage {
 
 export function normalizeLanguage(value: unknown): DisplayLanguage {
   // Legacy bilingual mode displayed Vietnamese first.
-  return value === 'vi' || value === 'both' ? 'vi' : 'en';
+  return value === 'en' ? 'en' : 'vi';
 }

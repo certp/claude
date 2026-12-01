@@ -2,6 +2,7 @@ import { createRoute, notFound } from '@tanstack/react-router';
 
 import { certById } from '../catalog/certificates.ts';
 import { isCertId, loadQuestionBank } from '../catalog/question-bank';
+import { translate } from '../core/i18n';
 import { PracticePage, PracticeStatus } from '../ui/PracticePage';
 import { Route as rootRoute } from './__root';
 
@@ -25,7 +26,7 @@ export const Route = createRoute({
   head: ({ params }) => ({
     meta: [
       {
-        title: `${certById(params.cert)?.code ?? 'Claude'} • ${params.mode === 'exam' ? 'Thi' : 'Học'} • Claude Cert Practice`,
+        title: `${certById(params.cert)?.code ?? 'Claude'} • ${translate(params.mode === 'exam' ? 'common.exam' : 'common.learn')} • Claude Cert Practice`,
       },
     ],
   }),

@@ -1,3 +1,4 @@
+import { useUiTranslation } from '../core/i18n';
 import { Link } from '@tanstack/react-router';
 import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -30,6 +31,7 @@ export function Topbar({
   actions?: ReactNode;
   children?: ReactNode;
 }) {
+  const { t } = useUiTranslation();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -43,8 +45,8 @@ export function Topbar({
           <Link
             className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary sm:size-9"
             id="btn-home"
-            title="Chọn chứng chỉ"
-            aria-label="Về trang chọn chứng chỉ"
+            title={t('common.chooseCert')}
+            aria-label={t('common.backToCerts')}
             to="/"
           >
             <Icon name="back" />
@@ -62,7 +64,7 @@ export function Topbar({
             <div className="min-w-0">
               <b>{cert.name}</b>
               <small>
-                {cert.sub} • {count} câu
+                {cert.sub} • {t('common.count', { count })}
               </small>
             </div>
           </div>
@@ -79,7 +81,7 @@ export function Topbar({
                 aria-current={mode === m ? 'page' : undefined}
                 className={segmentClass(mode === m, 'px-2.5 sm:px-3')}
               >
-                {m === 'learn' ? 'Học' : 'Thi'}
+                {m === 'learn' ? t('common.learn') : t('common.exam')}
               </Link>
             ))}
           </div>
@@ -92,14 +94,14 @@ export function Topbar({
                   ref={settingsTriggerRef}
                   id="settings-toggle"
                   aria-controls="header-actions"
-                  aria-label="Tùy chọn"
-                  title="Tùy chọn"
+                  aria-label={t('common.options')}
+                  title={t('common.options')}
                 >
                   <SlidersHorizontal
                     className="size-4"
                     aria-hidden="true"
                   />
-                  <span className="max-[760px]:sr-only">Cài đặt</span>
+                  <span className="max-[760px]:sr-only">{t('common.settings')}</span>
                 </Button>
               }
             />
@@ -119,13 +121,13 @@ export function Topbar({
             >
               <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
                 <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-                  <DialogTitle className="text-base font-semibold">Cài đặt ôn tập</DialogTitle>
+                  <DialogTitle className="text-base font-semibold">{t('common.learnSettings')}</DialogTitle>
                   <DialogClose
                     render={
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label="Đóng cài đặt"
+                        aria-label={t('common.closeSettings')}
                       >
                         <X
                           className="size-5"
@@ -156,7 +158,7 @@ export function QuestionMap({
   items,
   current = -1,
   onGo,
-  title = 'Danh sách câu hỏi',
+  title,
   header,
   mode = 'learn',
   open,
@@ -173,6 +175,7 @@ export function QuestionMap({
   setOpen: (open: boolean) => void;
   sheet?: boolean;
 }) {
+  const { t } = useUiTranslation();
   return (
     <aside
       className={
@@ -185,11 +188,11 @@ export function QuestionMap({
       }
     >
       <div className="flex shrink-0 items-center gap-2">
-        <div className="min-w-0 flex-1">{header ?? <h3 className="text-sm">{title}</h3>}</div>
+        <div className="min-w-0 flex-1">{header ?? <h3 className="text-sm">{title ?? t('common.questionList')}</h3>}</div>
         <button
           className="map-toggle ml-auto hidden size-11 shrink-0 cursor-pointer place-items-center rounded-lg bg-surface-alt text-ink aria-expanded:bg-primary aria-expanded:text-primary-foreground max-[900px]:grid"
-          aria-label={open ? 'Thu gọn danh sách câu hỏi' : 'Mở danh sách câu hỏi'}
-          title={open ? 'Thu gọn danh sách câu hỏi' : 'Mở danh sách câu hỏi'}
+          aria-label={open ? t('common.collapseList') : t('common.expandList')}
+          title={open ? t('common.collapseList') : t('common.expandList')}
           aria-expanded={open}
           aria-controls="map-slot"
           onClick={() => setOpen(!open)}
@@ -236,7 +239,7 @@ export function QuestionMap({
               data-go={i}
               aria-current={i === current ? 'step' : undefined}
               data-flagged={it.flagged || undefined}
-              aria-label={`Câu ${i + 1}${it.cls === 'done' ? (mode === 'run' ? ' • Đã làm' : ' • Đúng') : it.cls === 'bad' ? ' • Sai' : it.cls === 'partial' ? ' • Chọn chưa đủ' : ' • Chưa làm'}${it.flagged ? ' • Đánh dấu' : ''}`}
+              aria-label={[t('common.questionNumber', { count: i + 1 }), t(it.cls === 'done' ? (mode === 'run' ? 'common.answered' : 'common.correct') : it.cls === 'bad' ? 'common.incorrect' : it.cls === 'partial' ? 'common.partial' : 'common.unanswered'), ...(it.flagged ? [t('common.flag')] : [])].join(' • ')}
               onClick={() => onGo(i)}
             >
               {i + 1}

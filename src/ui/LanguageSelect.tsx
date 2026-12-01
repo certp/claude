@@ -15,8 +15,7 @@ export function LanguageSelect({
   onChange: (language: DisplayLanguage) => void;
   id?: string;
 }) {
-  // Application chrome remains Vietnamese; the content locale is independent.
-  const { t } = useTranslation('practice', { i18n, lng: 'vi' });
+  const { t } = useTranslation('practice', { i18n });
   const languageOptions = [
     { value: 'en', label: t('english') },
     { value: 'vi', label: t('vietnamese') },
