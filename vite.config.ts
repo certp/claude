@@ -104,6 +104,12 @@ export default defineConfig({
     ],
   },
   plugins: [protectedQuestionBankPlugin(material.masks), questionIdsPlugin(), tailwindcss(), react()],
-  worker: { format: 'es', plugins: () => [protectedQuestionBankPlugin()] },
+  worker: {
+    format: 'es',
+    plugins: () => [
+      protectedQuestionBankPlugin(material.masks),
+      obfuscateQuestionWorker(material.obfuscationSeed),
+    ],
+  },
   build: { target: ['safari16.4', 'chrome111', 'firefox128'], sourcemap: false },
 });
