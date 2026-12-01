@@ -1,0 +1,19 @@
+name: Prepare Base UI migration (temporary)
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Generate official registry components and dependency lock
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npx --yes shadcn@latest add dialog alert-dialog select sheet --overwrite --yes
+          npm uninstall @radix-ui/react-dialog @radix-ui/react-alert-dialog @radix-ui/react-select --ignore-scripts
+          git diff -- package.json package-lock.json src/ui/components components.json
