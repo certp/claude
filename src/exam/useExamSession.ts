@@ -39,10 +39,11 @@ export function useExamSession(bank: QuestionBank, store: SessionStore<ExamSessi
       if (!snapshot || snapshot.phase !== 'run') return;
       const answers = Object.fromEntries(snapshot.ids.map((id) => [id, snapshot.ans[id] || []]));
       void bank.reader.grade(answers).then(
-        (grades) => transition(
-          (state) => state === snapshot ? submitExam(bank, state, report, grades) : null,
-          false,
-        ),
+        (grades) =>
+          transition(
+            (state) => (state === snapshot ? submitExam(bank, state, report, grades) : null),
+            false,
+          ),
         () => report('Không thể chấm điểm. Hãy thử nộp bài lại.'),
       );
     },

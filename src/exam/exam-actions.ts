@@ -82,7 +82,9 @@ export function submitExam(
   const key = KEY(cert, 'exam'),
     clean = ensureMemorySession(key, session, report);
   if (!clean) return null;
-  const wrong = clean.ids.filter((id) => !(grades?.[id] ?? same(exSel(clean, id), bank.byId[id].a)));
+  const wrong = clean.ids.filter(
+    (id) => !(grades?.[id] ?? same(exSel(clean, id), bank.byId[id].a)),
+  );
   const end = Date.now(),
     next: ExamResultSession = {
       ...clean,
@@ -96,7 +98,9 @@ export function submitExam(
     key,
     next,
     grades
-      ? clean.ids.filter((id) => exSel(clean, id).length > 0).map((id) => memoryEvent(cert, id, grades[id], 'exam', end))
+      ? clean.ids
+          .filter((id) => exSel(clean, id).length > 0)
+          .map((id) => memoryEvent(cert, id, grades[id], 'exam', end))
       : examMemoryEvents(cert, clean.ids, clean.ans, bank.byId, end),
     report,
   );

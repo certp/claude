@@ -117,7 +117,12 @@ export function ExamResult(props: ResultProps) {
   );
   if (!grades) return <p role="status">Đang chấm điểm…</p>;
 
-  return <ExamResultContent {...props} grades={grades} />;
+  return (
+    <ExamResultContent
+      {...props}
+      grades={grades}
+    />
+  );
 }
 
 function ExamResultContent({

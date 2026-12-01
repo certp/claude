@@ -8,8 +8,22 @@ import { openProtectedBank } from '../src/catalog/protected-question-bank';
 const origin = 'https://example.com';
 const source = {
   qs: [
-    { id: 'one', topic: 'd1', m: 1, q: 'Synthetic question one.', o: [{ k: 'a', h: 'Yes' }], a: ['a'] },
-    { id: 'two', topic: 'd2', m: 1, q: 'Synthetic question two.', o: [{ k: 'b', h: 'No' }], a: ['b'] },
+    {
+      id: 'one',
+      topic: 'd1',
+      m: 1,
+      q: 'Synthetic question one.',
+      o: [{ k: 'a', h: 'Yes' }],
+      a: ['a'],
+    },
+    {
+      id: 'two',
+      topic: 'd2',
+      m: 1,
+      q: 'Synthetic question two.',
+      o: [{ k: 'b', h: 'No' }],
+      a: ['b'],
+    },
   ],
 };
 
@@ -25,7 +39,10 @@ test('each question is independently encrypted and only the requested record is 
   const reader = await openProtectedBank(bank, 'ccaf', origin);
   assert.deepEqual(await reader.read('one'), source.qs[0]);
   await assert.rejects(reader.read('two'));
-  assert.deepEqual(reader.metadata.map(({ id }) => id), ['one', 'two']);
+  assert.deepEqual(
+    reader.metadata.map(({ id }) => id),
+    ['one', 'two'],
+  );
 });
 
 test('protected records reject copied origins, file URLs, wrong certificate and tampering', async () => {

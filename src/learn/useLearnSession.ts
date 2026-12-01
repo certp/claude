@@ -82,7 +82,8 @@ export function useLearnSession(
     void bank.reader.grade({ [id]: selected }).then(
       (result) => {
         update(
-          (state) => state === snapshot ? checkAnswer(bank, state, reveal, report, result[id]) : null,
+          (state) =>
+            state === snapshot ? checkAnswer(bank, state, reveal, report, result[id]) : null,
           false,
         );
       },

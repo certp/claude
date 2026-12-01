@@ -17,7 +17,10 @@ assert.ok(!existsSync(join(output, 'data')), 'Raw question banks must not be pub
 // not the assets, for each supported browser-history URL.
 const chunks = readdirSync(join(output, 'assets'));
 assert.ok(!chunks.some((name) => name.endsWith('.map')), 'Source maps must not be published');
-assert.ok(chunks.some((name) => name.startsWith('question-bank.worker-') && name.endsWith('.js')), 'Expected isolated question worker');
+assert.ok(
+  chunks.some((name) => name.startsWith('question-bank.worker-') && name.endsWith('.js')),
+  'Expected isolated question worker',
+);
 const scripts = chunks
   .filter((name) => name.endsWith('.js'))
   .map((name) => readFileSync(join(output, 'assets', name), 'utf8'));

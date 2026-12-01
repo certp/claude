@@ -44,7 +44,9 @@ export function ExamReview({
   sectionRef?: RefObject<HTMLElement | null>;
   memoryTagFor?: (id: string) => ReactNode;
 }) {
-  const reviewedIds: string[] = filter ? examReviewIds(bank, session.ids, session.ans, filter, grades) : [];
+  const reviewedIds: string[] = filter
+    ? examReviewIds(bank, session.ids, session.ans, filter, grades)
+    : [];
   const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
   const pos = reviewedIds.indexOf(id);
   const rawQuestion = useQuestionReader(bank, id, true);
@@ -89,7 +91,9 @@ export function ExamReview({
           </button>
         ))}
       </div>
-      {id && !question ? <p role="status">Đang tải câu hỏi…</p> : question ? (
+      {id && !question ? (
+        <p role="status">Đang tải câu hỏi…</p>
+      ) : question ? (
         <div
           className="rv group/review"
           data-status={status}

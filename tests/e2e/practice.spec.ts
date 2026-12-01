@@ -820,8 +820,11 @@ test('protected practice reads questions through a dedicated worker without reve
   const messages = await page.evaluate(() => Reflect.get(window, '__questionWorkerMessages'));
   const inventory = messages.find((message: { value?: unknown }) => Array.isArray(message.value));
   expect(inventory.value.length).toBeGreaterThan(1);
-  expect(inventory.value.every((item: Record<string, unknown>) =>
-    !('q' in item) && !('a' in item) && !('e' in item))).toBe(true);
+  expect(
+    inventory.value.every(
+      (item: Record<string, unknown>) => !('q' in item) && !('a' in item) && !('e' in item),
+    ),
+  ).toBe(true);
   const question = messages.find((message: { value?: { q?: string } }) => message.value?.q);
   expect(question.value.a).toEqual([]);
   expect(question.value.e).toBeUndefined();

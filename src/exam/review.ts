@@ -1,8 +1,19 @@
-import type { Question, QuestionBank, Answers, ReviewFilter, ReviewStatus, QuestionGrades } from '../catalog/types';
+import type {
+  Question,
+  QuestionBank,
+  Answers,
+  ReviewFilter,
+  ReviewStatus,
+  QuestionGrades,
+} from '../catalog/types';
 import { same, L } from '../core/utils.ts';
 
 function examReviewStatus(q: Question, selected: string[], correct?: boolean): ReviewStatus {
-  return !selected.length ? 'unanswered' : (correct ?? same(selected, q.a)) ? 'correct' : 'incorrect';
+  return !selected.length
+    ? 'unanswered'
+    : (correct ?? same(selected, q.a))
+      ? 'correct'
+      : 'incorrect';
 }
 
 function examReviewIds(

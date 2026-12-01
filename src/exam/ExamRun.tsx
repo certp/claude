@@ -3,12 +3,7 @@ import { Bookmark, Eraser, LayoutGrid, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import type {
-  Certificate,
-  QuestionBank,
-  ExamRunSession,
-  ExamSession,
-} from '../catalog/types';
+import type { Certificate, QuestionBank, ExamRunSession, ExamSession } from '../catalog/types';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionAction } from '../core/session-store';
@@ -223,27 +218,29 @@ export function ExamRun({
           id="main-slot"
         >
           {q ? (
-          <Card
-            ref={card}
-            className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1536px]:p-6"
-          >
-            <QuestionCard
-              question={q}
-              number={s.idx + 1}
-              selected={selected}
-              mode="exam"
-              onSelect={select}
-            />
-            {q.m > 1 && (
-              <p
-                className="mt-2 text-xs text-muted-foreground tabular-nums"
-                role="status"
-              >
-                Đã chọn {selected.length}/{q.m} đáp án
-              </p>
-            )}
-          </Card>
-          ) : <p role="status">Đang tải câu hỏi…</p>}
+            <Card
+              ref={card}
+              className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1536px]:p-6"
+            >
+              <QuestionCard
+                question={q}
+                number={s.idx + 1}
+                selected={selected}
+                mode="exam"
+                onSelect={select}
+              />
+              {q.m > 1 && (
+                <p
+                  className="mt-2 text-xs text-muted-foreground tabular-nums"
+                  role="status"
+                >
+                  Đã chọn {selected.length}/{q.m} đáp án
+                </p>
+              )}
+            </Card>
+          ) : (
+            <p role="status">Đang tải câu hỏi…</p>
+          )}
           <nav
             aria-label="Điều hướng câu hỏi"
             className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[901px]:sticky min-[901px]:mt-2 min-[901px]:grid-cols-2 min-[901px]:rounded-xl min-[901px]:border min-[901px]:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"
