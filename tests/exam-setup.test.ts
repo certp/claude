@@ -9,14 +9,16 @@ import type { ExamIntroSession, QuestionBank } from '../src/catalog/types';
 import { startExam } from '../src/exam/exam-actions';
 import { ExamIntro } from '../src/exam/ExamIntro';
 
-const questions = [...Array<string>(35).fill('d1'), ...Array<string>(4).fill('d2')].map((topic, i) => ({
-  id: String(i),
-  topic,
-  q: 'Question',
-  m: 1,
-  a: ['a'],
-  o: [{ k: 'a', h: 'A' }],
-}));
+const questions = [...Array<string>(35).fill('d1'), ...Array<string>(4).fill('d2')].map(
+  (topic, i) => ({
+    id: String(i),
+    topic,
+    q: 'Question',
+    m: 1,
+    a: ['a'],
+    o: [{ k: 'a', h: 'A' }],
+  }),
+);
 const bank: QuestionBank = {
   cert: 'ccaf',
   qs: questions,
