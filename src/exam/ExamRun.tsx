@@ -21,7 +21,7 @@ import { Icon } from '../ui/Icon';
 import { QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard } from '../ui/QuestionCard';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
-import { exSel } from './exam-session.ts';
+import { examProgress, exSel } from './exam-session.ts';
 
 const mobileQuery = '(max-width: 900px)';
 
@@ -46,7 +46,7 @@ function Timer({ start }: { start: number }) {
     return () => clearInterval(handle);
   }, [start]);
   return (
-    <span className="timer inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-surface-alt px-2.5 py-2 text-sm font-semibold tabular-nums">
+    <span className="timer inline-flex shrink-0 items-center gap-1 rounded-md bg-surface-alt px-2 py-1.5 text-xs font-semibold tabular-nums sm:text-sm">
       <Icon name="clock" />
       <span id="timer">{elapsed}</span>
     </span>
@@ -77,15 +77,7 @@ export function ExamRun({
   const selected = exSel(s, id);
   const flagged = s.flagged ?? [];
   const marked = flagged.includes(id);
-  const items = s.ids.map((id) => ({
-    id,
-    m: questions[id].m,
-    cls: exSel(s, id).length ? 'done' : '',
-    flagged: flagged.includes(id),
-  }));
-
-  const answered = items.filter((item) => item.cls === 'done').length;
-  const left = n - answered;
+  const { items, answered, partial, left } = examProgress(bank, s);
   const nextUnanswered = items.findIndex((item, index) => index !== s.idx && item.cls !== 'done');
   const nextFlagged = items.findIndex((item, index) => index !== s.idx && item.flagged);
 
@@ -148,20 +140,18 @@ export function ExamRun({
       style={{ '--accent': cert.accent } as CSSProperties}
     >
       <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card shadow-sm">
-        <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 sm:gap-3 sm:px-6">
           <Link
             id="btn-home"
             to="/"
             aria-label="Về trang chọn chứng chỉ"
-            className="grid size-11 shrink-0 place-items-center rounded-lg border border-border sm:size-9"
+            className="grid size-11 shrink-0 place-items-center rounded-lg border border-muted text-foreground sm:size-9"
           >
             <Icon name="back" />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-muted-foreground">
-              {cert.code} · Thi thử
-            </p>
-            <p className="truncate text-sm font-bold">{cert.name}</p>
+            <p className="truncate text-xs font-semibold text-foreground">{cert.code} · Thi thử</p>
+            <p className="hidden truncate text-xs text-muted-foreground sm:block">{cert.name}</p>
           </div>
           <div className="hidden gap-1 rounded-lg bg-secondary p-1 sm:flex">
             {['learn', 'exam'].map((mode) => (
@@ -179,23 +169,23 @@ export function ExamRun({
           </div>
           <Timer start={s.start} />
           <Button
-            className={buttonClass('primary', 'min-h-11 px-3 sm:min-h-9')}
+            className={buttonClass('primary', 'min-h-11 px-3 font-semibold sm:min-h-9')}
             id="btn-submit"
             onClick={() => setConfirm(true)}
           >
             Nộp bài
           </Button>
         </div>
-        <div className="mx-auto flex max-w-[1760px] items-center gap-3 px-3 pb-2 text-xs sm:px-6">
-          <span className="shrink-0 font-semibold tabular-nums">
-            Câu {s.idx + 1}/{n}
-          </span>
-          <div className="min-w-0 flex-1">
+        <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs sm:gap-3 sm:px-6">
+          <div className="grid min-w-0 flex-1 gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums">
+              <span className="font-semibold">
+                {answered}/{n} đã làm
+              </span>
+              <span className="text-muted-foreground">Còn {left}</span>
+            </div>
             <Progress value={(answered / n) * 100} />
           </div>
-          <span className="shrink-0 text-muted-foreground tabular-nums">
-            {answered}/{n} đã làm
-          </span>
           <Button
             id="btn-flag"
             variant="outline"
@@ -207,7 +197,7 @@ export function ExamRun({
             className={
               marked
                 ? 'size-11 border-warn bg-warn text-warn-foreground hover:bg-warn hover:text-warn-foreground sm:size-9'
-                : 'size-11 text-muted-foreground sm:size-9'
+                : 'size-11 border-muted text-foreground sm:size-9'
             }
           >
             <Bookmark className={marked ? 'size-4 fill-current' : 'size-4'} />
@@ -218,7 +208,7 @@ export function ExamRun({
             size="icon"
             aria-label="Xóa chọn"
             title="Xóa chọn"
-            className="size-11 text-muted-foreground sm:size-9"
+            className="size-11 border-muted text-foreground disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100 sm:size-9"
             disabled={!selected.length}
             onClick={clearAnswer}
           >
@@ -243,21 +233,22 @@ export function ExamRun({
               mode="exam"
               onSelect={select}
             />
-            <div className="mt-2">
-              <span
-                className="text-xs text-muted-foreground"
+            {q.m > 1 && (
+              <p
+                className="mt-2 text-xs text-muted-foreground tabular-nums"
                 role="status"
               >
                 Đã chọn {selected.length}/{q.m} đáp án
-              </span>
-            </div>
+              </p>
+            )}
           </Card>
           <nav
             aria-label="Điều hướng câu hỏi"
-            className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[901px]:sticky min-[901px]:mt-2 min-[901px]:grid-cols-2 min-[901px]:rounded-xl min-[901px]:border min-[901px]:p-2"
+            className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[901px]:sticky min-[901px]:mt-2 min-[901px]:grid-cols-2 min-[901px]:rounded-xl min-[901px]:border min-[901px]:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"
           >
             <Button
-              className={buttonClass('default', 'min-h-11 px-2')}
+              variant="outline"
+              className="btn min-h-11 border-muted bg-card px-2 font-semibold"
               id="btn-prev"
               disabled={s.idx === 0}
               onClick={() => go(s.idx - 1)}
@@ -268,7 +259,7 @@ export function ExamRun({
             <Button
               variant="outline"
               id="exam-map-open"
-              className="min-h-11 px-2 min-[901px]:hidden"
+              className="min-h-11 border-muted px-2 min-[901px]:hidden"
               onClick={() => setMapOpen(true)}
               aria-haspopup="dialog"
             >
@@ -276,7 +267,7 @@ export function ExamRun({
               {s.idx + 1}/{n}
             </Button>
             <Button
-              className={buttonClass('primary', 'min-h-11 px-2')}
+              className={buttonClass('primary', 'min-h-11 px-2 font-semibold')}
               id="btn-next"
               disabled={s.idx === n - 1}
               onClick={() => go(s.idx + 1)}
@@ -301,7 +292,7 @@ export function ExamRun({
             </div>
             <div className="rounded-lg bg-secondary p-3">
               <p className="text-xl font-bold tabular-nums">{left}</p>
-              <p className="text-xs text-muted-foreground">Chưa làm</p>
+              <p className="text-xs text-muted-foreground">Chưa xong</p>
             </div>
             <div className="col-span-2 flex items-center justify-between rounded-lg bg-warn-soft p-3">
               <span className="text-sm font-medium text-warn">Đã đánh dấu</span>
@@ -361,6 +352,28 @@ export function ExamRun({
               <X className="size-5" />
             </Button>
           </div>
+          <div className="mb-2 grid grid-cols-2 gap-2 px-2">
+            <Button
+              variant="outline"
+              disabled={nextUnanswered < 0}
+              onClick={() => {
+                sheet.current?.close();
+                go(nextUnanswered);
+              }}
+            >
+              Chưa xong ({left})
+            </Button>
+            <Button
+              variant="outline"
+              disabled={nextFlagged < 0}
+              onClick={() => {
+                sheet.current?.close();
+                go(nextFlagged);
+              }}
+            >
+              Đánh dấu ({flagged.length})
+            </Button>
+          </div>
           {mapOpen && navigator}
         </dialog>
       )}
@@ -377,8 +390,8 @@ export function ExamRun({
         >
           {left ? (
             <>
-              Bạn còn <b>{left}</b> câu chưa làm (Đã làm {answered}/{n}). Các câu chưa làm sẽ bị
-              tính là sai.
+              Bạn còn <b>{left}</b> câu chưa hoàn tất ({left - partial} bỏ trống, {partial} chọn
+              chưa đủ). Những câu này sẽ được tính là sai.
             </>
           ) : (
             <>

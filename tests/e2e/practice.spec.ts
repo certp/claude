@@ -667,6 +667,7 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseURL + 'ccaf/exam/');
+  await expect(page.locator('#btn-start')).toBeInViewport();
   await page.locator('#btn-start').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   await page.locator('[data-opt]').first().click();
@@ -681,6 +682,8 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
   const dialog = page.getByRole('dialog', { name: 'Điều hướng bài thi' });
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('[data-go="0"]')).toHaveAttribute('data-flagged', 'true');
+  await expect(dialog.getByRole('button', { name: /^Chưa xong/ })).toBeEnabled();
+  await expect(dialog.getByRole('button', { name: /^Đánh dấu \(/ })).toBeDisabled();
   await dialog.locator('[data-go="1"]').click();
   await expect(dialog).not.toBeVisible();
   await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'false');
