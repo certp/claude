@@ -102,7 +102,7 @@ for (const [cert, questions] of Object.entries(banks)) {
       cert + ': untested domain must have null accuracy, not a fabricated zero',
     );
 
-    const full = scoreExam(DATA[cert], ids, {
+    const full = await scoreExam(DATA[cert], ids, {
       [multi.id]: [...multi.a].reverse(),
       [single.id]: [...single.a],
       [skipped.id]: [...skipped.a],
@@ -125,7 +125,7 @@ for (const [cert, questions] of Object.entries(banks)) {
       'Weak domains must be ordered by ascending accuracy',
     );
 
-    const zero = scoreExam(DATA[cert], [], {});
+    const zero = await scoreExam(DATA[cert], [], {});
     assert.equal(zero.total, 0);
     assert.equal(zero.accuracy, 0);
     assert.equal(zero.targetReached, false);
@@ -134,7 +134,7 @@ for (const [cert, questions] of Object.entries(banks)) {
     // Persisted exams from an earlier release can contain questions marked review.
     const outOfScope = questions.find((q) => q.topic === 'review');
     if (outOfScope) {
-      const oldResult = scoreExam(DATA[cert], [outOfScope.id], { [outOfScope.id]: outOfScope.a });
+      const oldResult = await scoreExam(DATA[cert], [outOfScope.id], { [outOfScope.id]: outOfScope.a });
       assert.equal(oldResult.correct, 1);
       assert.equal(oldResult.unclassified, 1);
       assert.equal(
@@ -156,7 +156,7 @@ for (const [cert, questions] of Object.entries(banks)) {
       true,
     );
     assert.equal(
-      scoreExam(
+      (await scoreExam(
         DATA[cert],
         thresholdQs.map((q) => q.id),
         failingAnswers,

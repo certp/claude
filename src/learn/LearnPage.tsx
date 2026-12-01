@@ -65,7 +65,6 @@ export function LearnPage({
   return (
     <div aria-busy={pending}>
       {pending && <p role="status" className="sr-only">Đang kiểm tra đáp án…</p>}
-      {gradesPending && <p role="status" className="sr-only">Đang tải tiến độ…</p>}
       <div inert={pending}>
       <Topbar
         cert={cert}
@@ -100,10 +99,11 @@ export function LearnPage({
             className={practiceMainClass + ' min-[901px]:gap-2'}
             id="main-slot"
           >
-            <LearnProgressPanel
-              bank={bank}
-              model={model}
-            />
+            {gradesPending ? (
+              <p role="status" className="text-sm text-muted">Đang tải tiến độ…</p>
+            ) : (
+              <LearnProgressPanel bank={bank} model={model} />
+            )}
             {id && !q ? (
               <Card
                 className={questionPanelClass}
@@ -194,7 +194,7 @@ export function LearnPage({
                       onClick={check}
                     >
                       <Icon name="check" />
-                      Kiểm tra đáp án{' '}
+                      {pending ? 'Đang kiểm tra…' : 'Kiểm tra đáp án'}{' '}
                       <span className="kbd rounded-[5px] border border-current px-[5px] text-[11px] max-[760px]:hidden">
                         Enter
                       </span>

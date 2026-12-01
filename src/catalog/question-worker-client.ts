@@ -42,7 +42,12 @@ export function createWorkerTransport(
     if (worker) return worker;
     const instance = createWorker();
     instance.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
-      if (worker === instance) settle(data.requestId, data);
+      if (worker !== instance) return;
+      if (!data || !Number.isSafeInteger(data.requestId)) {
+        reset(instance, new Error('Invalid question worker response'));
+        return;
+      }
+      settle(data.requestId, data);
     };
     instance.onerror = () => reset(instance, new Error('Question worker failed'));
     instance.onmessageerror = () => reset(instance, new Error('Invalid question worker response'));
@@ -112,7 +117,7 @@ export async function loadWorkerQuestionBank(cert: CertId): Promise<ReadableQues
   return {
     cert,
     qs,
-    byId: Object.fromEntries(qs.map((question) => [question.id, question])),
+    byId: Object.assign(Object.create(null), Object.fromEntries(qs.map((question) => [question.id, question]))),
     reader: createQuestionReader({
       get: (id, reveal, signal) =>
         transport.request<QuestionView>({ cert, operation: 'question', id, reveal }, signal),

@@ -19,9 +19,9 @@ export function questionMetadata(question: Question): QuestionMetadata {
 
 export function questionView(question: Question, reveal: boolean): QuestionView {
   if (reveal) return question;
-  const { a: _answers, e: _explanation, tip: _tip, ...content } = question;
+  const { id, topic, m, q, o, v, qualityFlags } = question;
 
-  return content;
+  return { id, topic, m, q, o, v, qualityFlags };
 }
 
 export function hasSolution(question: QuestionView): question is Question {

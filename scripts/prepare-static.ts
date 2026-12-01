@@ -18,7 +18,7 @@ assert.ok(!existsSync(join(output, 'data')), 'Raw question banks must not be pub
 // not the assets, for each supported browser-history URL.
 const chunks = readdirSync(join(output, 'assets'));
 const files = readdirSync(output, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
-assert.ok(!files.some((entry) => /\\.(?:map|json)$/i.test(entry.name)), 'No raw JSON or source maps in output');
+assert.ok(!files.some((entry) => /\.(?:map|json)$/i.test(entry.name)), 'No raw JSON or source maps in output');
 assert.ok(!chunks.some((name) => name.endsWith('.map')), 'Source maps must not be published');
 assert.ok(
   chunks.some((name) => name.startsWith('question-bank.worker-') && name.endsWith('.js')),

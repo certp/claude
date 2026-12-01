@@ -11,7 +11,7 @@ import type {
   ReviewStatus,
   QuestionGrades,
 } from '../catalog/types';
-import { hasSolution } from '../catalog/question-reader';
+import { hasSolution, requireGrade } from '../catalog/question-reader';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import { MemoryTag } from '../memory/MemoryTag';
@@ -68,7 +68,7 @@ export function ExamReviewContent({
   const pos = reviewedIds.indexOf(id);
   const selected = id ? exSel(session, id) : [];
   const status: ReviewStatus | undefined = question
-    ? examReviewStatus(selected, grades[id])
+    ? examReviewStatus(selected, requireGrade(grades, id))
     : undefined;
   const { total: n, correct, unanswered: un } = report;
   const filters: [ReviewFilter, string][] = [

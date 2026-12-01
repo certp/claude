@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { hasSolution } from './question-reader';
 import type { Answers, QuestionGrades, QuestionView, ReadableQuestionBank } from './types';
 
 type ReadState<T> = { bank: ReadableQuestionBank; key: string; value?: T; error?: Error };
@@ -16,7 +17,12 @@ export function useQuestionReader(
     const controller = new AbortController();
     void bank.reader.get(id, reveal, controller.signal).then(
       (value) => {
-        if (!controller.signal.aborted) setState({ bank, key, value });
+        if (controller.signal.aborted) return;
+        if (value.id !== id || hasSolution(value) !== reveal) {
+          setState({ bank, key, error: new Error('Invalid question response') });
+          return;
+        }
+        setState({ bank, key, value });
       },
       (error: Error) => {
         if (!controller.signal.aborted) setState({ bank, key, error });
