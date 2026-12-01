@@ -1,4 +1,5 @@
 import { vi } from 'date-fns/locale';
+import { useEffect, useRef } from 'react';
 
 import { Button } from './button';
 import { Calendar } from './calendar';
@@ -14,10 +15,23 @@ function TimeColumn({
   value: number;
   onChange: (value: number) => void;
 }) {
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const container = list.current;
+    const selected = container?.children[value];
+    if (container && selected instanceof HTMLElement) {
+      container.scrollTop +=
+        selected.getBoundingClientRect().top - container.getBoundingClientRect().top;
+    }
+  }, [value]);
+
   return (
     <div className="grid min-w-0 gap-1.5">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <span className="text-xs font-medium text-muted-foreground">
+        {label}: {String(value).padStart(2, '0')}
+      </span>
       <div
+        ref={list}
         role="group"
         aria-label={label}
         className="grid max-h-28 gap-1 overflow-y-auto overscroll-contain rounded-md border border-border p-1"
@@ -60,7 +74,7 @@ export function DateTimePicker({
 }) {
   return (
     <div
-      id="exam-deadline"
+      data-slot="date-time-picker"
       className="grid min-w-0 gap-3"
     >
       <Calendar
