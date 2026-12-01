@@ -39,7 +39,8 @@ export function obfuscateQuestionWorker(seed: number): Plugin {
     },
     generateBundle(_options, bundle) {
       const worker = Object.values(bundle).some(
-        (chunk) => chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/question-bank.worker.ts'),
+        (chunk) =>
+          chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/question-bank.worker.ts'),
       );
       if (worker && !transformed) throw new Error('Question worker obfuscation was not applied');
     },

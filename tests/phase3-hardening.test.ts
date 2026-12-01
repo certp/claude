@@ -19,7 +19,10 @@ const questions: Question[] = Array.from({ length: 200 }, (_, i) => ({
   topic: 'd1',
   m: 1,
   q: 'Synthetic fixture ' + i + ': compare two unrelated sample designs.',
-  o: [{ k: 'a', h: 'Design A' }, { k: 'b', h: 'Design B' }],
+  o: [
+    { k: 'a', h: 'Design A' },
+    { k: 'b', h: 'Design B' },
+  ],
   a: ['a'],
   e: 'Synthetic explanation: a deliberately generic test fixture, not exam content.',
 }));
@@ -49,7 +52,10 @@ test('split keys and packed data require matching build material; metadata order
   const a = protectQuestionBank(source, 'ccaf', origin, first.masks.ccaf);
   const b = protectQuestionBank(source, 'ccaf', origin, second.masks.ccaf);
   assert.notEqual(a.bytes, b.bytes);
-  assert.notDeepEqual(a.index.map((item) => item[4]), b.index.map((item) => item[4]));
+  assert.notDeepEqual(
+    a.index.map((item) => item[4]),
+    b.index.map((item) => item[4]),
+  );
   assert.ok(!('key' in a) && !('records' in a));
   assert.ok(!JSON.stringify(a).includes(first.masks.ccaf));
   const incorrect = await openProtectedBank(a, 'ccaf', origin, second.masks.ccaf);
@@ -83,7 +89,13 @@ function phase2Fixture() {
 }
 
 async function readPhase2(bank: ReturnType<typeof phase2Fixture>) {
-  const key = await crypto.subtle.importKey('raw', Buffer.from(bank.key, 'base64'), 'AES-GCM', false, ['decrypt']);
+  const key = await crypto.subtle.importKey(
+    'raw',
+    Buffer.from(bank.key, 'base64'),
+    'AES-GCM',
+    false,
+    ['decrypt'],
+  );
   const records = new Map(bank.records.map((record) => [record.meta.id, record]));
 
   return async (id: string) => {
@@ -92,7 +104,9 @@ async function readPhase2(bank: ReturnType<typeof phase2Fixture>) {
       {
         name: 'AES-GCM',
         iv: Buffer.from(record.iv, 'base64'),
-        additionalData: new TextEncoder().encode(JSON.stringify([bank.format, 'ccaf', bank.origin, record.meta])),
+        additionalData: new TextEncoder().encode(
+          JSON.stringify([bank.format, 'ccaf', bank.origin, record.meta]),
+        ),
       },
       key,
       Buffer.from(record.payload, 'base64'),
@@ -105,7 +119,12 @@ async function readPhase2(bank: ReturnType<typeof phase2Fixture>) {
 
 test('synthetic baseline: measure wire size, reader startup and 20 individual reads', async () => {
   const v2 = phase2Fixture();
-  const v3 = protectQuestionBank(JSON.stringify({ qs: questions }), 'ccaf', origin, first.masks.ccaf);
+  const v3 = protectQuestionBank(
+    JSON.stringify({ qs: questions }),
+    'ccaf',
+    origin,
+    first.masks.ccaf,
+  );
   const oldSize = Buffer.byteLength(JSON.stringify(v2));
   const newSize = Buffer.byteLength(JSON.stringify(v3));
   assert.ok(newSize < oldSize);
@@ -119,11 +138,21 @@ test('synthetic baseline: measure wire size, reader startup and 20 individual re
   const packed = await openProtectedBank(v3, 'ccaf', origin, first.masks.ccaf);
   const newOpen = performance.now() - started;
   started = performance.now();
-  for (const question of questions.slice(0, 20)) assert.deepEqual(await packed.read(question.id), question);
+  for (const question of questions.slice(0, 20))
+    assert.deepEqual(await packed.read(question.id), question);
   const newRead = performance.now() - started;
   console.log(
-    'PHASE3 synthetic v2=' + oldSize + ' v3=' + newSize +
-    ' v2-open-ms=' + oldOpen.toFixed(2) + ' v3-open-ms=' + newOpen.toFixed(2) +
-    ' v2-read-ms=' + oldRead.toFixed(2) + ' v3-read-ms=' + newRead.toFixed(2),
+    'PHASE3 synthetic v2=' +
+      oldSize +
+      ' v3=' +
+      newSize +
+      ' v2-open-ms=' +
+      oldOpen.toFixed(2) +
+      ' v3-open-ms=' +
+      newOpen.toFixed(2) +
+      ' v2-read-ms=' +
+      oldRead.toFixed(2) +
+      ' v3-read-ms=' +
+      newRead.toFixed(2),
   );
 });

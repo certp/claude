@@ -831,7 +831,11 @@ test('protected practice reads questions through a dedicated worker without reve
   expect(workers.some((url) => url.includes('question-bank.worker'))).toBe(true);
   const requests = await page.evaluate(() => Reflect.get(window, '__questionWorkerRequests'));
   expect(requests.length).toBeGreaterThanOrEqual(2);
-  expect(requests.every((request: unknown[]) => Array.isArray(request) && typeof request[0] === 'number')).toBe(true);
+  expect(
+    requests.every(
+      (request: unknown[]) => Array.isArray(request) && typeof request[0] === 'number',
+    ),
+  ).toBe(true);
   const messages = await page.evaluate(() => Reflect.get(window, '__questionWorkerMessages'));
   const inventory = messages.find((message: { value?: unknown }) => Array.isArray(message.value));
   expect(inventory.value.length).toBeGreaterThan(1);

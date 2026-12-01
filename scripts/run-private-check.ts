@@ -21,7 +21,9 @@ for (const line of output.split('\n')) {
     /^\d+ (?:passed|failed)(?: \([\d.]+[ms]+\))?$/.test(summary) ||
     /^dist\/assets\/[\w.-]+\s+[\d.]+ kB(?:\s*│ gzip:\s*[\d.]+ kB)?$/.test(summary) ||
     /^PHASE3 worker bytes=\d+$/.test(summary) ||
-    /^PHASE3 synthetic v2=\d+ v3=\d+ v2-open-ms=[\d.]+ v3-open-ms=[\d.]+ v2-read-ms=[\d.]+ v3-read-ms=[\d.]+$/.test(summary) ||
+    /^PHASE3 synthetic v2=\d+ v3=\d+ v2-open-ms=[\d.]+ v3-open-ms=[\d.]+ v2-read-ms=[\d.]+ v3-read-ms=[\d.]+$/.test(
+      summary,
+    ) ||
     /^PASS: static SPA entry points, encrypted hashed question banks, no server output$/.test(
       summary,
     )
