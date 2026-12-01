@@ -835,7 +835,7 @@ test('protected practice reads questions through a dedicated worker without reve
     ),
   ).toBe(true);
   const question = messages.find((message: { value?: { q?: string } }) => message.value?.q);
-  expect(question.value.a).toEqual([]);
+  expect(question.value.a).toBeUndefined();
   expect(question.value.e).toBeUndefined();
   expect(question.value.tip).toBeUndefined();
 });

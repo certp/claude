@@ -1,7 +1,9 @@
 import { loadWorkerQuestionBank } from './question-worker-client.ts';
 import type { CertId, Question, ReadableQuestionBank, SourceQuestionBank } from './types';
 
-export const QUESTION_COUNTS = Object.freeze({ ccaf: 283, ccao: 193, ccdf: 155, ccap: 113 });
+import { QUESTION_COUNTS } from './question-counts.ts';
+
+export { QUESTION_COUNTS } from './question-counts.ts';
 
 export function isCertId(value: string): value is CertId {
   return Object.hasOwn(QUESTION_COUNTS, value);

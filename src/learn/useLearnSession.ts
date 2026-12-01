@@ -128,7 +128,7 @@ export function useLearnSession(
   }
 
   function retry() {
-    if (grades && update((state) => retryWrong(bank, state, grades))) {
+    if (grades && update((state) => retryWrong(state, grades))) {
       setPeek(null);
       window.scrollTo(0, 0);
     }

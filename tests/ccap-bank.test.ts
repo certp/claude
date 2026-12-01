@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import { loadQuestionBank } from '../src/catalog/question-bank.ts';
+import { loadSourceQuestionBank } from '../src/catalog/question-bank.ts';
 import { MEMORY_CERTS } from '../src/memory/ledger.ts';
 
 test('Professional practice bank preserves source IDs, choice keys and domain membership', async () => {
-  const bank = await loadQuestionBank('ccap');
+  const bank = await loadSourceQuestionBank('ccap');
   assert.equal(bank.qs.length, 113);
   assert.equal(Object.keys(bank.byId).length, 113);
   assert.equal(bank.qs.filter((q) => q.m === 2).length, 45);

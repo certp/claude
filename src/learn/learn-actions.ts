@@ -101,7 +101,6 @@ export function changeOrder(
 }
 
 export function retryWrong(
-  bank: QuestionBank,
   session: LearnSession,
   grades: QuestionGrades,
 ): LearnSession {

@@ -1,6 +1,5 @@
 import type {
-  Question,
-  QuestionBank,
+  QuestionContent,
   Answers,
   ReviewFilter,
   ReviewStatus,

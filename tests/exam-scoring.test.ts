@@ -12,9 +12,16 @@ import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import { createQuestionBank } from '../src/catalog/question-bank.ts';
 import { validTopic, topicIds, topicOptions } from '../src/catalog/selectors.ts';
 import { KEY } from '../src/core/storage.ts';
-import { ExamResult } from '../src/exam/ExamResult.tsx';
+import { ExamResultContent } from '../src/exam/ExamResult.tsx';
 import { examSelection } from '../src/exam/sampling.ts';
-import { scoreExam, weakestDomains, displayScorePercent, passMark } from '../src/exam/scoring.ts';
+import { scoreExam as reportForGrades, weakestDomains, displayScorePercent, passMark } from '../src/exam/scoring.ts';
+
+import { gradeQuestions, memoryQuestionSource } from '../src/catalog/question-reader';
+
+async function scoreExam(bank, ids, answers) {
+  const grades = await gradeQuestions(memoryQuestionSource(bank.qs), Object.fromEntries(ids.map((id) => [id, answers[id] || []])));
+  return reportForGrades(bank, ids, answers, grades);
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const banks = Object.fromEntries(
@@ -59,7 +66,7 @@ test('stale review filters migrate and preserve Associate eligibility', () => {
 });
 
 for (const [cert, questions] of Object.entries(banks)) {
-  test(`${cert}: exact answer sets, domain reports and pass threshold`, () => {
+  test(`${cert}: exact answer sets, domain reports and pass threshold`, async () => {
     const valid = questions.filter((q) => q.topic !== 'review');
     const multi = valid.find((q) => q.a.length > 1);
     const single = valid.find((q) => q.a.length === 1 && q.id !== multi?.id);
@@ -69,7 +76,7 @@ for (const [cert, questions] of Object.entries(banks)) {
     const ids = [multi.id, single.id, skipped.id];
     const answers = { [multi.id]: multi.a.slice(0, -1), [single.id]: [...single.a] };
     const snapshot = JSON.stringify(answers);
-    const report = scoreExam(DATA[cert], ids, answers);
+    const report = await scoreExam(DATA[cert], ids, answers);
     assert.equal(JSON.stringify(answers), snapshot, 'Scoring must not mutate submitted answers');
     assert.equal(report.total, 3);
     assert.equal(report.correct, 1, cert + ': multi-choice partial response incorrectly credited');
@@ -141,11 +148,11 @@ for (const [cert, questions] of Object.entries(banks)) {
     const failingAnswers = Object.fromEntries(thresholdQs.slice(0, 3).map((q) => [q.id, q.a]));
     assert.equal(passMark(5), 4);
     assert.equal(
-      scoreExam(
+      (await scoreExam(
         DATA[cert],
         thresholdQs.map((q) => q.id),
         passingAnswers,
-      ).targetReached,
+      )).targetReached,
       true,
     );
     assert.equal(
@@ -174,7 +181,7 @@ test('score UI terminology, formatting and storage compatibility', () => {
     end: 1700000001000,
   };
   const html = renderToStaticMarkup(
-    React.createElement(ExamResult, { cert, bank: DATA.ccaf, session }),
+    React.createElement(ExamResultContent, { cert, bank: DATA.ccaf, session, grades: { [question.id]: false } }),
   );
   assert.match(html, /Kết quả theo từng domain/);
   assert.match(html, /Ưu tiên ôn thêm/);
@@ -182,9 +189,10 @@ test('score UI terminology, formatting and storage compatibility', () => {
   assert.match(html, /không phải chuẩn đạt kỳ thi Claude/);
   assert.match(html, /role="progressbar"/);
   const passed = renderToStaticMarkup(
-    React.createElement(ExamResult, {
+    React.createElement(ExamResultContent, {
       cert,
       bank: DATA.ccaf,
+      grades: { [question.id]: true },
       session: { ...session, ans: { [question.id]: question.a } },
     }),
   );
