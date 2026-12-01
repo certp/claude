@@ -76,13 +76,13 @@ export function ExamDeadline({
           </span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle>Thời điểm thi</DialogTitle>
           <DialogDescription>Chọn ngày giờ thi để dự báo mức độ ghi nhớ.</DialogDescription>
         </DialogHeader>
         <form
-          className="grid min-w-0 gap-4"
+          className="grid min-w-0 gap-3"
           onSubmit={(event) => {
             event.preventDefault();
             const value = draftTime.getTime();
