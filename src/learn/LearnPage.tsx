@@ -238,8 +238,6 @@ type LearnModel = ReturnType<typeof useLearnSession>;
 
 function LearnReviewPanel({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
   const { s, memoryOptions, setExamDeadline, changeFilter } = model;
-  const due = memoryOptions.find((option) => option.value === 'due');
-  const focus = memoryOptions.find((option) => option.value === 'focus');
   const examRisk = memoryOptions.find((option) => option.value === 'exam-risk')?.count ?? 0;
 
   return (
@@ -250,29 +248,10 @@ function LearnReviewPanel({ bank, model }: { bank: QuestionBank; model: LearnMod
         onChange={setExamDeadline}
         onReview={() => changeFilter('exam-risk')}
       />
-      <div className="flex flex-wrap gap-2">
-        <MemoryOverviewDialog
-          bank={bank}
-          deadline={s.examDeadline}
-        />
-        <Button
-          id="memory-review-due"
-          variant="outline"
-          size="sm"
-          disabled={!due?.count}
-          onClick={() => changeFilter('due')}
-        >
-          {`${due?.label ?? 'Đến hạn ôn'} (${due?.count ?? 0})`}
-        </Button>
-        <Button
-          id="memory-review-focus"
-          size="sm"
-          disabled={!focus?.count}
-          onClick={() => changeFilter('focus')}
-        >
-          {`${focus?.label ?? 'Ôn cấp tốc'} (${focus?.count ?? 0})`}
-        </Button>
-      </div>
+      <MemoryOverviewDialog
+        bank={bank}
+        deadline={s.examDeadline}
+      />
     </section>
   );
 }
