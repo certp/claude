@@ -1,6 +1,6 @@
 export {
   BANK_FORMAT,
-  CHUNK_TARGET,
+  PACKS,
   bankContext,
   openProtectedBank,
   unpackMetadata,

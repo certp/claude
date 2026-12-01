@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { hasSolution } from './question-reader';
-import type { Answers, QuestionGrades, QuestionView, ReadableQuestionBank } from './types';
+import type { Language, Answers, QuestionGrades, QuestionView, ReadableQuestionBank } from './types';
 
 type ReadState<T> = { bank: ReadableQuestionBank; key: string; value?: T; error?: Error };
 
@@ -9,13 +9,14 @@ export function useQuestionReader(
   bank: ReadableQuestionBank,
   id: string | undefined,
   reveal: boolean,
+  language: Language = 'en',
 ) {
-  const key = JSON.stringify([id, reveal]);
+  const key = JSON.stringify([id, reveal, language]);
   const [state, setState] = useState<ReadState<QuestionView>>();
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    void bank.reader.get(id, reveal, controller.signal).then(
+    void bank.reader.get(id, reveal, controller.signal, language).then(
       (value) => {
         if (controller.signal.aborted) return;
         if (value.id !== id || hasSolution(value) !== reveal) {
@@ -30,7 +31,7 @@ export function useQuestionReader(
     );
 
     return () => controller.abort();
-  }, [bank, id, reveal, key]);
+  }, [bank, id, reveal, language, key]);
   if (!id || state?.bank !== bank || state.key !== key) return null;
   if (state.error) throw state.error;
 

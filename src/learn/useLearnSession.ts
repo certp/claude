@@ -44,7 +44,7 @@ export function useLearnSession(
   const id = s.order[s.idx];
   const selected = s.ans[id] || [],
     checked = !!s.checked[id] || reveal;
-  const rawQuestion = useQuestionReader(bank, id, checked);
+  const rawQuestion = useQuestionReader(bank, id, checked, peek === id ? 'both' : language);
   const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
   const grades = useQuestionGrades(
     bank,

@@ -53,9 +53,12 @@ function bankFor(cert: CertId) {
 async function handle(request: WorkerRequest, signal: AbortSignal): Promise<WorkerValue> {
   const bank = await bankFor(request.cert);
   signal.throwIfAborted();
-  if (request.operation === 'metadata') return bank.metadata;
+  if (request.operation === 'metadata') {
+    if (request.language) await bank.prepare?.(request.language);
+    return bank.metadata;
+  }
   if (request.operation === 'question')
-    return questionView(await bank.read(request.id), request.reveal);
+    return questionView(await bank.read(request.id, request.language), request.reveal);
 
   return gradeQuestions(bank, request.answers, signal);
 }

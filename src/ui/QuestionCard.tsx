@@ -108,7 +108,7 @@ export function QuestionCard({
           </span>
         )}
         {mode !== 'exam' && memoryTag}
-        {mode === 'learn' && q.v && language !== 'both' && (
+        {mode === 'learn' && (q.v || q.hasTranslation) && language !== 'both' && (
           <Toggle
             id="btn-peek"
             className={

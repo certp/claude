@@ -1,8 +1,8 @@
-import type { Answers, CertId, QuestionGrades, QuestionMetadata, QuestionView } from './types';
+import type { Answers, CertId, Language, QuestionGrades, QuestionMetadata, QuestionView } from './types';
 
 export type WorkerRequest =
-  | { cert: CertId; operation: 'metadata' }
-  | { cert: CertId; operation: 'question'; id: string; reveal: boolean }
+  | { cert: CertId; operation: 'metadata'; language?: Language }
+  | { cert: CertId; operation: 'question'; id: string; reveal: boolean; language?: Language }
   | { cert: CertId; operation: 'grade'; answers: Answers };
 
 export type WorkerValue = QuestionMetadata[] | QuestionView | QuestionGrades;
@@ -18,7 +18,8 @@ export type WorkerCodes = [number, number, number, number];
 export type WireMessage =
   | [number, number]
   | [number, number, CertId]
-  | [number, number, CertId, string, boolean]
+  | [number, number, CertId, Language]
+  | [number, number, CertId, string, boolean, Language?]
   | [number, number, CertId, Answers];
 
 declare const __QUESTION_WORKER_CODES__: WorkerCodes;
@@ -33,28 +34,32 @@ export function workerCodec(codes: WorkerCodes) {
       const { requestId, cert } = message;
       switch (message.operation) {
         case 'metadata':
-          return [metadata, requestId, cert];
+          return message.language ? [metadata, requestId, cert, message.language] : [metadata, requestId, cert];
         case 'question':
-          return [question, requestId, cert, message.id, message.reveal];
+          return message.language
+            ? [question, requestId, cert, message.id, message.reveal, message.language]
+            : [question, requestId, cert, message.id, message.reveal];
         case 'grade':
           return [grade, requestId, cert, message.answers];
       }
     },
     decode(message: WireMessage): WorkerMessage {
-      const [op, requestId, cert, data, reveal] = message;
+      const [op, requestId, cert, data, reveal, language] = message;
       if (!Number.isSafeInteger(requestId)) throw new Error('Invalid worker request ID');
       if (op === cancel && message.length === 2) return { cancel: requestId };
       if (!cert || !['ccaf', 'ccao', 'ccdf', 'ccap'].includes(cert))
         throw new Error('Invalid certificate');
       if (op === metadata && message.length === 3)
         return { requestId, cert, operation: 'metadata' };
+      if (op === metadata && message.length === 4 && (data === 'en' || data === 'vi' || data === 'both'))
+        return { requestId, cert, operation: 'metadata', language: data };
       if (
         op === question &&
         typeof data === 'string' &&
         typeof reveal === 'boolean' &&
-        message.length === 5
+        (message.length === 5 || (message.length === 6 && (language === 'en' || language === 'vi' || language === 'both')))
       )
-        return { requestId, cert, operation: 'question', id: data, reveal };
+        return { requestId, cert, operation: 'question', id: data, reveal, ...(language ? { language } : {}) };
       if (op === grade && data && typeof data === 'object' && message.length === 4)
         return { requestId, cert, operation: 'grade', answers: data };
 

@@ -1,6 +1,7 @@
 import { same } from '../core/utils.ts';
 import type {
   Answers,
+  Language,
   Question,
   QuestionGrades,
   QuestionMetadata,
@@ -19,10 +20,10 @@ export function questionMetadata(question: Question): QuestionMetadata {
 
 export function questionView(question: Question, reveal: boolean): QuestionView {
   if (reveal) return question;
-  const { id, topic, m, q, o, v, qualityFlags } = question;
+  const { id, topic, m, q, o, v, qualityFlags, hasTranslation, hasLocalizedExplanation } = question;
 
   // Translated explanations are solution data, not part of an unrevealed question.
-  return { id, topic, m, q, o, v: v && { q: v.q, o: v.o }, qualityFlags };
+  return { id, topic, m, q, o, v: v && { q: v.q, o: v.o }, qualityFlags, hasTranslation, hasLocalizedExplanation };
 }
 
 export function hasSolution(question: QuestionView): question is Question {
@@ -31,7 +32,9 @@ export function hasSolution(question: QuestionView): question is Question {
 
 export type QuestionSource = {
   metadata: QuestionMetadata[];
-  read: (id: string) => Promise<Question>;
+  read: (id: string, language?: Language) => Promise<Question>;
+  prepare?: (language: Language) => Promise<void>;
+  readAnswers?: (id: string) => Promise<string[]>;
 };
 
 export function memoryQuestionSource(questions: Question[]): QuestionSource {
@@ -60,7 +63,7 @@ export async function gradeQuestions(
     grades[id] =
       selected.length > 0 &&
       new Set(selected).size === selected.length &&
-      same(selected, (await source.read(id)).a);
+      same(selected, source.readAnswers ? await source.readAnswers(id) : (await source.read(id)).a);
   }
   signal?.throwIfAborted();
 
@@ -76,7 +79,7 @@ export function requireGrade(grades: QuestionGrades, id: string): boolean {
 }
 
 export function createQuestionReader(
-  transport: Pick<QuestionReader, 'get' | 'grade'>,
+  transport: Pick<QuestionReader, 'get' | 'grade' | 'prepare'>,
 ): QuestionReader {
   // Cache only the latest answer set and boolean result for each question.
   const cache = new Map<string, { key: string; correct: boolean }>();
@@ -100,6 +103,7 @@ export function createQuestionReader(
 
   return {
     get: transport.get,
+    prepare: transport.prepare,
     cachedGrades,
     async grade(answers, signal) {
       signal?.throwIfAborted();
@@ -128,9 +132,9 @@ export function createQuestionReader(
 
 export function memoryQuestionReader(source: QuestionSource): QuestionReader {
   return createQuestionReader({
-    async get(id, reveal, signal) {
+    async get(id, reveal, signal, language) {
       signal?.throwIfAborted();
-      const question = await source.read(id);
+      const question = await source.read(id, language);
       signal?.throwIfAborted();
 
       return questionView(question, reveal);

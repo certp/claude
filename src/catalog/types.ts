@@ -23,6 +23,8 @@ export type QuestionContent = {
   m: number;
   v?: { q: string; o: string[]; e?: string };
   qualityFlags?: string[];
+  hasTranslation?: boolean;
+  hasLocalizedExplanation?: boolean;
 };
 
 export type QuestionSolution = { a: string[]; e?: string; tip?: AnswerTip };
@@ -38,7 +40,8 @@ export type QuestionMetadata = Pick<QuestionContent, 'id' | 'topic' | 'm'> & {
 export type QuestionGrades = Record<string, boolean>;
 
 export type QuestionReader = {
-  get: (id: string, reveal: boolean, signal?: AbortSignal) => Promise<QuestionView>;
+  get: (id: string, reveal: boolean, signal?: AbortSignal, language?: Language) => Promise<QuestionView>;
+  prepare?: (language: Language, signal?: AbortSignal) => Promise<void>;
   grade: (answers: Answers, signal?: AbortSignal) => Promise<QuestionGrades>;
   cachedGrades: (answers: Answers) => QuestionGrades | null;
 };

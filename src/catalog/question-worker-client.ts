@@ -126,8 +126,11 @@ export async function loadWorkerQuestionBank(cert: CertId): Promise<ReadableQues
       Object.fromEntries(qs.map((question) => [question.id, question])),
     ),
     reader: createQuestionReader({
-      get: (id, reveal, signal) =>
-        transport.request<QuestionView>({ cert, operation: 'question', id, reveal }, signal),
+      get: (id, reveal, signal, language) =>
+        transport.request<QuestionView>({ cert, operation: 'question', id, reveal, language }, signal),
+      prepare: async (language, signal) => {
+        await transport.request<QuestionMetadata[]>({ cert, operation: 'metadata', language }, signal);
+      },
       grade: (answers, signal) =>
         transport.request<QuestionGrades>({ cert, operation: 'grade', answers }, signal),
     }),

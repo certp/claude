@@ -54,7 +54,7 @@ export function ExamReview({
   const questionRef = useRef<HTMLElement>(null);
   const reviewedIds = filter ? examReviewIds(session.ids, session.ans, filter, grades) : [];
   const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
-  const rawQuestion = useQuestionReader(bank, id, true);
+  const rawQuestion = useQuestionReader(bank, id, true, language === 'en' ? 'en' : 'both');
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
   const ready = !id || rawQuestion?.id === id;
@@ -186,7 +186,7 @@ export function ExamReviewContent({
             </div>
             {(question.e || question.v?.e || question.tip) && (
               <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
-                {question.v?.e && onLanguageChange && (
+                {(question.v?.e || question.hasLocalizedExplanation) && onLanguageChange && (
                   <div className="mb-3 max-w-64">
                     <LanguageSelect
                       id="review-language-select"
