@@ -31,9 +31,7 @@ test('learning progress renders both segments and accessible counts, including e
       },
       st: { ok, ko, left: n - ok - ko },
       n,
-      memoryOptions: [],
       setExamDeadline: () => {},
-      changeFilter: () => {},
       exit: () => {},
     };
     const html = renderToStaticMarkup(
@@ -45,6 +43,7 @@ test('learning progress renders both segments and accessible counts, including e
     );
     assert.equal((html.match(/class="stats /g) ?? []).length, 1);
     assert.match(html, /Thi khi nào/);
+    assert.doesNotMatch(html, /exam-risk-review/);
     assert.match(html, /id="memory-overview"/);
     assert.match(html, /role="progressbar"/);
     assert.ok(html.includes('aria-valuenow="' + (n ? 20 : 0) + '"'));
