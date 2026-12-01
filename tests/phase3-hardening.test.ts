@@ -31,7 +31,7 @@ test('a captured Phase 2 request or another build opcode is not reusable', () =>
   assert.notDeepEqual(first.codes, second.codes);
   assert.notDeepEqual(first.masks, second.masks);
   const requests: WorkerMessage[] = [
-    { requestId: 1, cert: 'ccaf', operation: 'metadata' },
+    { requestId: 1, cert: 'ccaf', operation: 'metadata', language: 'en' },
     { requestId: 2, cert: 'ccaf', operation: 'question', id: questions[0].id, reveal: false },
     { requestId: 3, cert: 'ccaf', operation: 'grade', answers: { [questions[0].id]: ['a'] } },
     { cancel: 4 },
@@ -45,8 +45,8 @@ test('a captured Phase 2 request or another build opcode is not reusable', () =>
   }
 });
 
-test('binary chunks remove Base64 overhead and preserve split-key isolation', async () => {
-  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, first.masks.ccaf, 8192);
+test('binary packs remove Base64 overhead and preserve split-key isolation', async () => {
+  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, first.masks.ccaf);
   const binaryBytes = [...chunks.values()].reduce((sum, bytes) => sum + bytes.length, 0);
   const base64Bytes = Math.ceil(binaryBytes / 3) * 4;
   assert.ok(binaryBytes < base64Bytes);

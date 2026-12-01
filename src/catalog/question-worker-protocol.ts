@@ -34,7 +34,9 @@ export function workerCodec(codes: WorkerCodes) {
       const { requestId, cert } = message;
       switch (message.operation) {
         case 'metadata':
-          return message.language ? [metadata, requestId, cert, message.language] : [metadata, requestId, cert];
+          return message.language
+            ? [metadata, requestId, cert, message.language]
+            : [metadata, requestId, cert];
         case 'question':
           return message.language
             ? [question, requestId, cert, message.id, message.reveal, message.language]
@@ -51,15 +53,27 @@ export function workerCodec(codes: WorkerCodes) {
         throw new Error('Invalid certificate');
       if (op === metadata && message.length === 3)
         return { requestId, cert, operation: 'metadata' };
-      if (op === metadata && message.length === 4 && (data === 'en' || data === 'vi' || data === 'both'))
+      if (
+        op === metadata &&
+        message.length === 4 &&
+        (data === 'en' || data === 'vi' || data === 'both')
+      )
         return { requestId, cert, operation: 'metadata', language: data };
       if (
         op === question &&
         typeof data === 'string' &&
         typeof reveal === 'boolean' &&
-        (message.length === 5 || (message.length === 6 && (language === 'en' || language === 'vi' || language === 'both')))
+        (message.length === 5 ||
+          (message.length === 6 && (language === 'en' || language === 'vi' || language === 'both')))
       )
-        return { requestId, cert, operation: 'question', id: data, reveal, ...(language ? { language } : {}) };
+        return {
+          requestId,
+          cert,
+          operation: 'question',
+          id: data,
+          reveal,
+          ...(language ? { language } : {}),
+        };
       if (op === grade && data && typeof data === 'object' && message.length === 4)
         return { requestId, cert, operation: 'grade', answers: data };
 
