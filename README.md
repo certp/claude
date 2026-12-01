@@ -18,6 +18,7 @@ TanStack Router / React practice app with Tailwind CSS v4 and four client-side c
 - `src/home/`, `src/ui/`: home and reusable rendering components.
 - `styles/app.css`: Tailwind v4 theme tokens, custom responsive variant, animations and minimal global base. Component styles live in JSX utility classes.
 - `tests/architecture.test.ts`: module syntax, dependency graph and HTML shell checks.
+- `data/` is an ignored local build input sourced from [certp/questions](https://github.com/certp/questions) (private).
 - `data/ccaf.json`: 283 Claude Certified Architect questions.
 - `data/ccao.json`: 193 Claude Certified Associate questions.
 - `data/ccdf.json`: 155 Claude Certified Developer questions.
@@ -38,9 +39,14 @@ TanStack Router / React practice app with Tailwind CSS v4 and four client-side c
 Use Node.js 26.13.1 LTS, pinned in `.node-version` for local development and CI. Node.js runs the TypeScript build and E2E fixture scripts natively.
 
 ```sh
+git clone https://github.com/certp/questions.git .question-bank
+git -C .question-bank checkout --detach "$(cat question-bank.ref)"
+cp -R .question-bank/data .
 npm ci
 npm run dev
 ```
+
+Access to the private repository is required. To refresh the local data after a pin update, fetch and check out the new revision in `.question-bank`, then copy its `data/` directory again. Do not commit the local checkout or raw files.
 
 For production, run `npm run build`; the static site is emitted to `dist`. Set `APP_BASE=/claude/` for a GitHub Pages project site. The Vite build emits one HTML shell and the build script copies it to the six known practice paths, so deep links and refresh work on GitHub Pages without a server or rewrite rule. No server bundle is emitted. GitHub Pages must use **Settings → Pages → Source: GitHub Actions**; the deploy workflow publishes only the generated dist directory. Legacy hash bookmarks redirect to the corresponding route. The app origin and localStorage keys must remain unchanged to keep local progress.
 
@@ -56,6 +62,10 @@ npm run check  # Check formatting and lint, report all failures
 Commit the resulting source changes. CI checks rather than silently rewriting files. Question banks, generated routes and the npm lockfile remain excluded from automatic formatting.
 
 ## Editing questions
+
+Maintain the original files and question-specific audits in [certp/questions](https://github.com/certp/questions). After merging a bank change, update `question-bank.ref` in this repository to its full commit SHA and refresh the local data before running tests. This keeps application builds reproducible.
+
+GitHub Actions uses the `QUESTION_BANK_TOKEN` repository secret (a fine-grained token with Contents: read access to `certp/questions` only) to check out the pinned revision. The token is not persisted in Git configuration or passed to the build. Full verification is limited to trusted same-repository branches and main; fork PRs cannot access private banks. Do not expose raw question files in workflow logs or artifacts. The published app still bundles question data client-side; moving sources does not provide runtime encryption or remove historical public copies.
 
 Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Questions use their exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.
 
@@ -118,4 +128,4 @@ All application modules, test suites and tooling scripts are TypeScript. Product
 
 ### Professional practice bank
 
-CCAR-P uses the seven official November 2026 domains and a 63-question default. The source bank is not official; D1 has only nine questions, so capacity-aware sampling redistributes two slots. The 80% training goal remains unofficial. See [source audit](docs/ccap-source.md).
+CCAR-P uses the seven official November 2026 domains and a 63-question default. The source bank is not official; D1 has only nine questions, so capacity-aware sampling redistributes two slots. The 80% training goal remains unofficial. See [source audit](https://github.com/certp/questions/blob/main/docs/ccap-source.md).

@@ -14,9 +14,14 @@ permissions:
 
 jobs:
   verify:
+    # Fork PRs cannot access the private question bank. Never use pull_request_target.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/checkout-question-bank
+        with:
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -66,6 +71,9 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/checkout-question-bank
+        with:
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version

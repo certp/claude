@@ -18,6 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/checkout-question-bank
+        with:
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
