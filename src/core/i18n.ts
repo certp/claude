@@ -27,8 +27,8 @@ export function useUiTranslation() {
   return useTranslation('practice', { i18n });
 }
 
-export function translate(key: string, options?: Record<string, unknown>) {
-  return i18n.t(key, options);
+export function translate(key: string) {
+  return i18n.t(key);
 }
 
 export function synchronizeLanguage() {

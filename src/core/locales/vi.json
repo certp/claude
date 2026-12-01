@@ -332,5 +332,6 @@
   "domain.ccap.d6": "Giao tiếp với các bên liên quan và quản lý vòng đời",
   "domain.ccap.d7": "Năng suất lập trình viên và hỗ trợ vận hành",
   "learn.domainCount": "{{count}} domain",
-  "learn.reviewScope": "Cần kiểm tra phạm vi"
+  "learn.reviewScope": "Cần kiểm tra phạm vi",
+  "common.done": "Xong"
 }

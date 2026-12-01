@@ -144,7 +144,11 @@ export function Topbar({
                 </div>
                 <div className="flex justify-end border-t border-border px-4 py-3 sm:px-5">
                   <DialogClose
-                    render={<Button className="min-h-11 w-full sm:min-h-9 sm:w-auto">Xong</Button>}
+                    render={
+                      <Button className="min-h-11 w-full sm:min-h-9 sm:w-auto">
+                        {t('common.done')}
+                      </Button>
+                    }
                   />
                 </div>
               </div>

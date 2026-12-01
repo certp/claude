@@ -332,5 +332,6 @@
   "domain.ccap.d6": "Stakeholder Communication & Lifecycle Management",
   "domain.ccap.d7": "Developer Productivity & Operational Enablement",
   "learn.domainCount": "{{count}} domains",
-  "learn.reviewScope": "Review domain assignment"
+  "learn.reviewScope": "Review domain assignment",
+  "common.done": "Done"
 }
