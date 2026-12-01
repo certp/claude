@@ -30,9 +30,14 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run check
       - run: npm test
+      - name: Require deployment origin
+        env:
+          QUESTION_BANK_ORIGIN: ${{ steps.pages.outputs.origin }}
+        run: test -n "$QUESTION_BANK_ORIGIN"
       - run: npm run build
         env:
           APP_BASE: ${{ steps.pages.outputs.base_path }}/
+          QUESTION_BANK_ORIGIN: ${{ steps.pages.outputs.origin }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

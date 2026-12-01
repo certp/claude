@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 
+import { protectedQuestionBankPlugin } from './scripts/protect-question-bank';
 import { questionIdsPlugin } from './scripts/question-ids-plugin';
 
 const base = process.env.APP_BASE || '/';
@@ -93,6 +94,6 @@ export default defineConfig({
       '.vite/**',
     ],
   },
-  plugins: [questionIdsPlugin(), tailwindcss(), react()],
-  build: { target: ['safari16.4', 'chrome111', 'firefox128'] },
+  plugins: [protectedQuestionBankPlugin(), questionIdsPlugin(), tailwindcss(), react()],
+  build: { target: ['safari16.4', 'chrome111', 'firefox128'], sourcemap: false },
 });
