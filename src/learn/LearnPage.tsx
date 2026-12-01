@@ -19,7 +19,7 @@ import { Card } from '../ui/components/card';
 import { Select } from '../ui/components/select';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { Topbar, QuestionMap, Progress } from '../ui/PracticeLayout';
+import { Topbar, QuestionMap } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
 import { LearnFilterDialog } from './LearnFilterDialog';
@@ -59,7 +59,6 @@ export function LearnPage({
     check,
     applyFilters,
     reset,
-    exit,
   } = model;
 
   return (
@@ -97,7 +96,7 @@ export function LearnPage({
             className={practiceMainClass + ' min-[901px]:gap-2'}
             id="main-slot"
           >
-            <LearnReviewPanel
+            <LearnProgressPanel
               bank={bank}
               model={model}
             />
@@ -117,28 +116,6 @@ export function LearnPage({
               </Card>
             ) : (
               <>
-                <div className="stats flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3 min-[901px]:gap-1.5 min-[901px]:px-3 min-[901px]:py-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold tabular-nums">
-                      {st.ok + st.ko}/{n} đã học
-                    </span>
-                    <div className="flex flex-wrap items-center gap-3 tabular-nums">
-                      <span className="text-ok">Đúng {st.ok}</span>
-                      <span className="text-bad">Sai {st.ko}</span>
-                      <span className="text-muted">Còn {st.left}</span>
-                    </div>
-                  </div>
-                  <Progress value={((st.ok + st.ko) / n) * 100} />
-                  {s.retry && (
-                    <Button
-                      className={buttonClass()}
-                      id="btn-retry-exit"
-                      onClick={exit}
-                    >
-                      Quay lại toàn bộ câu hỏi
-                    </Button>
-                  )}
-                </div>
                 <Card
                   ref={card}
                   className={questionPanelClass + ' scroll-mt-32 sm:scroll-mt-20'}
@@ -236,22 +213,64 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
-function LearnReviewPanel({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
-  const { s, memoryOptions, setExamDeadline, changeFilter } = model;
+function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model: LearnModel }) {
+  const { s, st, n, memoryOptions, setExamDeadline, changeFilter, exit } = model;
   const examRisk = memoryOptions.find((option) => option.value === 'exam-risk')?.count ?? 0;
+  const completed = st.ok + st.ko;
 
   return (
-    <section className="flex min-w-0 flex-wrap items-start justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2">
-      <ExamDeadline
-        deadline={s.examDeadline}
-        riskCount={examRisk}
-        onChange={setExamDeadline}
-        onReview={() => changeFilter('exam-risk')}
-      />
-      <MemoryOverviewDialog
-        bank={bank}
-        deadline={s.examDeadline}
-      />
+    <section className="stats flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card px-3 py-2">
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <ExamDeadline
+          deadline={s.examDeadline}
+          riskCount={examRisk}
+          onChange={setExamDeadline}
+          onReview={() => changeFilter('exam-risk')}
+        />
+        <MemoryOverviewDialog
+          bank={bank}
+          deadline={s.examDeadline}
+        />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="font-semibold tabular-nums">
+          {completed}/{n} đã học
+        </span>
+        <div className="flex flex-wrap items-center gap-3 tabular-nums">
+          <span className="text-ok">Đúng {st.ok}</span>
+          <span className="text-bad">Sai {st.ko}</span>
+          <span className="text-muted">Còn {st.left}</span>
+        </div>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Tiến độ lượt học"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={n ? (completed / n) * 100 : 0}
+        aria-valuetext={`${completed}/${n} đã học, đúng ${st.ok}, sai ${st.ko}, còn ${st.left}`}
+        className="flex h-2 w-full overflow-hidden rounded-full bg-secondary"
+      >
+        <div
+          data-progress="correct"
+          className="h-full shrink-0 bg-ok transition-[width] motion-reduce:transition-none"
+          style={{ width: `${n ? (st.ok / n) * 100 : 0}%` }}
+        />
+        <div
+          data-progress="incorrect"
+          className="h-full shrink-0 bg-bad transition-[width] motion-reduce:transition-none"
+          style={{ width: `${n ? (st.ko / n) * 100 : 0}%` }}
+        />
+      </div>
+      {s.retry && (
+        <Button
+          className={buttonClass()}
+          id="btn-retry-exit"
+          onClick={exit}
+        >
+          Quay lại toàn bộ câu hỏi
+        </Button>
+      )}
     </section>
   );
 }
