@@ -43,7 +43,9 @@ export function ExamIntro({
         <Card className="panel hero grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:gap-4 sm:p-5">
           <div>
             <h2 className="text-lg font-semibold sm:text-xl">Thi thử</h2>
-            <p className="mt-1 text-xs text-muted-foreground">{c.name} · {c.sub}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {c.name} · {c.sub}
+            </p>
           </div>
           <div className="grid w-full min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-5">
             <section
@@ -107,9 +109,7 @@ export function ExamIntro({
                 </div>
               </fieldset>
               {n > 0 && (
-                <details
-                  className="blueprint-distribution max-w-full text-left [&_summary]:cursor-pointer [&_ul]:list-disc [&_ul]:pl-6"
-                >
+                <details className="blueprint-distribution max-w-full text-left [&_summary]:cursor-pointer [&_ul]:list-disc [&_ul]:pl-6">
                   <summary className="text-sm font-medium">Phân bổ {n} câu theo domain</summary>
                   <ul>
                     {BLUEPRINTS[bank.cert].domains
