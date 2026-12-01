@@ -1,3 +1,4 @@
+import { useUiTranslation } from '../core/i18n';
 import type { CSSProperties } from 'react';
 import React, { useState } from 'react';
 
@@ -23,6 +24,7 @@ import { examReviewStatus, examReviewIds } from './review.ts';
 import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.ts';
 
 function DomainScores({ report }: { report: ExamReport }) {
+  const { t, i18n } = useUiTranslation();
   const weak: DomainScore[] = weakestDomains(report);
 
   return (
@@ -31,8 +33,8 @@ function DomainScores({ report }: { report: ExamReport }) {
       aria-labelledby="domain-score-heading"
     >
       <div>
-        <h3 id="domain-score-heading">Kết quả theo từng domain</h3>
-        <p className="sub text-sm text-muted">Tỷ lệ đúng theo domain trong lượt thi này.</p>
+        <h3 id="domain-score-heading">{t('exam.domainResults')}</h3>
+        <p className="sub text-sm text-muted">{t('exam.domainAccuracy')}</p>
       </div>
       <div className="domain-scores grid grid-cols-[repeat(auto-fit,minmax(min(100%,285px),1fr))] gap-3">
         {report.domains
@@ -44,7 +46,7 @@ function DomainScores({ report }: { report: ExamReport }) {
             >
               <div className="domain-heading flex items-start justify-between gap-3 [&_b]:text-sm">
                 <b>
-                  D{d.id.slice(1)} · {d.vi}
+                  D{d.id.slice(1)} · {i18n.language === 'vi' ? d.vi : d.en}
                 </b>
                 <span className="domain-count text-[13px] font-bold whitespace-nowrap">
                   {d.correct}/{d.total} · {displayScorePercent(d.accuracy ?? 0)}%
@@ -53,7 +55,7 @@ function DomainScores({ report }: { report: ExamReport }) {
               <div
                 className="domain-track h-[7px] overflow-hidden rounded-full bg-gray-ui"
                 role="progressbar"
-                aria-label={`D${d.id.slice(1)}: ${d.vi}`}
+                aria-label={`D${d.id.slice(1)}: ${i18n.language === 'vi' ? d.vi : d.en}`}
                 aria-valuenow={Math.round(d.accuracy ?? 0)}
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -67,35 +69,34 @@ function DomainScores({ report }: { report: ExamReport }) {
                 />
               </div>
               <small>
-                Trọng số: {d.weight}% · Sai {d.incorrect - d.unanswered} · Bỏ trống {d.unanswered}
+                {t('exam.domainDetail', { weight: d.weight, incorrect: d.incorrect - d.unanswered, unanswered: d.unanswered })}
               </small>
             </div>
           ))}
       </div>
       {report.unclassified > 0 && (
         <p className="sub text-sm text-muted">
-          {report.unclassified} câu từ lượt thi đã lưu chưa được ánh xạ vào domain chính thức.
+          {t('exam.unclassified', { count: report.unclassified })}
         </p>
       )}
       <div className="domain-priorities border-t border-line pt-4 [&_li]:my-1.5 [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-2 [&_p]:text-muted">
-        <h3>Ưu tiên ôn thêm</h3>
+        <h3>{t('exam.prioritize')}</h3>
         {weak.length ? (
           <ol>
             {weak.map((d) => (
               <li key={d.id}>
                 <b>
-                  D{d.id.slice(1)} · {d.vi}
+                  D{d.id.slice(1)} · {i18n.language === 'vi' ? d.vi : d.en}
                 </b>
-                : {d.correct}/{d.total} câu đúng ({displayScorePercent(d.accuracy ?? 0)}%)
+                : {t('exam.domainCorrect', { correct: d.correct, total: d.total, percent: displayScorePercent(d.accuracy ?? 0) })}
               </li>
             ))}
           </ol>
         ) : (
-          <p>Không có domain nào dưới mục tiêu luyện tập 80% trong các câu đã làm.</p>
+          <p>{t('exam.noWeak')}</p>
         )}
         <p className="sub text-sm text-muted">
-          Các domain được sắp xếp theo tỷ lệ đúng thấp nhất; kết quả ít câu chỉ mang tính tham khảo.
-          Hãy luyện thêm trước khi đánh giá tiến bộ.
+          {t('exam.domainCaution')}
         </p>
       </div>
     </Card>
@@ -112,11 +113,12 @@ type ResultProps = {
 };
 
 export function ExamResult(props: ResultProps) {
+  const { t } = useUiTranslation();
   const grades = useQuestionGrades(
     props.bank,
     Object.fromEntries(props.session.ids.map((id) => [id, props.session.ans[id] || []])),
   );
-  if (!grades) return <p role="status">Đang chấm điểm…</p>;
+  if (!grades) return <p role="status">{t('exam.grading')}</p>;
 
   return (
     <ExamResultContent
@@ -135,6 +137,7 @@ export function ExamResultContent({
   onRetake,
   grades,
 }: ResultProps & { grades: QuestionGrades }) {
+  const { t } = useUiTranslation();
   const report: ExamReport = scoreExam(bank, s.ids, s.ans, grades);
   const { total: n, correct, unanswered: un } = report,
     practice = !!s.practice;
@@ -170,7 +173,7 @@ export function ExamResultContent({
       <QuestionMap
         items={items}
         current={review?.id ? s.ids.indexOf(review.id) : -1}
-        title="Kết quả từng câu"
+        title={t('exam.questionResults')}
         mode="result"
         onGo={(i) => openReview('all', s.ids[i])}
         open={mapOpen}
@@ -212,7 +215,7 @@ export function ExamResultContent({
                 <b>
                   {correct}/{n}
                 </b>
-                <span>{displayScorePercent(report.accuracy)}% đúng</span>
+                <span>{t('exam.percentCorrect', { percent: displayScorePercent(report.accuracy) })}</span>
               </div>
             </div>
             <div>
@@ -224,25 +227,25 @@ export function ExamResultContent({
               >
                 {practice
                   ? passed
-                    ? 'Đã làm đúng tất cả'
-                    : 'Tiếp tục ôn tập'
+                    ? t('exam.allCorrect')
+                    : t('exam.continueStudy')
                   : passed
-                    ? 'Đạt mục tiêu luyện tập'
-                    : 'Chưa đạt mục tiêu luyện tập'}
+                    ? t('exam.targetMet')
+                    : t('exam.targetMissed')}
               </div>
               <p className="sub text-sm text-muted">
                 {practice
-                  ? `Lượt ôn lại câu sai: ${correct}/${n} câu đúng, không dùng để kết luận đạt hay trượt.`
+                  ? t('exam.retrySummary', { correct, total: n })
                   : passed
-                    ? `Bạn đạt mục tiêu của ứng dụng: ${correct}/${n} câu đúng (tối thiểu ${passMark(n)}/${n}).`
-                    : `Bạn đúng ${correct}/${n} câu, còn thiếu ${passMark(n) - correct} câu để đạt mục tiêu luyện tập ${passMark(n)}/${n}.`}
+                    ? t('exam.passSummary', { correct, total: n, pass: passMark(n) })
+                    : t('exam.failSummary', { correct, total: n, remaining: passMark(n) - correct, pass: passMark(n) })}
               </p>
               <div className="kpis my-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
-                  { label: 'Đúng', value: correct, color: 'text-ok' },
-                  { label: 'Sai', value: n - correct - un, color: 'text-bad' },
-                  { label: 'Bỏ trống', value: un, color: 'text-muted-foreground' },
-                  { label: 'Thời gian', value: fmtTime((s.end - s.start) / 1000), color: '' },
+                  { label: t('common.correct'), value: correct, color: 'text-ok' },
+                  { label: t('common.incorrect'), value: n - correct - un, color: 'text-bad' },
+                  { label: t('exam.blank'), value: un, color: 'text-muted-foreground' },
+                  { label: t('exam.time'), value: fmtTime((s.end - s.start) / 1000), color: '' },
                 ].map(({ label, value, color }) => (
                   <div
                     key={label}
@@ -262,7 +265,7 @@ export function ExamResultContent({
                   onClick={() => (review ? setReview(null) : openReview('all'))}
                 >
                   <Icon name="list" />
-                  <span>{review ? 'Ẩn xem lại' : `Xem lại bài thi (${n})`}</span>
+                  <span>{review ? t('exam.hideReview') : t('exam.reviewCount', { count: n })}</span>
                 </Button>
                 <Button
                   variant="default"
@@ -271,7 +274,7 @@ export function ExamResultContent({
                   onClick={() => openReview('missed')}
                 >
                   <Icon name="list" />
-                  <span>Xem câu chưa đúng ({wrongIds.length})</span>
+                  <span>{t('exam.reviewWrongCount', { count: wrongIds.length })}</span>
                 </Button>
                 <Button
                   variant="outline"
@@ -280,7 +283,7 @@ export function ExamResultContent({
                   onClick={onRetry}
                 >
                   <Icon name="reset" />
-                  <span>Làm lại câu chưa đúng</span>
+                  <span>{t('exam.retryWrong')}</span>
                 </Button>
                 <Button
                   variant="outline"
@@ -288,16 +291,13 @@ export function ExamResultContent({
                   onClick={onRetake}
                 >
                   <Icon name="reset" />
-                  Thi lại
+                  {t('exam.retake')}
                 </Button>
               </div>
               <details className="mt-3 text-left text-xs leading-relaxed text-muted-foreground">
-                <summary className="cursor-pointer font-medium">Cách chấm điểm</summary>
+                <summary className="cursor-pointer font-medium">{t('exam.scoring')}</summary>
                 <p className="mt-1.5">
-                  Ngưỡng 80% là mục tiêu luyện tập riêng của ứng dụng, không phải chuẩn đạt kỳ thi
-                  Claude. Anthropic sử dụng scaled score với ngưỡng 720 và không công bố công thức
-                  quy đổi từ tỷ lệ đúng. Câu nhiều đáp án phải chọn đúng toàn bộ mới được tính đúng.
-                  Câu bỏ trống được tính là sai khi chấm điểm.
+                  {t('exam.scoringDisclaimer')}
                 </p>
               </details>
             </div>

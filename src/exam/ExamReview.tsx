@@ -1,3 +1,4 @@
+import { useUiTranslation } from '../core/i18n';
 import type { ReactNode, RefObject } from 'react';
 import React, { useLayoutEffect, useRef } from 'react';
 
@@ -111,6 +112,7 @@ export function ExamReviewContent({
   language?: DisplayLanguage;
   onLanguageChange?: (language: DisplayLanguage) => void;
 }) {
+  const { t } = useUiTranslation();
   if (!filter) return null;
   const pos = reviewedIds.indexOf(id);
   const selected = id ? exSel(session, id) : [];
@@ -119,11 +121,11 @@ export function ExamReviewContent({
     : undefined;
   const { total: n, correct, unanswered: un } = report;
   const filters: [ReviewFilter, string][] = [
-    ['all', `Tất cả (${n})`],
-    ['correct', `Đúng (${correct})`],
+    ['all', t('exam.filterCount', { label: t('exam.all'), count: n })],
+    ['correct', t('exam.filterCount', { label: t('common.correct'), count: correct })],
     ['incorrect', `Sai (${n - correct - un})`],
-    ['unanswered', `Bỏ trống (${un})`],
-    ['missed', `Chưa đúng (${n - correct})`],
+    ['unanswered', t('exam.filterCount', { label: t('exam.blank'), count: un })],
+    ['missed', t('exam.filterCount', { label: t('exam.missed'), count: n - correct })],
   ];
 
   return (
@@ -133,11 +135,11 @@ export function ExamReviewContent({
       id="exam-review"
       aria-labelledby="review-heading"
     >
-      <h3 id="review-heading">Xem lại câu trả lời</h3>
+      <h3 id="review-heading">{t('exam.review')}</h3>
       <div
         className="review-filters flex flex-wrap gap-2 [&>button]:min-h-11"
         role="group"
-        aria-label="Lọc câu hỏi theo kết quả"
+        aria-label={t('exam.filter')}
       >
         {filters.map(([value, label]) => (
           <button
@@ -197,8 +199,8 @@ export function ExamReviewContent({
               }
             />
             <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted">
-              <b>Bạn chọn:</b> {answerLetters(question, selected)} ·{' '}
-              <b className="answer-right text-ok">Đáp án đúng:</b>{' '}
+              <b>{t('exam.selected')}</b> {answerLetters(question, selected)} ·{' '}
+              <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
               {answerLetters(question, question.a)}
             </div>
             {(question.e || question.v?.e || question.tip || question.missingExplanation) && (
@@ -218,10 +220,10 @@ export function ExamReviewContent({
               onClick={() => onReview(filter, reviewedIds[pos - 1])}
             >
               <Icon name="arrowL" />
-              Câu trước
+              {t('exam.previous')}
             </Button>
             <span>
-              {pos + 1}/{reviewedIds.length} trong bộ lọc
+              {t('exam.filterPosition', { position: pos + 1, total: reviewedIds.length })}
             </span>
             <Button
               variant="outline"
@@ -229,13 +231,13 @@ export function ExamReviewContent({
               disabled={pos === reviewedIds.length - 1}
               onClick={() => onReview(filter, reviewedIds[pos + 1])}
             >
-              Câu tiếp <Icon name="arrowR" />
+              {t('exam.next')} <Icon name="arrowR" />
             </Button>
           </div>
         </div>
       ) : (
         <p className="panel review-empty rounded-[16px] border border-line bg-surface p-4 text-muted shadow-panel">
-          Không có câu hỏi trong bộ lọc này.
+          {t('exam.emptyFilter')}
         </p>
       )}
     </section>

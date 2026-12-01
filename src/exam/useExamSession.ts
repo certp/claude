@@ -1,3 +1,4 @@
+import { useLanguagePreference } from '../core/useLanguagePreference';
 import type { ExamSession, ReadableQuestionBank } from '../catalog/types';
 import type { SessionAction, SessionStore } from '../core/session-store';
 import { KEY } from '../core/storage';
@@ -7,6 +8,7 @@ import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts'
 
 export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<ExamSession>) {
   const report = useStorageNotice();
+  const [language] = useLanguagePreference();
   const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'exam'));
 
   function transition(action: SessionAction<ExamSession>, persist = true) {
@@ -34,11 +36,11 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
     start: () => {
       void run(
         async (_, signal) => {
-          await bank.reader.prepare?.('en', signal);
+          await bank.reader.prepare?.(language, signal);
 
           return (state) => (state.phase === 'intro' ? startExam(bank, state) : null);
         },
-        'Không thể tải đề thi. Hãy thử lại.',
+        'exam.loadError',
         true,
       );
     },
@@ -50,16 +52,16 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
         const grades = await bank.reader.grade(answers, signal);
 
         return (state) => submitExam(bank, state, grades, report, end);
-      }, 'Không thể chấm điểm. Hãy thử nộp bài lại.');
+      }, 'exam.gradeError');
     },
     retry: () => {
       void run(
         async (_, signal) => {
-          await bank.reader.prepare?.('en', signal);
+          await bank.reader.prepare?.(language, signal);
 
           return (state) => retryExam(bank, state, report);
         },
-        'Không thể tải đề thi. Hãy thử lại.',
+        'exam.loadError',
         true,
       );
     },

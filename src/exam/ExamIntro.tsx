@@ -1,3 +1,4 @@
+import { useUiTranslation } from '../core/i18n';
 import type { CSSProperties } from 'react';
 import React from 'react';
 
@@ -29,6 +30,7 @@ export function ExamIntro({
   onStart: () => void;
   pending?: boolean;
 }) {
+  const { t } = useUiTranslation();
   const choice = s.size || 'OFFICIAL',
     scope = examSelection(bank, s.domains, s.topic);
   const { total, domains, all } = scope;
@@ -43,7 +45,7 @@ export function ExamIntro({
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
         <Card className="panel hero grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:gap-4 sm:p-5">
           <div>
-            <h2 className="text-lg font-semibold sm:text-xl">Tạo đề thi</h2>
+            <h2 className="text-lg font-semibold sm:text-xl">{t('exam.create')}</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               {c.name} · {c.sub}
             </p>
@@ -53,13 +55,13 @@ export function ExamIntro({
             className="grid min-w-0 gap-3 min-[1800px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] min-[1800px]:items-start min-[1800px]:gap-x-6"
           >
             <fieldset className="grid min-w-0 gap-1.5 border-0 p-0 min-[1800px]:col-start-2 min-[1800px]:row-start-1">
-              <legend className="mb-1.5 text-sm font-semibold">Số câu hỏi</legend>
+              <legend className="mb-1.5 text-sm font-semibold">{t('exam.size')}</legend>
               <ToggleGroup
                 value={[choice]}
                 onValueChange={(values) => {
                   if (values[0]) onSizeChange(values[0]);
                 }}
-                aria-label="Số câu hỏi"
+                aria-label={t('exam.size')}
                 id="question-count"
                 className="grid grid-cols-3 gap-1 rounded-lg bg-secondary p-1 sm:grid-cols-5"
               >
@@ -69,9 +71,9 @@ export function ExamIntro({
                   { value: '30', label: '30' },
                   {
                     value: 'OFFICIAL',
-                    label: (all ? 'Mô phỏng ' : 'Theo đề ') + BLUEPRINTS[c.id].items,
+                    label: t(all ? 'exam.officialSize' : 'exam.customSize', { count: BLUEPRINTS[c.id].items }),
                   },
-                  { value: 'ALL', label: 'Tất cả' },
+                  { value: 'ALL', label: t('exam.all') },
                 ].map(({ value, label }) => (
                   <ToggleGroupItem
                     key={value}
@@ -94,20 +96,20 @@ export function ExamIntro({
               />
             </div>
             <div className="flex items-center justify-between gap-2 text-xs min-[1800px]:col-start-2">
-              <span className="text-muted-foreground">Mục tiêu luyện tập (80%)</span>
-              <span className="font-semibold tabular-nums">{passMark(n)} câu đúng</span>
+              <span className="text-muted-foreground">{t('exam.target')}</span>
+              <span className="font-semibold tabular-nums">{t('exam.correctCount', { count: passMark(n) })}</span>
             </div>
             <p
               role="status"
               className="text-xs text-muted-foreground min-[1800px]:col-start-2"
             >
               {!n
-                ? 'Chọn ít nhất một domain để bắt đầu.'
+                ? t('exam.chooseDomain')
                 : n === total
-                  ? 'Dùng toàn bộ câu hỏi trong phạm vi đã chọn.'
+                  ? t('exam.allQuestions')
                   : all
-                    ? 'Phân bổ theo trọng số đề thi trước 07/12/2026.'
-                    : 'Đề tùy chỉnh · phân bổ theo trọng số các domain đã chọn.'}
+                    ? t('exam.weighted')
+                    : t('exam.custom')}
             </p>
             <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-card px-4 py-2 min-[1800px]:col-start-2 sm:static sm:mx-0 sm:border-0 sm:p-0">
               <Button
@@ -118,21 +120,19 @@ export function ExamIntro({
                 onClick={onStart}
               >
                 <Icon name="play" />
-                {pending ? 'Đang tải đề thi…' : 'Bắt đầu thi · ' + n + ' câu'}
+                {pending ? t('exam.loading') : t('exam.start', { count: n })}
               </Button>
             </div>
             {c.id === 'ccap' && (
               <p className="sub text-sm text-muted min-[1800px]:col-start-2">
-                Đáp án từ nguồn chưa được kiểm chứng. Nếu domain thiếu câu hỏi, số câu còn thiếu
-                được phân bổ sang các domain khác; đề mô phỏng có thể lệch trọng số chính thức.
+                {t('exam.disclaimer')}
               </p>
             )}
             <details className="text-xs leading-relaxed text-muted-foreground min-[1800px]:col-start-2">
-              <summary className="cursor-pointer font-medium">Cách chấm điểm và nguồn đề</summary>
+              <summary className="cursor-pointer font-medium">{t('exam.scoringSources')}</summary>
               <div className="mt-2 grid gap-2">
                 <p className="sub text-sm text-muted">
-                  Mục tiêu 80% chỉ dùng để tự đánh giá khi luyện tập. Anthropic chấm theo scaled
-                  score và không công bố công thức quy đổi từ tỷ lệ đúng.
+                  {t('exam.targetDisclaimer')}
                 </p>
                 <p className="sub text-sm text-muted">
                   <a
@@ -141,7 +141,7 @@ export function ExamIntro({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Exam Guide chính thức (November 2026)
+                    {t('exam.guide')}
                   </a>
                 </p>
               </div>
