@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import React from 'react';
 
-import type { Question, Language, ReviewStatus } from '../catalog/types';
+import type { Question, QuestionView, Language, ReviewStatus } from '../catalog/types';
 import { L, same } from '../core/utils.ts';
 import { Icon } from './Icon';
 import { formatQuestionStem } from './question-card.ts';
@@ -45,7 +45,7 @@ export function QuestionCard({
   onPeek,
   onSelect,
 }: {
-  question: Question;
+  question: QuestionView;
   number: number;
   mode: 'learn' | 'exam' | 'review';
   selected?: string[];
@@ -133,7 +133,7 @@ export function QuestionCard({
       </div>
       <div className={'opts grid gap-2 ' + (multi ? 'multi' : '')}>
         {q.o.map((op, i) => {
-          const correct = q.a.includes(op.k),
+          const correct = q.a?.includes(op.k) ?? false,
             chosen = selected.includes(op.k);
           const state = showResult
             ? correct

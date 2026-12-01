@@ -1,10 +1,6 @@
-import type { CertId, Question } from './types';
+import type { CertId, Question, QuestionMetadata } from './types';
 
 export const BANK_FORMAT = 'aes-256-gcm+gzip-question-v2';
-
-export type QuestionMetadata = Pick<Question, 'id' | 'topic' | 'm'> & {
-  keys: string[];
-};
 
 export interface ProtectedQuestionRecord {
   meta: QuestionMetadata;
@@ -66,7 +62,7 @@ export async function openProtectedBank(
         question.id !== record.meta.id ||
         question.topic !== record.meta.topic ||
         question.m !== record.meta.m ||
-        JSON.stringify(question.o.map(({ k }) => k)) !== JSON.stringify(record.meta.keys)
+        JSON.stringify(question.o.map(({ k }) => ({ k }))) !== JSON.stringify(record.meta.o)
       ) {
         throw new Error('Invalid question metadata');
       }

@@ -11,6 +11,7 @@ import {
   bankContext,
   type ProtectedQuestionBank,
 } from '../src/catalog/protected-question-bank';
+import { questionMetadata } from '../src/catalog/question-reader';
 import type { CertId, Question } from '../src/catalog/types';
 
 export function protectQuestionBank(
@@ -21,12 +22,7 @@ export function protectQuestionBank(
   const key = randomBytes(32);
   const { qs } = JSON.parse(source) as { qs: Question[] };
   const records = qs.map((question) => {
-    const meta = {
-      id: question.id,
-      topic: question.topic,
-      m: question.m,
-      keys: question.o.map(({ k }) => k),
-    };
+    const meta = questionMetadata(question);
     const iv = randomBytes(12);
     const cipher = createCipheriv('aes-256-gcm', key, iv);
     cipher.setAAD(bankContext(cert, origin, meta));
