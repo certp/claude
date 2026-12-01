@@ -2,6 +2,7 @@ import { CalendarClock } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../ui/components/button';
+import { DateTimePicker } from '../ui/components/date-time-picker';
 import {
   Dialog,
   DialogClose,
@@ -12,15 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '../ui/components/dialog';
-import { Input } from '../ui/components/input';
 import { useMemoryNow } from './useMemory';
-
-function localDateTime(at: number) {
-  const date = new Date(at);
-  const offset = date.getTimezoneOffset() * 60_000;
-
-  return new Date(at - offset).toISOString().slice(0, 16);
-}
 
 function timezoneLabel(at: number) {
   const offset = -new Date(at).getTimezoneOffset();
@@ -42,11 +35,16 @@ export function ExamDeadline({
   const now = useMemoryNow();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
-  const [draftTime, setDraftTime] = useState<number>();
+  const [date, setDate] = useState(() => new Date(now));
+  const [hour, setHour] = useState(0);
+  const [minute, setMinute] = useState(0);
   const active = deadline !== undefined && deadline > now;
   const minutes = active ? Math.ceil((deadline - now) / 60_000) : 0;
   const remaining = Math.floor(minutes / 60) + ' giờ ' + (minutes % 60) + ' phút';
-  const minimum = localDateTime(Math.floor(now / 60_000) * 60_000 + 60_000);
+  const minimum = new Date(now);
+  minimum.setHours(0, 0, 0, 0);
+  const draftTime = new Date(date);
+  draftTime.setHours(hour, minute, 0, 0);
 
   return (
     <Dialog
@@ -54,7 +52,12 @@ export function ExamDeadline({
       onOpenChange={(next) => {
         setOpen(next);
         setError('');
-        setDraftTime(undefined);
+        if (next) {
+          const initial = new Date(active ? deadline : Date.now() + 3_600_000);
+          setDate(initial);
+          setHour(initial.getHours());
+          setMinute(initial.getMinutes());
+        }
       }}
     >
       <DialogTrigger asChild>
@@ -79,50 +82,48 @@ export function ExamDeadline({
           <DialogDescription>Chọn ngày giờ thi để dự báo mức độ ghi nhớ.</DialogDescription>
         </DialogHeader>
         <form
-          key={deadline}
           className="grid min-w-0 gap-4"
-          onChange={() => setError('')}
           onSubmit={(event) => {
             event.preventDefault();
-            const local = new FormData(event.currentTarget).get('deadline');
-            const value = typeof local === 'string' ? new Date(local).getTime() : NaN;
-            if (!Number.isFinite(value) || value <= Date.now() || localDateTime(value) !== local) {
+            const value = draftTime.getTime();
+            if (
+              !Number.isFinite(value) ||
+              value <= Date.now() ||
+              draftTime.getHours() !== hour ||
+              draftTime.getMinutes() !== minute
+            ) {
               setError('Hãy chọn ngày giờ thi hợp lệ trong tương lai.');
               return;
             }
             setError('');
-            setDraftTime(undefined);
             onChange(value);
             setOpen(false);
           }}
         >
           <div className="grid min-w-0 gap-2">
-            <label
-              htmlFor="exam-deadline"
-              className="text-sm font-medium"
-            >
-              Ngày giờ thi
-            </label>
-            <Input
-              id="exam-deadline"
-              name="deadline"
-              type="datetime-local"
-              required
-              min={minimum}
-              defaultValue={deadline ? localDateTime(deadline) : ''}
-              aria-describedby="exam-deadline-timezone"
-              aria-invalid={!!error}
-              onChange={(event) => {
-                const at = new Date(event.currentTarget.value).getTime();
-                setDraftTime(Number.isFinite(at) ? at : undefined);
+            <DateTimePicker
+              date={date}
+              hour={hour}
+              minute={minute}
+              minimum={minimum}
+              onDateChange={(next) => {
+                setError('');
+                setDate(next);
               }}
-              className="h-11 min-w-0"
+              onHourChange={(next) => {
+                setError('');
+                setHour(next);
+              }}
+              onMinuteChange={(next) => {
+                setError('');
+                setMinute(next);
+              }}
             />
             <p
               id="exam-deadline-timezone"
               className="text-xs break-words text-muted-foreground"
             >
-              Múi giờ: {timezoneLabel(draftTime ?? deadline ?? now)}
+              Múi giờ: {timezoneLabel(draftTime.getTime())}
             </p>
             {error && (
               <p
@@ -139,7 +140,6 @@ export function ExamDeadline({
                 variant="ghost"
                 onClick={() => {
                   setError('');
-                  setDraftTime(undefined);
                   onChange(undefined);
                   setOpen(false);
                 }}
