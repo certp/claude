@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Bookmark, Eraser, LayoutGrid, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 
 import type {
   Certificate,
@@ -16,6 +16,7 @@ import { fmtTime } from '../core/utils.ts';
 import { buttonClass, segmentClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
+import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetTitle } from '../ui/components/sheet';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { QuestionMap, Progress } from '../ui/PracticeLayout';
@@ -70,7 +71,6 @@ export function ExamRun({
 }) {
   const [confirm, setConfirm] = useState(false);
   const mobile = useSyncExternalStore(subscribeMobile, isMobile, () => false);
-  const sheet = useRef<HTMLDialogElement>(null);
   const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update);
   const id = s.ids[s.idx],
     n = s.ids.length;
@@ -82,15 +82,6 @@ export function ExamRun({
   const { items, answered, partial, left } = examProgress(bank, s);
   const nextUnanswered = items.findIndex((item, index) => index !== s.idx && item.cls !== 'done');
   const nextFlagged = items.findIndex((item, index) => index !== s.idx && item.flagged);
-
-  useEffect(() => {
-    const dialog = sheet.current;
-    if (!dialog || !mobile || !mapOpen) return;
-    dialog.showModal();
-    return () => {
-      if (dialog.open) dialog.close();
-    };
-  }, [mobile, mapOpen]);
 
   function toggleFlag() {
     update((state) => {
@@ -126,7 +117,7 @@ export function ExamRun({
       items={items}
       current={s.idx}
       onGo={(index) => {
-        sheet.current?.close();
+        setMapOpen(false);
         go(index);
       }}
       mode="run"
@@ -137,6 +128,7 @@ export function ExamRun({
   );
 
   return (
+    <Sheet open={mobile && mapOpen} onOpenChange={setMapOpen}>
     <div aria-busy={pending}>
       {pending && (
         <p
@@ -275,16 +267,16 @@ export function ExamRun({
                 <Icon name="arrowL" />
                 Trước
               </Button>
+              <SheetTrigger asChild>
               <Button
                 variant="outline"
                 id="exam-map-open"
                 className="min-h-11 border-muted px-2 min-[901px]:hidden"
-                onClick={() => setMapOpen(true)}
-                aria-haspopup="dialog"
               >
                 <LayoutGrid className="size-4" />
                 {s.idx + 1}/{n}
               </Button>
+              </SheetTrigger>
               <Button
                 className={buttonClass('primary', 'min-h-11 px-2 font-semibold')}
                 id="btn-next"
@@ -349,34 +341,32 @@ export function ExamRun({
           </aside>
         </div>
         {mobile && (
-          <dialog
-            ref={sheet}
-            aria-labelledby="exam-map-title"
-            onClose={() => setMapOpen(false)}
-            className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-full min-w-0 overflow-x-hidden overflow-y-auto rounded-t-2xl border border-border bg-card p-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-foreground shadow-xl backdrop:bg-black/50"
+          <SheetContent
+            aria-describedby={undefined}
+            showCloseButton={false}
           >
             <div className="mb-2 flex items-center justify-between gap-2 px-2">
-              <h2
-                id="exam-map-title"
+              <SheetTitle
                 className="font-semibold"
               >
                 Điều hướng bài thi
-              </h2>
+              </SheetTitle>
+              <SheetClose asChild>
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label="Đóng danh sách câu hỏi"
-                onClick={() => sheet.current?.close()}
               >
                 <X className="size-5" />
               </Button>
+              </SheetClose>
             </div>
             <div className="mb-2 grid grid-cols-2 gap-2 px-2">
               <Button
                 variant="outline"
                 disabled={nextUnanswered < 0}
                 onClick={() => {
-                  sheet.current?.close();
+                  setMapOpen(false);
                   go(nextUnanswered);
                 }}
               >
@@ -386,7 +376,7 @@ export function ExamRun({
                 variant="outline"
                 disabled={nextFlagged < 0}
                 onClick={() => {
-                  sheet.current?.close();
+                  setMapOpen(false);
                   go(nextFlagged);
                 }}
               >
@@ -394,7 +384,7 @@ export function ExamRun({
               </Button>
             </div>
             {mapOpen && navigator}
-          </dialog>
+          </SheetContent>
         )}
         {confirm && (
           <ConfirmDialog
@@ -423,5 +413,6 @@ export function ExamRun({
         )}
       </div>
     </div>
+    </Sheet>
   );
 }

@@ -48,3 +48,7 @@ Memory filter tags display counts in compact separate numeric badges, including 
 ## Full HD workspace
 
 At 1800 CSS px and above, align the practice header and workspace to an 1840px maximum. Learning uses a 320px navigator (seven columns) and a reading column up to 1440px; exam runs use a 320px navigator, flexible reading column and a 280px overview. The question stem is 18px and answer text 17px at this breakpoint. Exam setup separates scope and configuration in a wider two-column panel. Preserve natural document scrolling and compact progress/toolbar controls; do not add dashboard widgets or extra reading columns. Keep smaller viewport layouts intact.
+
+## Overlay components
+
+Use the shadcn/ui Radix Dialog, AlertDialog, Sheet and Select components in src/ui/components. All modal content is portaled into the certificate theme root when available, preserving certificate colors. Radix owns focus trapping, Escape, outside dismissal, scroll lock and focus restoration. Settings, filters and charts remain centered dialogs; mobile exam navigation uses a bottom Sheet; confirmation uses AlertDialog; single-choice controls use Select with anchored options. No native dialog controllers or custom scroll-lock selectors.

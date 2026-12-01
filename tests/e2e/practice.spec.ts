@@ -375,7 +375,9 @@ test('production full backup restore, exam resume, submission and review', async
   await page.locator('#memory-message').filter({ hasText: 'Khôi phục 1 mục' }).waitFor();
   assert.equal((await stored()).idx, 0);
   await enter('ccaf');
+  await page.locator('#settings-toggle').click();
   await expect(page.locator('#language-select')).toContainText('Tiếng Việt');
+  await page.keyboard.press('Escape');
   // Keep this real navigation after the earlier SPA navigation and reload.
   // Playwright 1.56.1 crashed WebKit here; fixed in 1.57.0 (upstream #43949).
   await page.goto(appUrl + 'ccao/exam/');
@@ -579,7 +581,9 @@ test('language preference and memory history update across tabs', async ({
     );
   });
   await expect(tag).toContainText('Đúng 1');
+  await page.locator('#settings-toggle').click();
   await expect(page.locator('#language-select')).toContainText('Tiếng Việt');
+  await page.keyboard.press('Escape');
   await other.close();
 });
 
@@ -772,7 +776,7 @@ test('combined multi-select filters preserve progress and apply union within eac
     await page.setViewportSize(viewport);
     await trigger.click();
     await expect(popup).toBeVisible();
-    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+    await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
     await popup.getByRole('button', { name: /^D1 ·/ }).click();
     await popup.getByRole('button', { name: /^D2 ·/ }).click();
     const newTag = popup.getByRole('button', { name: /^Chưa học/ });
@@ -805,7 +809,7 @@ test('combined multi-select filters preserve progress and apply union within eac
     assert.deepEqual(filtered.ans, snapshot.ans);
     assert.deepEqual(filtered.checked, snapshot.checked);
     await expect(trigger).toBeFocused();
-    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+    await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
     await trigger.click();
     await expect(popup.getByRole('button', { name: /^D1 ·/ })).toHaveAttribute(
       'aria-pressed',

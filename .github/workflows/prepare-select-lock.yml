@@ -1,0 +1,18 @@
+name: Prepare Select dependency lock (temporary)
+on:
+  push:
+    branches: [refactor/shadcn-overlays]
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Generate dependency lock
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact @radix-ui/react-select
+          git diff -- package.json package-lock.json
