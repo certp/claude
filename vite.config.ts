@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 
+import { questionIdsPlugin } from './scripts/question-ids-plugin';
+
 const base = process.env.APP_BASE || '/';
 
 export default defineConfig({
@@ -91,6 +93,6 @@ export default defineConfig({
       '.vite/**',
     ],
   },
-  plugins: [tailwindcss(), react()],
+  plugins: [questionIdsPlugin(), tailwindcss(), react()],
   build: { target: ['safari16.4', 'chrome111', 'firefox128'] },
 });
