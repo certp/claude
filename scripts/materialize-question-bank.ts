@@ -22,7 +22,9 @@ if (!existsSync(assembler) || inputs.some(({ source }) => !existsSync(source))) 
   throw new Error('Missing private question bank v2. Run git submodule update --init --checkout.');
 }
 
-execFileSync(process.execPath, [assembler, output], { stdio: 'inherit' });
+if (!process.argv.includes('--engine-only')) {
+  execFileSync(process.execPath, [assembler, output], { stdio: 'inherit' });
+}
 
 for (const { source, target } of inputs) {
   mkdirSync(dirname(target), { recursive: true });

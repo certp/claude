@@ -9,7 +9,7 @@ const moduleId = 'virtual:question-ids';
 const resolvedId = '\0' + moduleId;
 const banks = CERTS.map(({ id }) => ({
   id,
-  path: fileURLToPath(new URL('../data/' + id + '.json', import.meta.url)),
+  path: fileURLToPath(new URL('../questions/data/' + id + '/index.json', import.meta.url)),
 }));
 
 export function questionIdsPlugin(): Plugin {
@@ -23,11 +23,9 @@ export function questionIdsPlugin(): Plugin {
       const questionIds = Object.fromEntries(
         banks.map((bank) => {
           this.addWatchFile(bank.path);
-          const { qs } = JSON.parse(readFileSync(bank.path, 'utf8')) as {
-            qs: { id: string }[];
-          };
+          const ids = JSON.parse(readFileSync(bank.path, 'utf8')) as string[];
 
-          return [bank.id, qs.map((question) => question.id)];
+          return [bank.id, ids];
         }),
       );
 

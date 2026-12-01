@@ -118,7 +118,7 @@ export default defineConfig({
     ],
   },
   plugins: [
-    protectedQuestionBankPlugin(material.masks),
+    protectedQuestionBankPlugin(),
     questionIdsPlugin(),
     tailwindcss(),
     react(),
@@ -126,7 +126,7 @@ export default defineConfig({
   worker: {
     format: 'es',
     plugins: () => [
-      protectedQuestionBankPlugin(material.masks),
+      protectedQuestionBankPlugin(),
       obfuscateQuestionWorker(material.obfuscationSeed),
     ],
   },

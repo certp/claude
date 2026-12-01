@@ -31,15 +31,15 @@ export function createQuestionBank(cert: CertId, questions: Question[]): SourceQ
 }
 
 const questionBanks = {
-  ccaf: () => import('../../data/ccaf.json'),
-  ccao: () => import('../../data/ccao.json'),
-  ccdf: () => import('../../data/ccdf.json'),
-  ccap: () => import('../../data/ccap.json'),
+  ccaf: () => import('virtual:question-bank/ccaf'),
+  ccao: () => import('virtual:question-bank/ccao'),
+  ccdf: () => import('virtual:question-bank/ccdf'),
+  ccap: () => import('virtual:question-bank/ccap'),
 };
 
 export async function loadSourceQuestionBank(cert: CertId): Promise<SourceQuestionBank> {
   const { default: bank } = await questionBanks[cert]();
-  if (bank.qs.length !== QUESTION_COUNTS[cert]) {
+  if (!('qs' in bank) || bank.qs.length !== QUESTION_COUNTS[cert]) {
     throw new Error('Dữ liệu câu hỏi không đầy đủ.');
   }
   return createQuestionBank(cert, bank.qs);

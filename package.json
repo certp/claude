@@ -9,7 +9,7 @@
     "questions:prepare": "node scripts/materialize-question-bank.ts",
     "predev": "npm run questions:prepare",
     "dev": "vp dev",
-    "prebuild": "npm run questions:prepare",
+    "prebuild": "npm run questions:prepare -- --engine-only",
     "build": "node scripts/build-static.ts",
     "pretest": "npm run questions:prepare",
     "test": "vp test run",
