@@ -42,7 +42,6 @@ export function memoryOverview(
   bank: QuestionBank,
   now: number,
   deadline?: number,
-  language: 'en' | 'vi' = 'vi',
 ) {
   const levels = emptyLevels();
   const readiness = deadline && deadline > now ? emptyReadiness() : null;
@@ -61,7 +60,7 @@ export function memoryOverview(
     const level = memoryLevel(stats, now);
     const domain = domains.get(question.topic) ?? {
       id: question.topic,
-      label: domainLabel(bank.cert, question.topic)?.[language] ?? 'memory.unclassified',
+      label: domainLabel(bank.cert, question.topic)?.labelKey ?? 'memory.unclassified',
       total: 0,
       levels: emptyLevels(),
       readiness: readiness ? emptyReadiness() : null,

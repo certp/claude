@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import type { Question, QuestionView, DisplayLanguage, ReviewStatus } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
-import { i18n } from '../core/i18n';
 import { L, same } from '../core/utils.ts';
 import { Toggle } from './components/toggle-group';
 import { Icon } from './Icon';
@@ -227,7 +225,7 @@ export function Explanation({
   question: Question;
   language?: DisplayLanguage;
 }) {
-  const { t } = useTranslation('practice', { i18n, lng: language });
+  const { t } = useUiTranslation();
   const explanation = language === 'vi' && q.v ? q.v.e : q.e;
   const missing = q.missingExplanation || (!explanation && (q.e || q.v?.e));
 

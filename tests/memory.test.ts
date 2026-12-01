@@ -152,7 +152,7 @@ test('classification, filtering, event merging and omitted exam answers', () => 
   const merge = mergeMemoryLedgers(ledger(good), ledger([...good, event('d', false, T + 3)]));
   assert.equal(merge.added, 1);
   assert.equal(mergeMemoryLedgers(merge.ledger, merge.ledger).added, 0);
-  assert.throws(() => mergeMemoryLedgers(ledger(good), ledger([event('a', false)])), /trùng/);
+  assert.throws(() => mergeMemoryLedgers(ledger(good), ledger([event('a', false)])), /memory\.duplicateEvent/);
   for (const bad of [
     null,
     {},
@@ -206,7 +206,7 @@ test('V1/V2 compatibility, V3 roundtrip and compression', () => {
   );
   assert.throws(
     () => mergeMemoryLedgers(packed, compactMemoryLedger(ledger([event('a', false, T)]))),
-    /trùng/,
+    /memory\.duplicateEvent/,
   );
 
   const malformed = (rows) => ({
@@ -320,7 +320,7 @@ test('V3 writer IDs, time boundaries, malformed binary and compression', () => {
   assert.equal(mergeMemoryLedgers(mixedPacked, subset).added, 0);
   assert.throws(
     () => mergeMemoryLedgers(mixedPacked, compactMemoryLedger(ledger([event(wid(1), false, T)]))),
-    /trùng/,
+    /memory\.duplicateEvent/,
   );
 
   const binary = (...bytes) => btoa(String.fromCharCode(...bytes));
@@ -650,7 +650,7 @@ test('backup roundtrip, conflicts, invalid data and transactional rollback', () 
   failDest.removeItem = (k) => failDest.map.delete(k);
   failDest.setItem(KEY('ccaf', 'learn'), JSON.stringify(localRound));
   failDest.fail = true;
-  assert.throws(() => dst.memoryImportText(full.text, 'restore', failDest), /dữ liệu trước import/);
+  assert.throws(() => dst.memoryImportText(full.text, 'restore', failDest), /backup\.saveFailed/);
   assert.deepEqual(JSON.parse(failDest.getItem(KEY('ccaf', 'learn'))), localRound);
   assert.equal(failDest.getItem(KEY('ccao', 'exam')), null);
   assert.equal(failDest.getItem(KEY('ccdf', 'exam')), null);
@@ -708,8 +708,8 @@ test('short spaced reviews require elapsed time and recover from lapses', () => 
   assert.equal(memoryDue(get([]), T), false);
   assert.equal(memoryDue(get([first]), T + 10 * minute - 1), false);
   assert.equal(memoryDue(get([first]), T + 10 * minute), true);
-  assert.equal(memoryDueLabel(get([first]), T), 'Ôn lại sau 10 phút');
-  assert.equal(memoryDueLabel(get([first]), T + 10 * minute), 'Đến hạn ôn');
+  assert.deepEqual(memoryDueLabel(get([first]), T), { key: 'memory.reviewMinutes', count: 10 });
+  assert.deepEqual(memoryDueLabel(get([first]), T + 10 * minute), { key: 'memory.due' });
   assert.equal(get([first, early]).dueAt, T + 10 * minute);
   assert.equal(get([first, early]).stage, 0);
   assert.equal(get([first, early, second]).dueAt, T + 40 * minute);

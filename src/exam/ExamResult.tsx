@@ -24,7 +24,7 @@ import { examReviewStatus, examReviewIds } from './review.ts';
 import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.ts';
 
 function DomainScores({ report }: { report: ExamReport }) {
-  const { t, i18n } = useUiTranslation();
+  const { t } = useUiTranslation();
   const weak: DomainScore[] = weakestDomains(report);
 
   return (
@@ -46,7 +46,7 @@ function DomainScores({ report }: { report: ExamReport }) {
             >
               <div className="domain-heading flex items-start justify-between gap-3 [&_b]:text-sm">
                 <b>
-                  D{d.id.slice(1)} · {i18n.language === 'vi' ? d.vi : d.en}
+                  D{d.id.slice(1)} · {t(d.labelKey)}
                 </b>
                 <span className="domain-count text-[13px] font-bold whitespace-nowrap">
                   {d.correct}/{d.total} · {displayScorePercent(d.accuracy ?? 0)}%
@@ -55,7 +55,7 @@ function DomainScores({ report }: { report: ExamReport }) {
               <div
                 className="domain-track h-[7px] overflow-hidden rounded-full bg-gray-ui"
                 role="progressbar"
-                aria-label={`D${d.id.slice(1)}: ${i18n.language === 'vi' ? d.vi : d.en}`}
+                aria-label={`D${d.id.slice(1)}: ${t(d.labelKey)}`}
                 aria-valuenow={Math.round(d.accuracy ?? 0)}
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -90,7 +90,7 @@ function DomainScores({ report }: { report: ExamReport }) {
             {weak.map((d) => (
               <li key={d.id}>
                 <b>
-                  D{d.id.slice(1)} · {i18n.language === 'vi' ? d.vi : d.en}
+                  D{d.id.slice(1)} · {t(d.labelKey)}
                 </b>
                 :{' '}
                 {t('exam.domainCorrect', {

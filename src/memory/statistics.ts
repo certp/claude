@@ -68,6 +68,7 @@ function memoryDueLabel(s: MemoryStats, now: number) {
   if (!s.dueAt) return null;
   if (memoryDue(s, now)) return { key: 'memory.due' };
   const minutes = Math.ceil((s.dueAt - now) / MINUTE);
+
   return minutes < 60
     ? { key: 'memory.reviewMinutes', count: minutes }
     : { key: 'memory.reviewHours', count: Math.ceil(minutes / 60) };

@@ -20,34 +20,22 @@ function topicIds(bank: QuestionBank, topic?: string | readonly string[]) {
   return bank.qs.filter((q) => !topics.length || topics.includes(q.topic)).map((q) => q.id);
 }
 
-function topicOptions(bank: QuestionBank, language: 'en' | 'vi' = 'vi') {
-  const cert = bank.cert;
+function topicOptions(bank: QuestionBank) {
   const counts = new Map<string, number>();
   for (const q of bank.qs) counts.set(q.topic, (counts.get(q.topic) || 0) + 1);
-  const options = BLUEPRINTS[cert].domains.map((d) => ({
+  const options = BLUEPRINTS[bank.cert].domains.map((d) => ({
     value: d.id,
-    label: `D${d.id.slice(1)} · ${d[language]} (${counts.get(d.id) || 0})`,
+    labelKey: d.labelKey,
+    count: counts.get(d.id) || 0,
   }));
   if (counts.has('review'))
-    options.push({ value: 'review', label: `review (${counts.get('review')})` });
-  return [{ value: '', label: `all (${bank.qs.length})` }, ...options];
-}
+    options.push({ value: 'review', labelKey: 'learn.reviewScope', count: counts.get('review')! });
 
-function examSizeOptions(cert: CertId, allDomains: boolean) {
-  return [
-    [
-      'OFFICIAL',
-      `${allDomains ? 'exam.officialSize' : 'exam.customSize'} (${BLUEPRINTS[cert].items})`,
-    ],
-    ['10', '10'],
-    ['20', '20'],
-    ['30', '30'],
-    ['ALL', 'exam.allQuestions'],
-  ].map(([value, label]) => ({ value, label }));
+  return [{ value: '', labelKey: 'exam.all', count: bank.qs.length }, ...options];
 }
 
 function examCount(choice: string | undefined, total: number, cert: CertId) {
   return choice === 'OFFICIAL' ? Math.min(BLUEPRINTS[cert].items, total) : countFor(choice, total);
 }
 
-export { sizes, countFor, validTopic, topicIds, topicOptions, examSizeOptions, examCount };
+export { sizes, countFor, validTopic, topicIds, topicOptions, examCount };

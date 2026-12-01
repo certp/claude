@@ -33,21 +33,25 @@ export function LearnFilterDialog({
   deadline?: number;
   onApply: (domains: string[], memoryFilters: string[]) => void;
 }) {
-  const { t, i18n } = useUiTranslation();
+  const { t } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const [draftDomains, setDraftDomains] = useState<string[]>([]);
   const [draftMemory, setDraftMemory] = useState<string[]>([]);
-  const domainOptions = topicOptions(bank, i18n.language === 'en' ? 'en' : 'vi').filter(
-    (option) => option.value,
-  );
+  const domainOptions = topicOptions(bank)
+    .filter((option) => option.value)
+    .map((option) => ({
+      value: option.value,
+      label: t(option.labelKey),
+      count: option.count,
+    }));
   const memoryOptions = useMemoryFilterOptions(bank, draftDomains, deadline).filter(
     (option) => option.value !== 'all',
   );
   const domainSummary =
     domains.length === 1
-      ? (domainOptions.find((option) => option.value === domains[0])?.label ?? '1 domain')
+      ? (domainOptions.find((option) => option.value === domains[0])?.label ?? t('learn.domainCount', { count: 1 }))
       : domains.length
-        ? domains.length + ' domain'
+        ? t('learn.domainCount', { count: domains.length })
         : t('learn.allDomains');
   const memorySummary =
     memoryFilters.length === 1

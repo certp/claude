@@ -688,7 +688,7 @@ test('question banks load only the selected language packs', async ({ page, base
   const examPacks = (await requestedPaths()).filter((path) => path.endsWith('.bin'));
   expect(examPacks).toHaveLength(2);
   expect(examPacks.some((path) => path.includes('/ccaf-core-'))).toBe(true);
-  expect(examPacks.some((path) => path.includes('/ccaf-en-'))).toBe(true);
+  expect(examPacks.some((path) => path.includes('/ccaf-vi-'))).toBe(true);
   await page.context().setOffline(true);
   await page.locator('#btn-next').click();
   await expect(page.locator('#main-slot .qcard .qnum')).toHaveText('Câu 2');
@@ -1031,7 +1031,7 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
 test('a missing language pack can retry without leaving learning', async ({ page, baseURL }) => {
   await page.context().addCookies([
     { name: 'e2e-bank-test', value: randomUUID(), url: baseURL! },
-    { name: 'e2e-missing-pack', value: 'ccdf-en', url: baseURL! },
+    { name: 'e2e-missing-pack', value: 'ccdf-vi', url: baseURL! },
   ]);
   await page.goto(baseURL + 'ccdf/learn/');
   await expect(page.locator('#retry-question')).toBeVisible();
@@ -1074,6 +1074,8 @@ test('Vietnamese learning switches to English without bilingual rendering', asyn
   await page.getByRole('option', { name: 'English', exact: true }).click();
   await page.keyboard.press('Escape');
   await expect(stem).not.toHaveText(vietnamese);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('#btn-check')).toContainText('Check answer');
   await expect(stem.locator(':scope > div')).toHaveCount(1);
   expect(await requestedPacks()).toEqual(['core', 'en', 'vi']);
 });

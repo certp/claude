@@ -93,18 +93,17 @@ export function useMemoryFilterOptions(
 
 export function useMemoryOverview(bank: QuestionBank, deadline?: number) {
   const { index, now, error } = useMemoryIndex();
-  const { i18n, t } = useUiTranslation();
-  const language = i18n.language === 'en' ? 'en' : 'vi';
+  const { t } = useUiTranslation();
   const overview = useMemo(
-    () => memoryOverview(index, bank, now, deadline, language),
-    [index, bank, now, deadline, language],
+    () => memoryOverview(index, bank, now, deadline),
+    [index, bank, now, deadline],
   );
   return {
     overview: {
       ...overview,
       domains: overview.domains.map((domain) => ({
         ...domain,
-        label: domain.label === 'memory.unclassified' ? t(domain.label) : domain.label,
+        label: t(domain.label),
       })),
     },
     error,

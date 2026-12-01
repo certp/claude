@@ -137,8 +137,7 @@ export type ReviewFilter = 'all' | 'missed' | ReviewStatus;
 
 export type DomainScore = {
   id: string;
-  vi: string;
-  en: string;
+  labelKey: string;
   weight: number;
   total: number;
   correct: number;
@@ -158,6 +157,6 @@ export type ExamReport = {
   domains: DomainScore[];
 };
 
-export type ExamDomain = { id: string; en: string; vi: string; weight: number };
+export type ExamDomain = { id: string; labelKey: string; weight: number };
 
 export type ExamBlueprint = { items: number; source: string; domains: ExamDomain[] };

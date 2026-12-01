@@ -22,7 +22,7 @@ export function ExamDomainPicker({
   count: number;
   onChange: (domains: string[]) => void;
 }) {
-  const { t, i18n } = useUiTranslation();
+  const { t } = useUiTranslation();
   const pools = examPools(bank);
   const options = BLUEPRINTS[bank.cert].domains;
   const available = options.filter((option) => pools[option.id].length).map((option) => option.id);
@@ -74,7 +74,7 @@ export function ExamDomainPicker({
               </span>
               <span className="grid min-w-0 gap-0.5">
                 <span className="text-sm leading-snug font-medium [overflow-wrap:anywhere]">
-                  {i18n.language === 'vi' ? option.vi : option.en}
+                  {t(option.labelKey)}
                 </span>
                 <span className="text-xs leading-tight text-muted-foreground">
                   {t('exam.weightAvailable', {
