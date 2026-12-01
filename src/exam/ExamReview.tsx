@@ -55,11 +55,7 @@ export function ExamReview({
   const questionRef = useRef<HTMLElement>(null);
   const reviewedIds = filter ? examReviewIds(session.ids, session.ans, filter, grades) : [];
   const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
-  const {
-    question: rawQuestion,
-    error,
-    retry,
-  } = useQuestionReader(bank, id, true, language);
+  const { question: rawQuestion, error, retry } = useQuestionReader(bank, id, true, language);
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
   const ready = !id || rawQuestion?.id === id;

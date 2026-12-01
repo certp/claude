@@ -66,8 +66,7 @@ export function workerCodec(codes: WorkerCodes) {
         op === question &&
         typeof data === 'string' &&
         typeof reveal === 'boolean' &&
-        (message.length === 5 ||
-          (message.length === 6 && (language === 'en' || language === 'vi')))
+        (message.length === 5 || (message.length === 6 && (language === 'en' || language === 'vi')))
       )
         return {
           requestId,

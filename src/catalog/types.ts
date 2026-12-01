@@ -6,6 +6,7 @@ export type PracticeMode = 'learn' | 'exam';
 
 // The compiler's round-trip verifier can read both packs; the UI cannot.
 export type Language = 'en' | 'vi' | 'both';
+
 export type DisplayLanguage = Exclude<Language, 'both'>;
 
 export type Choice = { k: string; h: string };
