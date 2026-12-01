@@ -1,8 +1,8 @@
-import { useUiTranslation } from '../../core/i18n';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import { useUiTranslation } from '../../core/i18n';
 import { cn } from '../utils';
 import { Button } from './button';
 import { overlayContainer } from './overlay-container';
@@ -29,6 +29,7 @@ function DialogContent({
   ...props
 }: ComponentProps<typeof DialogPrimitive.Popup> & { showCloseButton?: boolean }) {
   const { t } = useUiTranslation();
+
   return (
     <DialogPortal container={overlayContainer()}>
       <DialogOverlay />

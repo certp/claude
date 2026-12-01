@@ -29,8 +29,7 @@ const memoryFilterValue = (value: unknown): MemoryFilter =>
 // The in-memory ledger remains an event list; only the persisted wire format is compact.
 const emptyMemoryLedger = (): MemoryLedger => ({ schema: MEMORY_SCHEMA, version: 1, events: [] });
 
-const invalidMemoryFormat = () =>
-  Error('memory.invalidFormat');
+const invalidMemoryFormat = () => Error('memory.invalidFormat');
 
 const invalidMemoryEvent = () => Error('memory.invalidEvent');
 

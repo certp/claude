@@ -1,7 +1,7 @@
-import { useUiTranslation } from '../../core/i18n';
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
 
+import { useUiTranslation } from '../../core/i18n';
 import { cn } from '../utils';
 import { Button } from './button';
 import { overlayContainer } from './overlay-container';
@@ -22,6 +22,7 @@ function SheetContent({
   showCloseButton?: boolean;
 }) {
   const { t } = useUiTranslation();
+
   return (
     <SheetPrimitive.Portal container={overlayContainer()}>
       <SheetPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/50 motion-safe:animate-dialog-fade" />

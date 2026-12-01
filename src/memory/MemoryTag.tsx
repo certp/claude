@@ -1,6 +1,6 @@
-import { useUiTranslation } from '../core/i18n';
 import React from 'react';
 
+import { useUiTranslation } from '../core/i18n';
 import { useMemoryStats } from './useMemory';
 
 export function MemoryTag({ cert, id, deadline }: { cert: string; id: string; deadline?: number }) {
@@ -26,7 +26,11 @@ export function MemoryTag({ cert, id, deadline }: { cert: string; id: string; de
       }
       title={t('memory.tagHelp')}
     >
-      {tag.label} · <span className="memory-wrong text-bad">{t('learn.incorrectCount', { count: tag.wrong })}</span> ·{' '}
+      {tag.label} ·{' '}
+      <span className="memory-wrong text-bad">
+        {t('learn.incorrectCount', { count: tag.wrong })}
+      </span>{' '}
+      ·{' '}
       <span className="memory-right text-ok">{t('learn.correctCount', { count: tag.right })}</span>
       {tag.reviewLabel && <span>· {tag.reviewLabel}</span>}
       {tag.readiness === 'ready' && <span className="text-ok">{t('memory.expectedReady')}</span>}

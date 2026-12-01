@@ -1,6 +1,6 @@
-import { useUiTranslation } from '../core/i18n';
 import type { ReactNode } from 'react';
 
+import { useUiTranslation } from '../core/i18n';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,6 +31,7 @@ export function ConfirmDialog({
   onCancel: () => void;
 }) {
   const { t } = useUiTranslation();
+
   return (
     <AlertDialog
       open

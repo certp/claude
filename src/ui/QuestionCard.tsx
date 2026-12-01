@@ -1,9 +1,9 @@
-import { useUiTranslation } from '../core/i18n';
 import type { ReactNode } from 'react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Question, QuestionView, DisplayLanguage, ReviewStatus } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { i18n } from '../core/i18n';
 import { L, same } from '../core/utils.ts';
 import { Toggle } from './components/toggle-group';
@@ -48,7 +48,11 @@ export function QuestionCard({
   const multi = q.m > 1;
   const lang = language;
   const locked = checked || mode === 'review';
-  const labels = { correct: t('question.correct'), incorrect: t('question.incorrect'), unanswered: t('question.unanswered') };
+  const labels = {
+    correct: t('question.correct'),
+    incorrect: t('question.incorrect'),
+    unanswered: t('question.unanswered'),
+  };
 
   return (
     <>
@@ -148,7 +152,9 @@ export function QuestionCard({
               <div className="t rich min-w-0 flex-1 pt-1 [overflow-wrap:anywhere] max-[760px]:pt-0 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
                 <Rich html={lang === 'vi' ? (q.v?.o[i] ?? op.h) : op.h} />
                 {showResult && q.id.startsWith('ccarp-') && (
-                  <p className="mt-1 text-xs text-muted">{t('question.sourceChoice', { key: op.k })}</p>
+                  <p className="mt-1 text-xs text-muted">
+                    {t('question.sourceChoice', { key: op.k })}
+                  </p>
                 )}
                 {showResult && (chosen || correct) && (
                   <span className="choice-flags mt-2 flex flex-wrap gap-1.5">
@@ -231,9 +237,7 @@ export function Explanation({
         <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
           <b>{t('question.explanation')}</b>
           {q.id.startsWith('ccarp-') && (
-            <p className="text-xs text-muted">
-              {t('question.sourceNote')}
-            </p>
+            <p className="text-xs text-muted">{t('question.sourceNote')}</p>
           )}
           {explanation ? <Rich html={explanation} /> : <p>{t('missingExplanation')}</p>}
         </div>
@@ -273,7 +277,9 @@ export function Feedback({
             : 'ko border-bad/40 bg-card [&_h4]:text-bad')
       }
     >
-      <h4>{none ? t('question.reveal') : ok ? t('question.correctBang') : t('question.incorrect')}</h4>
+      <h4>
+        {none ? t('question.reveal') : ok ? t('question.correctBang') : t('question.incorrect')}
+      </h4>
       <div className="ans mb-2 text-sm">
         {t('question.rightColon')} <b>{letters}</b>
       </div>

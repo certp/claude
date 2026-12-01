@@ -23,9 +23,7 @@ function ensureMemorySession<T extends JournaledState>(
   try {
     return flushMemoryState(key, state);
   } catch {
-    report(
-      'storage.statsFailed',
-    );
+    report('storage.statsFailed');
     return null;
   } finally {
     notifyStorageChange();
@@ -40,10 +38,7 @@ function saveMemoryTransition<T extends object>(
 ): T | null {
   try {
     const result = commitMemoryState(key, next, events);
-    if (result.pending)
-      report(
-        'storage.statsPending',
-      );
+    if (result.pending) report('storage.statsPending');
     return result.state;
   } catch {
     report('storage.resultFailed');

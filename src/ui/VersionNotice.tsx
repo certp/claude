@@ -1,7 +1,7 @@
-import { useUiTranslation } from '../core/i18n';
 import { useEffect, useState } from 'react';
 
 import { buildReloadUrl, fetchLatestBuild } from '../core/build-version';
+import { useUiTranslation } from '../core/i18n';
 import { Button } from './components/button';
 
 const currentBuild = import.meta.env.VITE_APP_BUILD_ID;
@@ -50,9 +50,7 @@ export function VersionNotice() {
         role="status"
       >
         <p className="font-semibold">{t('version.new')}</p>
-        <p className="text-muted">
-          {t('version.reload', { version: latestBuild.split('+')[0] })}
-        </p>
+        <p className="text-muted">{t('version.reload', { version: latestBuild.split('+')[0] })}</p>
       </div>
       <Button
         size="sm"

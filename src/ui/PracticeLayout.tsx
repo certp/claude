@@ -1,10 +1,10 @@
-import { useUiTranslation } from '../core/i18n';
 import { Link } from '@tanstack/react-router';
 import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
 import type { Certificate, PracticeMode } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { segmentClass } from './classes';
 import { Badge } from './components/badge';
 import { Button } from './components/button';
@@ -121,7 +121,9 @@ export function Topbar({
             >
               <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
                 <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-                  <DialogTitle className="text-base font-semibold">{t('common.learnSettings')}</DialogTitle>
+                  <DialogTitle className="text-base font-semibold">
+                    {t('common.learnSettings')}
+                  </DialogTitle>
                   <DialogClose
                     render={
                       <Button
@@ -176,6 +178,7 @@ export function QuestionMap({
   sheet?: boolean;
 }) {
   const { t } = useUiTranslation();
+
   return (
     <aside
       className={
@@ -188,7 +191,9 @@ export function QuestionMap({
       }
     >
       <div className="flex shrink-0 items-center gap-2">
-        <div className="min-w-0 flex-1">{header ?? <h3 className="text-sm">{title ?? t('common.questionList')}</h3>}</div>
+        <div className="min-w-0 flex-1">
+          {header ?? <h3 className="text-sm">{title ?? t('common.questionList')}</h3>}
+        </div>
         <button
           className="map-toggle ml-auto hidden size-11 shrink-0 cursor-pointer place-items-center rounded-lg bg-surface-alt text-ink aria-expanded:bg-primary aria-expanded:text-primary-foreground max-[900px]:grid"
           aria-label={open ? t('common.collapseList') : t('common.expandList')}
@@ -239,7 +244,21 @@ export function QuestionMap({
               data-go={i}
               aria-current={i === current ? 'step' : undefined}
               data-flagged={it.flagged || undefined}
-              aria-label={[t('common.questionNumber', { count: i + 1 }), t(it.cls === 'done' ? (mode === 'run' ? 'common.answered' : 'common.correct') : it.cls === 'bad' ? 'common.incorrect' : it.cls === 'partial' ? 'common.partial' : 'common.unanswered'), ...(it.flagged ? [t('common.flag')] : [])].join(' • ')}
+              aria-label={[
+                t('common.questionNumber', { count: i + 1 }),
+                t(
+                  it.cls === 'done'
+                    ? mode === 'run'
+                      ? 'common.answered'
+                      : 'common.correct'
+                    : it.cls === 'bad'
+                      ? 'common.incorrect'
+                      : it.cls === 'partial'
+                        ? 'common.partial'
+                        : 'common.unanswered',
+                ),
+                ...(it.flagged ? [t('common.flag')] : []),
+              ].join(' • ')}
               onClick={() => onGo(i)}
             >
               {i + 1}

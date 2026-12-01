@@ -1,4 +1,3 @@
-import { useUiTranslation } from '../core/i18n';
 import { Link } from '@tanstack/react-router';
 import {
   useEffect,
@@ -15,6 +14,7 @@ import type {
   LearnSession,
   ExamSession,
 } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { createPracticeSession } from '../core/practice-session';
 import type { SessionStore } from '../core/session-store';
 import { ExamPage } from '../exam/ExamPage';

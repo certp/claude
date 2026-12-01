@@ -1,7 +1,7 @@
-import { useUiTranslation } from '../core/i18n';
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
 
 import type { QuestionBank } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { subscribeStorage } from '../core/useStorageSnapshot';
 import { MEMORY_KEY, MEMORY_LABELS, emptyMemoryLedger, validateMemoryLedger } from './ledger';
 import { memoryOverview } from './memory-overview';
@@ -82,7 +82,11 @@ export function useMemoryFilterOptions(
   const { t } = useUiTranslation();
 
   return useMemo(
-    () => memoryFilterOptions(index, bank, now, topic, deadline).map((option) => ({ ...option, label: t(option.label) })),
+    () =>
+      memoryFilterOptions(index, bank, now, topic, deadline).map((option) => ({
+        ...option,
+        label: t(option.label),
+      })),
     [index, bank, now, topic, deadline, t],
   );
 }
@@ -95,7 +99,14 @@ export function useMemoryOverview(bank: QuestionBank, deadline?: number) {
     () => memoryOverview(index, bank, now, deadline, language),
     [index, bank, now, deadline, language],
   );
-  overview.domains = overview.domains.map((domain) => ({ ...domain, label: domain.label === 'memory.unclassified' ? t(domain.label) : domain.label }));
-
-  return { overview, error };
+  return {
+    overview: {
+      ...overview,
+      domains: overview.domains.map((domain) => ({
+        ...domain,
+        label: domain.label === 'memory.unclassified' ? t(domain.label) : domain.label,
+      })),
+    },
+    error,
+  };
 }
