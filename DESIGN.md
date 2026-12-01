@@ -8,19 +8,19 @@ A compact, reading-first certification practice workspace. Prioritize questions,
 
 Use semantic Tailwind v4 utilities backed by [styles/app.css](styles/app.css). Do not hardcode colors in feature components. The following values document the current palette; update the implementation and this document together.
 
-| Role | Token | Value |
-| --- | --- | --- |
-| Background | background | #f7f5fa |
-| Card | card | #ffffff |
-| Secondary surface | secondary | #f4f4f5 |
-| Text | foreground | #18181b |
-| Muted text | muted-foreground | #71717a |
-| Border/input | border | #e4e4e7 |
-| Default primary | primary | #68459a |
-| Primary text | primary-foreground | #fafafa |
-| Correct | ok / ok-soft | #15803d / #dcfce7 |
-| Incorrect | bad / bad-soft | #dc2626 / #fee2e2 |
-| Warning | warn / warn-soft | #a16207 / #fef3c7 |
+| Role              | Token              | Value             |
+| ----------------- | ------------------ | ----------------- |
+| Background        | background         | #f7f5fa           |
+| Card              | card               | #ffffff           |
+| Secondary surface | secondary          | #f4f4f5           |
+| Text              | foreground         | #18181b           |
+| Muted text        | muted-foreground   | #71717a           |
+| Border/input      | border             | #e4e4e7           |
+| Default primary   | primary            | #68459a           |
+| Primary text      | primary-foreground | #fafafa           |
+| Correct           | ok / ok-soft       | #15803d / #dcfce7 |
+| Incorrect         | bad / bad-soft     | #dc2626 / #fee2e2 |
+| Warning           | warn / warn-soft   | #a16207 / #fef3c7 |
 
 Certificate primary colors come from [certificates.ts](src/catalog/certificates.ts): CCAR-F violet #6d28d9, CCAO-F slate #334155, CCDV-F magenta #a21caf, CCAR-P blue #1d4ed8. Within a certificate, primary-soft is a 12% primary mix with white. Portaled overlays inherit the certificate theme. Green means verified correct/passing, red means incorrect/error, amber means warning/flag. Unchecked selections and answered exam questions use primary, not green.
 
@@ -32,34 +32,36 @@ Use the Inter / Segoe UI / system sans-serif stack and system monospace for code
 
 Use locally owned shadcn/ui components in [src/ui/components](src/ui/components), React 19, Tailwind v4 and Lucide. Prefer an existing shared component over creating a new one. Add missing primitives using shadcn conventions; do not rebuild modal behavior or single-choice selection from scratch. Use CVA and cn for reusable variants. Keep styling in JSX utilities; global CSS is reserved for tokens, base styles and shared animations.
 
-| Pattern | Component |
-| --- | --- |
-| Settings, filters, memory charts, exam deadline | Dialog |
-| Destructive or consequential confirmation | AlertDialog |
-| Mobile exam navigation | Bottom Sheet |
-| Single-choice language and backup policy | Select |
-| Date/time selection | Calendar and shared DateTimePicker |
-| Progress, surfaces, actions, status | Progress, Card, Button, Badge |
+| Pattern                                         | Component                          |
+| ----------------------------------------------- | ---------------------------------- |
+| Settings, filters, memory charts, exam deadline | Dialog                             |
+| Destructive or consequential confirmation       | AlertDialog                        |
+| Mobile exam navigation                          | Bottom Sheet                       |
+| Single-choice language and backup policy        | Select                             |
+| Date/time selection                             | Calendar and shared DateTimePicker |
+| Progress, surfaces, actions, status             | Progress, Card, Button, Badge      |
 
 Radix owns modal focus trapping, Escape, outside dismissal where appropriate, scroll lock and focus restoration. Select opens anchored options, not a separate native dialog. No native dialog controllers or custom scroll-lock selectors. Dialogs fit the viewport with scrollable content and accessible titles. Preserve nested overlay behavior and certificate theme.
 
 ## 5. Responsive layout
 
-| CSS viewport width | Layout |
-| --- | --- |
-| Up to 900px | Single column; collapsible learning navigator, exam navigation Sheet |
-| 901–1535px | Reading-first workspace with narrow sticky navigator |
-| 1536–1799px | Wide desktop; dedicated exam overview where applicable |
-| 1800px and above | 1840px maximum workspace; 320px navigator, up to 1440px learning reading column, 280px exam overview |
+| CSS viewport width | Layout                                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| Up to 900px        | Single column; collapsible learning navigator, exam navigation Sheet                                 |
+| 901–1535px         | Reading-first workspace with narrow sticky navigator                                                 |
+| 1536–1799px        | Wide desktop; dedicated exam overview where applicable                                               |
+| 1800px and above   | 1840px maximum workspace; 320px navigator, up to 1440px learning reading column, 280px exam overview |
 
 Keep questions in natural document flow; never impose a viewport-height scroll container on question content. Use compact sticky header and footer actions without obscuring content. Below 1024px the learning toolbar may wrap to a second row. On narrow phones icon-only actions retain accessible names; touch targets should be at least 44px. Check 320×568, 390×844, 1280×720, 1366×768, 1440×900 and 1920×1080.
 
 ## 6. Screen patterns
 
 ### Home
+
 Use horizontal certificate cards with distinct learning/exam entry actions. Keep statistics compact and backup home-only. Do not add redundant buttons or dashboard widgets.
 
 ### Learning
+
 Settings contain language and question order (Theo đề gốc / Ngẫu nhiên), applied immediately. Keep reshuffle, reveal/hide answers and new round one click away. Reshuffling preserves progress and priority order when applicable. New round clears current answers/results, disables reveal, regenerates the filtered list and preserves memory history; confirm if progress exists.
 
 The navigator displays question numbers, bold current question, semantic states and accessible status names. No legend, count or multi-answer badge. The filter trigger stays available when the mobile navigator is collapsed. Filters use draft multi-select domain and memory tags with stable count badges, including zero. Empty means unrestricted; OR within each group, AND across groups. Apply atomically, preserve existing answer/check history; cancel discards drafts. No learning question-count preference.
@@ -67,6 +69,7 @@ The navigator displays question numbers, bold current question, semantic states 
 Before grading, use primary border/ring/letter marker and aria-pressed without inserting a selected label. Multi-answer count may be shown separately. After grading, show explicit correct/incorrect feedback. Keep progress and exam-deadline controls compact; detailed memory charts open on demand.
 
 ### Exam
+
 Separate scope and configuration during setup. Active exams use primary for answered questions and amber for flags; do not reveal correctness before submission. Confirm submission and show read-only review with semantic grading states. Preserve the dedicated desktop overview and mobile navigation Sheet.
 
 ## 7. Accessibility and content

@@ -15,5 +15,6 @@ jobs:
         run: |
           npm install --ignore-scripts --no-audit --no-fund
           npx --yes shadcn@latest add dialog alert-dialog select sheet --overwrite --yes
-          npm uninstall @radix-ui/react-dialog @radix-ui/react-alert-dialog @radix-ui/react-select --ignore-scripts
+          npm uninstall @radix-ui/react-dialog @radix-ui/react-alert-dialog @radix-ui/react-select cn --ignore-scripts
+          npm install --save-exact @base-ui/react --ignore-scripts --no-audit --no-fund
           git diff -- package.json package-lock.json src/ui/components components.json
