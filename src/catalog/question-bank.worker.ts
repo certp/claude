@@ -1,6 +1,16 @@
 import { openProtectedBank, type ProtectedQuestionBank } from './protected-question-bank';
-import { gradeQuestions, memoryQuestionSource, questionView, type QuestionSource } from './question-reader';
-import type { WorkerMessage, WorkerRequest, WorkerResponse, WorkerValue } from './question-worker-protocol';
+import {
+  gradeQuestions,
+  memoryQuestionSource,
+  questionView,
+  type QuestionSource,
+} from './question-reader';
+import type {
+  WorkerMessage,
+  WorkerRequest,
+  WorkerResponse,
+  WorkerValue,
+} from './question-worker-protocol';
 import type { CertId, Question } from './types';
 
 const sources = {
@@ -32,7 +42,8 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
   const bank = await bankFor(request.cert);
   signal.throwIfAborted();
   if (request.operation === 'metadata') return bank.metadata;
-  if (request.operation === 'question') return questionView(await bank.read(request.id), request.reveal);
+  if (request.operation === 'question')
+    return questionView(await bank.read(request.id), request.reveal);
 
   return gradeQuestions(bank, request.answers, signal);
 }

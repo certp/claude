@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import React from 'react';
 
+import { hasSolution, requireGrade } from '../catalog/question-reader';
 import type {
   Certificate,
   ReadableQuestionBank,
@@ -11,7 +12,6 @@ import type {
   ReviewStatus,
   QuestionGrades,
 } from '../catalog/types';
-import { hasSolution, requireGrade } from '../catalog/question-reader';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import { MemoryTag } from '../memory/MemoryTag';
@@ -44,7 +44,14 @@ export function ExamReview(props: ReviewProps) {
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
 
-  return <ExamReviewContent {...props} reviewedIds={reviewedIds} id={id} question={question} />;
+  return (
+    <ExamReviewContent
+      {...props}
+      reviewedIds={reviewedIds}
+      id={id}
+      question={question}
+    />
+  );
 }
 
 export function ExamReviewContent({

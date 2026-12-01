@@ -1,7 +1,6 @@
+import { QUESTION_COUNTS } from './question-counts.ts';
 import { loadWorkerQuestionBank } from './question-worker-client.ts';
 import type { CertId, Question, ReadableQuestionBank, SourceQuestionBank } from './types';
-
-import { QUESTION_COUNTS } from './question-counts.ts';
 
 export { QUESTION_COUNTS } from './question-counts.ts';
 

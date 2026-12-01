@@ -1,3 +1,4 @@
+import { requireGrade } from '../catalog/question-reader';
 import { examCount } from '../catalog/selectors.ts';
 import type {
   CertId,
@@ -10,7 +11,6 @@ import type {
 } from '../catalog/types';
 import { optionOrders } from '../core/question-session.ts';
 import { KEY } from '../core/storage.ts';
-import { requireGrade } from '../catalog/question-reader';
 import { memoryEvent } from '../memory/history.ts';
 import type { ReportStorageError } from '../memory/session-journal';
 import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
@@ -82,9 +82,7 @@ export function submitExam(
   const key = KEY(cert, 'exam'),
     clean = ensureMemorySession(key, session, report);
   if (!clean) return null;
-  const wrong = clean.ids.filter(
-    (id) => !requireGrade(grades, id),
-  );
+  const wrong = clean.ids.filter((id) => !requireGrade(grades, id));
   const end = Date.now(),
     next: ExamResultSession = {
       ...clean,

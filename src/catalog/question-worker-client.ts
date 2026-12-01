@@ -1,6 +1,17 @@
 import { createQuestionReader } from './question-reader';
-import type { WorkerMessage, WorkerRequest, WorkerResponse, WorkerValue } from './question-worker-protocol';
-import type { CertId, QuestionGrades, QuestionMetadata, QuestionView, ReadableQuestionBank } from './types';
+import type {
+  WorkerMessage,
+  WorkerRequest,
+  WorkerResponse,
+  WorkerValue,
+} from './question-worker-protocol';
+import type {
+  CertId,
+  QuestionGrades,
+  QuestionMetadata,
+  QuestionView,
+  ReadableQuestionBank,
+} from './types';
 
 const REQUEST_TIMEOUT = 30_000;
 
@@ -10,10 +21,7 @@ type PendingRequest = {
   cleanup: () => void;
 };
 
-export function createWorkerTransport(
-  createWorker: () => Worker,
-  timeout = REQUEST_TIMEOUT,
-) {
+export function createWorkerTransport(createWorker: () => Worker, timeout = REQUEST_TIMEOUT) {
   let worker: Worker | undefined;
   let sequence = 0;
   const pending = new Map<number, PendingRequest>();
@@ -117,7 +125,10 @@ export async function loadWorkerQuestionBank(cert: CertId): Promise<ReadableQues
   return {
     cert,
     qs,
-    byId: Object.assign(Object.create(null), Object.fromEntries(qs.map((question) => [question.id, question]))),
+    byId: Object.assign(
+      Object.create(null),
+      Object.fromEntries(qs.map((question) => [question.id, question])),
+    ),
     reader: createQuestionReader({
       get: (id, reveal, signal) =>
         transport.request<QuestionView>({ cert, operation: 'question', id, reveal }, signal),

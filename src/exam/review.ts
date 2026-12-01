@@ -1,3 +1,4 @@
+import { requireGrade } from '../catalog/question-reader';
 import type {
   QuestionContent,
   Answers,
@@ -5,7 +6,6 @@ import type {
   ReviewStatus,
   QuestionGrades,
 } from '../catalog/types';
-import { requireGrade } from '../catalog/question-reader';
 import { L } from '../core/utils.ts';
 
 function examReviewStatus(selected: string[], correct: boolean): ReviewStatus {
