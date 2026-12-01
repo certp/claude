@@ -1,4 +1,5 @@
 import type { CertId, PracticeMode, Language } from '../catalog/types';
+import { normalizeLanguage } from '../core/language';
 import type { BackupStorage, MemoryEvent } from '../memory/types';
 type JsonRecord = Record<string, unknown>;
 type BackupSessions = Partial<Record<CertId, Partial<Record<PracticeMode, JsonRecord>>>>;
@@ -207,7 +208,7 @@ function backupSnapshot(storage: BackupStorage) {
   }
   const lang = backupRead(storage, BACKUP_LANG_KEY);
   if (lang !== null && !isLanguage(lang)) throw backupError();
-  return { sessions, settings: lang === null ? {} : { lang }, pending };
+  return { sessions, settings: lang === null ? {} : { lang: normalizeLanguage(lang) }, pending };
 }
 
 function backupValidate(value: unknown) {
@@ -246,7 +247,7 @@ function backupValidate(value: unknown) {
   // Older backups may contain an appearance preference; ignore it without rejecting study data.
   const lang = value.settings.lang;
 
-  return { sessions, settings: isLanguage(lang) ? { lang } : {}, memory };
+  return { sessions, settings: isLanguage(lang) ? { lang: normalizeLanguage(lang) } : {}, memory };
 }
 
 function memoryExportText(storage: BackupStorage = localStorage) {

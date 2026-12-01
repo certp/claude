@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { hasSolution } from './question-reader';
 import type {
-  Language,
+  DisplayLanguage,
   Answers,
   QuestionGrades,
   QuestionView,
@@ -15,7 +15,7 @@ export function useQuestionReader(
   bank: ReadableQuestionBank,
   id: string | undefined,
   reveal: boolean,
-  language: Language = 'en',
+  language: DisplayLanguage = 'en',
 ) {
   const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify([id, reveal, language, attempt]);

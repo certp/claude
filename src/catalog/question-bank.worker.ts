@@ -58,7 +58,7 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
     return bank.metadata;
   }
   if (request.operation === 'question')
-    return questionView(await bank.read(request.id, request.language), request.reveal);
+    return questionView(await bank.read(request.id, request.language ?? 'en'), request.reveal);
 
   return gradeQuestions(bank, request.answers, signal);
 }

@@ -1,15 +1,15 @@
 import type {
   Answers,
   CertId,
-  Language,
+  DisplayLanguage,
   QuestionGrades,
   QuestionMetadata,
   QuestionView,
 } from './types';
 
 export type WorkerRequest =
-  | { cert: CertId; operation: 'metadata'; language?: Language }
-  | { cert: CertId; operation: 'question'; id: string; reveal: boolean; language?: Language }
+  | { cert: CertId; operation: 'metadata'; language?: DisplayLanguage }
+  | { cert: CertId; operation: 'question'; id: string; reveal: boolean; language?: DisplayLanguage }
   | { cert: CertId; operation: 'grade'; answers: Answers };
 
 export type WorkerValue = QuestionMetadata[] | QuestionView | QuestionGrades;
@@ -25,8 +25,8 @@ export type WorkerCodes = [number, number, number, number];
 export type WireMessage =
   | [number, number]
   | [number, number, CertId]
-  | [number, number, CertId, Language]
-  | [number, number, CertId, string, boolean, Language?]
+  | [number, number, CertId, DisplayLanguage]
+  | [number, number, CertId, string, boolean, DisplayLanguage?]
   | [number, number, CertId, Answers];
 
 declare const __QUESTION_WORKER_CODES__: WorkerCodes;
@@ -63,7 +63,7 @@ export function workerCodec(codes: WorkerCodes) {
       if (
         op === metadata &&
         message.length === 4 &&
-        (data === 'en' || data === 'vi' || data === 'both')
+        (data === 'en' || data === 'vi')
       )
         return { requestId, cert, operation: 'metadata', language: data };
       if (
@@ -71,7 +71,7 @@ export function workerCodec(codes: WorkerCodes) {
         typeof data === 'string' &&
         typeof reveal === 'boolean' &&
         (message.length === 5 ||
-          (message.length === 6 && (language === 'en' || language === 'vi' || language === 'both')))
+          (message.length === 6 && (language === 'en' || language === 'vi')))
       )
         return {
           requestId,

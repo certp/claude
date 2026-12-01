@@ -4,7 +4,9 @@ export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap';
 
 export type PracticeMode = 'learn' | 'exam';
 
+// The compiler's round-trip verifier can read both packs; the UI cannot.
 export type Language = 'en' | 'vi' | 'both';
+export type DisplayLanguage = Exclude<Language, 'both'>;
 
 export type Choice = { k: string; h: string };
 
@@ -44,9 +46,9 @@ export type QuestionReader = {
     id: string,
     reveal: boolean,
     signal?: AbortSignal,
-    language?: Language,
+    language?: DisplayLanguage,
   ) => Promise<QuestionView>;
-  prepare?: (language: Language, signal?: AbortSignal) => Promise<void>;
+  prepare?: (language: DisplayLanguage, signal?: AbortSignal) => Promise<void>;
   grade: (answers: Answers, signal?: AbortSignal) => Promise<QuestionGrades>;
   cachedGrades: (answers: Answers) => QuestionGrades | null;
 };
