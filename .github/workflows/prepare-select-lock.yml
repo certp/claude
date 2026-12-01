@@ -1,7 +1,6 @@
 name: Prepare Select dependency lock (temporary)
 on:
-  push:
-    branches: [refactor/shadcn-overlays]
+  pull_request:
 permissions:
   contents: read
 jobs:
