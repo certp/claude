@@ -37,13 +37,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/checkout-question-bank
         with:
+          submodules: true
           token: ${{ secrets.QUESTION_BANK_TOKEN }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Prepare private question bank
+        run: npm run questions:prepare
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
       - name: Check code quality (Vite+)
@@ -90,13 +93,16 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/checkout-question-bank
         with:
+          submodules: true
           token: ${{ secrets.QUESTION_BANK_TOKEN }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Prepare private question bank
+        run: npm run questions:prepare
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
       - name: Download verified production build

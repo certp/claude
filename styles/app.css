@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @source "../src";
+@source not "../questions";
 
 /* Compact settings on tablets and smaller desktop windows. */
 @custom-variant compact {
