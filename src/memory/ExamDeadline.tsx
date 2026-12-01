@@ -1,3 +1,4 @@
+import { useUiTranslation } from '../core/i18n';
 import { CalendarClock } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
@@ -32,6 +33,7 @@ export function ExamDeadline({
   deadline?: number;
   onChange: (deadline?: number) => void;
 }) {
+  const { t } = useUiTranslation();
   const now = useMemoryNow();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
@@ -43,7 +45,7 @@ export function ExamDeadline({
   const { date, hour, minute } = draft;
   const active = deadline !== undefined && deadline > now;
   const minutes = active ? Math.ceil((deadline - now) / 60_000) : 0;
-  const remaining = Math.floor(minutes / 60) + ' giờ ' + (minutes % 60) + ' phút';
+  const remaining = t('memory.remainingTime', { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
   const minimum = new Date(now);
   minimum.setHours(0, 0, 0, 0);
   const draftTime = new Date(date);
@@ -59,7 +61,7 @@ export function ExamDeadline({
       selected.getHours() !== hour ||
       selected.getMinutes() !== minute
     ) {
-      setError('Hãy chọn ngày giờ thi hợp lệ trong tương lai.');
+      setError('memory.deadlineInvalid');
       return;
     }
     setError('');
@@ -92,15 +94,15 @@ export function ExamDeadline({
               aria-hidden="true"
             />
             <span className="truncate">
-              {active ? 'Còn ' + remaining + ' đến giờ thi' : 'Thi khi nào?'}
+              {active ? t('memory.untilExam', { remaining }) : t('memory.whenExam')}
             </span>
           </Button>
         }
       />
       <DialogContent className="max-w-sm p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle>Thời điểm thi</DialogTitle>
-          <DialogDescription>Chọn ngày giờ thi để dự báo mức độ ghi nhớ.</DialogDescription>
+          <DialogTitle>{t('memory.examTime')}</DialogTitle>
+          <DialogDescription>{t('memory.deadlineHelp')}</DialogDescription>
         </DialogHeader>
         <form
           className="grid min-w-0 gap-3"
@@ -119,14 +121,14 @@ export function ExamDeadline({
               id="exam-deadline-timezone"
               className="text-xs break-words text-muted-foreground"
             >
-              Múi giờ: {timezoneLabel(draftTime.getTime())}
+              {t('memory.timezone', { zone: timezoneLabel(draftTime.getTime()) })}
             </p>
             {error && (
               <p
                 role="alert"
                 className="text-xs text-bad"
               >
-                {error}
+                {t(error)}
               </p>
             )}
           </div>
@@ -140,11 +142,11 @@ export function ExamDeadline({
                   setOpen(false);
                 }}
               >
-                Xóa
+                {t('common.delete')}
               </Button>
             )}
-            <DialogClose render={<Button variant="outline">Hủy</Button>} />
-            <Button type="submit">Lưu</Button>
+            <DialogClose render={<Button variant="outline">{t('common.cancel')}</Button>} />
+            <Button type="submit">{t('common.save')}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

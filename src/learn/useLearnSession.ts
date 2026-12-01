@@ -80,7 +80,7 @@ export function useLearnSession(
       const result = await bank.reader.grade({ [activeId]: snapshot.ans[activeId] || [] }, signal);
 
       return (state) => checkAnswer(bank, state, requireGrade(result, activeId), reveal, report);
-    }, 'Không thể kiểm tra đáp án. Hãy thử lại.');
+    }, 'learn.checkError');
   }
 
   function reorder(rnd: boolean, patch: Partial<LearnSession> = {}, force = false) {

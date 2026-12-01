@@ -1,3 +1,4 @@
+import { useUiTranslation } from '../core/i18n';
 import type { QuestionBank } from '../catalog/types';
 import { ExamDeadline } from '../memory/ExamDeadline';
 import { MemoryOverviewDialog } from '../memory/MemoryOverviewDialog';
@@ -11,6 +12,7 @@ type ProgressModel = Pick<
 >;
 
 export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model: ProgressModel }) {
+  const { t } = useUiTranslation();
   const { s, st, n, setExamDeadline, exit } = model;
   const completed = st.ok + st.ko;
 
@@ -28,18 +30,18 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
       </div>
       <div className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs min-[1200px]:col-span-1 min-[1200px]:col-start-2 min-[1200px]:row-start-1 min-[1200px]:min-h-8 min-[1200px]:gap-3">
         <span className="font-semibold tabular-nums">
-          {completed}/{n} đã học
+          {t('learn.completed', { completed, total: n })}
         </span>
         <div className="flex flex-wrap items-center gap-2 tabular-nums">
-          <span className="text-ok">Đúng {st.ok}</span>
-          <span className="text-bad">Sai {st.ko}</span>
-          <span className="text-muted">Còn {st.left}</span>
+          <span className="text-ok">{t('learn.correctCount', { count: st.ok })}</span>
+          <span className="text-bad">{t('learn.incorrectCount', { count: st.ko })}</span>
+          <span className="text-muted">{t('exam.remaining', { count: st.left })}</span>
         </div>
       </div>
       <Progress
-        aria-label="Tiến độ lượt học"
+        aria-label={t('learn.progress')}
         value={n ? (completed / n) * 100 : 0}
-        aria-valuetext={`${completed}/${n} đã học, đúng ${st.ok}, sai ${st.ko}, còn ${st.left}`}
+        aria-valuetext={t('learn.progressValue', { completed, total: n, correct: st.ok, incorrect: st.ko, left: st.left })}
         className="col-span-full"
       >
         <ProgressTrack className="flex h-1.5">
@@ -62,7 +64,7 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
           id="btn-retry-exit"
           onClick={exit}
         >
-          Quay lại toàn bộ câu hỏi
+          {t('learn.returnAll')}
         </Button>
       )}
     </section>

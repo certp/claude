@@ -1,3 +1,4 @@
+import { useUiTranslation } from '../core/i18n';
 import { ChartNoAxesCombined, X } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 
@@ -20,6 +21,7 @@ export function MemoryOverviewDialog({
   bank: QuestionBank;
   deadline?: number;
 }) {
+  const { t } = useUiTranslation();
   const [open, setOpen] = useState(false);
 
   return (
@@ -35,13 +37,13 @@ export function MemoryOverviewDialog({
             variant="outline"
             size="sm"
             className="gap-1 px-2"
-            aria-label="Thống kê ghi nhớ"
+            aria-label={t('memory.statistics')}
           >
             <ChartNoAxesCombined
               className="size-4"
               aria-hidden="true"
             />
-            <span className="max-[359px]:sr-only">Thống kê</span>
+            <span className="max-[359px]:sr-only">{t('memory.statsShort')}</span>
           </Button>
         }
       />
@@ -54,15 +56,15 @@ export function MemoryOverviewDialog({
         <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)]">
           <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             <div className="min-w-0">
-              <DialogTitle className="text-base font-semibold">Thống kê ghi nhớ</DialogTitle>
-              <p className="text-xs text-muted-foreground">Toàn bộ chứng chỉ</p>
+              <DialogTitle className="text-base font-semibold">{t('memory.statistics')}</DialogTitle>
+              <p className="text-xs text-muted-foreground">{t('memory.entireCert')}</p>
             </div>
             <DialogClose
               render={
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Đóng thống kê"
+                  aria-label={t('memory.closeStats')}
                 >
                   <X
                     className="size-5"
@@ -74,7 +76,7 @@ export function MemoryOverviewDialog({
           </div>
           <div className="grid min-h-0 gap-3 overflow-y-auto overscroll-contain bg-background p-3 sm:gap-4 sm:p-4">
             {open && (
-              <Suspense fallback={<p role="status">Đang tải biểu đồ…</p>}>
+              <Suspense fallback={<p role="status">{t('memory.loadingCharts')}</p>}>
                 <Overview
                   bank={bank}
                   deadline={deadline}
