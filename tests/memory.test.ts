@@ -591,6 +591,7 @@ test('backup roundtrip, conflicts, invalid data and transactional rollback', () 
   srcStore.setItem(KEY('ccao', 'exam'), JSON.stringify(examRound));
   srcStore.setItem(KEY('ccdf', 'exam'), JSON.stringify(resultRound));
   srcStore.setItem('ccprac.v1.lang', JSON.stringify('vi'));
+  srcStore.setItem('ccprac.v1.uiLang', JSON.stringify('en'));
   const full = srcTransfer.memoryExportText(),
     fullValue = JSON.parse(full.text);
   assert.equal(full.count, 1);
@@ -598,7 +599,7 @@ test('backup roundtrip, conflicts, invalid data and transactional rollback', () 
   assert.deepEqual(fullValue.sessions.ccaf.learn, learnRound);
   assert.deepEqual(fullValue.sessions.ccao.exam, examRound);
   assert.deepEqual(fullValue.sessions.ccdf.exam, resultRound);
-  assert.deepEqual(fullValue.settings, { lang: 'vi' });
+  assert.deepEqual(fullValue.settings, { lang: 'vi', uiLang: 'en' });
   assert.ok(
     JSON.parse(srcStore.getItem(KEY('ccaf', 'learn'))).memoryPending,
     'export must not mutate pending journal',
@@ -611,25 +612,28 @@ test('backup roundtrip, conflicts, invalid data and transactional rollback', () 
   const localRound = { ...learnRound, idx: 0 };
   dest.setItem(KEY('ccaf', 'learn'), JSON.stringify(localRound));
   dest.setItem('ccprac.v1.lang', JSON.stringify('en'));
+  dest.setItem('ccprac.v1.uiLang', JSON.stringify('vi'));
   assert.deepEqual(dst.memoryImportText(full.text), {
     full: true,
     added: 1,
     existing: 0,
     restored: 2,
-    kept: 2,
+    kept: 3,
   });
   assert.deepEqual(JSON.parse(dest.getItem(KEY('ccaf', 'learn'))), localRound);
   assert.equal(JSON.parse(dest.getItem('ccprac.v1.lang')), 'en');
+  assert.equal(JSON.parse(dest.getItem('ccprac.v1.uiLang')), 'vi');
   assert.deepEqual(JSON.parse(dest.getItem(KEY('ccao', 'exam'))), examRound);
   assert.deepEqual(dst.memoryImportText(full.text, 'restore'), {
     full: true,
     added: 0,
     existing: 1,
-    restored: 2,
+    restored: 3,
     kept: 0,
   });
   assert.deepEqual(JSON.parse(dest.getItem(KEY('ccaf', 'learn'))), learnRound);
   assert.equal(JSON.parse(dest.getItem('ccprac.v1.lang')), 'vi');
+  assert.equal(JSON.parse(dest.getItem('ccprac.v1.uiLang')), 'en');
   assert.deepEqual(dst.memoryImportText(full.text, 'restore'), {
     full: true,
     added: 0,
@@ -642,6 +646,7 @@ test('backup roundtrip, conflicts, invalid data and transactional rollback', () 
     { ...fullValue, version: 2 },
     { ...fullValue, sessions: { evil: { learn: learnRound } } },
     { ...fullValue, settings: { lang: 'xx' } },
+    { ...fullValue, settings: { uiLang: 'both' } },
     { ...fullValue, sessions: { ccaf: { learn: { ...learnRound, examDeadline: -1 } } } },
     { ...fullValue, sessions: { ccaf: { learn: { ...learnRound, idx: 99 } } } },
     { ...fullValue, sessions: { ccaf: { learn: { ...learnRound, optionOrders: { 1: [0, 9] } } } } },
@@ -658,6 +663,7 @@ test('backup roundtrip, conflicts, invalid data and transactional rollback', () 
   assert.equal(failDest.getItem(KEY('ccao', 'exam')), null);
   assert.equal(failDest.getItem(KEY('ccdf', 'exam')), null);
   assert.equal(failDest.getItem('ccprac.v1.lang'), null);
+  assert.equal(failDest.getItem('ccprac.v1.uiLang'), null);
 });
 
 test('memory filter counts agree with the reference predicate and all skips storage reads', () => {

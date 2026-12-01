@@ -1007,14 +1007,14 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
   const trigger = page.locator('#settings-toggle');
   await trigger.click();
   const dialog = page.locator('#header-actions');
-  const language = dialog.locator('#language-select');
+  const language = dialog.locator('#ui-language-select');
 
   await expect(dialog).toBeVisible();
   await expect(trigger).toHaveAttribute('aria-controls', 'header-actions');
   await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
   await language.focus();
   await language.press('ArrowDown');
-  const options = page.getByRole('listbox', { name: 'Ngôn ngữ' });
+  const options = page.getByRole('listbox', { name: 'Ngôn ngữ giao diện' });
 
   await expect(options).toBeVisible();
   await expect(options).toHaveAttribute('data-slot', 'select-content');
@@ -1034,6 +1034,7 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
   await expect(english).toBeFocused();
   await english.press('Enter');
   await expect(language).toContainText('English');
+  await expect(dialog.locator('#language-select')).toContainText('Tiếng Việt');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(dialog).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
@@ -1056,7 +1057,7 @@ test('a missing language pack can retry without leaving learning', async ({ page
   await expect(page.locator('#main-slot .qcard .qtext')).toBeVisible();
 });
 
-test('Vietnamese learning switches to English without bilingual rendering', async ({
+test('question and interface languages change independently', async ({
   page,
   baseURL,
 }) => {
@@ -1090,8 +1091,51 @@ test('Vietnamese learning switches to English without bilingual rendering', asyn
   await page.getByRole('option', { name: 'English', exact: true }).click();
   await page.keyboard.press('Escape');
   await expect(stem).not.toHaveText(vietnamese);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('#btn-check')).toContainText('Check answer');
+  await expect(stem).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await expect(page.locator('#btn-check')).toContainText('Kiểm tra đáp án');
   await expect(stem.locator(':scope > div')).toHaveCount(1);
   expect(await requestedPacks()).toEqual(['core', 'en', 'vi']);
+  const english = await stem.innerText();
+  await page.locator('#settings-toggle').click();
+  const ui = page.locator('#ui-language-select');
+  await expect(ui).toContainText('Tiếng Việt');
+  await ui.click();
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('#btn-check')).toContainText('Check answer');
+  await expect(stem).toHaveText(english);
+  expect(await requestedPacks()).toEqual(['core', 'en', 'vi']);
+});
+
+test('exam preparation pins question locale independently of interface changes', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccaf/exam/');
+  const language = page.locator('#exam-language-select');
+  await expect(language).toContainText('Tiếng Việt');
+  await language.click();
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await expect(language).toContainText('English');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await page.locator('#btn-start').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  const sessionLanguage = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.exam')!).language);
+
+  expect(await sessionLanguage()).toBe('en');
+  await page.evaluate(() => {
+    localStorage.setItem('ccprac.v1.lang', JSON.stringify('vi'));
+    localStorage.setItem('ccprac.v1.uiLang', JSON.stringify('en'));
+    window.dispatchEvent(new Event('ccprac:storage-change'));
+  });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.locator('#btn-next').click();
+  await expect(page.locator('#main-slot .qnum')).toHaveText('Question 2');
+  expect(await sessionLanguage()).toBe('en');
+  await page.reload();
+  await expect(page.locator('#main-slot .qnum')).toHaveText('Question 2');
+  expect(await sessionLanguage()).toBe('en');
 });
