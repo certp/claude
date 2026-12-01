@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 
 import { i18n } from '../src/core/i18n';
-import { isDisplayLanguage, normalizeLanguage, QUESTION_LANGUAGE_KEY, UI_LANGUAGE_KEY } from '../src/core/language';
+import {
+  isDisplayLanguage,
+  normalizeLanguage,
+  QUESTION_LANGUAGE_KEY,
+  UI_LANGUAGE_KEY,
+} from '../src/core/language';
 import en from '../src/core/locales/en.json';
 import vi from '../src/core/locales/vi.json';
 

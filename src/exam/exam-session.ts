@@ -23,7 +23,8 @@ function loadExam(bank: QuestionBank): ExamSession {
     s.ids.length &&
     s.ids.every((id) => Object.prototype.hasOwnProperty.call(bank.byId, id))
   ) {
-    if (!isDisplayLanguage(s.language)) s.language = normalizeLanguage(LS.get(QUESTION_LANGUAGE_KEY));
+    if (!isDisplayLanguage(s.language))
+      s.language = normalizeLanguage(LS.get(QUESTION_LANGUAGE_KEY));
     if (s.flagged !== undefined) {
       s.flagged = Array.isArray(s.flagged)
         ? [...new Set(s.flagged.filter((id) => s.ids.includes(id)))]

@@ -1057,10 +1057,7 @@ test('a missing language pack can retry without leaving learning', async ({ page
   await expect(page.locator('#main-slot .qcard .qtext')).toBeVisible();
 });
 
-test('question and interface languages change independently', async ({
-  page,
-  baseURL,
-}) => {
+test('question and interface languages change independently', async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
   await page.addInitScript(() => {
     // A previously saved bilingual preference migrates to Vietnamese.
@@ -1122,6 +1119,7 @@ test('exam preparation pins question locale independently of interface changes',
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await page.locator('#btn-start').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
+
   const sessionLanguage = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.exam')!).language);
 

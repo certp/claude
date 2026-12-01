@@ -1,5 +1,10 @@
 import type { CertId, PracticeMode, Language } from '../catalog/types';
-import { isDisplayLanguage, normalizeLanguage, QUESTION_LANGUAGE_KEY, UI_LANGUAGE_KEY } from '../core/language';
+import {
+  isDisplayLanguage,
+  normalizeLanguage,
+  QUESTION_LANGUAGE_KEY,
+  UI_LANGUAGE_KEY,
+} from '../core/language';
 import type { BackupStorage, MemoryEvent } from '../memory/types';
 type JsonRecord = Record<string, unknown>;
 type BackupSessions = Partial<Record<CertId, Partial<Record<PracticeMode, JsonRecord>>>>;
