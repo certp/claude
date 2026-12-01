@@ -7,21 +7,18 @@ import type { useLearnSession } from './useLearnSession';
 
 type ProgressModel = Pick<
   ReturnType<typeof useLearnSession>,
-  's' | 'st' | 'n' | 'memoryOptions' | 'setExamDeadline' | 'changeFilter' | 'exit'
+  's' | 'st' | 'n' | 'setExamDeadline' | 'exit'
 >;
 
 export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model: ProgressModel }) {
-  const { s, st, n, memoryOptions, setExamDeadline, changeFilter, exit } = model;
-  const examRisk = memoryOptions.find((option) => option.value === 'exam-risk')?.count ?? 0;
+  const { s, st, n, setExamDeadline, exit } = model;
   const completed = st.ok + st.ko;
 
   return (
     <section className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
       <ExamDeadline
         deadline={s.examDeadline}
-        riskCount={examRisk}
         onChange={setExamDeadline}
-        onReview={() => changeFilter('exam-risk')}
       />
       <div className="col-start-2 row-start-1 justify-self-end min-[1200px]:col-start-3">
         <MemoryOverviewDialog
