@@ -1113,8 +1113,16 @@ test('exam preparation pins question locale independently of interface changes',
   await page.goto(baseURL + 'ccaf/exam/');
   const language = page.locator('#exam-language-select');
   await expect(language).toContainText('Tiếng Việt');
-  await language.click();
-  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await language.focus();
+  await language.press('ArrowDown');
+  const options = page.getByRole('listbox', { name: 'Ngôn ngữ đề thi' });
+  const vietnamese = options.getByRole('option', { name: 'Tiếng Việt', exact: true });
+  const english = options.getByRole('option', { name: 'English', exact: true });
+
+  await expect(vietnamese).toBeFocused();
+  await vietnamese.press('ArrowUp');
+  await expect(english).toBeFocused();
+  await english.press('Enter');
   await expect(language).toContainText('English');
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await page.locator('#btn-start').click();
