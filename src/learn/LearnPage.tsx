@@ -151,9 +151,10 @@ export function LearnPage({
                     )
                   )}
                 </Card>
-                <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card/95 px-3 py-2 shadow-sm backdrop-blur-sm">
+                <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
                   <Button
-                    className={buttonClass('default', 'min-h-11 px-3')}
+                    variant="outline"
+                    className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary"
                     id="btn-prev"
                     disabled={s.idx === 0}
                     onClick={() => go(s.idx - 1)}
@@ -163,7 +164,8 @@ export function LearnPage({
                   </Button>
                   {checked ? (
                     <Button
-                      className={buttonClass('primary', 'min-h-11 flex-1 sm:flex-none')}
+                      variant="default"
+                      className="btn primary min-h-11 flex-1 font-semibold sm:flex-none"
                       id="btn-next"
                       disabled={s.idx === n - 1}
                       onClick={() => go(s.idx + 1)}
@@ -172,17 +174,15 @@ export function LearnPage({
                     </Button>
                   ) : (
                     <Button
-                      className={buttonClass(
-                        'primary',
-                        'min-h-11 min-w-0 flex-1 px-2 whitespace-normal sm:flex-none sm:px-3',
-                      )}
+                      variant="default"
+                      className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:flex-none sm:px-3"
                       id="btn-check"
                       disabled={selected.length !== q.m}
                       onClick={check}
                     >
                       <Icon name="check" />
                       Kiểm tra đáp án{' '}
-                      <span className="kbd rounded-[5px] border border-current px-[5px] text-[11px] opacity-70 max-[760px]:hidden">
+                      <span className="kbd rounded-[5px] border border-current px-[5px] text-[11px] max-[760px]:hidden">
                         Enter
                       </span>
                     </Button>
