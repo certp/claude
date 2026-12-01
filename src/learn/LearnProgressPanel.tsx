@@ -1,7 +1,6 @@
 import type { QuestionBank } from '../catalog/types';
 import { ExamDeadline } from '../memory/ExamDeadline';
 import { MemoryOverviewDialog } from '../memory/MemoryOverviewDialog';
-import { buttonClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import type { useLearnSession } from './useLearnSession';
 
@@ -58,7 +57,8 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
       </div>
       {s.retry && (
         <Button
-          className={buttonClass('default', 'col-span-full')}
+          variant="outline"
+          className="col-span-full"
           id="btn-retry-exit"
           onClick={exit}
         >

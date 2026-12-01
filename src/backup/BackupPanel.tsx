@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { QUESTION_COUNTS } from '../catalog/question-bank';
 import { KEY } from '../core/storage.ts';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
-import { buttonClass } from '../ui/classes';
-import { Button } from '../ui/components/button';
+import { Button, buttonVariants } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Field, FieldLabel } from '../ui/components/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/components/select';
@@ -168,7 +167,7 @@ export function BackupPanel() {
   }
 
   return (
-    <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card px-[18px] py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
+    <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
       <div>
         <h3>Sao lưu toàn bộ dữ liệu</h3>
         <p className="sub text-sm text-muted">
@@ -180,7 +179,7 @@ export function BackupPanel() {
         <Button
           ref={exportButton}
           type="button"
-          className={buttonClass()}
+          variant="outline"
           id="memory-export"
           aria-expanded={mode === 'export'}
           aria-controls="memory-transfer"
@@ -191,7 +190,7 @@ export function BackupPanel() {
         <Button
           ref={importButton}
           type="button"
-          className={buttonClass()}
+          variant="outline"
           id="memory-import"
           aria-expanded={mode === 'import'}
           aria-controls="memory-transfer"
@@ -261,7 +260,7 @@ export function BackupPanel() {
         <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
           <Button
             type="button"
-            className={buttonClass('primary')}
+            variant="default"
             id="memory-transfer-action"
             onClick={() => void transfer()}
           >
@@ -269,7 +268,7 @@ export function BackupPanel() {
           </Button>
           {mode === 'export' ? (
             <a
-              className={buttonClass()}
+              className={buttonVariants({ variant: 'outline' })}
               id="memory-transfer-file"
               href={download?.url}
               download={download?.filename}
@@ -280,7 +279,7 @@ export function BackupPanel() {
           ) : (
             <Button
               type="button"
-              className={buttonClass()}
+              variant="outline"
               id="memory-transfer-file"
               onClick={() => input.current?.click()}
             >
@@ -289,7 +288,7 @@ export function BackupPanel() {
           )}
           <Button
             type="button"
-            className={buttonClass()}
+            variant="outline"
             id="memory-transfer-close"
             onClick={() => {
               const trigger = mode === 'export' ? exportButton : importButton;

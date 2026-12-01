@@ -7,7 +7,6 @@ import type { SessionStore } from '../core/session-store';
 import { hasPriorityFilter } from '../memory/memory-view';
 import { MemoryTag } from '../memory/MemoryTag';
 import {
-  buttonClass,
   segmentClass,
   learnLayoutClass,
   practiceMainClass,
@@ -145,7 +144,7 @@ export function LearnPage({
                     Hãy đổi domain hoặc bộ lọc ghi nhớ để tiếp tục.
                   </p>
                   <Button
-                    className={buttonClass()}
+                    variant="outline"
                     id="memory-all"
                     onClick={() => applyFilters([], [])}
                   >
@@ -222,7 +221,7 @@ export function LearnPage({
                       >
                         <Icon name="check" />
                         {pending ? 'Đang kiểm tra…' : 'Kiểm tra đáp án'}{' '}
-                        <span className="kbd rounded-[5px] border border-current px-[5px] text-[11px] max-[760px]:hidden">
+                        <span className="kbd rounded-[5px] border border-current px-1.5 text-[11px] max-[760px]:hidden">
                           Enter
                         </span>
                       </Button>
@@ -259,7 +258,8 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
   return (
     <>
       <Button
-        className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
+        variant="outline"
+        className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
         id="btn-reshuffle"
         aria-label={priorityOrder ? 'Trộn đáp án' : 'Trộn lại thứ tự'}
         title={
@@ -278,10 +278,8 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         </span>
       </Button>
       <Button
-        className={buttonClass(
-          reveal ? 'primary' : 'default',
-          'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none',
-        )}
+        variant={reveal ? 'default' : 'outline'}
+        className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
         id="btn-reveal"
         aria-pressed={reveal}
         aria-label={reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}
@@ -305,7 +303,8 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         <span className="max-[399px]:sr-only">{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
       </Button>
       <Button
-        className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
+        variant="outline"
+        className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
         id="btn-reset"
         aria-label="Bắt đầu lượt học mới"
         title="Bắt đầu lượt học mới — xóa tiến độ lượt hiện tại, giữ lịch sử ghi nhớ"

@@ -12,7 +12,7 @@ import type {
 } from '../catalog/types';
 import { useQuestionGrades } from '../catalog/useQuestionReader';
 import { fmtTime } from '../core/utils.ts';
-import { buttonClass, practiceLayoutClass, practiceMainClass } from '../ui/classes';
+import { practiceLayoutClass, practiceMainClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
@@ -77,7 +77,7 @@ function DomainScores({ report }: { report: ExamReport }) {
           {report.unclassified} câu từ lượt thi đã lưu chưa được ánh xạ vào domain chính thức.
         </p>
       )}
-      <div className="domain-priorities border-t border-line pt-4 [&_li]:my-1.5 [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-[22px] [&_p]:mt-2 [&_p]:text-muted">
+      <div className="domain-priorities border-t border-line pt-4 [&_li]:my-1.5 [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-2 [&_p]:text-muted">
         <h3>Ưu tiên ôn thêm</h3>
         {weak.length ? (
           <ol>
@@ -183,7 +183,7 @@ export function ExamResultContent({
           id="exam-result-summary"
           className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
         >
-          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] sm:p-5 2xl:grid-cols-1 2xl:justify-items-center max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
+          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-4 sm:p-5 2xl:grid-cols-1 2xl:justify-items-center max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
             <div className="relative size-32 sm:size-[152px] [&_svg]:size-full [&_svg]:-rotate-90">
               <svg
                 width="176"
@@ -257,7 +257,7 @@ export function ExamResultContent({
               </div>
               <div className="actions grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
                 <Button
-                  className={buttonClass(wrongIds.length ? 'default' : 'primary')}
+                  variant={wrongIds.length ? 'outline' : 'default'}
                   id="btn-review-all"
                   aria-expanded={!!review}
                   aria-controls="exam-review"
@@ -267,7 +267,7 @@ export function ExamResultContent({
                   <span>{review ? 'Ẩn xem lại' : `Xem lại bài thi (${n})`}</span>
                 </Button>
                 <Button
-                  className={buttonClass('primary')}
+                  variant="default"
                   id="btn-wrong"
                   disabled={!wrongIds.length}
                   onClick={() => openReview('missed')}
@@ -276,7 +276,7 @@ export function ExamResultContent({
                   <span>Xem câu chưa đúng ({wrongIds.length})</span>
                 </Button>
                 <Button
-                  className={buttonClass()}
+                  variant="outline"
                   id="btn-retrywrong"
                   disabled={!wrongIds.length}
                   onClick={onRetry}
@@ -285,7 +285,7 @@ export function ExamResultContent({
                   <span>Làm lại câu chưa đúng</span>
                 </Button>
                 <Button
-                  className={buttonClass()}
+                  variant="outline"
                   id="btn-retake"
                   onClick={onRetake}
                 >

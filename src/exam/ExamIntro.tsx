@@ -4,7 +4,6 @@ import React from 'react';
 import { BLUEPRINTS } from '../catalog/certificates.ts';
 import { examCount } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/types';
-import { buttonClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
@@ -106,10 +105,8 @@ export function ExamIntro({
             </p>
             <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-card px-4 py-2 min-[1800px]:col-start-2 sm:static sm:mx-0 sm:border-0 sm:p-0">
               <Button
-                className={buttonClass(
-                  'accent',
-                  'min-h-11 w-full rounded-lg font-semibold disabled:border-muted disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100',
-                )}
+                variant="default"
+                className="min-h-11 w-full rounded-lg font-semibold disabled:border-muted disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100"
                 id="btn-start"
                 disabled={!n}
                 onClick={onStart}

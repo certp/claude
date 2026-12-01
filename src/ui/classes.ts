@@ -1,30 +1,6 @@
-import { buttonVariants } from './components/button';
 import { cn } from './utils';
 
 export { cn } from './utils';
-
-export function buttonClass(
-  variant: 'default' | 'primary' | 'danger' | 'accent' = 'default',
-  extra = '',
-) {
-  const variants = {
-    default: 'outline',
-    primary: 'default',
-    danger: 'destructive',
-    accent: 'cert',
-  } as const;
-
-  return cn(
-    buttonVariants({ variant: variants[variant] }),
-    'btn',
-    variant === 'primary' || variant === 'accent'
-      ? 'primary'
-      : variant === 'danger'
-        ? 'danger'
-        : '',
-    extra,
-  );
-}
 
 export function segmentClass(active = false, extra = '') {
   return cn(
@@ -50,7 +26,7 @@ export const learnLayoutClass =
 export const practiceMainClass = 'main flex min-w-0 flex-col gap-4 max-[760px]:gap-3';
 
 export const questionPanelClass =
-  'panel qcard rounded-2xl border border-border bg-card p-4 min-[1536px]:p-6 shadow-sm max-[760px]:p-[15px]';
+  'panel qcard rounded-2xl border border-border bg-card p-4 min-[1536px]:p-6 shadow-sm max-[760px]:p-4';
 
 export const questionControlsClass =
-  'qfoot mt-[26px] flex flex-wrap justify-between gap-2.5 border-t border-line pt-5 max-[760px]:mt-[18px] max-[760px]:gap-1.5 max-[760px]:pt-[13px] max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:px-1.5 max-[760px]:[&>button]:whitespace-normal';
+  'qfoot mt-6 flex flex-wrap justify-between gap-2.5 border-t border-line pt-5 max-[760px]:mt-4 max-[760px]:gap-1.5 max-[760px]:pt-3 max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:px-1.5 max-[760px]:[&>button]:whitespace-normal';

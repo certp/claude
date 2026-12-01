@@ -13,7 +13,7 @@ import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionAction } from '../core/session-store';
 import { fmtTime } from '../core/utils.ts';
-import { buttonClass, segmentClass } from '../ui/classes';
+import { segmentClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetTitle } from '../ui/components/sheet';
@@ -180,7 +180,8 @@ export function ExamRun({
               </div>
               <Timer start={s.start} />
               <Button
-                className={buttonClass('primary', 'min-h-11 px-3 font-semibold sm:min-h-9')}
+                variant="default"
+                className="min-h-11 px-3 font-semibold sm:min-h-9"
                 id="btn-submit"
                 disabled={pending}
                 onClick={() => setConfirm(true)}
@@ -285,7 +286,8 @@ export function ExamRun({
                   }
                 />
                 <Button
-                  className={buttonClass('primary', 'min-h-11 px-2 font-semibold')}
+                  variant="default"
+                  className="min-h-11 px-2 font-semibold"
                   id="btn-next"
                   disabled={s.idx === n - 1}
                   onClick={() => go(s.idx + 1)}

@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useState } from 'react';
 
 import type { Certificate, PracticeMode } from '../catalog/types';
-import { buttonClass, segmentClass } from './classes';
+import { segmentClass } from './classes';
 import { Badge } from './components/badge';
 import { Button } from './components/button';
 import {
@@ -86,10 +86,8 @@ export function Topbar({
             <DialogTrigger
               render={
                 <Button
-                  className={buttonClass(
-                    'default',
-                    'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3',
-                  )}
+                  variant="outline"
+                  className="mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3"
                   id="settings-toggle"
                   aria-controls="header-actions"
                   aria-label="Tùy chọn"
@@ -261,7 +259,7 @@ export function Chip({ color, children }: { color?: string; children: ReactNode 
   return (
     <Badge
       variant="outline"
-      className="chip gap-2 px-3 py-1.5 text-xs max-[760px]:px-2 max-[760px]:py-[3px] [&_i]:size-2 [&_i]:rounded-full"
+      className="chip gap-2 px-3 py-1.5 text-xs max-[760px]:px-2 max-[760px]:py-1 [&_i]:size-2 [&_i]:rounded-full"
     >
       {color && <i style={{ background: 'var(--' + color + ')' }} />}
       {children}

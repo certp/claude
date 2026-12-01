@@ -8,6 +8,7 @@ import { overlayContainer } from './overlay-container';
 const AlertDialog = AlertDialogPrimitive.Root;
 const AlertDialogAction = Button;
 const AlertDialogCancel = AlertDialogPrimitive.Close;
+const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 const AlertDialogTitle = AlertDialogPrimitive.Title;
 const AlertDialogDescription = AlertDialogPrimitive.Description;
 
@@ -30,7 +31,30 @@ function AlertDialogContent({
   );
 }
 
+function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="alert-dialog-header"
+      className={cn('grid gap-2', className)}
+      {...props}
+    />
+  );
+}
+
+function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="alert-dialog-footer"
+      className={cn('flex flex-wrap justify-end gap-2', className)}
+      {...props}
+    />
+  );
+}
+
 export {
+  AlertDialogHeader,
+  AlertDialogFooter,
+  AlertDialogTrigger,
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
