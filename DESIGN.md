@@ -30,7 +30,7 @@ Use the Inter / Segoe UI / system sans-serif stack and system monospace for code
 
 ## 4. Components and interactions
 
-Use locally owned shadcn/ui components in [src/ui/components](src/ui/components), React 19, Tailwind v4 and Lucide. Prefer an existing shared component over creating a new one. Add missing primitives using shadcn conventions; do not rebuild modal behavior or single-choice selection from scratch. Use CVA and cn for reusable variants. Keep styling in JSX utilities; global CSS is reserved for tokens, base styles and shared animations.
+Use locally owned shadcn/ui components in [src/ui/components](src/ui/components), Base UI (`base-nova`), React 19, Tailwind v4 and Lucide. Prefer an existing shared component over creating a new one. Add missing primitives using shadcn conventions; do not rebuild modal behavior or single-choice selection from scratch. Use CVA and cn for reusable variants. Compose Base UI triggers and close controls with `render`, not `asChild`. Keep styling in JSX utilities; global CSS is reserved for tokens, base styles and shared animations.
 
 | Pattern                                         | Component                          |
 | ----------------------------------------------- | ---------------------------------- |
@@ -41,7 +41,7 @@ Use locally owned shadcn/ui components in [src/ui/components](src/ui/components)
 | Date/time selection                             | Calendar and shared DateTimePicker |
 | Progress, surfaces, actions, status             | Progress, Card, Button, Badge      |
 
-Radix owns modal focus trapping, Escape, outside dismissal where appropriate, scroll lock and focus restoration. Select opens anchored options, not a separate native dialog. No native dialog controllers or custom scroll-lock selectors. Dialogs fit the viewport with scrollable content and accessible titles. Preserve nested overlay behavior and certificate theme.
+Base UI owns modal focus trapping, Escape, outside dismissal where appropriate, scroll lock and focus restoration. Select opens anchored options, not a separate native dialog. No native dialog controllers or custom scroll-lock selectors. Dialogs fit the viewport with scrollable content and accessible titles. Preserve nested overlay behavior and certificate theme.
 
 ## 5. Responsive layout
 

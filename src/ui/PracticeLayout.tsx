@@ -83,8 +83,7 @@ export function Topbar({
             ))}
           </div>
           {mode === 'learn' && children && (
-            <DialogTrigger asChild>
-              <Button
+            <DialogTrigger render={<Button
                 className={buttonClass(
                   'default',
                   'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3',
@@ -99,8 +98,7 @@ export function Topbar({
                   aria-hidden="true"
                 />
                 <span className="max-[760px]:sr-only">Cài đặt</span>
-              </Button>
-            </DialogTrigger>
+              </Button>} />
           )}
           {actions && (
             <div className="order-last flex w-full items-center justify-end gap-1 min-[1024px]:order-none min-[1024px]:w-auto min-[1024px]:shrink-0">
@@ -117,8 +115,7 @@ export function Topbar({
               <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
                 <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
                   <DialogTitle className="text-base font-semibold">Cài đặt ôn tập</DialogTitle>
-                  <DialogClose asChild>
-                    <Button
+                  <DialogClose render={<Button
                       variant="ghost"
                       size="icon"
                       aria-label="Đóng cài đặt"
@@ -127,16 +124,13 @@ export function Topbar({
                         className="size-5"
                         aria-hidden="true"
                       />
-                    </Button>
-                  </DialogClose>
+                    </Button>} />
                 </div>
                 <div className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-5">
                   {children}
                 </div>
                 <div className="flex justify-end border-t border-border px-4 py-3 sm:px-5">
-                  <DialogClose asChild>
-                    <Button className="min-h-11 w-full sm:min-h-9 sm:w-auto">Xong</Button>
-                  </DialogClose>
+                  <DialogClose render={<Button className="min-h-11 w-full sm:min-h-9 sm:w-auto">Xong</Button>} />
                 </div>
               </div>
             </DialogContent>

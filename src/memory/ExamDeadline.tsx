@@ -78,8 +78,7 @@ export function ExamDeadline({
         }
       }}
     >
-      <DialogTrigger asChild>
-        <Button
+      <DialogTrigger render={<Button
           id="exam-deadline-trigger"
           size="sm"
           variant="outline"
@@ -92,8 +91,7 @@ export function ExamDeadline({
           <span className="truncate">
             {active ? 'Còn ' + remaining + ' đến giờ thi' : 'Thi khi nào?'}
           </span>
-        </Button>
-      </DialogTrigger>
+        </Button>} />
       <DialogContent className="max-w-sm p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle>Thời điểm thi</DialogTitle>
@@ -150,9 +148,7 @@ export function ExamDeadline({
                 Xóa
               </Button>
             )}
-            <DialogClose asChild>
-              <Button variant="outline">Hủy</Button>
-            </DialogClose>
+            <DialogClose render={<Button variant="outline">Hủy</Button>} />
             <Button type="submit">Lưu</Button>
           </DialogFooter>
         </form>

@@ -91,7 +91,8 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   assert.ok(packageJson.dependencies['@tanstack/react-router']);
   assert.equal(packageJson.dependencies['@tanstack/react-start'], undefined);
   assert.equal(packageJson.dependencies['@tanstack/react-query'], undefined);
-  assert.ok(packageJson.dependencies['@radix-ui/react-alert-dialog']);
+  assert.ok(packageJson.dependencies['@base-ui/react']);
+  assert.ok(Object.keys(packageJson.dependencies).every((name) => !name.startsWith('@radix-ui/')));
   for (const dir of ['src', 'tests', 'scripts'])
     assert.ok(
       walk(join(root, dir)).every((path) => !/\.(?:[cm]?js|jsx)$/.test(path)),
@@ -153,11 +154,6 @@ test('modal interactions use shared shadcn primitives instead of native dialog c
   for (const path of walk(join(root, 'src')).filter((path) => /\.tsx?$/.test(path))) {
     const source = readFileSync(path, 'utf8');
     assert.doesNotMatch(source, /<dialog\b|\.showModal\(|HTMLDialogElement/, relative(root, path));
-    if (!path.includes('/ui/components/'))
-      assert.doesNotMatch(
-        source,
-        /@radix-ui\/react-(?:dialog|alert-dialog|select)/,
-        relative(root, path),
-      );
+    assert.doesNotMatch(source, /@radix-ui\//, relative(root, path));
   }
 });

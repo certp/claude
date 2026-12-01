@@ -10,7 +10,7 @@ import {
   DialogDescription as SheetDescription,
 } from './dialog';
 
-// shadcn Sheet uses the same Radix Dialog primitives; only placement differs.
+// shadcn Sheet uses the same Base UI Dialog primitives; only placement differs.
 function SheetContent({ className, ...props }: ComponentProps<typeof DialogContent>) {
   return (
     <DialogContent

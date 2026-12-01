@@ -62,8 +62,7 @@ export function LearnFilterDialog({
         setOpen(next);
       }}
     >
-      <DialogTrigger asChild>
-        <Button
+      <DialogTrigger render={<Button
           id="learn-filter"
           aria-controls="learn-filter-dialog"
           variant="outline"
@@ -84,8 +83,7 @@ export function LearnFilterDialog({
               </span>
             )}
           </span>
-        </Button>
-      </DialogTrigger>
+        </Button>} />
       <DialogContent
         id="learn-filter-dialog"
         aria-describedby={undefined}
@@ -95,8 +93,7 @@ export function LearnFilterDialog({
         <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <DialogTitle className="text-base font-semibold">Lọc câu hỏi</DialogTitle>
-            <DialogClose asChild>
-              <Button
+            <DialogClose render={<Button
                 variant="ghost"
                 size="icon"
                 aria-label="Đóng bộ lọc"
@@ -105,8 +102,7 @@ export function LearnFilterDialog({
                   className="size-5"
                   aria-hidden="true"
                 />
-              </Button>
-            </DialogClose>
+              </Button>} />
           </div>
           <div className="grid min-h-0 gap-5 overflow-y-auto overscroll-contain p-4">
             <FilterTags
