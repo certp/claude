@@ -489,8 +489,9 @@ test('exam deadline changes projected readiness and persists on reload', async (
 
       return new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
     }, hours);
-    const day = picker.locator('[data-day="' + local.slice(0, 10) + '"]');
+    const day = picker.locator('button[data-day="' + local.slice(0, 10) + '"]');
     if (!(await day.isVisible())) await picker.locator('.rdp-button_next').click();
+    await expect(day).toBeVisible();
     await day.click();
     await picker.getByRole('button', { name: 'Giờ ' + local.slice(11, 13), exact: true }).click();
     await picker.getByRole('button', { name: 'Phút ' + local.slice(14, 16), exact: true }).click();
