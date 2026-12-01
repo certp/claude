@@ -1,7 +1,7 @@
-import { useUiTranslation } from '../core/i18n';
 import { useEffect, useRef, useState } from 'react';
 
 import { QUESTION_COUNTS } from '../catalog/question-bank';
+import { useUiTranslation } from '../core/i18n';
 import { KEY } from '../core/storage.ts';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
 import { Button, buttonVariants } from '../ui/components/button';
@@ -19,6 +19,7 @@ import { memoryExportText, memoryImportText } from './backup-service.ts';
 type Mode = 'export' | 'import' | null;
 type Policy = 'keep' | 'restore';
 type Message = { text: string; error?: boolean };
+
 const errorKey = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const sessionKeys = Object.keys(QUESTION_COUNTS).flatMap((cert) =>
@@ -97,8 +98,7 @@ export function BackupPanel() {
       const result = memoryExportText();
       open('export', result.text);
       setMessage({
-        text:
-          t('backup.exportSuccess', { count: result.count }),
+        text: t('backup.exportSuccess', { count: result.count }),
       });
     } catch (error) {
       setMessage({ text: t('backup.exportError', { error: t(errorKey(error)) }), error: true });
@@ -111,7 +111,10 @@ export function BackupPanel() {
       hide();
       setMessage({
         text:
-          t('backup.mergeSuccess', { added: result.added, existing: result.existing }) + ('full' in result && result.full ? t('backup.mergeDetails', { restored: result.restored, kept: result.kept }) : ''),
+          t('backup.mergeSuccess', { added: result.added, existing: result.existing }) +
+          ('full' in result && result.full
+            ? t('backup.mergeDetails', { restored: result.restored, kept: result.kept })
+            : ''),
       });
     } catch (error) {
       setMessage({ text: t('backup.importError', { error: t(errorKey(error)) }), error: true });
@@ -138,9 +141,7 @@ export function BackupPanel() {
     }
     if (generation !== transferGeneration.current.version) return;
     setMessage({
-      text: copied
-        ? t('backup.copied')
-        : t('backup.copyFailed'),
+      text: copied ? t('backup.copied') : t('backup.copyFailed'),
       error: !copied,
     });
   }
@@ -164,9 +165,7 @@ export function BackupPanel() {
     <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
       <div>
         <h3>{t('backup.title')}</h3>
-        <p className="sub text-sm text-muted">
-          {t('backup.description')}
-        </p>
+        <p className="sub text-sm text-muted">{t('backup.description')}</p>
       </div>
       <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
         <Button
@@ -204,9 +203,7 @@ export function BackupPanel() {
           htmlFor="memory-text"
           id="memory-text-label"
         >
-          {mode === 'export'
-            ? t('backup.copyContent')
-            : t('backup.pasteContent')}
+          {mode === 'export' ? t('backup.copyContent') : t('backup.pasteContent')}
         </label>
         <textarea
           className="block max-h-[45vh] min-h-[110px] w-full min-w-0 resize-y rounded-[9px] border border-line bg-surface-alt p-2.5 font-mono text-[13px] leading-normal [overflow-wrap:anywhere] text-ink focus:outline-2 focus:outline-offset-1 focus:outline-primary"
@@ -228,9 +225,7 @@ export function BackupPanel() {
             className="max-w-lg"
           >
             <Field>
-              <FieldLabel htmlFor="backup-policy">
-                {t('backup.conflict')}
-              </FieldLabel>
+              <FieldLabel htmlFor="backup-policy">{t('backup.conflict')}</FieldLabel>
               <Select
                 items={backupPolicyOptions}
                 value={policy}

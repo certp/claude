@@ -1,4 +1,3 @@
-import { useUiTranslation } from '../core/i18n';
 import { Link } from '@tanstack/react-router';
 import { Bookmark, Eraser, LayoutGrid, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
@@ -10,10 +9,11 @@ import type {
   ExamRunSession,
   ExamSession,
 } from '../catalog/types';
-import { useLanguagePreference } from '../core/useLanguagePreference';
 import { useQuestionReader } from '../catalog/useQuestionReader';
+import { useUiTranslation } from '../core/i18n';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionAction } from '../core/session-store';
+import { useLanguagePreference } from '../core/useLanguagePreference';
 import { fmtTime } from '../core/utils.ts';
 import { segmentClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
@@ -200,7 +200,9 @@ export function ExamRun({
                   <span className="font-semibold">
                     {t('exam.progress', { answered, total: n })}
                   </span>
-                  <span className="text-muted-foreground">{t('exam.remaining', { count: left })}</span>
+                  <span className="text-muted-foreground">
+                    {t('exam.remaining', { count: left })}
+                  </span>
                 </div>
                 <Progress value={(answered / n) * 100} />
               </div>
@@ -414,13 +416,9 @@ export function ExamRun({
               }}
             >
               {left ? (
-                <>
-                  {t('exam.submitIncomplete', { left, blank: left - partial, partial })}
-                </>
+                <>{t('exam.submitIncomplete', { left, blank: left - partial, partial })}</>
               ) : (
-                <>
-                  {t('exam.submitComplete', { count: n })}
-                </>
+                <>{t('exam.submitComplete', { count: n })}</>
               )}
               <br />
               {t('exam.sure')}

@@ -1,9 +1,9 @@
-import { useUiTranslation } from '../core/i18n';
 import { Eye, EyeOff, ListOrdered, RefreshCw, Shuffle } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { hasSolution } from '../catalog/question-reader';
 import type { Certificate, ReadableQuestionBank, LearnSession } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import type { SessionStore } from '../core/session-store';
 import { hasPriorityFilter } from '../memory/memory-view';
 import { MemoryTag } from '../memory/MemoryTag';
@@ -136,9 +136,7 @@ export function LearnPage({
               ) : !q ? (
                 <Card className={questionPanelClass}>
                   <h3>{t('learn.noQuestions')}</h3>
-                  <p className="sub text-sm text-muted">
-                    {t('learn.changeFilter')}
-                  </p>
+                  <p className="sub text-sm text-muted">{t('learn.changeFilter')}</p>
                   <Button
                     variant="outline"
                     id="memory-all"
@@ -257,11 +255,7 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
         id="btn-reshuffle"
         aria-label={priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
-        title={
-          priorityOrder
-            ? t('learn.shuffleAnswersHelp')
-            : t('learn.shuffleHelp')
-        }
+        title={priorityOrder ? t('learn.shuffleAnswersHelp') : t('learn.shuffleHelp')}
         onClick={() => reorder(true, {}, true)}
       >
         <Shuffle
@@ -294,7 +288,9 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
             aria-hidden="true"
           />
         )}
-        <span className="max-[399px]:sr-only">{reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}</span>
+        <span className="max-[399px]:sr-only">
+          {reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
+        </span>
       </Button>
       <Button
         variant="outline"

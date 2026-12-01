@@ -1,8 +1,8 @@
-import { useUiTranslation } from '../core/i18n';
 import { Check } from 'lucide-react';
 
 import { BLUEPRINTS } from '../catalog/certificates';
 import type { QuestionBank } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { Button } from '../ui/components/button';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { examPools } from './sampling';
@@ -77,7 +77,10 @@ export function ExamDomainPicker({
                   {i18n.language === 'vi' ? option.vi : option.en}
                 </span>
                 <span className="text-xs leading-tight text-muted-foreground">
-                  {t('exam.weightAvailable', { weight: option.weight, available: pools[option.id].length })}
+                  {t('exam.weightAvailable', {
+                    weight: option.weight,
+                    available: pools[option.id].length,
+                  })}
                 </span>
               </span>
               <span className="flex shrink-0 items-center gap-1.5">
@@ -88,7 +91,9 @@ export function ExamDomainPicker({
                   >
                     {quota[option.id] ?? 0}
                   </span>
-                  <span className="text-[11px] text-muted-foreground">{t('exam.questionUnit')}</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {t('exam.questionUnit')}
+                  </span>
                 </span>
                 <Check
                   aria-hidden="true"
@@ -112,7 +117,9 @@ export function ExamDomainPicker({
         <div
           role="img"
           aria-label={options
-            .map((option) => t('exam.quota', { id: option.id.toUpperCase(), count: quota[option.id] ?? 0 }))
+            .map((option) =>
+              t('exam.quota', { id: option.id.toUpperCase(), count: quota[option.id] ?? 0 }),
+            )
             .join(', ')}
           className="flex h-2 overflow-hidden rounded-full bg-secondary"
         >

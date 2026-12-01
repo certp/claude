@@ -1,10 +1,10 @@
-import { useUiTranslation } from '../core/i18n';
 import type { CSSProperties } from 'react';
 import React from 'react';
 
 import { BLUEPRINTS } from '../catalog/certificates.ts';
 import { examCount } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
@@ -71,7 +71,9 @@ export function ExamIntro({
                   { value: '30', label: '30' },
                   {
                     value: 'OFFICIAL',
-                    label: t(all ? 'exam.officialSize' : 'exam.customSize', { count: BLUEPRINTS[c.id].items }),
+                    label: t(all ? 'exam.officialSize' : 'exam.customSize', {
+                      count: BLUEPRINTS[c.id].items,
+                    }),
                   },
                   { value: 'ALL', label: t('exam.all') },
                 ].map(({ value, label }) => (
@@ -97,7 +99,9 @@ export function ExamIntro({
             </div>
             <div className="flex items-center justify-between gap-2 text-xs min-[1800px]:col-start-2">
               <span className="text-muted-foreground">{t('exam.target')}</span>
-              <span className="font-semibold tabular-nums">{t('exam.correctCount', { count: passMark(n) })}</span>
+              <span className="font-semibold tabular-nums">
+                {t('exam.correctCount', { count: passMark(n) })}
+              </span>
             </div>
             <p
               role="status"
@@ -131,9 +135,7 @@ export function ExamIntro({
             <details className="text-xs leading-relaxed text-muted-foreground min-[1800px]:col-start-2">
               <summary className="cursor-pointer font-medium">{t('exam.scoringSources')}</summary>
               <div className="mt-2 grid gap-2">
-                <p className="sub text-sm text-muted">
-                  {t('exam.targetDisclaimer')}
-                </p>
+                <p className="sub text-sm text-muted">{t('exam.targetDisclaimer')}</p>
                 <p className="sub text-sm text-muted">
                   <a
                     className="text-primary underline"

@@ -1,4 +1,3 @@
-import { useUiTranslation } from '../core/i18n';
 import { useId } from 'react';
 import {
   Area,
@@ -13,6 +12,7 @@ import {
 } from 'recharts';
 
 import type { QuestionBank } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import {
   ChartContainer,
   ChartTooltip,
@@ -123,7 +123,9 @@ function Distribution({
                         />
                         {config[key]?.label ?? key}
                       </span>
-                      <span className="font-medium tabular-nums">{t('common.count', { count })}</span>
+                      <span className="font-medium tabular-nums">
+                        {t('common.count', { count })}
+                      </span>
                     </div>
                   );
                 }}
@@ -243,7 +245,9 @@ function Forecast({ data }: { data: OverviewData }) {
             dataKey="hours"
             type="number"
             domain={[0, data.horizon / 3_600_000]}
-            tickFormatter={(hours) => (hours === 0 ? t('memory.now') : Number(hours.toFixed(1)) + 'h')}
+            tickFormatter={(hours) =>
+              hours === 0 ? t('memory.now') : Number(hours.toFixed(1)) + 'h'
+            }
             minTickGap={24}
             tickMargin={8}
             tickLine={false}
@@ -261,7 +265,9 @@ function Forecast({ data }: { data: OverviewData }) {
             content={
               <ChartTooltipContent
                 labelFormatter={(_, payload) =>
-                  t('memory.afterHours', { hours: Number(payload[0]?.payload?.hours?.toFixed(1) ?? 0) })
+                  t('memory.afterHours', {
+                    hours: Number(payload[0]?.payload?.hours?.toFixed(1) ?? 0),
+                  })
                 }
               />
             }
@@ -291,9 +297,7 @@ function Forecast({ data }: { data: OverviewData }) {
           />
         </AreaChart>
       </ChartContainer>
-      <p className="text-xs text-muted-foreground">
-        {t('memory.forecastHelp')}
-      </p>
+      <p className="text-xs text-muted-foreground">{t('memory.forecastHelp')}</p>
     </section>
   );
 }
@@ -312,7 +316,8 @@ function Workload({ counts }: { counts: number[] }) {
           <p className="mt-1 text-xs text-muted-foreground">{t('memory.schedule')}</p>
         </div>
         <p className="text-xl font-semibold text-foreground tabular-nums">
-          {counts[0]} <span className="text-xs font-normal text-muted-foreground">{t('memory.dueLower')}</span>
+          {counts[0]}{' '}
+          <span className="text-xs font-normal text-muted-foreground">{t('memory.dueLower')}</span>
         </p>
       </div>
       <ChartContainer
@@ -370,9 +375,7 @@ function Workload({ counts }: { counts: number[] }) {
           </div>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">
-        {t('memory.workloadHelp')}
-      </p>
+      <p className="text-xs text-muted-foreground">{t('memory.workloadHelp')}</p>
     </section>
   );
 }
@@ -418,9 +421,7 @@ export default function MemoryOverviewCharts({
             config={readinessConfig}
             single
           />
-          <p className="text-xs text-muted-foreground">
-            {t('memory.readyHelp')}
-          </p>
+          <p className="text-xs text-muted-foreground">{t('memory.readyHelp')}</p>
         </section>
       )}
       <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">

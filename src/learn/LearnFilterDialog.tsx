@@ -1,9 +1,9 @@
-import { useUiTranslation } from '../core/i18n';
 import { ListFilter, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { topicOptions } from '../catalog/selectors';
 import type { QuestionBank } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { MEMORY_LABELS, memoryFilterValue } from '../memory/ledger';
 import { useMemoryFilterOptions } from '../memory/useMemory';
 import { Button } from '../ui/components/button';
@@ -37,7 +37,9 @@ export function LearnFilterDialog({
   const [open, setOpen] = useState(false);
   const [draftDomains, setDraftDomains] = useState<string[]>([]);
   const [draftMemory, setDraftMemory] = useState<string[]>([]);
-  const domainOptions = topicOptions(bank, i18n.language === 'en' ? 'en' : 'vi').filter((option) => option.value);
+  const domainOptions = topicOptions(bank, i18n.language === 'en' ? 'en' : 'vi').filter(
+    (option) => option.value,
+  );
   const memoryOptions = useMemoryFilterOptions(bank, draftDomains, deadline).filter(
     (option) => option.value !== 'all',
   );
@@ -141,9 +143,7 @@ export function LearnFilterDialog({
               selected={draftMemory}
               onToggle={(value) => setDraftMemory(toggle(draftMemory, value))}
             />
-            <p className="text-xs text-muted-foreground">
-              {t('learn.filterHelp')}
-            </p>
+            <p className="text-xs text-muted-foreground">{t('learn.filterHelp')}</p>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-border p-4">
             <Button

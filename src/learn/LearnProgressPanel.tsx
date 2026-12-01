@@ -1,5 +1,5 @@
-import { useUiTranslation } from '../core/i18n';
 import type { QuestionBank } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { ExamDeadline } from '../memory/ExamDeadline';
 import { MemoryOverviewDialog } from '../memory/MemoryOverviewDialog';
 import { Button } from '../ui/components/button';
@@ -41,7 +41,13 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
       <Progress
         aria-label={t('learn.progress')}
         value={n ? (completed / n) * 100 : 0}
-        aria-valuetext={t('learn.progressValue', { completed, total: n, correct: st.ok, incorrect: st.ko, left: st.left })}
+        aria-valuetext={t('learn.progressValue', {
+          completed,
+          total: n,
+          correct: st.ok,
+          incorrect: st.ko,
+          left: st.left,
+        })}
         className="col-span-full"
       >
         <ProgressTrack className="flex h-1.5">

@@ -1,6 +1,3 @@
-import { useUiTranslation } from '../core/i18n';
-import { useLanguagePreference } from '../core/useLanguagePreference';
-import { LanguageSelect } from '../ui/LanguageSelect';
 import { Link } from '@tanstack/react-router';
 import { Award, BookOpen, ChevronRight, Code2, Layers3 } from 'lucide-react';
 import type { CSSProperties } from 'react';
@@ -8,7 +5,9 @@ import questionIds from 'virtual:question-ids';
 
 import { BackupPanel } from '../backup/BackupPanel';
 import { CERTS } from '../catalog/certificates.ts';
+import { useUiTranslation } from '../core/i18n';
 import { KEY } from '../core/storage.ts';
+import { useLanguagePreference } from '../core/useLanguagePreference';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
 import { memorySummary } from '../memory/memory-summary';
 import { MemoryProvider } from '../memory/MemoryProvider';
@@ -16,6 +15,7 @@ import { useMemoryIndex } from '../memory/useMemory';
 import { Badge } from '../ui/components/badge';
 import { CardContent } from '../ui/components/card';
 import { Progress, ProgressIndicator, ProgressTrack } from '../ui/components/progress';
+import { LanguageSelect } from '../ui/LanguageSelect';
 
 type DeadlineSnapshot = { examDeadline?: number };
 const progressKeys = CERTS.map((cert) => KEY(cert.id, 'learn'));
@@ -62,7 +62,11 @@ function HomeDashboard() {
               Claude Cert Practice
             </span>
           </Link>
-          <LanguageSelect language={language} onChange={setLanguage} id="home-language-select" />
+          <LanguageSelect
+            language={language}
+            onChange={setLanguage}
+            id="home-language-select"
+          />
           <Badge
             variant="outline"
             className="gap-2 border-border bg-secondary text-muted-foreground"
@@ -78,7 +82,9 @@ function HomeDashboard() {
             <p className="mb-1 hidden text-xs font-semibold tracking-widest text-primary uppercase sm:block">
               {t('home.chooseTrack')}
             </p>
-            <h1 className="text-xl font-bold tracking-tight sm:text-3xl">{t('home.certificates')}</h1>
+            <h1 className="text-xl font-bold tracking-tight sm:text-3xl">
+              {t('home.certificates')}
+            </h1>
             <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
               {t('home.subtitle')}
             </p>
@@ -157,9 +163,7 @@ function HomeDashboard() {
                         </ProgressTrack>
                       </Progress>
                       <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
-                        <span>
-                          {t('home.learned', { learned, total })}
-                        </span>
+                        <span>{t('home.learned', { learned, total })}</span>
                         {deadline && <span>{deadlineLabel(deadline, now, t)}</span>}
                       </div>
                     </>

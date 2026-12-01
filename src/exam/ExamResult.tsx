@@ -1,4 +1,3 @@
-import { useUiTranslation } from '../core/i18n';
 import type { CSSProperties } from 'react';
 import React, { useState } from 'react';
 
@@ -12,6 +11,7 @@ import type {
   QuestionGrades,
 } from '../catalog/types';
 import { useQuestionGrades } from '../catalog/useQuestionReader';
+import { useUiTranslation } from '../core/i18n';
 import { fmtTime } from '../core/utils.ts';
 import { practiceLayoutClass, practiceMainClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
@@ -69,7 +69,11 @@ function DomainScores({ report }: { report: ExamReport }) {
                 />
               </div>
               <small>
-                {t('exam.domainDetail', { weight: d.weight, incorrect: d.incorrect - d.unanswered, unanswered: d.unanswered })}
+                {t('exam.domainDetail', {
+                  weight: d.weight,
+                  incorrect: d.incorrect - d.unanswered,
+                  unanswered: d.unanswered,
+                })}
               </small>
             </div>
           ))}
@@ -88,16 +92,19 @@ function DomainScores({ report }: { report: ExamReport }) {
                 <b>
                   D{d.id.slice(1)} · {i18n.language === 'vi' ? d.vi : d.en}
                 </b>
-                : {t('exam.domainCorrect', { correct: d.correct, total: d.total, percent: displayScorePercent(d.accuracy ?? 0) })}
+                :{' '}
+                {t('exam.domainCorrect', {
+                  correct: d.correct,
+                  total: d.total,
+                  percent: displayScorePercent(d.accuracy ?? 0),
+                })}
               </li>
             ))}
           </ol>
         ) : (
           <p>{t('exam.noWeak')}</p>
         )}
-        <p className="sub text-sm text-muted">
-          {t('exam.domainCaution')}
-        </p>
+        <p className="sub text-sm text-muted">{t('exam.domainCaution')}</p>
       </div>
     </Card>
   );
@@ -215,7 +222,9 @@ export function ExamResultContent({
                 <b>
                   {correct}/{n}
                 </b>
-                <span>{t('exam.percentCorrect', { percent: displayScorePercent(report.accuracy) })}</span>
+                <span>
+                  {t('exam.percentCorrect', { percent: displayScorePercent(report.accuracy) })}
+                </span>
               </div>
             </div>
             <div>
@@ -238,7 +247,12 @@ export function ExamResultContent({
                   ? t('exam.retrySummary', { correct, total: n })
                   : passed
                     ? t('exam.passSummary', { correct, total: n, pass: passMark(n) })
-                    : t('exam.failSummary', { correct, total: n, remaining: passMark(n) - correct, pass: passMark(n) })}
+                    : t('exam.failSummary', {
+                        correct,
+                        total: n,
+                        remaining: passMark(n) - correct,
+                        pass: passMark(n),
+                      })}
               </p>
               <div className="kpis my-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
@@ -296,9 +310,7 @@ export function ExamResultContent({
               </div>
               <details className="mt-3 text-left text-xs leading-relaxed text-muted-foreground">
                 <summary className="cursor-pointer font-medium">{t('exam.scoring')}</summary>
-                <p className="mt-1.5">
-                  {t('exam.scoringDisclaimer')}
-                </p>
+                <p className="mt-1.5">{t('exam.scoringDisclaimer')}</p>
               </details>
             </div>
           </Card>

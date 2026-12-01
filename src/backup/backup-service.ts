@@ -290,10 +290,7 @@ function backupApply(storage: BackupStorage, changes: Map<string, string>) {
         rollbackFailed = true;
       }
     }
-    if (rollbackFailed)
-      throw Error(
-        'backup.rollbackFailed',
-      );
+    if (rollbackFailed) throw Error('backup.rollbackFailed');
     throw Error('backup.saveFailed');
   }
 }

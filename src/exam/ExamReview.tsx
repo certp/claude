@@ -1,4 +1,3 @@
-import { useUiTranslation } from '../core/i18n';
 import type { ReactNode, RefObject } from 'react';
 import React, { useLayoutEffect, useRef } from 'react';
 
@@ -15,6 +14,7 @@ import type {
   DisplayLanguage,
 } from '../catalog/types';
 import { useQuestionReader } from '../catalog/useQuestionReader';
+import { useUiTranslation } from '../core/i18n';
 import { displayedQuestion } from '../core/question-session.ts';
 import { useLanguagePreference } from '../core/useLanguagePreference';
 import { MemoryTag } from '../memory/MemoryTag';

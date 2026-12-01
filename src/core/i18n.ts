@@ -1,10 +1,9 @@
 import { createInstance } from 'i18next';
 import { initReactI18next, useTranslation } from 'react-i18next';
 
+import { LANGUAGE_KEY, normalizeLanguage } from './language';
 import en from './locales/en.json';
 import vi from './locales/vi.json';
-
-import { LANGUAGE_KEY, normalizeLanguage } from './language';
 import { LS } from './storage';
 import { subscribeStorage } from './useStorageSnapshot';
 

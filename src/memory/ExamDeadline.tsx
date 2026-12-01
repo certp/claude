@@ -1,7 +1,7 @@
-import { useUiTranslation } from '../core/i18n';
 import { CalendarClock } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
+import { useUiTranslation } from '../core/i18n';
 import { Button } from '../ui/components/button';
 import { DateTimePicker, type DateTimeValue } from '../ui/components/date-time-picker';
 import {
@@ -45,7 +45,10 @@ export function ExamDeadline({
   const { date, hour, minute } = draft;
   const active = deadline !== undefined && deadline > now;
   const minutes = active ? Math.ceil((deadline - now) / 60_000) : 0;
-  const remaining = t('memory.remainingTime', { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
+  const remaining = t('memory.remainingTime', {
+    hours: Math.floor(minutes / 60),
+    minutes: minutes % 60,
+  });
   const minimum = new Date(now);
   minimum.setHours(0, 0, 0, 0);
   const draftTime = new Date(date);
