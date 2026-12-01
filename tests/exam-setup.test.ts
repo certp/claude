@@ -49,7 +49,9 @@ test('exam builder previews exactly the questions that starting an exam will all
         run === null,
       );
       assert.match(html, new RegExp('Bắt đầu thi · ' + (run?.ids.length ?? 0) + ' câu'));
-      const selectedSize = html.match(/<button\b(?=[^>]*\sdata-exam-size="([^"]+)")(?=[^>]*\saria-pressed="true")[^>]*>/);
+      const selectedSize = html.match(
+        /<button\b(?=[^>]*\sdata-exam-size="([^"]+)")(?=[^>]*\saria-pressed="true")[^>]*>/,
+      );
       assert.equal(selectedSize?.[1], size);
       for (const domain of BLUEPRINTS.ccaf.domains) {
         const count = run?.ids.filter((id) => bank.byId[id].topic === domain.id).length ?? 0;

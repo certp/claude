@@ -10,21 +10,23 @@ function ToggleGroup<Value extends string>({
   return (
     <ToggleGroupPrimitive
       data-slot="toggle-group"
-      className={(state) => cn('flex gap-2', typeof className === 'function' ? className(state) : className)}
+      className={(state) =>
+        cn('flex gap-2', typeof className === 'function' ? className(state) : className)
+      }
       {...props}
     />
   );
 }
 
-function Toggle<Value extends string>({
-  className,
-  ...props
-}: TogglePrimitive.Props<Value>) {
+function Toggle<Value extends string>({ className, ...props }: TogglePrimitive.Props<Value>) {
   return (
     <TogglePrimitive
       data-slot="toggle"
       className={(state) =>
-        cn('cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed', typeof className === 'function' ? className(state) : className)
+        cn(
+          'cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed',
+          typeof className === 'function' ? className(state) : className,
+        )
       }
       {...props}
     />

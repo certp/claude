@@ -6,7 +6,6 @@ import type { QuestionBank } from '../catalog/types';
 import { MEMORY_LABELS, memoryFilterValue } from '../memory/ledger';
 import { useMemoryFilterOptions } from '../memory/useMemory';
 import { Button } from '../ui/components/button';
-import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import {
   Dialog,
   DialogTrigger,
@@ -14,6 +13,7 @@ import {
   DialogContent,
   DialogTitle,
 } from '../ui/components/dialog';
+import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 
 function toggle(values: string[], value: string) {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
@@ -194,7 +194,9 @@ function FilterTags({
         aria-label={title}
         className="flex flex-wrap gap-2"
         onValueChange={(values) => {
-          const changed = options.find((option) => values.includes(option.value) !== selected.includes(option.value));
+          const changed = options.find(
+            (option) => values.includes(option.value) !== selected.includes(option.value),
+          );
           if (changed) onToggle(changed.value);
         }}
       >

@@ -6,15 +6,17 @@ import type { Certificate, ReadableQuestionBank, LearnSession } from '../catalog
 import type { SessionStore } from '../core/session-store';
 import { hasPriorityFilter } from '../memory/memory-view';
 import { MemoryTag } from '../memory/MemoryTag';
-import {
-  learnLayoutClass,
-  practiceMainClass,
-  questionPanelClass,
-} from '../ui/classes';
+import { learnLayoutClass, practiceMainClass, questionPanelClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Field, FieldLabel } from '../ui/components/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/components/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/components/select';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
@@ -335,18 +337,21 @@ function LearnSettings({ model }: { model: LearnModel }) {
             items={languageOptions}
             value={language}
             onValueChange={(value) => {
-            if (value === 'en' || value === 'vi' || value === 'both') {
-              setLanguage(value);
-              setPeek(null);
-            }
-          }}
+              if (value === 'en' || value === 'vi' || value === 'both') {
+                setLanguage(value);
+                setPeek(null);
+              }
+            }}
           >
             <SelectTrigger id="language-select">
               <SelectValue />
             </SelectTrigger>
             <SelectContent aria-label="Ngôn ngữ">
               {languageOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
+                <SelectItem
+                  key={option.value}
+                  value={option.value}
+                >
                   {option.label}
                 </SelectItem>
               ))}

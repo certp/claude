@@ -19,9 +19,10 @@ function SelectContent({
   align = 'start',
   alignItemWithTrigger = false,
   ...props
-}: Omit<ComponentProps<typeof SelectPrimitive.Popup>, 'className'> &
-  { className?: string } &
-  Pick<SelectPrimitive.Positioner.Props, 'side' | 'sideOffset' | 'align' | 'alignItemWithTrigger'>) {
+}: Omit<ComponentProps<typeof SelectPrimitive.Popup>, 'className'> & { className?: string } & Pick<
+    SelectPrimitive.Positioner.Props,
+    'side' | 'sideOffset' | 'align' | 'alignItemWithTrigger'
+  >) {
   return (
     <SelectPrimitive.Portal container={overlayContainer()}>
       <SelectPrimitive.Positioner
@@ -98,7 +99,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        'relative flex min-h-11 cursor-default items-center rounded-sm py-2 pr-8 pl-2 text-sm outline-none data-highlighted:bg-primary-soft data-highlighted:text-primary data-disabled:opacity-50 sm:min-h-8',
+        'relative flex min-h-11 cursor-default items-center rounded-sm py-2 pr-8 pl-2 text-sm outline-none data-disabled:opacity-50 data-highlighted:bg-primary-soft data-highlighted:text-primary sm:min-h-8',
         className,
       )}
       {...props}

@@ -39,7 +39,10 @@ function Button({
       data-slot="button"
       type={type}
       className={(state) =>
-        cn(buttonVariants({ variant, size }), typeof className === 'function' ? className(state) : className)
+        cn(
+          buttonVariants({ variant, size }),
+          typeof className === 'function' ? className(state) : className,
+        )
       }
       {...props}
     />

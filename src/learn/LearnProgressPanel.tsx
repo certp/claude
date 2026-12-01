@@ -43,16 +43,16 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
         className="col-span-full"
       >
         <ProgressTrack className="flex h-1.5">
-        <div
-          data-progress="correct"
-          className="h-full shrink-0 bg-ok transition-[width] motion-reduce:transition-none"
-          style={{ width: `${n ? (st.ok / n) * 100 : 0}%` }}
-        />
-        <div
-          data-progress="incorrect"
-          className="h-full shrink-0 bg-bad transition-[width] motion-reduce:transition-none"
-          style={{ width: `${n ? (st.ko / n) * 100 : 0}%` }}
-        />
+          <div
+            data-progress="correct"
+            className="h-full shrink-0 bg-ok transition-[width] motion-reduce:transition-none"
+            style={{ width: `${n ? (st.ok / n) * 100 : 0}%` }}
+          />
+          <div
+            data-progress="incorrect"
+            className="h-full shrink-0 bg-bad transition-[width] motion-reduce:transition-none"
+            style={{ width: `${n ? (st.ko / n) * 100 : 0}%` }}
+          />
         </ProgressTrack>
       </Progress>
       {s.retry && (

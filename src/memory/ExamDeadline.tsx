@@ -35,7 +35,11 @@ export function ExamDeadline({
   const now = useMemoryNow();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
-  const [draft, setDraft] = useState<DateTimeValue>(() => ({ date: new Date(now), hour: 0, minute: 0 }));
+  const [draft, setDraft] = useState<DateTimeValue>(() => ({
+    date: new Date(now),
+    hour: 0,
+    minute: 0,
+  }));
   const { date, hour, minute } = draft;
   const active = deadline !== undefined && deadline > now;
   const minutes = active ? Math.ceil((deadline - now) / 60_000) : 0;

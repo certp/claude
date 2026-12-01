@@ -47,7 +47,12 @@ function TimeColumn({
           <ToggleGroupItem
             key={index}
             value={String(index)}
-            render={<Button size="sm" variant={value === index ? 'default' : 'ghost'} />}
+            render={
+              <Button
+                size="sm"
+                variant={value === index ? 'default' : 'ghost'}
+              />
+            }
             aria-label={label + ' ' + String(index).padStart(2, '0')}
             className="min-h-8 w-full tabular-nums"
           >

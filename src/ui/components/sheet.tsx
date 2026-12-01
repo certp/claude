@@ -34,7 +34,14 @@ function SheetContent({
         {children}
         {showCloseButton && (
           <SheetClose
-            render={<Button variant="ghost" size="icon" className="absolute top-3 right-3" aria-label="Đóng" />}
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute top-3 right-3"
+                aria-label="Đóng"
+              />
+            }
           >
             <X className="size-4" />
           </SheetClose>

@@ -6,7 +6,13 @@ import { useStorageSnapshot } from '../core/useStorageSnapshot';
 import { Button, buttonVariants } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Field, FieldLabel } from '../ui/components/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/components/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/components/select';
 import { memoryExportText, memoryImportText } from './backup-service.ts';
 
 const backupPolicyOptions = [
@@ -235,20 +241,25 @@ export function BackupPanel() {
             className="max-w-lg"
           >
             <Field>
-              <FieldLabel htmlFor="backup-policy">Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng</FieldLabel>
+              <FieldLabel htmlFor="backup-policy">
+                Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng
+              </FieldLabel>
               <Select
                 items={backupPolicyOptions}
                 value={policy}
                 onValueChange={(value) => {
-                if (value === 'keep' || value === 'restore') setPolicy(value);
-              }}
+                  if (value === 'keep' || value === 'restore') setPolicy(value);
+                }}
               >
                 <SelectTrigger id="backup-policy">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent aria-label="Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng">
                   {backupPolicyOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
+                    <SelectItem
+                      key={option.value}
+                      value={option.value}
+                    >
                       {option.label}
                     </SelectItem>
                   ))}

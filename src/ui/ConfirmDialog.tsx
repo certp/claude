@@ -39,9 +39,9 @@ export function ConfirmDialog({
       <AlertDialogContent id="modal-root">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-lg font-semibold">{title}</AlertDialogTitle>
-        <AlertDialogDescription className="min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere] text-muted">
-          {children}
-        </AlertDialogDescription>
+          <AlertDialogDescription className="min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere] text-muted">
+            {children}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="mt-4 grid min-w-0 grid-cols-2 gap-3 sm:ml-auto sm:w-fit [&>button]:min-w-0 [&>button]:px-3 [&>button]:whitespace-normal">
           <AlertDialogCancel
