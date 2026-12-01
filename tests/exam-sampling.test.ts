@@ -162,7 +162,7 @@ for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
       );
 
     const emptyMarkup = renderIntro([]);
-    assert.doesNotMatch(emptyMarkup, /\bchecked="/);
+    assert.doesNotMatch(emptyMarkup, /data-exam-domain="[^"]+" aria-pressed="true"/);
     assert.match(emptyMarkup, /id="btn-start" disabled=""/);
     assert.equal(startExam(DATA[cert], { phase: 'intro', domains: [] }), null);
     assert.deepEqual(retakeExam(cert, { phase: 'result', domains: [all[0]], size: '10' }), {
@@ -174,7 +174,11 @@ for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
       const selected = all.filter((_, i) => mask & (1 << i));
       const scope = examSelection(DATA[cert], selected);
       const markup = renderIntro(scope.domains);
-      assert.equal((markup.match(/\bchecked=""/g) || []).length, selected.length);
+      const selectedDomains = Array.from(
+        markup.matchAll(/data-exam-domain="([^"]+)" aria-pressed="true"/g),
+        (match) => match[1],
+      );
+      assert.deepEqual(selectedDomains, selected);
       for (const requested of [10, 20, 30, blueprint.items, scope.total]) {
         const n = Math.min(requested, scope.total);
         const expected = examDomainQuotas(cert, n, scope);
