@@ -410,6 +410,29 @@ test('production full backup restore, exam resume, submission and review', async
     await page.locator('#exam-review [data-opt]').first().isDisabled(),
     'review is read-only',
   );
+  // The encrypted reader resolves after selection. Check the actual question header,
+  // not just that a review container exists somewhere below the domain summary.
+  const review = page.locator('#exam-review');
+  const questionNumber = review.locator('.qnum');
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const index of [0, 1, 0]) {
+      if (width < 900) await page.locator('.side .map-toggle').click();
+      await page.locator('.side [data-go="' + index + '"]').click();
+      await expect(questionNumber).toHaveText('Câu ' + (index + 1));
+      await expect(questionNumber).toBeInViewport({ ratio: 1 });
+      await expect
+        .poll(async () => {
+          const [question, header] = await Promise.all([
+            questionNumber.boundingBox(),
+            page.locator('.topbar').boundingBox(),
+          ]);
+
+          return !!question && !!header && question.y >= header.y + header.height;
+        })
+        .toBe(true);
+    }
+  }
   await page.locator('#btn-retake').click();
   await page.locator('#btn-start').waitFor();
   const selectAll = page.locator('#exam-select-all');

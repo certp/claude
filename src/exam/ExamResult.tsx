@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 
 import type {
   Certificate,
@@ -18,7 +18,7 @@ import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
 import { QuestionMap } from '../ui/PracticeLayout';
 import { exSel } from './exam-session.ts';
-import { ExamReview } from './ExamReview';
+import { ExamReview, type ReviewSelection } from './ExamReview';
 import { examReviewStatus, examReviewIds } from './review.ts';
 import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.ts';
 
@@ -138,9 +138,8 @@ export function ExamResultContent({
     practice = !!s.practice;
   const passed = practice ? correct === n : report.targetReached;
   const wrongIds = s.ids.filter((id) => !grades[id]);
-  const [review, setReview] = useState<{ filter: ReviewFilter; id?: string } | null>(null);
+  const [review, setReview] = useState<ReviewSelection | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
-  const reviewSection = useRef<HTMLElement>(null);
 
   function openReview(filter: ReviewFilter, id?: string) {
     const ids: string[] = examReviewIds(s.ids, s.ans, filter, grades);
@@ -148,9 +147,6 @@ export function ExamResultContent({
     setMapOpen(false);
   }
 
-  useEffect(() => {
-    if (review) reviewSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [review]);
   const items = s.ids.map((id) => {
     const status = examReviewStatus(exSel(s, id), grades[id]);
 
@@ -312,10 +308,8 @@ export function ExamResultContent({
           grades={grades}
           session={s}
           report={report}
-          filter={review?.filter}
-          activeId={review?.id}
+          selection={review}
           onReview={openReview}
-          sectionRef={reviewSection}
         />
       </main>
     </div>
