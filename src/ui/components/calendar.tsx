@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, type ComponentProps } from 'react';
 import { DayPicker, getDefaultClassNames, type DayButton } from 'react-day-picker';
@@ -72,7 +73,7 @@ function CalendarDayButton({ className, day, modifiers, ...props }: ComponentPro
       ref={ref}
       variant={modifiers.selected ? 'default' : 'ghost'}
       size="icon"
-      data-day={day.isoDate}
+      data-day={format(day.date, 'yyyy-MM-dd')}
       className={cn('aspect-square size-auto min-h-0 w-full p-0 font-normal', className)}
       {...props}
     />
