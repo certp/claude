@@ -30,6 +30,7 @@ export function MemoryOverviewDialog({
         id="memory-overview"
         variant="outline"
         size="sm"
+        className="gap-1 px-2"
         aria-label="Thống kê ghi nhớ"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -43,7 +44,7 @@ export function MemoryOverviewDialog({
           className="size-4"
           aria-hidden="true"
         />
-        Thống kê
+        <span className="max-[359px]:sr-only">Thống kê</span>
       </Button>
       <dialog
         ref={dialog}
