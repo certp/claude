@@ -219,24 +219,24 @@ function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model: LearnM
   const completed = st.ok + st.ko;
 
   return (
-    <section className="stats flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card px-3 py-2">
-      <div className="flex min-w-0 items-start justify-between gap-2">
-        <ExamDeadline
-          deadline={s.examDeadline}
-          riskCount={examRisk}
-          onChange={setExamDeadline}
-          onReview={() => changeFilter('exam-risk')}
-        />
+    <section className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <ExamDeadline
+        deadline={s.examDeadline}
+        riskCount={examRisk}
+        onChange={setExamDeadline}
+        onReview={() => changeFilter('exam-risk')}
+      />
+      <div className="col-start-2 row-start-1 justify-self-end min-[1200px]:col-start-3">
         <MemoryOverviewDialog
           bank={bank}
           deadline={s.examDeadline}
         />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs min-[1200px]:col-span-1 min-[1200px]:col-start-2 min-[1200px]:row-start-1 min-[1200px]:min-h-8 min-[1200px]:gap-3">
         <span className="font-semibold tabular-nums">
           {completed}/{n} đã học
         </span>
-        <div className="flex flex-wrap items-center gap-3 tabular-nums">
+        <div className="flex flex-wrap items-center gap-2 tabular-nums">
           <span className="text-ok">Đúng {st.ok}</span>
           <span className="text-bad">Sai {st.ko}</span>
           <span className="text-muted">Còn {st.left}</span>
@@ -249,7 +249,7 @@ function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model: LearnM
         aria-valuemax={100}
         aria-valuenow={n ? (completed / n) * 100 : 0}
         aria-valuetext={`${completed}/${n} đã học, đúng ${st.ok}, sai ${st.ko}, còn ${st.left}`}
-        className="flex h-2 w-full overflow-hidden rounded-full bg-secondary"
+        className="col-span-full flex h-1.5 w-full overflow-hidden rounded-full bg-secondary"
       >
         <div
           data-progress="correct"
@@ -264,7 +264,7 @@ function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model: LearnM
       </div>
       {s.retry && (
         <Button
-          className={buttonClass()}
+          className={buttonClass('default', 'col-span-full')}
           id="btn-retry-exit"
           onClick={exit}
         >
