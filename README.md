@@ -149,3 +149,5 @@ All application modules, test suites and tooling scripts are TypeScript. Product
 ### Professional practice bank
 
 CCAR-P uses the seven official November 2026 domains and a 63-question default. The source bank is not official; D1 has only nine questions, so capacity-aware sampling redistributes two slots. The 80% training goal remains unofficial. See [source audit](https://github.com/certp/questions/blob/main/docs/ccap-source.md).
+
+Content language is managed by i18next and react-i18next. Learning and exam review render exactly one selected rendition (English or Vietnamese); active exams remain English. Legacy bilingual preferences normalize to Vietnamese. The other pack is fetched only on explicit language changes. Missing localized explanations are indicated rather than rendering a second translation; legacy content without a translated rendition remains available in its original form. Application navigation remains Vietnamese.

@@ -60,3 +60,10 @@ test('binary packs remove Base64 overhead and preserve split-key isolation', asy
   const incorrect = await openProtectedBank(bank, 'ccaf', origin, second.masks.ccaf, load);
   await assert.rejects(incorrect.read(questions[0].id));
 });
+
+test('worker protocol rejects legacy bilingual requests', () => {
+  const codec = workerCodec(first.codes);
+  const [metadata, question] = first.codes;
+  assert.throws(() => codec.decode([metadata, 1, 'ccaf', 'both'] as never));
+  assert.throws(() => codec.decode([question, 2, 'ccaf', 'synthetic-0', false, 'both'] as never));
+});

@@ -278,9 +278,12 @@ test('localized rich question layout', () => {
     /class="stem-item-label">\(1\)<\/strong> một/,
   );
   assert.match(viRenderer(formatted, 1, { mode: 'learn' }), /<p class="stem-ask">Tiếp theo\?<\/p>/);
-  const bilingual = makeRenderer('both').questionHTML(formatted, 1, { mode: 'learn' });
-  assert.match(bilingual, /Tiếp theo\?/);
-  assert.match(bilingual, /What next\?/);
+  const vietnamese = viRenderer(formatted, 1, { mode: 'learn' });
+  assert.doesNotMatch(vietnamese, /What next\?/);
+  const english = makeRenderer('en').questionHTML(formatted, 1, { mode: 'learn' });
+  assert.doesNotMatch(english, /Tiếp theo\?/);
+  assert.doesNotMatch(vietnamese, /btn-peek/);
+  assert.doesNotMatch(english, /btn-peek/);
 });
 
 test('all original question stems preserve content and literal quotations', () => {
@@ -434,17 +437,21 @@ test('explanations follow language preference and fall back to existing content'
   };
   const en = render(Explanation, { question, language: 'en' });
   const vi = render(Explanation, { question, language: 'vi' });
-  const both = render(Explanation, { question, language: 'both' });
 
   assert.match(en, /English explanation marker/);
   assert.doesNotMatch(en, /Vietnamese explanation marker/);
   assert.match(vi, /Vietnamese explanation marker/);
   assert.doesNotMatch(vi, /English explanation marker/);
-  assert.match(both, /Vietnamese explanation marker[\s\S]*English explanation marker/);
+  const missing = render(Explanation, {
+    question: { ...question, v: { q: question.v.q, o: question.v.o } },
+    language: 'vi',
+  });
+  assert.match(missing, /Chưa có lời giải bằng ngôn ngữ này/);
+  assert.doesNotMatch(missing, /English explanation marker/);
   const feedback = render(Feedback, { question, selected: ['a'], language: 'vi' });
   assert.match(feedback, /Vietnamese explanation marker/);
   assert.doesNotMatch(feedback, /English explanation marker/);
-  for (const language of ['en', 'vi', 'both']) {
+  for (const language of ['en', 'vi']) {
     const legacy = render(Explanation, { question: questions[0], language });
     assert.equal((legacy.match(/Multi-answer explanation/g) ?? []).length, 1);
   }

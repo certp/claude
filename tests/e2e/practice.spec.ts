@@ -1040,10 +1040,14 @@ test('a missing language pack can retry without leaving learning', async ({ page
   await expect(page.locator('#main-slot .qcard .qtext')).toBeVisible();
 });
 
-test('Vietnamese learning loads only core and VI until bilingual peek', async ({ page, baseURL }) => {
+test('Vietnamese learning switches to English without bilingual rendering', async ({
+  page,
+  baseURL,
+}) => {
   await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
   await page.addInitScript(() => {
-    localStorage.setItem('ccprac.v1.lang', JSON.stringify('vi'));
+    // A previously saved bilingual preference migrates to Vietnamese.
+    localStorage.setItem('ccprac.v1.lang', JSON.stringify('both'));
   });
 
   async function requestedPacks() {
@@ -1057,9 +1061,19 @@ test('Vietnamese learning loads only core and VI until bilingual peek', async ({
   }
 
   await page.goto(baseURL + 'ccap/learn/');
-  await expect(page.locator('#btn-peek')).toBeVisible();
+  const stem = page.locator('#main-slot .qtext');
+  await expect(stem).toBeVisible();
+  const vietnamese = await stem.innerText();
   expect(await requestedPacks()).toEqual(['core', 'vi']);
-  await page.locator('#btn-peek').click();
-  await expect(page.locator('#main-slot .qtext .en')).toBeVisible();
+  await expect(page.locator('#btn-peek')).toHaveCount(0);
+  await page.locator('#settings-toggle').click();
+  const select = page.locator('#language-select');
+  await expect(select).toContainText('Tiếng Việt');
+  await select.click();
+  await expect(page.getByRole('option')).toHaveCount(2);
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(stem).not.toHaveText(vietnamese);
+  await expect(stem.locator(':scope > div')).toHaveCount(1);
   expect(await requestedPacks()).toEqual(['core', 'en', 'vi']);
 });
