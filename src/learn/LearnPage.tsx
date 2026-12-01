@@ -1,4 +1,4 @@
-import { Eye, EyeOff, ListOrdered, ListRestart, RefreshCw, Shuffle } from 'lucide-react';
+import { Eye, EyeOff, ListOrdered, RefreshCw, Shuffle } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { hasSolution } from '../catalog/question-reader';
@@ -246,7 +246,7 @@ export function LearnPage({
 type LearnModel = ReturnType<typeof useLearnSession>;
 
 function LearnQuickActions({ model }: { model: LearnModel }) {
-  const { s, reveal, setReveal, setPeek, reorder, st, retry, setConfirmReset, reset } = model;
+  const { s, reveal, setReveal, setPeek, reorder, setConfirmReset, reset } = model;
   const priorityOrder = hasPriorityFilter(selectedMemoryFilters(s));
 
   return (
@@ -268,22 +268,6 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         />
         <span className="max-[399px]:sr-only">
           {priorityOrder ? 'Trộn đáp án' : 'Trộn lại thứ tự'}
-        </span>
-      </Button>
-      <Button
-        className={buttonClass('default', 'min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none')}
-        id="btn-retry"
-        disabled={!st.ko}
-        aria-label={`Làm lại câu sai (${st.ko})`}
-        title={`Làm lại câu sai (${st.ko})`}
-        onClick={retry}
-      >
-        <ListRestart
-          className="size-4"
-          aria-hidden="true"
-        />
-        <span className="max-[399px]:sr-only">
-          Câu sai <span className="tabular-nums">({st.ko})</span>
         </span>
       </Button>
       <Button
