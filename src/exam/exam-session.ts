@@ -50,4 +50,22 @@ const exSel = (session: { ans?: Answers }, id: string) => session.ans?.[id] || [
 const exAnswered = (session: ExamRunSession | ExamResultSession) =>
   session.ids.filter((id) => exSel(session, id).length > 0).length;
 
+export function examProgress(bank: QuestionBank, session: ExamRunSession) {
+  const items = session.ids.map((id) => {
+    const count = exSel(session, id).length;
+    const required = bank.byId[id].m;
+
+    return {
+      id,
+      m: required,
+      cls: count === required ? 'done' : count ? 'partial' : '',
+      flagged: (session.flagged ?? []).includes(id),
+    };
+  });
+  const answered = items.filter((item) => item.cls === 'done').length;
+  const partial = items.filter((item) => item.cls === 'partial').length;
+
+  return { items, answered, partial, left: items.length - answered };
+}
+
 export { loadExam, exSel, exAnswered };
