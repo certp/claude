@@ -1,6 +1,7 @@
 import * as ledger from '../../src/memory/ledger.ts';
 const api = ledger;
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { test, expect, type Page } from '@playwright/test';
@@ -605,40 +606,48 @@ test('question banks are loaded as independent hashed chunks on demand', async (
   page,
   baseURL,
 }) => {
-  const requested = new Set<string>();
-  const rawRequests: string[] = [];
-  page.on('request', (request) => {
-    const path = new URL(request.url()).pathname;
-    const match = path.match(/\/(ccaf|ccao|ccdf|ccap)-[\w-]+\.js$/);
-    if (match) requested.add(match[1]);
-    if (path.includes('/data/') && path.endsWith('.json')) rawRequests.push(path);
-  });
+  await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
+
+  async function requestedPaths(): Promise<string[]> {
+    const response = await page.request.get(baseURL + '__e2e_bank_requests');
+    expect(response.ok()).toBe(true);
+    return response.json();
+  }
+
+  async function requestedBanks() {
+    return (await requestedPaths())
+      .flatMap((path) => path.match(/\/(ccaf|ccao|ccdf|ccap)-[\w-]+\.js$/)?.[1] ?? [])
+      .sort();
+  }
+
   await page.goto(baseURL);
   await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
-  expect([...requested]).toEqual([]);
+  expect(await requestedBanks()).toEqual([]);
   await page.locator('[data-cert="ccaf"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  expect([...requested]).toEqual(['ccaf']);
+  expect(await requestedBanks()).toEqual(['ccaf']);
   await page.locator('#btn-home').click();
   await page.locator('[data-cert="ccao"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  expect([...requested].sort()).toEqual(['ccaf', 'ccao']);
+  expect(await requestedBanks()).toEqual(['ccaf', 'ccao']);
   await page.locator('#btn-home').click();
   await page.locator('[data-cert="ccap"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  expect([...requested].sort()).toEqual(['ccaf', 'ccao', 'ccap']);
-  expect(rawRequests).toEqual([]);
+  expect(await requestedBanks()).toEqual(['ccaf', 'ccao', 'ccap']);
+  expect((await requestedPaths()).filter((path) => path.endsWith('.json'))).toEqual([]);
 });
 
 test('a missing bank chunk can recover by reloading the current build', async ({
   page,
   baseURL,
 }) => {
-  const chunk = /\/ccdf-[\w-]+\.js$/;
-  await page.route(chunk, (route) => route.abort());
+  await page.context().addCookies([
+    { name: 'e2e-bank-test', value: randomUUID(), url: baseURL! },
+    { name: 'e2e-missing-bank', value: 'ccdf', url: baseURL! },
+  ]);
   await page.goto(baseURL + 'ccdf/learn/');
   await expect(page.locator('#retry-bank')).toBeVisible();
-  await page.unroute(chunk);
+  await page.context().clearCookies({ name: 'e2e-missing-bank' });
   await page.locator('#retry-bank').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
 });

@@ -14,11 +14,34 @@ const types: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
 };
+// Worker module requests are not exposed consistently through Playwright's page routing.
+const bankRequests = new Map<string, Set<string>>();
 const server = createServer((req, res) => {
   const path = new URL(req.url ?? '/', 'http://localhost').pathname;
   if (!path.startsWith(base)) {
     res.writeHead(404).end();
     return;
+  }
+  // Test-only request observation and fault injection, scoped to each browser context.
+  const cookie = req.headers.cookie ?? '';
+  const testId = cookie.match(/(?:^|;\s*)e2e-bank-test=([\w-]+)/)?.[1];
+  if (testId) {
+    const observed = bankRequests.get(testId) ?? new Set<string>();
+    bankRequests.set(testId, observed);
+    if (path === base + '__e2e_bank_requests') {
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(JSON.stringify([...observed]));
+      return;
+    }
+    const bank = path.match(/\/(ccaf|ccao|ccdf|ccap)-[\w-]+\.js$/)?.[1];
+    if (bank || (path.includes('/data/') && path.endsWith('.json'))) observed.add(path);
+    const blocked = cookie.match(/(?:^|;\s*)e2e-missing-bank=(ccaf|ccao|ccdf|ccap)/)?.[1];
+    if (bank && bank === blocked) {
+      res.writeHead(404, { 'Cache-Control': 'no-store' }).end();
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
   }
   try {
     let file = resolve(output, decodeURIComponent(path.slice(base.length)));
