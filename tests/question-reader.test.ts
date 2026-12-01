@@ -7,6 +7,7 @@ import { openProtectedBank } from '../src/catalog/protected-question-bank';
 import {
   createQuestionReader,
   gradeQuestions,
+  localizedQuestion,
   memoryQuestionReader,
   memoryQuestionSource,
 } from '../src/catalog/question-reader';
@@ -28,6 +29,7 @@ const questions: Question[] = [
     ],
     a: ['a', 'b'],
     e: 'Explanation',
+    v: { q: 'Câu hỏi', o: ['A', 'B'], e: 'Lời giải tiếng Việt' },
     tip: { text: 'Tip' },
   },
   { id: '2', topic: 'd2', m: 1, q: 'Another', o: [{ k: 'a', h: 'A' }], a: ['a'] },
@@ -37,6 +39,9 @@ async function contract(reader: QuestionReader) {
   const visible = await reader.get('1', false);
   assert.ok(!('a' in visible) && !('e' in visible) && !('tip' in visible));
   assert.equal(visible.q, questions[0].q);
+  assert.deepEqual(visible.v, { q: 'Câu hỏi', o: ['A', 'B'] });
+  assert.ok(!Object.hasOwn(visible.v ?? {}, 'e'));
+  assert.equal((await reader.get('1', true)).v?.e, 'Lời giải tiếng Việt');
   assert.deepEqual(await reader.get('1', true), questions[0]);
   assert.equal((await reader.grade({ 1: ['a'] }))['1'], false);
   assert.equal((await reader.grade({ 1: ['b', 'a'] }))['1'], true);
@@ -50,12 +55,10 @@ async function contract(reader: QuestionReader) {
 
 test('plain development and encrypted production readers share the same contract', async () => {
   const source = memoryQuestionSource(questions);
-  const protectedSource = await openProtectedBank(
-    protectQuestionBank(JSON.stringify({ qs: questions }), 'ccaf', origin, mask),
-    'ccaf',
-    origin,
-    mask,
-  );
+  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
+  const protectedSource = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    return chunks.get(name)!;
+  });
   assert.deepEqual(protectedSource.metadata, source.metadata);
   await contract(memoryQuestionReader(source));
   await contract(memoryQuestionReader(protectedSource));
@@ -103,4 +106,33 @@ test('worker transport times out, cancels pending requests and recreates failed 
   const [, requestId] = instances[2].postMessage.mock.calls[0][0];
   instances[2].onmessage?.({ data: { requestId, value: [] } });
   assert.deepEqual(await recovered, []);
+});
+
+test('explicit locale returns only one rendition and withholds solutions before reveal', async () => {
+  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
+  const requests: string[] = [];
+  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    requests.push(name);
+    return chunks.get(name)!;
+  });
+  const reader = memoryQuestionReader(source);
+  const english = await reader.get('1', true, undefined, 'en');
+  assert.equal(english.q, questions[0].q);
+  assert.equal(english.e, questions[0].e);
+  assert.equal(english.v, undefined);
+  assert.deepEqual(requests.sort(), [bank.packs.core.name, bank.packs.en.name].sort());
+  const vietnamese = await reader.get('1', true, undefined, 'vi');
+  assert.equal(vietnamese.q, questions[0].v?.q);
+  assert.equal(vietnamese.e, questions[0].v?.e);
+  assert.equal(vietnamese.v, undefined);
+  assert.equal(requests.length, 3);
+  const hidden = await reader.get('1', false, undefined, 'vi');
+  assert.ok(!('a' in hidden) && !('e' in hidden) && !('tip' in hidden));
+  assert.equal(hidden.v, undefined);
+  const missing = localizedQuestion(
+    { ...questions[0], v: { q: 'Vietnamese stem', o: ['A', 'B'] } },
+    'vi',
+  );
+  assert.equal(missing.e, undefined);
+  assert.equal(missing.missingExplanation, true);
 });

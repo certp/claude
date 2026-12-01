@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { topicOptions } from '../catalog/selectors';
 import type { QuestionBank } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { MEMORY_LABELS, memoryFilterValue } from '../memory/ledger';
 import { useMemoryFilterOptions } from '../memory/useMemory';
 import { Button } from '../ui/components/button';
@@ -32,25 +33,36 @@ export function LearnFilterDialog({
   deadline?: number;
   onApply: (domains: string[], memoryFilters: string[]) => void;
 }) {
+  const { t } = useUiTranslation();
   const [open, setOpen] = useState(false);
   const [draftDomains, setDraftDomains] = useState<string[]>([]);
   const [draftMemory, setDraftMemory] = useState<string[]>([]);
-  const domainOptions = topicOptions(bank).filter((option) => option.value);
+  const domainOptions = topicOptions(bank)
+    .filter((option) => option.value)
+    .map((option) => ({
+      value: option.value,
+      label:
+        option.value === 'review'
+          ? t(option.labelKey)
+          : `${option.value.toUpperCase()} · ${t(option.labelKey)}`,
+      count: option.count,
+    }));
   const memoryOptions = useMemoryFilterOptions(bank, draftDomains, deadline).filter(
     (option) => option.value !== 'all',
   );
   const domainSummary =
     domains.length === 1
-      ? (domainOptions.find((option) => option.value === domains[0])?.label ?? '1 domain')
+      ? (domainOptions.find((option) => option.value === domains[0])?.label ??
+        t('learn.domainCount', { count: 1 }))
       : domains.length
-        ? domains.length + ' domain'
-        : 'Tất cả domain';
+        ? t('learn.domainCount', { count: domains.length })
+        : t('learn.allDomains');
   const memorySummary =
     memoryFilters.length === 1
-      ? MEMORY_LABELS[memoryFilterValue(memoryFilters[0])]
+      ? t(MEMORY_LABELS[memoryFilterValue(memoryFilters[0])])
       : memoryFilters.length
-        ? memoryFilters.length + ' mức ghi nhớ'
-        : 'Tất cả mức ghi nhớ';
+        ? t('learn.memoryCount', { count: memoryFilters.length })
+        : t('learn.allMemory');
 
   return (
     <Dialog
@@ -70,7 +82,7 @@ export function LearnFilterDialog({
             aria-controls="learn-filter-dialog"
             variant="outline"
             className="h-auto min-h-11 w-full min-w-0 justify-start px-2 py-2 text-left"
-            aria-label="Lọc câu hỏi"
+            aria-label={t('learn.filter')}
           >
             <ListFilter
               className="size-4 shrink-0"
@@ -78,7 +90,7 @@ export function LearnFilterDialog({
             />
             <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="truncate">
-                {domains.length || memoryFilters.length ? domainSummary : 'Tất cả câu hỏi'}
+                {domains.length || memoryFilters.length ? domainSummary : t('learn.allQuestions')}
               </span>
               {(domains.length > 0 || memoryFilters.length > 0) && (
                 <span className="truncate text-xs font-normal text-muted-foreground">
@@ -97,13 +109,13 @@ export function LearnFilterDialog({
       >
         <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <DialogTitle className="text-base font-semibold">Lọc câu hỏi</DialogTitle>
+            <DialogTitle className="text-base font-semibold">{t('learn.filter')}</DialogTitle>
             <DialogClose
               render={
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Đóng bộ lọc"
+                  aria-label={t('learn.closeFilter')}
                 >
                   <X
                     className="size-5"
@@ -121,7 +133,7 @@ export function LearnFilterDialog({
               onToggle={(value) => setDraftDomains(toggle(draftDomains, value))}
             />
             <FilterTags
-              title="Mức độ ghi nhớ"
+              title={t('learn.memoryLevel')}
               options={memoryOptions.filter((option) =>
                 ['new', 'weak', 'learning', 'stale', 'good'].includes(option.value),
               )}
@@ -129,7 +141,7 @@ export function LearnFilterDialog({
               onToggle={(value) => setDraftMemory(toggle(draftMemory, value))}
             />
             <FilterTags
-              title="Bộ lọc ôn tập"
+              title={t('learn.reviewFilters')}
               options={memoryOptions.filter(
                 (option) =>
                   ['focus', 'due', 'exam-risk', 'ever-wrong'].includes(option.value) ||
@@ -139,9 +151,7 @@ export function LearnFilterDialog({
               selected={draftMemory}
               onToggle={(value) => setDraftMemory(toggle(draftMemory, value))}
             />
-            <p className="text-xs text-muted-foreground">
-              Không chọn mục nào tương đương chọn tất cả trong nhóm đó.
-            </p>
+            <p className="text-xs text-muted-foreground">{t('learn.filterHelp')}</p>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-border p-4">
             <Button
@@ -151,7 +161,7 @@ export function LearnFilterDialog({
                 setDraftMemory([]);
               }}
             >
-              Xóa bộ lọc
+              {t('learn.clearFilters')}
             </Button>
             <Button
               onClick={() => {
@@ -165,7 +175,7 @@ export function LearnFilterDialog({
                 setOpen(false);
               }}
             >
-              Áp dụng
+              {t('learn.apply')}
             </Button>
           </div>
         </div>

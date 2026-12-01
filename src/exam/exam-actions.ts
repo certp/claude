@@ -76,6 +76,7 @@ export function submitExam(
   session: ExamSession,
   grades: QuestionGrades,
   report?: ReportStorageError,
+  submittedAt = Date.now(),
 ): ExamResultSession | null {
   const cert = bank.cert;
   if (session.phase !== 'run') return null;
@@ -83,7 +84,7 @@ export function submitExam(
     clean = ensureMemorySession(key, session, report);
   if (!clean) return null;
   const wrong = clean.ids.filter((id) => !requireGrade(grades, id));
-  const end = Date.now(),
+  const end = Math.max(clean.start, submittedAt),
     next: ExamResultSession = {
       ...clean,
       phase: 'result',

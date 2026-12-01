@@ -14,6 +14,7 @@ import type {
   LearnSession,
   ExamSession,
 } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { createPracticeSession } from '../core/practice-session';
 import type { SessionStore } from '../core/session-store';
 import { ExamPage } from '../exam/ExamPage';
@@ -23,6 +24,7 @@ import { Button, buttonVariants } from './components/button';
 import { StorageNoticeProvider } from './StorageNotice';
 
 export function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }) {
+  const { t } = useUiTranslation();
   const failed = error !== undefined;
 
   return (
@@ -32,28 +34,28 @@ export function PracticeStatus({ error, retry }: { error?: string; retry?: () =>
       aria-live={failed ? undefined : 'polite'}
     >
       <h1 className="mt-4 mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
-        {failed ? 'Không thể tải bộ câu hỏi' : 'Đang tải bộ câu hỏi…'}
+        {failed ? t('loading.bankError') : t('loading.bank')}
       </h1>
       <p className="lead mb-10 max-w-[620px] text-[17px] text-muted max-[760px]:mb-6">
-        {failed ? 'Vui lòng kiểm tra kết nối hoặc thử tải lại.' : 'Vui lòng chờ trong giây lát.'}
+        {failed ? t('loading.checkNetwork') : t('loading.wait')}
       </p>
       {failed && (
         <>
-          <p className="sub text-sm text-muted">{error}</p>
+          <p className="sub text-sm text-muted">{t(error)}</p>
           <div className="actions flex flex-wrap items-center gap-2 empty:hidden">
             <Button
               variant="default"
               id="retry-bank"
               onClick={retry}
             >
-              Tải lại trang
+              {t('common.reload')}
             </Button>
             <Link
               className={buttonVariants({ variant: 'outline' })}
               id="back-home"
               to="/"
             >
-              Về trang chủ
+              {t('common.home')}
             </Link>
           </div>
         </>

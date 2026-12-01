@@ -5,7 +5,9 @@ import questionIds from 'virtual:question-ids';
 
 import { BackupPanel } from '../backup/BackupPanel';
 import { CERTS } from '../catalog/certificates.ts';
+import { useUiTranslation } from '../core/i18n';
 import { KEY } from '../core/storage.ts';
+import { useLanguagePreference } from '../core/useLanguagePreference';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
 import { memorySummary } from '../memory/memory-summary';
 import { MemoryProvider } from '../memory/MemoryProvider';
@@ -13,6 +15,7 @@ import { useMemoryIndex } from '../memory/useMemory';
 import { Badge } from '../ui/components/badge';
 import { CardContent } from '../ui/components/card';
 import { Progress, ProgressIndicator, ProgressTrack } from '../ui/components/progress';
+import { LanguageSelect } from '../ui/LanguageSelect';
 
 type DeadlineSnapshot = { examDeadline?: number };
 const progressKeys = CERTS.map((cert) => KEY(cert.id, 'learn'));
@@ -25,17 +28,19 @@ export function HomePage() {
   );
 }
 
-function deadlineLabel(deadline: number, now: number) {
+function deadlineLabel(deadline: number, now: number, t: ReturnType<typeof useUiTranslation>['t']) {
   const minutes = Math.ceil((deadline - now) / 60_000);
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
-  if (days) return 'Thi sau ' + days + ' ngày ' + (hours % 24) + ' giờ';
-  if (hours) return 'Thi sau ' + hours + ' giờ ' + (minutes % 60) + ' phút';
+  if (days) return t('home.daysUntil', { days, hours: hours % 24 });
+  if (hours) return t('home.hoursUntil', { hours, minutes: minutes % 60 });
 
-  return 'Thi sau ' + minutes + ' phút';
+  return t('home.minutesUntil', { minutes });
 }
 
 function HomeDashboard() {
+  const { t } = useUiTranslation();
+  const [language, setLanguage] = useLanguagePreference();
   const snapshots = useStorageSnapshot<DeadlineSnapshot>(progressKeys);
   const { index, now, error } = useMemoryIndex();
 
@@ -57,6 +62,11 @@ function HomeDashboard() {
               Claude Cert Practice
             </span>
           </Link>
+          <LanguageSelect
+            language={language}
+            onChange={setLanguage}
+            id="home-language-select"
+          />
           <Badge
             variant="outline"
             className="gap-2 border-border bg-secondary text-muted-foreground"
@@ -70,14 +80,16 @@ function HomeDashboard() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="mb-1 hidden text-xs font-semibold tracking-widest text-primary uppercase sm:block">
-              Chọn lộ trình
+              {t('home.chooseTrack')}
             </p>
-            <h1 className="text-xl font-bold tracking-tight sm:text-3xl">Chứng chỉ của bạn</h1>
+            <h1 className="text-xl font-bold tracking-tight sm:text-3xl">
+              {t('home.certificates')}
+            </h1>
             <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
-              Học theo tốc độ của bạn hoặc thử sức với bài thi mô phỏng.
+              {t('home.subtitle')}
             </p>
           </div>
-          <Badge variant="outline">{CERTS.length} lộ trình</Badge>
+          <Badge variant="outline">{t('home.tracks', { count: CERTS.length })}</Badge>
         </div>
         <div className="cards grid grid-cols-1 gap-3 min-[761px]:grid-cols-2 min-[1200px]:grid-cols-2 min-[1440px]:gap-5 lg:gap-4">
           {CERTS.map((cert, i) => {
@@ -88,7 +100,7 @@ function HomeDashboard() {
               now,
               snapshots[i]?.examDeadline,
             );
-            const label = deadline ? 'Sẵn sàng tại giờ thi' : 'Nhớ tốt hiện tại';
+            const label = deadline ? t('home.ready') : t('home.remembered');
             const CertIcon =
               cert.id === 'ccaf' || cert.id === 'ccap'
                 ? Layers3
@@ -123,7 +135,7 @@ function HomeDashboard() {
                       {track}
                     </h3>
                     <p className="text-xs font-medium text-white/80">
-                      {cert.code} · {total} câu hỏi
+                      {t('home.bankCount', { code: cert.code, count: total })}
                     </p>
                   </div>
                 </div>
@@ -139,7 +151,7 @@ function HomeDashboard() {
                     />
                   </div>
                   {error ? (
-                    <p className="text-xs text-muted-foreground">Không thể đọc lịch sử ghi nhớ</p>
+                    <p className="text-xs text-muted-foreground">{t('home.memoryError')}</p>
                   ) : (
                     <>
                       <Progress
@@ -151,10 +163,8 @@ function HomeDashboard() {
                         </ProgressTrack>
                       </Progress>
                       <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
-                        <span>
-                          {learned}/{total} câu đã học
-                        </span>
-                        {deadline && <span>{deadlineLabel(deadline, now)}</span>}
+                        <span>{t('home.learned', { learned, total })}</span>
+                        {deadline && <span>{deadlineLabel(deadline, now, t)}</span>}
                       </div>
                     </>
                   )}

@@ -117,16 +117,11 @@ export default defineConfig({
       '.vite/**',
     ],
   },
-  plugins: [
-    protectedQuestionBankPlugin(material.masks),
-    questionIdsPlugin(),
-    tailwindcss(),
-    react(),
-  ],
+  plugins: [protectedQuestionBankPlugin(), questionIdsPlugin(), tailwindcss(), react()],
   worker: {
     format: 'es',
     plugins: () => [
-      protectedQuestionBankPlugin(material.masks),
+      protectedQuestionBankPlugin(),
       obfuscateQuestionWorker(material.obfuscationSeed),
     ],
   },

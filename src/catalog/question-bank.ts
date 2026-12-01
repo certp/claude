@@ -23,7 +23,7 @@ export function createQuestionBank(cert: CertId, questions: Question[]): SourceQ
       q.v.o.length !== q.o.length ||
       !q.a.every((k) => q.o.some((o) => o.k === k))
     ) {
-      throw new Error('Bộ câu hỏi chứa dữ liệu không hợp lệ.');
+      throw new Error('bank.invalid');
     }
     byId[q.id] = q;
   }
@@ -31,23 +31,23 @@ export function createQuestionBank(cert: CertId, questions: Question[]): SourceQ
 }
 
 const questionBanks = {
-  ccaf: () => import('../../data/ccaf.json'),
-  ccao: () => import('../../data/ccao.json'),
-  ccdf: () => import('../../data/ccdf.json'),
-  ccap: () => import('../../data/ccap.json'),
+  ccaf: () => import('virtual:question-bank/ccaf'),
+  ccao: () => import('virtual:question-bank/ccao'),
+  ccdf: () => import('virtual:question-bank/ccdf'),
+  ccap: () => import('virtual:question-bank/ccap'),
 };
 
 export async function loadSourceQuestionBank(cert: CertId): Promise<SourceQuestionBank> {
   const { default: bank } = await questionBanks[cert]();
-  if (bank.qs.length !== QUESTION_COUNTS[cert]) {
-    throw new Error('Dữ liệu câu hỏi không đầy đủ.');
+  if (!('qs' in bank) || bank.qs.length !== QUESTION_COUNTS[cert]) {
+    throw new Error('bank.incomplete');
   }
   return createQuestionBank(cert, bank.qs);
 }
 
 export async function loadQuestionBank(cert: CertId): Promise<ReadableQuestionBank> {
   const bank = await loadWorkerQuestionBank(cert);
-  if (bank.qs.length !== QUESTION_COUNTS[cert]) throw new Error('Dữ liệu câu hỏi không đầy đủ.');
+  if (bank.qs.length !== QUESTION_COUNTS[cert]) throw new Error('bank.incomplete');
 
   return bank;
 }

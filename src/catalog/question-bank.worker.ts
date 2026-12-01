@@ -1,6 +1,7 @@
 import { openProtectedBank, type ProtectedQuestionBank } from './protected-question-bank';
 import {
   gradeQuestions,
+  localizedQuestion,
   memoryQuestionSource,
   questionView,
   type QuestionSource,
@@ -12,14 +13,22 @@ import type { CertId, Question } from './types';
 declare const __QUESTION_BANK_MASKS__: Record<CertId, string>;
 
 const sources = {
-  ccaf: () => import('../../data/ccaf.json'),
-  ccao: () => import('../../data/ccao.json'),
-  ccdf: () => import('../../data/ccdf.json'),
-  ccap: () => import('../../data/ccap.json'),
+  ccaf: () => import('virtual:question-bank/ccaf'),
+  ccao: () => import('virtual:question-bank/ccao'),
+  ccdf: () => import('virtual:question-bank/ccdf'),
+  ccap: () => import('virtual:question-bank/ccap'),
 };
 
 const banks = new Map<CertId, Promise<QuestionSource>>();
 const operations = new Map<number, AbortController>();
+
+async function loadChunk(name: string) {
+  const url = new URL(import.meta.env.BASE_URL + 'banks/' + name, globalThis.location.origin);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Question bank chunk unavailable');
+
+  return new Uint8Array(await response.arrayBuffer());
+}
 
 function bankFor(cert: CertId) {
   let bank = banks.get(cert);
@@ -32,6 +41,7 @@ function bankFor(cert: CertId) {
             cert,
             globalThis.location.origin,
             __QUESTION_BANK_MASKS__[cert],
+            loadChunk,
           ),
     );
     banks.set(cert, bank);
@@ -44,9 +54,16 @@ function bankFor(cert: CertId) {
 async function handle(request: WorkerRequest, signal: AbortSignal): Promise<WorkerValue> {
   const bank = await bankFor(request.cert);
   signal.throwIfAborted();
-  if (request.operation === 'metadata') return bank.metadata;
-  if (request.operation === 'question')
-    return questionView(await bank.read(request.id), request.reveal);
+  if (request.operation === 'metadata') {
+    if (request.language) await bank.prepare?.(request.language);
+    return bank.metadata;
+  }
+  if (request.operation === 'question') {
+    const language = request.language ?? 'en';
+    const question = await bank.read(request.id, language);
+
+    return questionView(localizedQuestion(question, language), request.reveal);
+  }
 
   return gradeQuestions(bank, request.answers, signal);
 }
@@ -75,7 +92,7 @@ scope.onmessage = ({ data: encoded }) => {
       },
       () => {
         if (!controller.signal.aborted)
-          scope.postMessage({ requestId: data.requestId, error: 'Không thể đọc bộ câu hỏi.' });
+          scope.postMessage({ requestId: data.requestId, error: 'bank.readError' });
       },
     )
     .finally(() => operations.delete(data.requestId));

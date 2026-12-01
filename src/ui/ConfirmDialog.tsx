@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { useUiTranslation } from '../core/i18n';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,8 +16,8 @@ import { Button } from './components/button';
 export function ConfirmDialog({
   title,
   children,
-  confirmLabel = 'Đồng ý',
-  cancelLabel = 'Hủy',
+  confirmLabel,
+  cancelLabel,
   danger = false,
   onConfirm,
   onCancel,
@@ -29,6 +30,8 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useUiTranslation();
+
   return (
     <AlertDialog
       open
@@ -51,7 +54,7 @@ export function ConfirmDialog({
                 variant="outline"
                 data-x="0"
               >
-                {cancelLabel}
+                {cancelLabel ?? t('common.cancel')}
               </Button>
             }
           />
@@ -61,7 +64,7 @@ export function ConfirmDialog({
             data-x="1"
             onClick={onConfirm}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('common.confirm')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

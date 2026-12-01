@@ -3,35 +3,24 @@ import type { CSSProperties } from 'react';
 
 import { hasSolution } from '../catalog/question-reader';
 import type { Certificate, ReadableQuestionBank, LearnSession } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import type { SessionStore } from '../core/session-store';
 import { hasPriorityFilter } from '../memory/memory-view';
 import { MemoryTag } from '../memory/MemoryTag';
 import { learnLayoutClass, practiceMainClass, questionPanelClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
-import { Field, FieldLabel } from '../ui/components/field';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/components/select';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
+import { LanguageSelect } from '../ui/LanguageSelect';
 import { Topbar, QuestionMap } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
+import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
 import { LearnFilterDialog } from './LearnFilterDialog';
 import { LearnProgressPanel } from './LearnProgressPanel';
 import { useLearnSession } from './useLearnSession';
-
-const languageOptions = [
-  { value: 'en', label: 'English' },
-  { value: 'vi', label: 'Tiếng Việt' },
-  { value: 'both', label: 'English + Tiếng Việt' },
-];
 
 export function LearnPage({
   cert,
@@ -44,9 +33,12 @@ export function LearnPage({
   session: LearnSession;
   store: SessionStore<LearnSession>;
 }) {
+  const { t } = useUiTranslation();
   const model = useLearnSession(bank, s, store);
   const {
     q,
+    questionError,
+    retryQuestion,
     id,
     n,
     selected,
@@ -56,8 +48,6 @@ export function LearnPage({
     items,
     language,
     reveal,
-    peek,
-    setPeek,
     confirmReset,
     setConfirmReset,
     mapOpen,
@@ -77,7 +67,7 @@ export function LearnPage({
           role="status"
           className="sr-only"
         >
-          Đang kiểm tra đáp án…
+          {t('learn.checking')}
         </p>
       )}
       <div inert={pending}>
@@ -124,7 +114,7 @@ export function LearnPage({
                   role="status"
                   className="text-sm text-muted"
                 >
-                  Đang tải tiến độ…
+                  {t('learn.loadingProgress')}
                 </p>
               ) : (
                 <LearnProgressPanel
@@ -135,22 +125,24 @@ export function LearnPage({
               {id && !q ? (
                 <Card
                   className={questionPanelClass}
-                  role="status"
+                  role={questionError ? 'alert' : 'status'}
                 >
-                  Đang tải câu hỏi…
+                  {questionError ? (
+                    <QuestionLoadError retry={retryQuestion} />
+                  ) : (
+                    t('loading.question')
+                  )}
                 </Card>
               ) : !q ? (
                 <Card className={questionPanelClass}>
-                  <h3>Không có câu hỏi phù hợp</h3>
-                  <p className="sub text-sm text-muted">
-                    Hãy đổi domain hoặc bộ lọc ghi nhớ để tiếp tục.
-                  </p>
+                  <h3>{t('learn.noQuestions')}</h3>
+                  <p className="sub text-sm text-muted">{t('learn.changeFilter')}</p>
                   <Button
                     variant="outline"
                     id="memory-all"
                     onClick={() => applyFilters([], [])}
                   >
-                    Tất cả câu hỏi
+                    {t('learn.allQuestions')}
                   </Button>
                 </Card>
               ) : (
@@ -167,8 +159,6 @@ export function LearnPage({
                       mode="learn"
                       showResult={checked}
                       language={language}
-                      peek={peek === id}
-                      onPeek={() => setPeek(peek === id ? null : id)}
                       onSelect={select}
                       memoryTag={
                         <MemoryTag
@@ -183,11 +173,12 @@ export function LearnPage({
                         question={q}
                         selected={selected}
                         reveal={reveal}
+                        language={language}
                       />
                     ) : (
                       q.m > 1 && (
                         <div className="hint mt-3.5 text-[13px] text-muted">
-                          Đã chọn {selected.length}/{q.m}
+                          {t('learn.selectedCount', { selected: selected.length, total: q.m })}
                         </div>
                       )
                     )}
@@ -201,7 +192,7 @@ export function LearnPage({
                       onClick={() => go(s.idx - 1)}
                     >
                       <Icon name="arrowL" />
-                      Câu trước
+                      {t('exam.previous')}
                     </Button>
                     {checked ? (
                       <Button
@@ -211,7 +202,7 @@ export function LearnPage({
                         disabled={s.idx === n - 1}
                         onClick={() => go(s.idx + 1)}
                       >
-                        Câu tiếp <Icon name="arrowR" />
+                        {t('exam.next')} <Icon name="arrowR" />
                       </Button>
                     ) : (
                       <Button
@@ -222,7 +213,7 @@ export function LearnPage({
                         onClick={check}
                       >
                         <Icon name="check" />
-                        {pending ? 'Đang kiểm tra…' : 'Kiểm tra đáp án'}{' '}
+                        {pending ? t('learn.checkingShort') : t('learn.check')}{' '}
                         <span className="kbd rounded-[5px] border border-current px-1.5 text-[11px] max-[760px]:hidden">
                           Enter
                         </span>
@@ -236,14 +227,13 @@ export function LearnPage({
         </div>
         {confirmReset && (
           <ConfirmDialog
-            title="Bắt đầu lượt học mới?"
-            confirmLabel="Bắt đầu lượt mới"
+            title={t('learn.newRoundQuestion')}
+            confirmLabel={t('learn.newRoundConfirm')}
             danger
             onCancel={() => setConfirmReset(false)}
             onConfirm={reset}
           >
-            Đáp án và kết quả của lượt hiện tại sẽ bị xóa. Danh sách câu hỏi được tạo lại theo
-            domain và bộ lọc ghi nhớ hiện tại. Lịch sử ghi nhớ vẫn được giữ.
+            {t('learn.newRoundWarning')}
           </ConfirmDialog>
         )}
       </div>
@@ -254,7 +244,8 @@ export function LearnPage({
 type LearnModel = ReturnType<typeof useLearnSession>;
 
 function LearnQuickActions({ model }: { model: LearnModel }) {
-  const { s, reveal, setReveal, setPeek, reorder, setConfirmReset, reset } = model;
+  const { t } = useUiTranslation();
+  const { s, reveal, setReveal, reorder, setConfirmReset, reset } = model;
   const priorityOrder = hasPriorityFilter(selectedMemoryFilters(s));
 
   return (
@@ -263,12 +254,8 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         variant="outline"
         className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
         id="btn-reshuffle"
-        aria-label={priorityOrder ? 'Trộn đáp án' : 'Trộn lại thứ tự'}
-        title={
-          priorityOrder
-            ? 'Trộn đáp án, giữ thứ tự ưu tiên ôn tập và tiến độ'
-            : 'Tạo thứ tự câu hỏi và đáp án ngẫu nhiên mới, giữ tiến độ'
-        }
+        aria-label={priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
+        title={priorityOrder ? t('learn.shuffleAnswersHelp') : t('learn.shuffleHelp')}
         onClick={() => reorder(true, {}, true)}
       >
         <Shuffle
@@ -276,7 +263,7 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
           aria-hidden="true"
         />
         <span className="max-[399px]:sr-only">
-          {priorityOrder ? 'Trộn đáp án' : 'Trộn lại thứ tự'}
+          {priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         </span>
       </Button>
       <Button
@@ -284,11 +271,10 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
         id="btn-reveal"
         aria-pressed={reveal}
-        aria-label={reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}
-        title={reveal ? 'Ẩn đáp án' : 'Hiện đáp án và giải thích'}
+        aria-label={reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
+        title={reveal ? t('learn.hideAnswers') : t('learn.showHelp')}
         onClick={() => {
           setReveal(!reveal);
-          setPeek(null);
         }}
       >
         {reveal ? (
@@ -302,14 +288,16 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
             aria-hidden="true"
           />
         )}
-        <span className="max-[399px]:sr-only">{reveal ? 'Ẩn đáp án' : 'Hiện đáp án'}</span>
+        <span className="max-[399px]:sr-only">
+          {reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
+        </span>
       </Button>
       <Button
         variant="outline"
         className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
         id="btn-reset"
-        aria-label="Bắt đầu lượt học mới"
-        title="Bắt đầu lượt học mới — xóa tiến độ lượt hiện tại, giữ lịch sử ghi nhớ"
+        aria-label={t('learn.newRound')}
+        title={t('learn.newRoundHelp')}
         onClick={() => {
           if (Object.keys(s.checked).length || Object.keys(s.ans).length) setConfirmReset(true);
           else reset();
@@ -319,81 +307,59 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
           className="size-4"
           aria-hidden="true"
         />
-        <span className="max-[1023px]:sr-only">Lượt học mới</span>
+        <span className="max-[1023px]:sr-only">{t('learn.round')}</span>
       </Button>
     </>
   );
 }
 
 function LearnSettings({ model }: { model: LearnModel }) {
-  const { s, language, setLanguage, setPeek, reorder } = model;
+  const { t } = useUiTranslation();
+  const { s, language, setLanguage, reorder } = model;
 
   return (
     <>
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-        <Field>
-          <FieldLabel htmlFor="language-select">Ngôn ngữ</FieldLabel>
-          <Select
-            items={languageOptions}
-            value={language}
-            onValueChange={(value) => {
-              if (value === 'en' || value === 'vi' || value === 'both') {
-                setLanguage(value);
-                setPeek(null);
-              }
-            }}
-          >
-            <SelectTrigger id="language-select">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent aria-label="Ngôn ngữ">
-              {languageOptions.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                >
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
+        <LanguageSelect
+          language={language}
+          onChange={setLanguage}
+        />
         <div className="grid gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground">Thứ tự câu hỏi</span>
+          <span className="text-xs font-medium text-muted-foreground">{t('learn.order')}</span>
           <ToggleGroup
             value={[s.shuffle ? 'rnd' : 'seq']}
             onValueChange={(values) => {
               if (values[0]) reorder(values[0] === 'rnd');
             }}
-            aria-label="Thứ tự câu hỏi"
+            aria-label={t('learn.order')}
             className="seg grid w-full auto-cols-fr grid-flow-col gap-1 rounded-lg bg-surface-alt p-1"
-            title="Thứ tự câu hỏi"
+            title={t('learn.order')}
           >
             <ToggleGroupItem
               data-order="seq"
               value="seq"
               className="inline-flex min-h-10 items-center justify-center gap-1 rounded-md px-2 text-sm font-semibold text-muted hover:bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-8"
-              title="Theo đề gốc"
-              aria-label="Theo đề gốc"
+              title={t('learn.original')}
+              aria-label={t('learn.original')}
             >
               <ListOrdered
                 className="size-4"
                 aria-hidden="true"
               />
-              <span className="ml-1">Theo đề gốc</span>
+              <span className="ml-1">{t('learn.original')}</span>
             </ToggleGroupItem>
             <ToggleGroupItem
               data-order="rnd"
               value="rnd"
               className="inline-flex min-h-10 items-center justify-center gap-1 rounded-md px-2 text-sm font-semibold text-muted hover:bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-8"
-              title="Ngẫu nhiên"
-              aria-label="Ngẫu nhiên"
+              title={t('learn.random')}
+              aria-label={t('learn.random')}
             >
               <Shuffle
                 className="size-4"
                 aria-hidden="true"
               />
-              <span className="ml-1">Ngẫu nhiên</span>
+              <span className="ml-1">{t('learn.random')}</span>
             </ToggleGroupItem>
           </ToggleGroup>
         </div>

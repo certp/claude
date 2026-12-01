@@ -4,7 +4,10 @@ export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap';
 
 export type PracticeMode = 'learn' | 'exam';
 
+// The compiler's round-trip verifier can read both packs; the UI cannot.
 export type Language = 'en' | 'vi' | 'both';
+
+export type DisplayLanguage = Exclude<Language, 'both'>;
 
 export type Choice = { k: string; h: string };
 
@@ -21,11 +24,18 @@ export type QuestionContent = {
   q: string;
   o: Choice[];
   m: number;
-  v?: { q: string; o: string[] };
+  v?: { q: string; o: string[]; e?: string };
   qualityFlags?: string[];
+  hasTranslation?: boolean;
+  hasLocalizedExplanation?: boolean;
 };
 
-export type QuestionSolution = { a: string[]; e?: string; tip?: AnswerTip };
+export type QuestionSolution = {
+  a: string[];
+  e?: string;
+  tip?: AnswerTip;
+  missingExplanation?: boolean;
+};
 
 export type Question = QuestionContent & QuestionSolution;
 
@@ -38,7 +48,13 @@ export type QuestionMetadata = Pick<QuestionContent, 'id' | 'topic' | 'm'> & {
 export type QuestionGrades = Record<string, boolean>;
 
 export type QuestionReader = {
-  get: (id: string, reveal: boolean, signal?: AbortSignal) => Promise<QuestionView>;
+  get: (
+    id: string,
+    reveal: boolean,
+    signal?: AbortSignal,
+    language?: DisplayLanguage,
+  ) => Promise<QuestionView>;
+  prepare?: (language: DisplayLanguage, signal?: AbortSignal) => Promise<void>;
   grade: (answers: Answers, signal?: AbortSignal) => Promise<QuestionGrades>;
   cachedGrades: (answers: Answers) => QuestionGrades | null;
 };
@@ -121,8 +137,7 @@ export type ReviewFilter = 'all' | 'missed' | ReviewStatus;
 
 export type DomainScore = {
   id: string;
-  vi: string;
-  en: string;
+  labelKey: string;
   weight: number;
   total: number;
   correct: number;
@@ -142,6 +157,6 @@ export type ExamReport = {
   domains: DomainScore[];
 };
 
-export type ExamDomain = { id: string; en: string; vi: string; weight: number };
+export type ExamDomain = { id: string; labelKey: string; weight: number };
 
 export type ExamBlueprint = { items: number; source: string; domains: ExamDomain[] };

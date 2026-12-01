@@ -1,12 +1,14 @@
 import type { ExamSession, ReadableQuestionBank } from '../catalog/types';
 import type { SessionAction, SessionStore } from '../core/session-store';
 import { KEY } from '../core/storage';
+import { useLanguagePreference } from '../core/useLanguagePreference';
 import { useSessionOperation } from '../core/useSessionOperation';
 import { useStorageNotice } from '../ui/StorageNotice';
 import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts';
 
 export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<ExamSession>) {
   const report = useStorageNotice();
+  const [language] = useLanguagePreference();
   const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'exam'));
 
   function transition(action: SessionAction<ExamSession>, persist = true) {
@@ -31,17 +33,38 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
     pending,
     setDomains,
     setSize,
-    start: () => transition((state) => (state.phase === 'intro' ? startExam(bank, state) : null)),
+    start: () => {
+      void run(
+        async (_, signal) => {
+          await bank.reader.prepare?.(language, signal);
+
+          return (state) => (state.phase === 'intro' ? startExam(bank, state) : null);
+        },
+        'exam.loadError',
+        true,
+      );
+    },
     submit: () => {
+      const end = Date.now();
       void run(async (snapshot, signal) => {
         if (snapshot.phase !== 'run') return () => null;
         const answers = Object.fromEntries(snapshot.ids.map((id) => [id, snapshot.ans[id] || []]));
         const grades = await bank.reader.grade(answers, signal);
 
-        return (state) => submitExam(bank, state, grades, report);
-      }, 'Không thể chấm điểm. Hãy thử nộp bài lại.');
+        return (state) => submitExam(bank, state, grades, report, end);
+      }, 'exam.gradeError');
     },
-    retry: () => transition((state) => retryExam(bank, state, report)),
+    retry: () => {
+      void run(
+        async (_, signal) => {
+          await bank.reader.prepare?.(language, signal);
+
+          return (state) => retryExam(bank, state, report);
+        },
+        'exam.loadError',
+        true,
+      );
+    },
     retake: () =>
       transition((state) =>
         state.phase === 'result' ? retakeExam(bank.cert, state, report) : null,

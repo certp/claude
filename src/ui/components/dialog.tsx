@@ -2,6 +2,7 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import { useUiTranslation } from '../../core/i18n';
 import { cn } from '../utils';
 import { Button } from './button';
 import { overlayContainer } from './overlay-container';
@@ -27,6 +28,8 @@ function DialogContent({
   showCloseButton = true,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Popup> & { showCloseButton?: boolean }) {
+  const { t } = useUiTranslation();
+
   return (
     <DialogPortal container={overlayContainer()}>
       <DialogOverlay />
@@ -46,7 +49,7 @@ function DialogContent({
                 variant="ghost"
                 size="icon"
                 className="absolute top-3 right-3"
-                aria-label="Đóng"
+                aria-label={t('common.close')}
               />
             }
           >

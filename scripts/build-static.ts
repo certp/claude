@@ -3,6 +3,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { isReleaseVersion } from '../src/core/semver.ts';
+import { compileQuestionBanks } from './compile-question-banks.ts';
+import { deriveBuildMaterial } from './private/build-material.ts';
 
 const version = readFileSync(new URL('../VERSION', import.meta.url), 'utf8').trim();
 if (!isReleaseVersion(version)) throw new Error('Invalid release VERSION: ' + version);
@@ -14,6 +16,7 @@ const env = {
   QUESTION_BUILD_SEED: randomBytes(32).toString('hex'),
   VITE_APP_BUILD_ID: version + '+' + randomUUID(),
 };
+compileQuestionBanks(deriveBuildMaterial(env.QUESTION_BUILD_SEED).masks);
 const build = spawnSync('vp', ['build'], {
   env,
   stdio: 'inherit',

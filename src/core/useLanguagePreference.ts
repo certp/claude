@@ -1,17 +1,18 @@
-import type { Language } from '../catalog/types';
-import { useStorageNotice } from '../ui/StorageNotice';
-import { LS } from './storage';
-import { useStorageSnapshot } from './useStorageSnapshot';
+import { useTranslation } from 'react-i18next';
 
-const keys = ['ccprac.v1.lang'];
+import type { DisplayLanguage } from '../catalog/types';
+import { useStorageNotice } from '../ui/StorageNotice';
+import { i18n } from './i18n';
+import { LANGUAGE_KEY, normalizeLanguage } from './language';
+import { LS } from './storage';
 
 export function useLanguagePreference() {
-  const [saved] = useStorageSnapshot<Language>(keys);
+  const { i18n: instance } = useTranslation('practice', { i18n });
   const report = useStorageNotice();
-  const language = saved === 'vi' || saved === 'both' ? saved : 'en';
+  const language = normalizeLanguage(instance.resolvedLanguage ?? instance.language);
 
-  function setLanguage(next: Language) {
-    if (!LS.set(keys[0], next)) report('Không thể lưu cài đặt ngôn ngữ.');
+  function setLanguage(next: DisplayLanguage) {
+    if (!LS.set(LANGUAGE_KEY, next)) report('storage.language');
   }
 
   return [language, setLanguage] as const;

@@ -661,10 +661,7 @@ test('memory overview covers the full certificate and leaves learning progress u
   assert.deepEqual(await stored(), before);
 });
 
-test('question banks are loaded as independent hashed chunks on demand', async ({
-  page,
-  baseURL,
-}) => {
+test('question banks load only the selected language packs', async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
 
   async function requestedPaths(): Promise<string[]> {
@@ -675,16 +672,32 @@ test('question banks are loaded as independent hashed chunks on demand', async (
 
   async function requestedBanks() {
     return (await requestedPaths())
-      .flatMap((path) => path.match(/\/(ccaf|ccao|ccdf|ccap)-[\w-]+\.js$/)?.[1] ?? [])
+      .flatMap((path) => path.match(/\/_?(ccaf|ccao|ccdf|ccap)-[\w-]+\.js$/)?.[1] ?? [])
       .sort();
   }
 
   await page.goto(baseURL);
   await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
   expect(await requestedBanks()).toEqual([]);
-  await page.locator('[data-cert="ccaf"]').click();
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await page.goto(baseURL + 'ccaf/exam/');
+  await expect(page.locator('#btn-start')).toBeVisible();
   expect(await requestedBanks()).toEqual(['ccaf']);
+  expect((await requestedPaths()).filter((path) => path.endsWith('.bin'))).toEqual([]);
+  await page.locator('#btn-start').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  const examPacks = (await requestedPaths()).filter((path) => path.endsWith('.bin'));
+  expect(examPacks).toHaveLength(2);
+  expect(examPacks.some((path) => path.includes('/ccaf-core-'))).toBe(true);
+  expect(examPacks.some((path) => path.includes('/ccaf-vi-'))).toBe(true);
+  // Reject every subsequent pack request at the server, including worker fetches.
+  // This is independent of browser-specific offline emulation.
+  await page.context().addCookies([{ name: 'e2e-missing-pack', value: 'ccaf', url: baseURL! }]);
+  await page.locator('#btn-next').click();
+  await expect(page.locator('#main-slot .qcard .qnum')).toHaveText('Câu 2');
+  await page.locator('#btn-prev').click();
+  await expect(page.locator('#main-slot .qcard .qnum')).toHaveText('Câu 1');
+  expect((await requestedPaths()).filter((path) => path.endsWith('.bin'))).toEqual(examPacks);
+  await page.context().clearCookies({ name: 'e2e-missing-pack' });
   await page.locator('#btn-home').click();
   await page.locator('[data-cert="ccao"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
@@ -696,7 +709,7 @@ test('question banks are loaded as independent hashed chunks on demand', async (
   expect((await requestedPaths()).filter((path) => path.endsWith('.json'))).toEqual([]);
 });
 
-test('a missing bank chunk can recover by reloading the current build', async ({
+test('a missing bank manifest can recover by reloading the current build', async ({
   page,
   baseURL,
 }) => {
@@ -993,8 +1006,8 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
   await page.goto(baseURL + 'ccaf/learn/');
   const trigger = page.locator('#settings-toggle');
   await trigger.click();
-  const dialog = page.getByRole('dialog', { name: 'Cài đặt ôn tập' });
-  const language = dialog.getByRole('combobox', { name: 'Ngôn ngữ' });
+  const dialog = page.locator('#header-actions');
+  const language = dialog.locator('#language-select');
 
   await expect(dialog).toBeVisible();
   await expect(trigger).toHaveAttribute('aria-controls', 'header-actions');
@@ -1010,12 +1023,75 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
   await expect(language).toBeFocused();
   await expect(dialog).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
-  await language.click();
-  await page.getByRole('option', { name: 'Tiếng Việt', exact: true }).click();
-  await expect(language).toContainText('Tiếng Việt');
+  await language.press('ArrowDown');
+  await expect(options).toBeVisible();
+  const vietnamese = options.getByRole('option', { name: 'Tiếng Việt', exact: true });
+  const english = options.getByRole('option', { name: 'English', exact: true });
+
+  // Popup visibility does not guarantee Base UI has finished moving keyboard focus.
+  await expect(vietnamese).toBeFocused();
+  await vietnamese.press('ArrowUp');
+  await expect(english).toBeFocused();
+  await english.press('Enter');
+  await expect(language).toContainText('English');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
   await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
   await expect(page.locator('dialog')).toHaveCount(0);
+});
+
+test('a missing language pack can retry without leaving learning', async ({ page, baseURL }) => {
+  await page.context().addCookies([
+    { name: 'e2e-bank-test', value: randomUUID(), url: baseURL! },
+    { name: 'e2e-missing-pack', value: 'ccdf-vi', url: baseURL! },
+  ]);
+  await page.goto(baseURL + 'ccdf/learn/');
+  await expect(page.locator('#retry-question')).toBeVisible();
+  await page.context().clearCookies({ name: 'e2e-missing-pack' });
+  await page.locator('#retry-question').click();
+  await expect(page.locator('#main-slot .qcard .qtext')).toBeVisible();
+});
+
+test('Vietnamese learning switches to English without bilingual rendering', async ({
+  page,
+  baseURL,
+}) => {
+  await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
+  await page.addInitScript(() => {
+    // A previously saved bilingual preference migrates to Vietnamese.
+    localStorage.setItem('ccprac.v1.lang', JSON.stringify('both'));
+  });
+
+  async function requestedPacks() {
+    const response = await page.request.get(baseURL + '__e2e_bank_requests');
+    expect(response.ok()).toBe(true);
+    const paths = (await response.json()) as string[];
+
+    return paths
+      .flatMap((path) => path.match(/\/ccap-(core|en|vi)-[0-9a-f]+\.bin$/)?.[1] ?? [])
+      .sort();
+  }
+
+  await page.goto(baseURL + 'ccap/learn/');
+  const stem = page.locator('#main-slot .qtext');
+  await expect(stem).toBeVisible();
+  const vietnamese = await stem.innerText();
+  expect(await requestedPacks()).toEqual(['core', 'vi']);
+  await expect(page.locator('#btn-peek')).toHaveCount(0);
+  await page.locator('#settings-toggle').click();
+  const select = page.locator('#language-select');
+  await expect(select).toContainText('Tiếng Việt');
+  await select.click();
+  await expect(page.getByRole('option')).toHaveCount(2);
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(stem).not.toHaveText(vietnamese);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('#btn-check')).toContainText('Check answer');
+  await expect(stem.locator(':scope > div')).toHaveCount(1);
+  expect(await requestedPacks()).toEqual(['core', 'en', 'vi']);
 });

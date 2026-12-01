@@ -16,7 +16,7 @@ import {
   answerLetters,
 } from '../src/exam/review.ts';
 import { formatQuestionStem } from '../src/ui/question-card.ts';
-import { QuestionCard, Feedback, AnswerTip } from '../src/ui/QuestionCard.tsx';
+import { QuestionCard, Feedback, AnswerTip, Explanation } from '../src/ui/QuestionCard.tsx';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -278,9 +278,12 @@ test('localized rich question layout', () => {
     /class="stem-item-label">\(1\)<\/strong> một/,
   );
   assert.match(viRenderer(formatted, 1, { mode: 'learn' }), /<p class="stem-ask">Tiếp theo\?<\/p>/);
-  const bilingual = makeRenderer('both').questionHTML(formatted, 1, { mode: 'learn' });
-  assert.match(bilingual, /Tiếp theo\?/);
-  assert.match(bilingual, /What next\?/);
+  const vietnamese = viRenderer(formatted, 1, { mode: 'learn' });
+  assert.doesNotMatch(vietnamese, /What next\?/);
+  const english = makeRenderer('en').questionHTML(formatted, 1, { mode: 'learn' });
+  assert.doesNotMatch(english, /Tiếp theo\?/);
+  assert.doesNotMatch(vietnamese, /btn-peek/);
+  assert.doesNotMatch(english, /btn-peek/);
 });
 
 test('all original question stems preserve content and literal quotations', () => {
@@ -402,4 +405,54 @@ test('memory tags appear during learning and review only', () => {
     questionHTML(questions[0], 1, { mode: 'review', memoryTag }),
     /Hay sai · Sai 2 · Đúng 0/,
   );
+});
+
+test('Professional explanations retain original choice labels only after grading', () => {
+  const question = {
+    ...questions[0],
+    id: 'ccarp-test',
+    a: ['B'],
+    m: 1,
+    o: [
+      { k: 'A', h: 'First source choice' },
+      { k: 'B', h: 'Second source choice' },
+    ],
+    e: '<p>Practice answer: B</p>',
+  };
+  const shuffled = displayedQuestion(question, { optionOrders: { [question.id]: [1, 0] } });
+  const active = questionHTML(shuffled, 1, { mode: 'exam' });
+  const graded = questionHTML(shuffled, 1, { mode: 'review', showResult: true });
+
+  assert.doesNotMatch(active, /Ký hiệu đề gốc/);
+  assert.match(graded, /Second source choice[\s\S]*?Ký hiệu đề gốc: B/);
+  assert.match(graded, /First source choice[\s\S]*?Ký hiệu đề gốc: A/);
+  assert.match(feedbackHTML(shuffled, ['B']), /ký hiệu đề gốc, không phải thứ tự sau khi xáo trộn/);
+});
+
+test('explanations follow language preference and fall back to existing content', () => {
+  const question = {
+    ...questions[0],
+    e: 'English explanation marker',
+    v: { q: 'Translated question', o: ['A', 'B', 'C'], e: 'Vietnamese explanation marker' },
+  };
+  const en = render(Explanation, { question, language: 'en' });
+  const vi = render(Explanation, { question, language: 'vi' });
+
+  assert.match(en, /English explanation marker/);
+  assert.doesNotMatch(en, /Vietnamese explanation marker/);
+  assert.match(vi, /Vietnamese explanation marker/);
+  assert.doesNotMatch(vi, /English explanation marker/);
+  const missing = render(Explanation, {
+    question: { ...question, v: { q: question.v.q, o: question.v.o } },
+    language: 'vi',
+  });
+  assert.match(missing, /Chưa có lời giải bằng ngôn ngữ này/);
+  assert.doesNotMatch(missing, /English explanation marker/);
+  const feedback = render(Feedback, { question, selected: ['a'], language: 'vi' });
+  assert.match(feedback, /Vietnamese explanation marker/);
+  assert.doesNotMatch(feedback, /English explanation marker/);
+  for (const language of ['en', 'vi']) {
+    const legacy = render(Explanation, { question: questions[0], language });
+    assert.equal((legacy.match(/Multi-answer explanation/g) ?? []).length, 1);
+  }
 });

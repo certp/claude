@@ -12,33 +12,39 @@ import {
 } from 'recharts';
 
 import type { QuestionBank } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from '../ui/components/chart';
-import { MEMORY_LEVELS, type memoryOverview } from './memory-overview';
+import { type memoryOverview } from './memory-overview';
 import { useMemoryOverview } from './useMemory';
 
-const memoryConfig = {
-  new: { label: MEMORY_LEVELS.new, color: '#cbd5e1' },
-  weak: { label: MEMORY_LEVELS.weak, color: '#d96b77' },
-  learning: { label: MEMORY_LEVELS.learning, color: '#d9a441' },
-  stale: { label: MEMORY_LEVELS.stale, color: '#668bbf' },
-  good: { label: MEMORY_LEVELS.good, color: '#16866a' },
-} satisfies ChartConfig;
-const readinessConfig = {
-  ready: { label: 'Sẵn sàng', color: memoryConfig.good.color },
-  review: { label: 'Cần ôn', color: memoryConfig.learning.color },
-  unseen: { label: 'Chưa học', color: memoryConfig.new.color },
-} satisfies ChartConfig;
-const forecastConfig = {
-  score: { label: 'Điểm ghi nhớ', color: memoryConfig.good.color },
-} satisfies ChartConfig;
-const workloadConfig = {
-  count: { label: 'Số câu', color: 'var(--primary)' },
-} satisfies ChartConfig;
+function useChartConfigs() {
+  const { t } = useUiTranslation();
+  const memoryConfig = {
+    new: { label: t('memory.new'), color: '#cbd5e1' },
+    weak: { label: t('memory.weak'), color: '#d96b77' },
+    learning: { label: t('memory.learning'), color: '#d9a441' },
+    stale: { label: t('memory.stale'), color: '#668bbf' },
+    good: { label: t('memory.good'), color: '#16866a' },
+  } satisfies ChartConfig;
+  const readinessConfig = {
+    ready: { label: t('memory.ready'), color: memoryConfig.good.color },
+    review: { label: t('memory.review'), color: memoryConfig.learning.color },
+    unseen: { label: t('memory.new'), color: memoryConfig.new.color },
+  } satisfies ChartConfig;
+  const forecastConfig = {
+    score: { label: t('memory.score'), color: memoryConfig.good.color },
+  } satisfies ChartConfig;
+  const workloadConfig = {
+    count: { label: t('memory.questionCount'), color: 'var(--primary)' },
+  } satisfies ChartConfig;
+
+  return { memoryConfig, readinessConfig, forecastConfig, workloadConfig };
+}
 
 type OverviewData = ReturnType<typeof memoryOverview>;
 type DistributionRow = { label: string; total: number; title?: string } & Record<
@@ -57,6 +63,7 @@ function Distribution({
   single?: boolean;
   id: string;
 }) {
+  const { t } = useUiTranslation();
   const keys = Object.keys(config);
   const data = rows.map((row) => ({
     ...row,
@@ -116,7 +123,9 @@ function Distribution({
                         />
                         {config[key]?.label ?? key}
                       </span>
-                      <span className="font-medium tabular-nums">{count} câu</span>
+                      <span className="font-medium tabular-nums">
+                        {t('common.count', { count })}
+                      </span>
                     </div>
                   );
                 }}
@@ -156,7 +165,7 @@ function Distribution({
       </div>
       {!single && (
         <details className="border-t border-border pt-2 text-xs text-muted-foreground">
-          <summary className="cursor-pointer font-medium">Chi tiết theo domain</summary>
+          <summary className="cursor-pointer font-medium">{t('memory.domainDetails')}</summary>
           <div className="mt-2 grid gap-2">
             {rows.map((row) => (
               <div
@@ -164,7 +173,7 @@ function Distribution({
                 className="grid gap-1"
               >
                 <p className="font-medium text-foreground">
-                  {row.label} · {row.title} · {row.total} câu
+                  {row.label} · {row.title} · {t('common.count', { count: row.total })}
                 </p>
                 <p>{keys.map((key) => String(config[key].label) + ' ' + row[key]).join(' · ')}</p>
               </div>
@@ -177,6 +186,8 @@ function Distribution({
 }
 
 function Forecast({ data }: { data: OverviewData }) {
+  const { t } = useUiTranslation();
+  const { forecastConfig } = useChartConfigs();
   const gradientId = 'memory-forecast-' + useId().replace(/:/g, '');
   const points = data.forecast.map((point) => ({
     hours: (point.at - data.now) / 3_600_000,
@@ -187,8 +198,8 @@ function Forecast({ data }: { data: OverviewData }) {
     <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold">Dự báo ghi nhớ</h3>
-          <p className="mt-1 text-xs text-muted-foreground">Nếu không ôn thêm</p>
+          <h3 className="text-sm font-semibold">{t('memory.forecast')}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{t('memory.withoutReview')}</p>
         </div>
         <p className="text-xl font-semibold text-foreground tabular-nums">
           {points[0]?.score ?? 0}
@@ -234,7 +245,9 @@ function Forecast({ data }: { data: OverviewData }) {
             dataKey="hours"
             type="number"
             domain={[0, data.horizon / 3_600_000]}
-            tickFormatter={(hours) => (hours === 0 ? 'Bây giờ' : Number(hours.toFixed(1)) + 'h')}
+            tickFormatter={(hours) =>
+              hours === 0 ? t('memory.now') : Number(hours.toFixed(1)) + 'h'
+            }
             minTickGap={24}
             tickMargin={8}
             tickLine={false}
@@ -252,7 +265,9 @@ function Forecast({ data }: { data: OverviewData }) {
             content={
               <ChartTooltipContent
                 labelFormatter={(_, payload) =>
-                  'Sau ' + Number(payload[0]?.payload?.hours?.toFixed(1) ?? 0) + ' giờ'
+                  t('memory.afterHours', {
+                    hours: Number(payload[0]?.payload?.hours?.toFixed(1) ?? 0),
+                  })
                 }
               />
             }
@@ -263,7 +278,7 @@ function Forecast({ data }: { data: OverviewData }) {
               stroke="var(--warn)"
               strokeDasharray="4 3"
               label={{
-                value: 'Giờ thi',
+                value: t('memory.examHour'),
                 position: 'insideTopLeft',
                 fontSize: 11,
                 fill: 'var(--warn)',
@@ -282,26 +297,27 @@ function Forecast({ data }: { data: OverviewData }) {
           />
         </AreaChart>
       </ChartContainer>
-      <p className="text-xs text-muted-foreground">
-        Điểm 0–100 của toàn bộ ngân hàng câu hỏi nếu không ôn thêm, không phải xác suất đỗ.
-      </p>
+      <p className="text-xs text-muted-foreground">{t('memory.forecastHelp')}</p>
     </section>
   );
 }
 
 function Workload({ counts }: { counts: number[] }) {
-  const labels = ['Ngay', '≤1h', '1–3h', '3–6h', '>6h'];
+  const { t } = useUiTranslation();
+  const { workloadConfig } = useChartConfigs();
+  const labels = [t('memory.immediate'), '≤1h', '1–3h', '3–6h', '>6h'];
   const data = counts.map((count, i) => ({ period: labels[i], count }));
 
   return (
     <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold">Khối lượng ôn tập</h3>
-          <p className="mt-1 text-xs text-muted-foreground">Lịch ôn theo thời gian</p>
+          <h3 className="text-sm font-semibold">{t('memory.workload')}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{t('memory.schedule')}</p>
         </div>
         <p className="text-xl font-semibold text-foreground tabular-nums">
-          {counts[0]} <span className="text-xs font-normal text-muted-foreground">đến hạn</span>
+          {counts[0]}{' '}
+          <span className="text-xs font-normal text-muted-foreground">{t('memory.dueLower')}</span>
         </p>
       </div>
       <ChartContainer
@@ -359,9 +375,7 @@ function Workload({ counts }: { counts: number[] }) {
           </div>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">
-        Mỗi câu đã lên lịch chỉ xuất hiện một lần; câu chưa học không nằm trong biểu đồ này.
-      </p>
+      <p className="text-xs text-muted-foreground">{t('memory.workloadHelp')}</p>
     </section>
   );
 }
@@ -373,8 +387,10 @@ export default function MemoryOverviewCharts({
   bank: QuestionBank;
   deadline?: number;
 }) {
+  const { t } = useUiTranslation();
+  const { memoryConfig, readinessConfig } = useChartConfigs();
   const { overview, error } = useMemoryOverview(bank, deadline);
-  if (error) return <p role="alert">Không đọc được lịch sử ghi nhớ.</p>;
+  if (error) return <p role="alert">{t('memory.historyError')}</p>;
   const { total, levels, readiness, due, domains } = overview;
   const coverage = total ? Math.round(((total - levels.new) / total) * 100) : 0;
 
@@ -382,9 +398,9 @@ export default function MemoryOverviewCharts({
     <>
       <div className="grid grid-cols-3 gap-2">
         {[
-          { label: 'Đã học', value: total - levels.new + '/' + total },
-          { label: 'Độ bao phủ', value: coverage + '%' },
-          { label: 'Đến hạn ôn', value: due },
+          { label: t('memory.studied'), value: total - levels.new + '/' + total },
+          { label: t('memory.coverage'), value: coverage + '%' },
+          { label: t('memory.due'), value: due },
         ].map((metric) => (
           <div
             key={metric.label}
@@ -398,26 +414,24 @@ export default function MemoryOverviewCharts({
       <Forecast data={overview} />
       {readiness && (
         <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
-          <h3 className="text-sm font-semibold">Sẵn sàng trước kỳ thi</h3>
+          <h3 className="text-sm font-semibold">{t('memory.readiness')}</h3>
           <Distribution
             id="memory-readiness"
-            rows={[{ label: 'Toàn bộ', total, ...readiness }]}
+            rows={[{ label: t('memory.entire'), total, ...readiness }]}
             config={readinessConfig}
             single
           />
-          <p className="text-xs text-muted-foreground">
-            Sẵn sàng khi đã ôn cách quãng đủ lần và điểm ghi nhớ dự báo đạt ít nhất 80/100.
-          </p>
+          <p className="text-xs text-muted-foreground">{t('memory.readyHelp')}</p>
         </section>
       )}
       <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
         <h3 className="text-sm font-semibold">
-          {readiness ? 'Mức sẵn sàng theo domain' : 'Mức ghi nhớ theo domain'}
+          {readiness ? t('memory.domainReadiness') : t('memory.domainMemory')}
         </h3>
         <Distribution
           id="memory-domains"
           rows={domains.map((domain) => ({
-            label: domain.id === 'review' ? 'Khác' : domain.id.toUpperCase(),
+            label: domain.id === 'review' ? t('memory.other') : domain.id.toUpperCase(),
             title: domain.label,
             total: domain.total,
             ...(domain.readiness ?? domain.levels),
@@ -427,10 +441,10 @@ export default function MemoryOverviewCharts({
       </section>
       <Workload counts={overview.workload} />
       <section className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-3 sm:p-4">
-        <h3 className="text-sm font-semibold">Phân bố mức ghi nhớ</h3>
+        <h3 className="text-sm font-semibold">{t('memory.distribution')}</h3>
         <Distribution
           id="memory-distribution"
-          rows={[{ label: 'Toàn bộ', total, ...levels }]}
+          rows={[{ label: t('memory.entire'), total, ...levels }]}
           config={memoryConfig}
           single
         />

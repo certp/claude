@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 
 import { BLUEPRINTS } from '../catalog/certificates';
 import type { QuestionBank } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { Button } from '../ui/components/button';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { examPools } from './sampling';
@@ -21,6 +22,7 @@ export function ExamDomainPicker({
   count: number;
   onChange: (domains: string[]) => void;
 }) {
+  const { t } = useUiTranslation();
   const pools = examPools(bank);
   const options = BLUEPRINTS[bank.cert].domains;
   const available = options.filter((option) => pools[option.id].length).map((option) => option.id);
@@ -31,9 +33,9 @@ export function ExamDomainPicker({
       id="exam-setup-domains"
       className="grid min-w-0 gap-2 border-0 p-0"
     >
-      <legend className="sr-only">Phạm vi thi</legend>
+      <legend className="sr-only">{t('exam.scope')}</legend>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Phạm vi thi</h3>
+        <h3 className="text-sm font-semibold">{t('exam.scope')}</h3>
         <Button
           id={all ? 'exam-clear-all' : 'exam-select-all'}
           variant="ghost"
@@ -42,7 +44,7 @@ export function ExamDomainPicker({
           disabled={!available.length}
           onClick={() => onChange(all ? [] : available)}
         >
-          {all ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+          {all ? t('exam.clearAll') : t('exam.selectAll')}
         </Button>
       </div>
       <ToggleGroup
@@ -72,10 +74,13 @@ export function ExamDomainPicker({
               </span>
               <span className="grid min-w-0 gap-0.5">
                 <span className="text-sm leading-snug font-medium [overflow-wrap:anywhere]">
-                  {option.vi}
+                  {t(option.labelKey)}
                 </span>
                 <span className="text-xs leading-tight text-muted-foreground">
-                  Trọng số {option.weight}% · {pools[option.id].length} có sẵn
+                  {t('exam.weightAvailable', {
+                    weight: option.weight,
+                    available: pools[option.id].length,
+                  })}
                 </span>
               </span>
               <span className="flex shrink-0 items-center gap-1.5">
@@ -86,7 +91,9 @@ export function ExamDomainPicker({
                   >
                     {quota[option.id] ?? 0}
                   </span>
-                  <span className="text-[11px] text-muted-foreground">câu</span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {t('exam.questionUnit')}
+                  </span>
                 </span>
                 <Check
                   aria-hidden="true"
@@ -99,7 +106,7 @@ export function ExamDomainPicker({
       </ToggleGroup>
       <div className="grid gap-1.5 pt-1">
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-medium">Cấu trúc đề thi</span>
+          <span className="font-medium">{t('exam.structure')}</span>
           <span
             className="text-muted-foreground tabular-nums"
             data-domain-selection
@@ -110,7 +117,9 @@ export function ExamDomainPicker({
         <div
           role="img"
           aria-label={options
-            .map((option) => option.id.toUpperCase() + ': ' + (quota[option.id] ?? 0) + ' câu')
+            .map((option) =>
+              t('exam.quota', { id: option.id.toUpperCase(), count: quota[option.id] ?? 0 }),
+            )
             .join(', ')}
           className="flex h-2 overflow-hidden rounded-full bg-secondary"
         >

@@ -66,11 +66,12 @@ function memoryDue(s: MemoryStats, now = Date.now()) {
 
 function memoryDueLabel(s: MemoryStats, now: number) {
   if (!s.dueAt) return null;
-  if (memoryDue(s, now)) return 'Đến hạn ôn';
+  if (memoryDue(s, now)) return { key: 'memory.due' };
   const minutes = Math.ceil((s.dueAt - now) / MINUTE);
-  const delay = minutes < 60 ? minutes + ' phút' : Math.ceil(minutes / 60) + ' giờ';
 
-  return 'Ôn lại sau ' + delay;
+  return minutes < 60
+    ? { key: 'memory.reviewMinutes', count: minutes }
+    : { key: 'memory.reviewHours', count: Math.ceil(minutes / 60) };
 }
 
 // Stability is a heuristic half-life, independent of the scheduled review interval.

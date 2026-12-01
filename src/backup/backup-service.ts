@@ -1,4 +1,5 @@
 import type { CertId, PracticeMode, Language } from '../catalog/types';
+import { normalizeLanguage } from '../core/language';
 import type { BackupStorage, MemoryEvent } from '../memory/types';
 type JsonRecord = Record<string, unknown>;
 type BackupSessions = Partial<Record<CertId, Partial<Record<PracticeMode, JsonRecord>>>>;
@@ -42,7 +43,7 @@ const backupIds = (v: unknown): v is string[] =>
 const backupInt = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 
-const backupError = () => Error('Dữ liệu phiên học, phiên thi hoặc cài đặt không hợp lệ.');
+const backupError = () => Error('backup.invalid');
 
 function backupMap(value: unknown, check: (v: unknown) => boolean) {
   if (!backupObject(value) || !Object.entries(value).every(([id, v]) => backupId(id) && check(v)))
@@ -207,7 +208,7 @@ function backupSnapshot(storage: BackupStorage) {
   }
   const lang = backupRead(storage, BACKUP_LANG_KEY);
   if (lang !== null && !isLanguage(lang)) throw backupError();
-  return { sessions, settings: lang === null ? {} : { lang }, pending };
+  return { sessions, settings: lang === null ? {} : { lang: normalizeLanguage(lang) }, pending };
 }
 
 function backupValidate(value: unknown) {
@@ -246,7 +247,7 @@ function backupValidate(value: unknown) {
   // Older backups may contain an appearance preference; ignore it without rejecting study data.
   const lang = value.settings.lang;
 
-  return { sessions, settings: isLanguage(lang) ? { lang } : {}, memory };
+  return { sessions, settings: isLanguage(lang) ? { lang: normalizeLanguage(lang) } : {}, memory };
 }
 
 function memoryExportText(storage: BackupStorage = localStorage) {
@@ -289,17 +290,14 @@ function backupApply(storage: BackupStorage, changes: Map<string, string>) {
         rollbackFailed = true;
       }
     }
-    if (rollbackFailed)
-      throw Error(
-        'Khôi phục dữ liệu sau lỗi lưu thất bại. Hãy giữ bản backup và kiểm tra dung lượng bộ nhớ.',
-      );
-    throw Error('Không thể lưu backup; dữ liệu trước import đã được giữ lại.');
+    if (rollbackFailed) throw Error('backup.rollbackFailed');
+    throw Error('backup.saveFailed');
   }
 }
 
 function memoryImportText(text: string, policy = 'keep', storage: BackupStorage = localStorage) {
-  if (typeof text !== 'string' || !text.trim()) throw Error('Hãy dán dữ liệu JSON.');
-  if (new Blob([text]).size > 10 * 1024 * 1024) throw Error('Dữ liệu vượt quá 10 MB.');
+  if (typeof text !== 'string' || !text.trim()) throw Error('backup.pasteRequired');
+  if (new Blob([text]).size > 10 * 1024 * 1024) throw Error('backup.dataLimit');
   const value = JSON.parse(text.trim());
   if (value?.schema !== BACKUP_SCHEMA) {
     const incoming = validateMemoryLedger(value);

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import React from 'react';
 
-import type { Question, QuestionView, Language, ReviewStatus } from '../catalog/types';
+import type { Question, QuestionView, DisplayLanguage, ReviewStatus } from '../catalog/types';
+import { useUiTranslation } from '../core/i18n';
 import { L, same } from '../core/utils.ts';
 import { Toggle } from './components/toggle-group';
 import { Icon } from './Icon';
@@ -18,20 +19,6 @@ function Rich({ html, className }: { html: string; className?: string }) {
   );
 }
 
-function LocalizedRich({ en, vi, language }: { en: string; vi: string; language: Language }) {
-  return (
-    <>
-      <Rich html={language === 'vi' || language === 'both' ? vi : en} />
-      {language === 'both' && (
-        <Rich
-          className="en mt-2 border-t border-dashed border-line pt-2 text-[.92em] font-normal text-muted"
-          html={en}
-        />
-      )}
-    </>
-  );
-}
-
 export function QuestionCard({
   question: q,
   number,
@@ -42,8 +29,6 @@ export function QuestionCard({
   status,
   memoryTag,
   language = 'en',
-  peek = false,
-  onPeek,
   onSelect,
 }: {
   question: QuestionView;
@@ -54,21 +39,24 @@ export function QuestionCard({
   showResult?: boolean;
   status?: ReviewStatus;
   memoryTag?: ReactNode;
-  language?: Language;
-  peek?: boolean;
-  onPeek?: () => void;
+  language?: DisplayLanguage;
   onSelect?: (key: string) => void;
 }) {
+  const { t } = useUiTranslation();
   const multi = q.m > 1;
-  const lang = mode === 'learn' && q.v ? (peek ? 'both' : language) : 'en';
+  const lang = language;
   const locked = checked || mode === 'review';
-  const labels = { correct: '✓ Chính xác', incorrect: '✗ Chưa đúng', unanswered: 'Chưa trả lời' };
+  const labels = {
+    correct: t('question.correct'),
+    incorrect: t('question.incorrect'),
+    unanswered: t('question.unanswered'),
+  };
 
   return (
     <>
       <div className="qhead mb-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5 min-[1800px]:text-sm">
         <span className="qnum rounded-md bg-primary px-3 py-1 text-[13px] font-semibold text-primary-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
-          Câu {number}
+          {t('common.questionNumber', { count: number })}
         </span>
         {mode === 'review' && status && (
           <span
@@ -86,50 +74,31 @@ export function QuestionCard({
         )}
         {multi ? (
           <span className="tag rounded-full bg-warn-soft px-2.5 py-1 text-warn">
-            Chọn {q.m} đáp án
+            {t('question.selectCount', { count: q.m })}
           </span>
         ) : (
-          <span>Chọn 1 đáp án</span>
+          <span>{t('question.one')}</span>
         )}
         {mode !== 'exam' && q.qualityFlags?.includes('content') && (
           <span
             className="quality-tag content inline-flex max-w-full items-center rounded-full bg-warn-soft px-2.5 py-1 text-xs leading-normal font-bold text-warn"
-            title="Câu hỏi hoặc lựa chọn có thể bị thiếu, sai chữ hoặc không đầy đủ."
+            title={t('question.contentWarning')}
           >
-            Nội dung có thể bị lỗi
+            {t('question.contentFlag')}
           </span>
         )}
         {mode !== 'exam' && q.qualityFlags?.includes('answer') && (
           <span
             className="quality-tag answer inline-flex max-w-full items-center rounded-full bg-bad-soft px-2.5 py-1 text-xs leading-normal font-bold text-bad"
-            title="Đáp án đang dùng để chấm điểm có thể chưa chính xác hoặc chưa được xác minh."
+            title={t('question.answerWarning')}
           >
-            Đáp án có thể sai
+            {t('question.answerFlag')}
           </span>
         )}
         {mode !== 'exam' && memoryTag}
-        {mode === 'learn' && q.v && language !== 'both' && (
-          <Toggle
-            id="btn-peek"
-            className={
-              'peek ml-auto cursor-pointer rounded-full border border-accent px-3 py-1 text-xs font-bold hover:bg-accent hover:text-accent-foreground max-[760px]:min-h-11 max-[760px]:min-w-11 ' +
-              (peek
-                ? 'on border-primary bg-primary text-primary-foreground'
-                : 'bg-transparent text-primary')
-            }
-            pressed={peek}
-            onPressedChange={onPeek}
-          >
-            {peek ? 'Ẩn bản dịch' : 'EN+VI'}
-          </Toggle>
-        )}
       </div>
       <div className="qtext rich mb-4 min-w-0 text-base leading-relaxed font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] max-[560px]:text-base min-[1536px]:text-[17px] min-[1800px]:text-lg [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-2 [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-1 [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-        <LocalizedRich
-          en={formatQuestionStem(q.q)}
-          vi={formatQuestionStem(q.v?.q ?? q.q)}
-          language={lang}
-        />
+        <Rich html={formatQuestionStem(lang === 'vi' ? (q.v?.q ?? q.q) : q.q)} />
       </div>
       <div className={'opts grid gap-2 ' + (multi ? 'multi' : '')}>
         {q.o.map((op, i) => {
@@ -179,26 +148,27 @@ export function QuestionCard({
                 {showResult ? correct ? <Icon name="check" /> : chosen ? '✗' : L(i) : L(i)}
               </span>
               <div className="t rich min-w-0 flex-1 pt-1 [overflow-wrap:anywhere] max-[760px]:pt-0 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-                <LocalizedRich
-                  en={op.h}
-                  vi={q.v?.o[i] ?? op.h}
-                  language={lang}
-                />
+                <Rich html={lang === 'vi' ? (q.v?.o[i] ?? op.h) : op.h} />
+                {showResult && q.id.startsWith('ccarp-') && (
+                  <p className="mt-1 text-xs text-muted">
+                    {t('question.sourceChoice', { key: op.k })}
+                  </p>
+                )}
                 {showResult && (chosen || correct) && (
                   <span className="choice-flags mt-2 flex flex-wrap gap-1.5">
                     {chosen && (
                       <span className="choice-flag chosen inline-flex rounded-md bg-primary-soft px-2 py-0.5 text-[11px] leading-normal font-bold text-primary">
-                        Bạn đã chọn
+                        {t('question.yourChoice')}
                       </span>
                     )}
                     {correct && (
                       <span className="choice-flag correct inline-flex rounded-md bg-ok-soft px-2 py-0.5 text-[11px] leading-normal font-bold text-ok">
-                        Đáp án đúng
+                        {t('question.right')}
                       </span>
                     )}
                     {chosen && !correct && (
                       <span className="choice-flag incorrect inline-flex rounded-md bg-bad-soft px-2 py-0.5 text-[11px] leading-normal font-bold text-bad">
-                        Đáp án sai
+                        {t('question.wrong')}
                       </span>
                     )}
                   </span>
@@ -213,6 +183,7 @@ export function QuestionCard({
 }
 
 export function AnswerTip({ question: q }: { question: Question }) {
+  const { t } = useUiTranslation();
   const tip = q.tip;
   if (!tip || typeof tip.text !== 'string') return null;
   const caution = tip.kind === 'caution';
@@ -225,16 +196,16 @@ export function AnswerTip({ question: q }: { question: Question }) {
         (caution ? 'caution border-l-bad!' : 'border-l-accent!')
       }
     >
-      <h5>{caution ? 'Lưu ý khi làm câu này' : 'Mẹo nhận diện đáp án'}</h5>
+      <h5>{caution ? t('question.caution') : t('question.tip')}</h5>
       <p>{tip.text}</p>
       {!caution && tip.contrast && (
         <p className="tip-contrast mt-2 border-t border-dashed border-line pt-2">
-          <b>Phân biệt với câu dễ nhầm:</b> {tip.contrast}
+          <b>{t('question.contrast')}</b> {tip.contrast}
         </p>
       )}
       {cues.length > 0 && (
         <div className="tip-keywords mt-2 text-[13px] text-muted">
-          <b>Cụm từ cần nhận diện (chỉ trong ngữ cảnh câu này):</b>{' '}
+          <b>{t('question.cues')}</b>{' '}
           {cues.map((cue, i) => (
             <React.Fragment key={i}>
               {i > 0 ? ' · ' : ''}
@@ -247,12 +218,26 @@ export function AnswerTip({ question: q }: { question: Question }) {
   );
 }
 
-export function Explanation({ question: q }: { question: Question }) {
+export function Explanation({
+  question: q,
+  language = 'en',
+}: {
+  question: Question;
+  language?: DisplayLanguage;
+}) {
+  const { t } = useUiTranslation();
+  const explanation = language === 'vi' && q.v ? q.v.e : q.e;
+  const missing = q.missingExplanation || (!explanation && (q.e || q.v?.e));
+
   return (
     <>
-      {q.e && (
+      {(explanation || missing) && (
         <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-          <b>Giải thích:</b> <Rich html={q.e} />
+          <b>{t('question.explanation')}</b>
+          {q.id.startsWith('ccarp-') && (
+            <p className="text-xs text-muted">{t('question.sourceNote')}</p>
+          )}
+          {explanation ? <Rich html={explanation} /> : <p>{t('missingExplanation')}</p>}
         </div>
       )}
       <AnswerTip question={q} />
@@ -264,11 +249,14 @@ export function Feedback({
   question: q,
   selected,
   reveal = false,
+  language = 'en',
 }: {
   question: Question;
   selected: string[];
   reveal?: boolean;
+  language?: DisplayLanguage;
 }) {
+  const { t } = useUiTranslation();
   const ok = same(selected, q.a),
     none = !selected.length && reveal;
   const letters = q.a
@@ -287,11 +275,16 @@ export function Feedback({
             : 'ko border-bad/40 bg-card [&_h4]:text-bad')
       }
     >
-      <h4>{none ? '? đáp án' : ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</h4>
+      <h4>
+        {none ? t('question.reveal') : ok ? t('question.correctBang') : t('question.incorrect')}
+      </h4>
       <div className="ans mb-2 text-sm">
-        Đáp án đúng: <b>{letters}</b>
+        {t('question.rightColon')} <b>{letters}</b>
       </div>
-      <Explanation question={q} />
+      <Explanation
+        question={q}
+        language={language}
+      />
     </div>
   );
 }

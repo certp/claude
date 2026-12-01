@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { QUESTION_COUNTS } from '../catalog/question-bank';
+import { useUiTranslation } from '../core/i18n';
 import { KEY } from '../core/storage.ts';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
 import { Button, buttonVariants } from '../ui/components/button';
@@ -15,24 +16,23 @@ import {
 } from '../ui/components/select';
 import { memoryExportText, memoryImportText } from './backup-service.ts';
 
-const backupPolicyOptions = [
-  { value: 'keep', label: 'Giữ dữ liệu thiết bị này (mặc định)' },
-  { value: 'restore', label: 'Ưu tiên dữ liệu từ backup' },
-];
-
 type Mode = 'export' | 'import' | null;
 type Policy = 'keep' | 'restore';
 type Message = { text: string; error?: boolean };
-const pendingMessage =
-  'Có thống kê chưa ghi được vào bộ nhớ. Hãy kiểm tra dung lượng rồi tải lại trang hoặc export để thử lưu lại.';
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorKey = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const sessionKeys = Object.keys(QUESTION_COUNTS).flatMap((cert) =>
   ['learn', 'exam'].map((mode) => KEY(cert, mode)),
 );
 
 export function BackupPanel() {
+  const { t } = useUiTranslation();
+  const backupPolicyOptions = [
+    { value: 'keep', label: t('backup.keep') },
+    { value: 'restore', label: t('backup.restore') },
+  ];
+  const pendingMessage = t('backup.pending');
   const [mode, setMode] = useState<Mode>(null);
   const [text, setText] = useState('');
   const [policy, setPolicy] = useState<Policy>('keep');
@@ -98,11 +98,10 @@ export function BackupPanel() {
       const result = memoryExportText();
       open('export', result.text);
       setMessage({
-        text:
-          'Đã tạo full backup với ' + result.count + ' lượt trả lời, tiến độ Học/Thi và cài đặt.',
+        text: t('backup.exportSuccess', { count: result.count }),
       });
     } catch (error) {
-      setMessage({ text: 'Không thể export: ' + errorText(error), error: true });
+      setMessage({ text: t('backup.exportError', { error: t(errorKey(error)) }), error: true });
     }
   }
 
@@ -112,21 +111,13 @@ export function BackupPanel() {
       hide();
       setMessage({
         text:
-          'Đã hợp nhất ' +
-          result.added +
-          ' lượt mới; ' +
-          result.existing +
-          ' lượt đã tồn tại.' +
+          t('backup.mergeSuccess', { added: result.added, existing: result.existing }) +
           ('full' in result && result.full
-            ? ' Khôi phục ' +
-              result.restored +
-              ' mục; giữ ' +
-              result.kept +
-              ' mục trên thiết bị này.'
+            ? t('backup.mergeDetails', { restored: result.restored, kept: result.kept })
             : ''),
       });
     } catch (error) {
-      setMessage({ text: 'Không thể import: ' + errorText(error), error: true });
+      setMessage({ text: t('backup.importError', { error: t(errorKey(error)) }), error: true });
     }
   }
 
@@ -150,9 +141,7 @@ export function BackupPanel() {
     }
     if (generation !== transferGeneration.current.version) return;
     setMessage({
-      text: copied
-        ? 'Đã sao chép JSON.'
-        : 'Không thể tự động sao chép. Hãy dùng Cmd+C / Ctrl+C hoặc menu Sao chép trên thiết bị.',
+      text: copied ? t('backup.copied') : t('backup.copyFailed'),
       error: !copied,
     });
   }
@@ -161,25 +150,22 @@ export function BackupPanel() {
     if (!file || mode !== 'import') return;
     const generation = transferGeneration.current.version;
     try {
-      if (file.size > 10 * 1024 * 1024) throw Error('File vượt quá 10 MB.');
+      if (file.size > 10 * 1024 * 1024) throw Error(t('backup.fileLimit'));
       const value = await file.text();
       if (generation !== transferGeneration.current.version) return;
       setText(value);
       importText(value);
     } catch (error) {
       if (generation === transferGeneration.current.version)
-        setMessage({ text: 'Không thể import: ' + errorText(error), error: true });
+        setMessage({ text: t('backup.importError', { error: t(errorKey(error)) }), error: true });
     }
   }
 
   return (
     <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
       <div>
-        <h3>Sao lưu toàn bộ dữ liệu</h3>
-        <p className="sub text-sm text-muted">
-          Sao lưu thống kê, tiến độ Học/Thi và ngôn ngữ của tất cả chứng chỉ. Hỗ trợ copy/paste và
-          file JSON.
-        </p>
+        <h3>{t('backup.title')}</h3>
+        <p className="sub text-sm text-muted">{t('backup.description')}</p>
       </div>
       <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
         <Button
@@ -191,7 +177,7 @@ export function BackupPanel() {
           aria-controls="memory-transfer"
           onClick={exportAll}
         >
-          Export toàn bộ
+          {t('backup.export')}
         </Button>
         <Button
           ref={importButton}
@@ -205,7 +191,7 @@ export function BackupPanel() {
             setMessage({ text: '' });
           }}
         >
-          Import backup
+          {t('backup.import')}
         </Button>
       </div>
       <div
@@ -217,9 +203,7 @@ export function BackupPanel() {
           htmlFor="memory-text"
           id="memory-text-label"
         >
-          {mode === 'export'
-            ? 'JSON backup toàn bộ — sao chép nội dung'
-            : 'Dán JSON backup (hoặc thống kê V1/V2/V3) từ thiết bị khác'}
+          {mode === 'export' ? t('backup.copyContent') : t('backup.pasteContent')}
         </label>
         <textarea
           className="block max-h-[45vh] min-h-[110px] w-full min-w-0 resize-y rounded-[9px] border border-line bg-surface-alt p-2.5 font-mono text-[13px] leading-normal [overflow-wrap:anywhere] text-ink focus:outline-2 focus:outline-offset-1 focus:outline-primary"
@@ -231,7 +215,7 @@ export function BackupPanel() {
           autoComplete="off"
           autoCorrect="off"
           readOnly={mode === 'export'}
-          placeholder={mode === 'import' ? 'Dán dữ liệu JSON vào đây…' : ''}
+          placeholder={mode === 'import' ? t('backup.placeholder') : ''}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
@@ -241,9 +225,7 @@ export function BackupPanel() {
             className="max-w-lg"
           >
             <Field>
-              <FieldLabel htmlFor="backup-policy">
-                Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng
-              </FieldLabel>
+              <FieldLabel htmlFor="backup-policy">{t('backup.conflict')}</FieldLabel>
               <Select
                 items={backupPolicyOptions}
                 value={policy}
@@ -254,7 +236,7 @@ export function BackupPanel() {
                 <SelectTrigger id="backup-policy">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent aria-label="Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng">
+                <SelectContent aria-label={t('backup.conflict')}>
                   {backupPolicyOptions.map((option) => (
                     <SelectItem
                       key={option.value}
@@ -275,7 +257,7 @@ export function BackupPanel() {
             id="memory-transfer-action"
             onClick={() => void transfer()}
           >
-            {mode === 'export' ? 'Sao chép' : 'Hợp nhất dữ liệu'}
+            {mode === 'export' ? t('backup.copy') : t('backup.merge')}
           </Button>
           {mode === 'export' ? (
             <a
@@ -285,7 +267,7 @@ export function BackupPanel() {
               download={download?.filename}
               aria-disabled={!download}
             >
-              Tải file JSON
+              {t('backup.download')}
             </a>
           ) : (
             <Button
@@ -294,7 +276,7 @@ export function BackupPanel() {
               id="memory-transfer-file"
               onClick={() => input.current?.click()}
             >
-              Chọn file JSON
+              {t('backup.chooseFile')}
             </Button>
           )}
           <Button
@@ -307,7 +289,7 @@ export function BackupPanel() {
               trigger.current?.focus();
             }}
           >
-            Đóng
+            {t('common.close')}
           </Button>
         </div>
         <input

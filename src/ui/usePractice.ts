@@ -10,9 +10,7 @@ export function useSessionActions<T>(store: SessionStore<T>) {
 
   return useCallback(
     (action: SessionAction<T>, persist = true) =>
-      store.update(action, persist, () =>
-        report('Không thể lưu tiến độ. Hãy kiểm tra dung lượng bộ nhớ trước khi thoát trang.'),
-      ),
+      store.update(action, persist, () => report('storage.progressFailed')),
     [store, report],
   );
 }

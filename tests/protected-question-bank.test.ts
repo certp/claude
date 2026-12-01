@@ -4,55 +4,105 @@ import { test } from 'vite-plus/test';
 
 import { protectQuestionBank } from '../scripts/protect-question-bank';
 import { openProtectedBank } from '../src/catalog/protected-question-bank';
+import type { Question } from '../src/catalog/types';
 
 const origin = 'https://example.com';
 const mask = Buffer.alloc(32, 7).toString('base64');
-const source = {
-  qs: [
-    {
-      id: 'one',
-      topic: 'd1',
-      m: 1,
-      q: 'Synthetic question one.',
-      o: [{ k: 'a', h: 'Yes' }],
-      a: ['a'],
-    },
-    {
-      id: 'two',
-      topic: 'd2',
-      m: 1,
-      q: 'Synthetic question two.',
-      o: [{ k: 'b', h: 'No' }],
-      a: ['b'],
-    },
-  ],
-};
+const questions: Question[] = [
+  {
+    id: 'one',
+    topic: 'd1',
+    m: 1,
+    q: 'Synthetic question one.',
+    o: [{ k: 'a', h: 'Yes' }],
+    a: ['a'],
+    e: 'English explanation',
+    v: { q: 'Vietnamese question', o: ['Vietnamese answer'], e: 'Vietnamese explanation' },
+  },
+  {
+    id: 'two',
+    topic: 'd2',
+    m: 1,
+    q: 'Synthetic question two.',
+    o: [{ k: 'b', h: 'No' }],
+    a: ['b'],
+    e: 'Legacy explanation',
+    v: { q: 'Another translation', o: ['Translated answer'] },
+  },
+];
 
-test('each question is independently encrypted and only the requested record is decoded', async () => {
-  const bank = protectQuestionBank(JSON.stringify(source), 'ccaf', origin, mask);
-  const second = protectQuestionBank(JSON.stringify(source), 'ccaf', origin, mask);
-  assert.notEqual(bank.share, second.share);
-  assert.notEqual(bank.bytes, second.bytes);
-  assert.ok(!JSON.stringify(bank).includes(source.qs[0].q));
-  const bytes = Buffer.from(bank.bytes, 'base64');
-  bytes[bank.index[1][4] + 12] ^= 1;
-  bank.bytes = bytes.toString('base64');
-  const reader = await openProtectedBank(bank, 'ccaf', origin, mask);
-  assert.deepEqual(await reader.read('one'), source.qs[0]);
-  await assert.rejects(reader.read('two'));
-  assert.deepEqual(
-    reader.metadata.map(({ id }) => id),
-    ['one', 'two'],
-  );
+test('metadata needs no network; English exam works offline after preparation', async () => {
+  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
+  const requests: string[] = [];
+  let offline = false;
+  const reader = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    if (offline) throw new Error('Offline');
+    requests.push(name);
+    return chunks.get(name)!;
+  });
+  assert.equal(requests.length, 0);
+  await Promise.all([reader.prepare('en'), reader.prepare('en')]);
+  assert.deepEqual(requests.sort(), [bank.packs.core.name, bank.packs.en.name].sort());
+  offline = true;
+  for (const q of questions) {
+    const english = await reader.read(q.id, 'en');
+    assert.equal(english.q, q.q);
+    assert.equal(english.v, undefined);
+    assert.deepEqual(await reader.readAnswers(q.id), q.a);
+  }
+  await assert.rejects(reader.read('one', 'both'));
+  offline = false;
+  assert.deepEqual(await reader.read('one'), questions[0]);
+  assert.equal(requests.length, 3);
 });
 
-test('protected records reject copied origins, file URLs, wrong certificate and tampering', async () => {
-  const bank = protectQuestionBank(JSON.stringify(source), 'ccaf', origin, mask);
-  await assert.rejects(openProtectedBank(bank, 'ccaf', 'https://other.example', mask));
-  await assert.rejects(openProtectedBank(bank, 'ccaf', 'null', mask));
-  const wrong = await openProtectedBank(bank, 'ccao', origin, mask);
+test('Vietnamese loads no English pack, retains keys and falls back for legacy explanations', async () => {
+  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
+  const requests: string[] = [];
+  const reader = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    requests.push(name);
+    return chunks.get(name)!;
+  });
+  const vietnamese = await reader.read('one', 'vi');
+  assert.equal(vietnamese.q, questions[0].v?.q);
+  assert.equal(vietnamese.v?.e, questions[0].v?.e);
+  assert.equal(vietnamese.e, undefined);
+  assert.deepEqual(vietnamese.a, questions[0].a);
+  assert.equal((await reader.read('two', 'vi')).e, questions[1].e);
+  assert.deepEqual(requests.sort(), [bank.packs.core.name, bank.packs.vi.name].sort());
+  assert.deepEqual(await reader.read('two', 'both'), questions[1]);
+  assert.equal(requests.length, 3);
+});
+
+test('corrupt pack is rejected before caching; retry works without resetting other packs', async () => {
+  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
+  let corrupt = true;
+  const reader = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    const bytes = Uint8Array.from(chunks.get(name)!);
+    if (corrupt && name === bank.packs.en.name) bytes[0] ^= 1;
+    return bytes;
+  });
+  await assert.rejects(reader.prepare('en'), /digest/);
+  corrupt = false;
+  await reader.prepare('en');
+  assert.equal((await reader.read('one', 'en')).q, questions[0].q);
+});
+
+test('wrong origin, key and record boundaries are rejected', async () => {
+  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
+
+  const load = async (name: string) => chunks.get(name)!;
+
+  await assert.rejects(openProtectedBank(bank, 'ccaf', 'https://other.example', mask, load));
+  await assert.rejects(openProtectedBank(bank, 'ccaf', 'null', mask, load));
+  const wrong = await openProtectedBank(
+    bank,
+    'ccaf',
+    origin,
+    Buffer.alloc(32, 8).toString('base64'),
+    load,
+  );
   await assert.rejects(wrong.read('one'));
-  bank.index[0][1] = 'd9';
-  const tampered = await openProtectedBank(bank, 'ccaf', origin, mask);
-  await assert.rejects(tampered.read('one'));
+  bank.packs.en.records[0][0] += 1;
+  await assert.rejects(openProtectedBank(bank, 'ccaf', origin, mask, load), /Invalid packed/);
 });

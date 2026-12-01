@@ -1,7 +1,8 @@
 import type { Locale } from 'date-fns';
-import { vi } from 'date-fns/locale';
+import { enUS, vi } from 'date-fns/locale';
 import { useEffect, useRef } from 'react';
 
+import { useUiTranslation } from '../../core/i18n';
 import { cn } from '../utils';
 import { Button } from './button';
 import { Calendar } from './calendar';
@@ -69,7 +70,7 @@ export type DateTimeValue = { date: Date; hour: number; minute: number };
 export function DateTimePicker({
   value,
   min,
-  locale = vi,
+  locale,
   className,
   onValueChange,
 }: {
@@ -79,6 +80,7 @@ export function DateTimePicker({
   className?: string;
   onValueChange: (value: DateTimeValue) => void;
 }) {
+  const { t, i18n } = useUiTranslation();
   const { date, hour, minute } = value;
 
   return (
@@ -93,18 +95,18 @@ export function DateTimePicker({
         defaultMonth={date}
         startMonth={min}
         disabled={{ before: min }}
-        locale={locale}
+        locale={locale ?? (i18n.language === 'vi' ? vi : enUS)}
         onSelect={(date) => onValueChange({ ...value, date })}
       />
       <div className="grid grid-cols-2 gap-2">
         <TimeColumn
-          label="Giờ"
+          label={t('time.hour')}
           count={24}
           value={hour}
           onChange={(hour) => onValueChange({ ...value, hour })}
         />
         <TimeColumn
-          label="Phút"
+          label={t('time.minute')}
           count={60}
           value={minute}
           onChange={(minute) => onValueChange({ ...value, minute })}
