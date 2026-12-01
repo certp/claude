@@ -1,5 +1,5 @@
 import { CalendarClock } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 
 import { Button } from '../ui/components/button';
 import { DateTimePicker } from '../ui/components/date-time-picker';
@@ -46,6 +46,24 @@ export function ExamDeadline({
   const draftTime = new Date(date);
   draftTime.setHours(hour, minute, 0, 0);
 
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = new Date(date).setHours(hour, minute, 0, 0);
+    const selected = new Date(value);
+    if (
+      !Number.isFinite(value) ||
+      value <= Date.now() ||
+      selected.getHours() !== hour ||
+      selected.getMinutes() !== minute
+    ) {
+      setError('Hãy chọn ngày giờ thi hợp lệ trong tương lai.');
+      return;
+    }
+    setError('');
+    onChange(value);
+    setOpen(false);
+  }
+
   return (
     <Dialog
       open={open}
@@ -83,22 +101,7 @@ export function ExamDeadline({
         </DialogHeader>
         <form
           className="grid min-w-0 gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const value = draftTime.getTime();
-            if (
-              !Number.isFinite(value) ||
-              value <= Date.now() ||
-              draftTime.getHours() !== hour ||
-              draftTime.getMinutes() !== minute
-            ) {
-              setError('Hãy chọn ngày giờ thi hợp lệ trong tương lai.');
-              return;
-            }
-            setError('');
-            onChange(value);
-            setOpen(false);
-          }}
+          onSubmit={submit}
         >
           <div className="grid min-w-0 gap-2">
             <DateTimePicker
