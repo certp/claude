@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import type {
   Certificate,
-  QuestionBank,
+  ReadableQuestionBank,
   ExamResultSession,
   ExamReport,
   ReviewFilter,
@@ -104,7 +104,7 @@ function DomainScores({ report }: { report: ExamReport }) {
 
 type ResultProps = {
   cert: Certificate;
-  bank: QuestionBank;
+  bank: ReadableQuestionBank;
   session: ExamResultSession;
   onRetry: () => void;
   onRetake: () => void;
@@ -125,7 +125,7 @@ export function ExamResult(props: ResultProps) {
   );
 }
 
-function ExamResultContent({
+export function ExamResultContent({
   cert: c,
   bank,
   session: s,
@@ -143,7 +143,7 @@ function ExamResultContent({
   const reviewSection = useRef<HTMLElement>(null);
 
   function openReview(filter: ReviewFilter, id?: string) {
-    const ids: string[] = examReviewIds(bank, s.ids, s.ans, filter, grades);
+    const ids: string[] = examReviewIds(s.ids, s.ans, filter, grades);
     setReview({ filter, id: id && ids.includes(id) ? id : ids[0] });
     setMapOpen(false);
   }
@@ -152,7 +152,7 @@ function ExamResultContent({
     if (review) reviewSection.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [review]);
   const items = s.ids.map((id) => {
-    const status = examReviewStatus(bank.byId[id], exSel(s, id), grades[id]);
+    const status = examReviewStatus(exSel(s, id), grades[id]);
 
     return {
       id,

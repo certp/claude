@@ -3,7 +3,7 @@ import { Bookmark, Eraser, LayoutGrid, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import type { Certificate, QuestionBank, ExamRunSession, ExamSession } from '../catalog/types';
+import type { Certificate, ReadableQuestionBank, ExamRunSession, ExamSession } from '../catalog/types';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionAction } from '../core/session-store';
@@ -54,12 +54,14 @@ export function ExamRun({
   session: s,
   update,
   onSubmit,
+  pending,
 }: {
   cert: Certificate;
-  bank: QuestionBank;
+  bank: ReadableQuestionBank;
   session: ExamRunSession;
   update: (action: SessionAction<ExamSession>) => boolean;
   onSubmit: () => void;
+  pending: boolean;
 }) {
   const [confirm, setConfirm] = useState(false);
   const mobile = useSyncExternalStore(subscribeMobile, isMobile, () => false);
@@ -112,7 +114,7 @@ export function ExamRun({
       else if (e.key === 'ArrowLeft') go(s.idx - 1);
       else if (/^[1-9]$/.test(e.key) && q?.o[+e.key - 1]) select(q.o[+e.key - 1].k);
     },
-    confirm || (mobile && mapOpen),
+    pending || confirm || (mobile && mapOpen),
   );
   const navigator = (
     <QuestionMap
@@ -130,7 +132,10 @@ export function ExamRun({
   );
 
   return (
-    <div
+    <div aria-busy={pending}>
+      {pending && <p role="status" className="sr-only">Đang chấm điểm…</p>}
+      <div
+      inert={pending}
       className="min-h-screen"
       style={{ '--accent': cert.accent } as CSSProperties}
     >
@@ -166,9 +171,10 @@ export function ExamRun({
           <Button
             className={buttonClass('primary', 'min-h-11 px-3 font-semibold sm:min-h-9')}
             id="btn-submit"
+            disabled={pending}
             onClick={() => setConfirm(true)}
           >
-            Nộp bài
+            {pending ? 'Đang chấm điểm…' : 'Nộp bài'}
           </Button>
         </div>
         <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs sm:gap-3 sm:px-6">
@@ -401,6 +407,7 @@ export function ExamRun({
           Bạn có chắc chắn muốn nộp bài?
         </ConfirmDialog>
       )}
+      </div>
     </div>
   );
 }

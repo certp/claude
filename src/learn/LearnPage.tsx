@@ -1,7 +1,8 @@
 import { Eye, EyeOff, ListOrdered, ListRestart, RefreshCw, Shuffle } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
-import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
+import type { Certificate, ReadableQuestionBank, LearnSession } from '../catalog/types';
+import { hasSolution } from '../catalog/question-reader';
 import type { SessionStore } from '../core/session-store';
 import { hasPriorityFilter } from '../memory/memory-view';
 import { MemoryTag } from '../memory/MemoryTag';
@@ -31,7 +32,7 @@ export function LearnPage({
   store,
 }: {
   cert: Certificate;
-  bank: QuestionBank;
+  bank: ReadableQuestionBank;
   session: LearnSession;
   store: SessionStore<LearnSession>;
 }) {
@@ -42,6 +43,8 @@ export function LearnPage({
     n,
     selected,
     checked,
+    pending,
+    gradesPending,
     items,
     language,
     reveal,
@@ -60,7 +63,10 @@ export function LearnPage({
   } = model;
 
   return (
-    <div>
+    <div aria-busy={pending}>
+      {pending && <p role="status" className="sr-only">Đang kiểm tra đáp án…</p>}
+      {gradesPending && <p role="status" className="sr-only">Đang tải tiến độ…</p>}
+      <div inert={pending}>
       <Topbar
         cert={cert}
         count={bank.qs.length}
@@ -144,7 +150,7 @@ export function LearnPage({
                       />
                     }
                   />
-                  {checked ? (
+                  {checked && hasSolution(q) ? (
                     <Feedback
                       question={q}
                       selected={selected}
@@ -184,7 +190,7 @@ export function LearnPage({
                       variant="default"
                       className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:flex-none sm:px-3"
                       id="btn-check"
-                      disabled={selected.length !== q.m}
+                      disabled={pending || selected.length !== q.m}
                       onClick={check}
                     >
                       <Icon name="check" />
@@ -212,6 +218,7 @@ export function LearnPage({
           và bộ lọc ghi nhớ hiện tại. Lịch sử ghi nhớ vẫn được giữ.
         </ConfirmDialog>
       )}
+      </div>
     </div>
   );
 }

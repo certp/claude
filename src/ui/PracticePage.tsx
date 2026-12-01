@@ -9,7 +9,7 @@ import {
 
 import type {
   PracticeMode,
-  QuestionBank,
+  ReadableQuestionBank,
   Certificate,
   LearnSession,
   ExamSession,
@@ -69,7 +69,7 @@ export function PracticePage({
   mode,
 }: {
   cert: Certificate;
-  bank: QuestionBank;
+  bank: ReadableQuestionBank;
   mode: PracticeMode;
 }) {
   const session = useMemo(() => createPracticeSession(bank, mode), [bank, mode]);

@@ -3,13 +3,15 @@ import React from 'react';
 
 import type {
   Certificate,
-  QuestionBank,
+  ReadableQuestionBank,
+  Question,
   ExamResultSession,
   ExamReport,
   ReviewFilter,
   ReviewStatus,
   QuestionGrades,
 } from '../catalog/types';
+import { hasSolution } from '../catalog/question-reader';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import { MemoryTag } from '../memory/MemoryTag';
@@ -21,21 +23,10 @@ import { QuestionCard, Explanation } from '../ui/QuestionCard';
 import { exSel } from './exam-session.ts';
 import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
 
-export function ExamReview({
-  cert,
-  bank,
-  session,
-  report,
-  filter,
-  activeId,
-  onReview,
-  sectionRef,
-  memoryTagFor,
-  grades,
-}: {
+type ReviewProps = {
   cert: Certificate;
-  bank: QuestionBank;
-  grades?: QuestionGrades;
+  bank: ReadableQuestionBank;
+  grades: QuestionGrades;
   session: ExamResultSession;
   report: Pick<ExamReport, 'total' | 'correct' | 'unanswered'>;
   filter?: ReviewFilter | null;
@@ -43,18 +34,41 @@ export function ExamReview({
   onReview: (filter: ReviewFilter, id?: string) => void;
   sectionRef?: RefObject<HTMLElement | null>;
   memoryTagFor?: (id: string) => ReactNode;
-}) {
-  const reviewedIds: string[] = filter
-    ? examReviewIds(bank, session.ids, session.ans, filter, grades)
-    : [];
+};
+
+export function ExamReview(props: ReviewProps) {
+  const { bank, session, filter, activeId, grades } = props;
+  const reviewedIds = filter ? examReviewIds(session.ids, session.ans, filter, grades) : [];
   const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
-  const pos = reviewedIds.indexOf(id);
   const rawQuestion = useQuestionReader(bank, id, true);
+  if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
+
+  return <ExamReviewContent {...props} reviewedIds={reviewedIds} id={id} question={question} />;
+}
+
+export function ExamReviewContent({
+  cert,
+  session,
+  report,
+  filter,
+  onReview,
+  sectionRef,
+  memoryTagFor,
+  reviewedIds,
+  id,
+  question,
+  grades,
+}: Omit<ReviewProps, 'bank' | 'activeId'> & {
+  reviewedIds: string[];
+  id: string;
+  question: Question | null;
+}) {
   if (!filter) return null;
+  const pos = reviewedIds.indexOf(id);
   const selected = id ? exSel(session, id) : [];
   const status: ReviewStatus | undefined = question
-    ? examReviewStatus(question, selected)
+    ? examReviewStatus(selected, grades[id])
     : undefined;
   const { total: n, correct, unanswered: un } = report;
   const filters: [ReviewFilter, string][] = [

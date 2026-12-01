@@ -1,7 +1,7 @@
 import type { QuestionBank, LearnSession, QuestionGrades } from '../catalog/types';
 import { optionOrders } from '../core/question-session.ts';
 import { KEY } from '../core/storage.ts';
-import { same } from '../core/utils.ts';
+import { requireGrade } from '../catalog/question-reader';
 import { memoryEvent } from '../memory/history.ts';
 import { effectiveMemoryFilter } from '../memory/memory-view.ts';
 import type { ReportStorageError } from '../memory/session-journal';
@@ -24,9 +24,9 @@ export function changeExamDeadline(
 export function checkAnswer(
   bank: QuestionBank,
   session: LearnSession,
+  correct: boolean,
   reveal = false,
   report?: ReportStorageError,
-  correct?: boolean,
 ): LearnSession | null {
   const cert = bank.cert;
   const id = session.order[session.idx];
@@ -42,7 +42,7 @@ export function checkAnswer(
   return saveMemoryTransition(
     key,
     next,
-    [memoryEvent(cert, id, correct ?? same(selected, q.a), 'learn')],
+    [memoryEvent(cert, id, correct, 'learn')],
     report,
   );
 }
@@ -103,10 +103,10 @@ export function changeOrder(
 export function retryWrong(
   bank: QuestionBank,
   session: LearnSession,
-  grades?: QuestionGrades,
+  grades: QuestionGrades,
 ): LearnSession {
   const wrong = session.order.filter(
-    (id) => session.checked[id] && !(grades?.[id] ?? same(session.ans[id] || [], bank.byId[id].a)),
+    (id) => session.checked[id] && !requireGrade(grades, id),
   );
   if (!wrong.length) return session;
   const next = {

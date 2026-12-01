@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import type { QuestionBank, LearnSession } from '../catalog/types';
+import type { ReadableQuestionBank, LearnSession } from '../catalog/types';
 import { useQuestionGrades, useQuestionReader } from '../catalog/useQuestionReader';
+import { requireGrade } from '../catalog/question-reader';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionStore } from '../core/session-store';
+import { KEY } from '../core/storage';
+import { useSessionOperation } from '../core/useSessionOperation';
 import { useLanguagePreference } from '../core/useLanguagePreference';
 import { useMemoryFilterOptions, useMemoryNow } from '../memory/useMemory';
 import { useStorageNotice } from '../ui/StorageNotice';
-import { useSessionActions, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
+import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import {
   changeExamDeadline,
   checkAnswer,
@@ -20,12 +23,12 @@ import {
 import { selectedDomains } from './learn-session';
 
 export function useLearnSession(
-  bank: QuestionBank,
+  bank: ReadableQuestionBank,
   s: LearnSession,
   store: SessionStore<LearnSession>,
 ) {
   const report = useStorageNotice();
-  const update = useSessionActions(store);
+  const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'learn'));
   const [language, setLanguage] = useLanguagePreference();
   const [reveal, setReveal] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
@@ -61,7 +64,7 @@ export function useLearnSession(
   const items = s.order.map((id) => ({
     id,
     m: questions[id].m,
-    cls: s.checked[id] && grades ? (grades[id] ? 'done' : 'bad') : '',
+    cls: s.checked[id] && grades ? (requireGrade(grades, id) ? 'done' : 'bad') : '',
   }));
 
   const st = { ok: 0, ko: 0, left: n };
@@ -73,22 +76,13 @@ export function useLearnSession(
   }
 
   function check() {
-    if (!bank.reader) {
-      update((state) => checkAnswer(bank, state, reveal, report), false);
-      return;
-    }
-    const snapshot = store.getSnapshot();
-    if (!q || !snapshot || checked || selected.length !== q.m) return;
-    void bank.reader.grade({ [id]: selected }).then(
-      (result) => {
-        update(
-          (state) =>
-            state === snapshot ? checkAnswer(bank, state, reveal, report, result[id]) : null,
-          false,
-        );
-      },
-      () => report('Không thể kiểm tra đáp án. Hãy thử lại.'),
-    );
+    if (!q || checked || selected.length !== q.m) return;
+    void run(async (snapshot, signal) => {
+      const activeId = snapshot.order[snapshot.idx];
+      const result = await bank.reader.grade({ [activeId]: snapshot.ans[activeId] || [] }, signal);
+
+      return (state) => checkAnswer(bank, state, requireGrade(result, activeId), reveal, report);
+    }, 'Không thể kiểm tra đáp án. Hãy thử lại.');
   }
 
   function reorder(rnd: boolean, patch: Partial<LearnSession> = {}, force = false) {
@@ -154,7 +148,7 @@ export function useLearnSession(
       if (checked) go(s.idx + 1);
       else check();
     } else if (/^[1-9]$/.test(e.key) && !checked && q.o[+e.key - 1]) select(q.o[+e.key - 1].k);
-  }, confirmReset);
+  }, confirmReset || pending);
   return {
     s,
     q,
@@ -162,6 +156,8 @@ export function useLearnSession(
     n,
     selected,
     checked,
+    pending,
+    gradesPending: grades === null,
     st,
     items,
     language,

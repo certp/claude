@@ -1,6 +1,6 @@
 import { BLUEPRINTS } from '../catalog/certificates.ts';
 import type { QuestionBank, Answers, ExamReport, QuestionGrades } from '../catalog/types';
-import { same } from '../core/utils.ts';
+import { requireGrade } from '../catalog/question-reader';
 
 const passMark = (n: number) => Math.ceil((n * 4) / 5);
 
@@ -10,7 +10,7 @@ function scoreExam(
   bank: QuestionBank,
   ids: string[],
   answers: Answers,
-  grades?: QuestionGrades,
+  grades: QuestionGrades,
 ): ExamReport {
   const cert = bank.cert;
   const domains = BLUEPRINTS[cert].domains.map((d) => ({
@@ -28,7 +28,7 @@ function scoreExam(
     if (!question) throw new Error('Question missing from scoring bank: ' + id);
     const selected = Array.isArray(answers?.[id]) ? answers[id] : [];
     // Multiple-answer questions require the exact answer set (no partial credit).
-    const right = grades?.[id] ?? same(selected, question.a);
+    const right = requireGrade(grades, id);
     if (right) correct++;
     if (selected.length === 0) unanswered++;
     const domain = byDomain.get(question.topic);
