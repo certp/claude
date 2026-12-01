@@ -689,10 +689,15 @@ test('question banks load only the selected language packs', async ({ page, base
   expect(examPacks).toHaveLength(2);
   expect(examPacks.some((path) => path.includes('/ccaf-core-'))).toBe(true);
   expect(examPacks.some((path) => path.includes('/ccaf-vi-'))).toBe(true);
-  await page.context().setOffline(true);
+  // Reject every subsequent pack request at the server, including worker fetches.
+  // This is independent of browser-specific offline emulation.
+  await page.context().addCookies([{ name: 'e2e-missing-pack', value: 'ccaf', url: baseURL! }]);
   await page.locator('#btn-next').click();
   await expect(page.locator('#main-slot .qcard .qnum')).toHaveText('Câu 2');
-  await page.context().setOffline(false);
+  await page.locator('#btn-prev').click();
+  await expect(page.locator('#main-slot .qcard .qnum')).toHaveText('Câu 1');
+  expect((await requestedPaths()).filter((path) => path.endsWith('.bin'))).toEqual(examPacks);
+  await page.context().clearCookies({ name: 'e2e-missing-pack' });
   await page.locator('#btn-home').click();
   await page.locator('[data-cert="ccao"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
@@ -1001,8 +1006,8 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
   await page.goto(baseURL + 'ccaf/learn/');
   const trigger = page.locator('#settings-toggle');
   await trigger.click();
-  const dialog = page.getByRole('dialog', { name: 'Cài đặt ôn tập' });
-  const language = dialog.getByRole('combobox', { name: 'Ngôn ngữ' });
+  const dialog = page.locator('#header-actions');
+  const language = dialog.locator('#language-select');
 
   await expect(dialog).toBeVisible();
   await expect(trigger).toHaveAttribute('aria-controls', 'header-actions');
@@ -1018,9 +1023,14 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
   await expect(language).toBeFocused();
   await expect(dialog).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
-  await language.click();
-  await page.getByRole('option', { name: 'Tiếng Việt', exact: true }).click();
-  await expect(language).toContainText('Tiếng Việt');
+  await language.press('ArrowDown');
+  await expect(options).toBeVisible();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Enter');
+  await expect(language).toContainText('English');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();

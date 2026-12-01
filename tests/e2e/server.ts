@@ -15,7 +15,7 @@ const types: Record<string, string> = {
   '.woff2': 'font/woff2',
 };
 // Worker module requests are not exposed consistently through Playwright's page routing.
-const bankRequests = new Map<string, Set<string>>();
+const bankRequests = new Map<string, string[]>();
 const server = createServer((req, res) => {
   const path = new URL(req.url ?? '/', 'http://localhost').pathname;
   if (!path.startsWith(base)) {
@@ -26,7 +26,7 @@ const server = createServer((req, res) => {
   const cookie = req.headers.cookie ?? '';
   const testId = cookie.match(/(?:^|;\s*)e2e-bank-test=([\w-]+)/)?.[1];
   if (testId) {
-    const observed = bankRequests.get(testId) ?? new Set<string>();
+    const observed = bankRequests.get(testId) ?? [];
     bankRequests.set(testId, observed);
     if (path === base + '__e2e_bank_requests') {
       res.setHeader('Content-Type', 'application/json');
@@ -36,10 +36,13 @@ const server = createServer((req, res) => {
     }
     const bank = path.match(/\/_?(ccaf|ccao|ccdf|ccap)-[\w-]+\.js$/)?.[1];
     if (bank || path.endsWith('.bin') || (path.includes('/data/') && path.endsWith('.json')))
-      observed.add(path);
+      observed.push(path);
     const blocked = cookie.match(/(?:^|;\s*)e2e-missing-bank=(ccaf|ccao|ccdf|ccap)/)?.[1];
     const blockedPack = cookie.match(/(?:^|;\s*)e2e-missing-pack=([\w-]+)/)?.[1];
-    if ((bank && bank === blocked) || (blockedPack && path.includes('/' + blockedPack + '-'))) {
+    if (
+      (bank && bank === blocked) ||
+      (blockedPack && path.endsWith('.bin') && path.includes('/' + blockedPack + '-'))
+    ) {
       res.writeHead(404, { 'Cache-Control': 'no-store' }).end();
       return;
     }
