@@ -362,7 +362,7 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
     await expect(page.locator('#btn-reveal')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Trộn lại thứ tự' })).toBeEnabled();
     await expect(page.locator('#btn-reset')).toBeVisible();
-    await expect(page.locator('#btn-retry')).toBeDisabled();
+    await expect(page.locator('#btn-retry')).toHaveCount(0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
 });

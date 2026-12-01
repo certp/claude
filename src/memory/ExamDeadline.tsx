@@ -1,15 +1,19 @@
-import { ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { CalendarClock } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 
 import { Button } from '../ui/components/button';
+import { DateTimePicker } from '../ui/components/date-time-picker';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '../ui/components/dialog';
 import { useMemoryNow } from './useMemory';
-
-function localDateTime(at: number) {
-  const date = new Date(at);
-  const offset = date.getTimezoneOffset() * 60_000;
-
-  return new Date(at - offset).toISOString().slice(0, 16);
-}
 
 function timezoneLabel(at: number) {
   const offset = -new Date(at).getTimezoneOffset();
@@ -23,127 +27,136 @@ function timezoneLabel(at: number) {
 
 export function ExamDeadline({
   deadline,
-  riskCount,
   onChange,
-  onReview,
 }: {
   deadline?: number;
-  riskCount: number;
   onChange: (deadline?: number) => void;
-  onReview: () => void;
 }) {
   const now = useMemoryNow();
+  const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
-  const [draftTime, setDraftTime] = useState<number>();
+  const [date, setDate] = useState(() => new Date(now));
+  const [hour, setHour] = useState(0);
+  const [minute, setMinute] = useState(0);
   const active = deadline !== undefined && deadline > now;
   const minutes = active ? Math.ceil((deadline - now) / 60_000) : 0;
   const remaining = Math.floor(minutes / 60) + ' giờ ' + (minutes % 60) + ' phút';
-  const minimum = localDateTime(Math.floor(now / 60_000) * 60_000 + 60_000);
+  const minimum = new Date(now);
+  minimum.setHours(0, 0, 0, 0);
+  const draftTime = new Date(date);
+  draftTime.setHours(hour, minute, 0, 0);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = new Date(date).setHours(hour, minute, 0, 0);
+    const selected = new Date(value);
+    if (
+      !Number.isFinite(value) ||
+      value <= Date.now() ||
+      selected.getHours() !== hour ||
+      selected.getMinutes() !== minute
+    ) {
+      setError('Hãy chọn ngày giờ thi hợp lệ trong tương lai.');
+      return;
+    }
+    setError('');
+    onChange(value);
+    setOpen(false);
+  }
 
   return (
-    <details className="group min-w-0">
-      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-md py-1 text-xs font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-[760px]:min-h-11 [&::-webkit-details-marker]:hidden">
-        <ChevronRight
-          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
-          aria-hidden="true"
-        />
-        {active ? 'Còn ' + remaining + ' đến giờ thi' : 'Thi khi nào? Đặt thời điểm thi'}
-      </summary>
-      {active && (
-        <p className="mt-1 text-xs text-muted-foreground">
-          {new Date(deadline).toLocaleString('vi-VN', {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          })}{' '}
-          · {timezoneLabel(deadline)}
-        </p>
-      )}
-      <div className="mt-3 grid gap-2">
-        <p className="text-xs text-muted-foreground">
-          Chọn ngày giờ thi theo múi giờ của thiết bị.
-        </p>
-        <form
-          key={deadline}
-          className="grid min-w-0 gap-2"
-          onChange={() => setError('')}
-          onSubmit={(event) => {
-            event.preventDefault();
-            const local = new FormData(event.currentTarget).get('deadline');
-            const value = typeof local === 'string' ? new Date(local).getTime() : NaN;
-            if (!Number.isFinite(value) || value <= Date.now() || localDateTime(value) !== local) {
-              setError('Hãy chọn ngày giờ thi hợp lệ trong tương lai.');
-              return;
-            }
-            setError('');
-            setDraftTime(undefined);
-            onChange(value);
-          }}
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setError('');
+        if (next) {
+          const initial = new Date(active ? deadline : Date.now() + 3_600_000);
+          setDate(initial);
+          setHour(initial.getHours());
+          setMinute(initial.getMinutes());
+        }
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button
+          id="exam-deadline-trigger"
+          size="sm"
+          variant="outline"
+          className="min-w-0 justify-start gap-1.5 px-2 tabular-nums"
         >
-          <label className="grid min-w-0 gap-1 text-xs">
-            Ngày giờ thi
-            <input
-              id="exam-deadline"
-              name="deadline"
-              type="datetime-local"
-              required
-              min={minimum}
-              defaultValue={deadline ? localDateTime(deadline) : ''}
-              aria-describedby="exam-deadline-timezone"
-              onChange={(event) => {
-                const at = new Date(event.currentTarget.value).getTime();
-                setDraftTime(Number.isFinite(at) ? at : undefined);
+          <CalendarClock
+            className="size-4"
+            aria-hidden="true"
+          />
+          <span className="truncate">
+            {active ? 'Còn ' + remaining + ' đến giờ thi' : 'Thi khi nào?'}
+          </span>
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-sm p-4 sm:p-6">
+        <DialogHeader>
+          <DialogTitle>Thời điểm thi</DialogTitle>
+          <DialogDescription>Chọn ngày giờ thi để dự báo mức độ ghi nhớ.</DialogDescription>
+        </DialogHeader>
+        <form
+          className="grid min-w-0 gap-3"
+          onSubmit={submit}
+        >
+          <div className="grid min-w-0 gap-2">
+            <DateTimePicker
+              date={date}
+              hour={hour}
+              minute={minute}
+              minimum={minimum}
+              onDateChange={(next) => {
+                setError('');
+                setDate(next);
               }}
-              className="w-full min-w-0 rounded-md border border-input bg-background px-2 py-2 text-sm"
+              onHourChange={(next) => {
+                setError('');
+                setHour(next);
+              }}
+              onMinuteChange={(next) => {
+                setError('');
+                setMinute(next);
+              }}
             />
-          </label>
-          <p
-            id="exam-deadline-timezone"
-            className="text-xs text-muted-foreground"
-          >
-            Múi giờ: {timezoneLabel(draftTime ?? deadline ?? now)}
-          </p>
-          {error && (
             <p
-              role="alert"
-              className="text-xs text-bad"
+              id="exam-deadline-timezone"
+              className="text-xs break-words text-muted-foreground"
             >
-              {error}
+              Múi giờ: {timezoneLabel(draftTime.getTime())}
             </p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              type="submit"
-            >
-              Lưu
-            </Button>
+            {error && (
+              <p
+                role="alert"
+                className="text-xs text-bad"
+              >
+                {error}
+              </p>
+            )}
+          </div>
+          <DialogFooter>
             {deadline !== undefined && (
               <Button
-                size="sm"
-                variant="outline"
+                variant="ghost"
                 onClick={() => {
                   setError('');
-                  setDraftTime(undefined);
                   onChange(undefined);
+                  setOpen(false);
                 }}
               >
                 Xóa
               </Button>
             )}
-          </div>
+            <DialogClose asChild>
+              <Button variant="outline">Hủy</Button>
+            </DialogClose>
+            <Button type="submit">Lưu</Button>
+          </DialogFooter>
         </form>
-        {active && (
-          <Button
-            id="exam-risk-review"
-            size="sm"
-            variant="outline"
-            disabled={!riskCount}
-            onClick={onReview}
-          >
-            Cần ôn trước thi ({riskCount})
-          </Button>
-        )}
-      </div>
-    </details>
+      </DialogContent>
+    </Dialog>
   );
 }
