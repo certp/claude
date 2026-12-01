@@ -226,8 +226,20 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   const initial = await stored();
   assert.equal(initial.order.length, questions.length);
   const first = byQuestion.get(initial.order[0]);
+  const check = page.locator('#btn-check');
+  const previous = page.locator('#btn-prev');
+  await expect(check).toBeDisabled();
+  await expect(previous).toBeDisabled();
+  for (const button of [check, previous]) {
+    await expect(button).toHaveCSS('opacity', '1');
+    await expect(button).toHaveCSS('color', 'rgb(82, 82, 91)');
+    await expect(button).toHaveCSS('background-color', 'rgb(244, 244, 245)');
+  }
   for (const k of first.a) await page.locator('#main-slot [data-opt="' + k + '"]').click();
-  await page.locator('#btn-check').click();
+  await expect(check).toBeEnabled();
+  await expect(check).toHaveCSS('color', 'rgb(250, 250, 250)');
+  await expect(check).toHaveCSS('background-color', 'rgb(109, 40, 217)');
+  await check.click();
   await page.locator('#btn-next').waitFor();
   assert.equal(
     await page.locator('#btn-check').count(),
@@ -235,6 +247,9 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
     'checked answer cannot be counted twice',
   );
   await page.locator('#btn-next').click();
+  await expect(previous).toBeEnabled();
+  await expect(previous).toHaveCSS('color', 'rgb(24, 24, 27)');
+  await expect(previous).toHaveCSS('border-top-color', 'rgb(113, 113, 122)');
   const next = byQuestion.get(initial.order[1]);
   await page.locator('#main-slot [data-opt="' + next.o[0].k + '"]').click();
   const snapshot = await stored();
