@@ -946,3 +946,38 @@ test('Full HD exam setup and run use wider aligned columns', async ({ page, base
   await expect(question).toHaveCSS('overflow-y', 'visible');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 });
+
+test('shadcn settings and Select restore focus and preserve nested modal scroll lock', async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseURL + 'ccaf/learn/');
+  const trigger = page.locator('#settings-toggle');
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Cài đặt ôn tập' });
+  const language = dialog.getByRole('combobox', { name: 'Ngôn ngữ' });
+
+  await expect(dialog).toBeVisible();
+  await expect(trigger).toHaveAttribute('aria-controls', 'header-actions');
+  await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
+  await language.focus();
+  await language.press('ArrowDown');
+  const options = page.getByRole('listbox', { name: 'Ngôn ngữ' });
+
+  await expect(options).toBeVisible();
+  await expect(options).toHaveAttribute('data-slot', 'select-content');
+  await page.keyboard.press('Escape');
+  await expect(options).toBeHidden();
+  await expect(language).toBeFocused();
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
+  await language.click();
+  await page.getByRole('option', { name: 'Tiếng Việt', exact: true }).click();
+  await expect(language).toContainText('Tiếng Việt');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
+  await expect(page.locator('dialog')).toHaveCount(0);
+});

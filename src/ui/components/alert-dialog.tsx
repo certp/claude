@@ -2,6 +2,7 @@ import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 import type { ComponentProps } from 'react';
 
 import { cn } from '../utils';
+import { overlayContainer } from './overlay-container';
 
 const AlertDialog = AlertDialogPrimitive.Root;
 const AlertDialogAction = AlertDialogPrimitive.Action;
@@ -14,7 +15,7 @@ function AlertDialogContent({
   ...props
 }: ComponentProps<typeof AlertDialogPrimitive.Content>) {
   return (
-    <AlertDialogPrimitive.Portal container={document.getElementById('app') ?? undefined}>
+    <AlertDialogPrimitive.Portal container={overlayContainer()}>
       <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 motion-safe:animate-dialog-fade" />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"

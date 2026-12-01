@@ -3,6 +3,7 @@ import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { cn } from '../utils';
+import { overlayContainer } from './overlay-container';
 
 type SelectOption = { value: string; label: string };
 
@@ -12,7 +13,7 @@ function SelectContent({
   ...props
 }: ComponentProps<typeof SelectPrimitive.Content>) {
   return (
-    <SelectPrimitive.Portal container={document.getElementById('app') ?? undefined}>
+    <SelectPrimitive.Portal container={overlayContainer()}>
       <SelectPrimitive.Content
         data-slot="select-content"
         position="popper"

@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { cn } from '../utils';
+import { overlayContainer } from './overlay-container';
 
 // shadcn/ui New York Dialog, using the existing Radix dependency family.
 const Dialog = DialogPrimitive.Root;
@@ -27,7 +28,7 @@ function DialogContent({
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
   return (
-    <DialogPortal container={document.getElementById('app') ?? undefined}>
+    <DialogPortal container={overlayContainer()}>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"

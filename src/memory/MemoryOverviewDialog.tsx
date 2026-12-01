@@ -30,6 +30,7 @@ export function MemoryOverviewDialog({
       <DialogTrigger asChild>
         <Button
           id="memory-overview"
+          aria-controls="memory-overview-dialog"
           variant="outline"
           size="sm"
           className="gap-1 px-2"

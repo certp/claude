@@ -90,6 +90,7 @@ export function Topbar({
                   'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3',
                 )}
                 id="settings-toggle"
+              aria-controls="header-actions"
                 aria-label="Tùy chọn"
                 title="Tùy chọn"
               >

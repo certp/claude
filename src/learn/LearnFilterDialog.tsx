@@ -65,6 +65,7 @@ export function LearnFilterDialog({
       <DialogTrigger asChild>
         <Button
           id="learn-filter"
+          aria-controls="learn-filter-dialog"
           variant="outline"
           className="h-auto min-h-11 w-full min-w-0 justify-start px-2 py-2 text-left"
           aria-label="Lọc câu hỏi"

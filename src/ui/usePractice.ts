@@ -24,6 +24,7 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
 
     const key = (e: KeyboardEvent) => {
       if (
+        e.defaultPrevented ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
