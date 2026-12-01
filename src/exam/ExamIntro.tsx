@@ -2,12 +2,11 @@ import type { CSSProperties } from 'react';
 import React from 'react';
 
 import { BLUEPRINTS } from '../catalog/certificates.ts';
-import { examCount, examSizeOptions } from '../catalog/selectors.ts';
+import { examCount } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/types';
 import { buttonClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
-import { Select } from '../ui/components/select';
 import { Icon } from '../ui/Icon';
 import { ExamDomainPicker } from './ExamDomainPicker';
 import { examSelection, examDomainQuotas } from './sampling.ts';
@@ -42,7 +41,7 @@ export function ExamIntro({
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
         <Card className="panel hero grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:gap-4 sm:p-5">
           <div>
-            <h2 className="text-lg font-semibold sm:text-xl">Thi thử</h2>
+            <h2 className="text-lg font-semibold sm:text-xl">Tạo đề thi</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               {c.name} · {c.sub}
             </p>
@@ -51,86 +50,77 @@ export function ExamIntro({
             id="exam-setup-summary"
             className="grid min-w-0 gap-3"
           >
-            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-              <ExamDomainPicker
-                bank={bank}
-                domains={domains}
-                onChange={onDomainsChange}
-              />
-              <Select
+            <fieldset className="grid min-w-0 gap-1.5 border-0 p-0">
+              <legend className="mb-1.5 text-sm font-semibold">Số câu hỏi</legend>
+              <div
                 id="question-count"
-                label="Số câu"
-                value={choice}
-                options={examSizeOptions(c.id, all)}
-                onValueChange={onSizeChange}
-              />
+                className="grid grid-cols-3 gap-1 rounded-lg bg-secondary p-1 sm:grid-cols-5"
+              >
+                {[
+                  { value: '10', label: '10' },
+                  { value: '20', label: '20' },
+                  { value: '30', label: '30' },
+                  {
+                    value: 'OFFICIAL',
+                    label: (all ? 'Mô phỏng ' : 'Theo đề ') + BLUEPRINTS[c.id].items,
+                  },
+                  { value: 'ALL', label: 'Tất cả' },
+                ].map(({ value, label }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    data-exam-size={value}
+                    aria-pressed={choice === value}
+                    onClick={() => onSizeChange(value)}
+                    className="min-h-11 cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-foreground transition-colors hover:bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <ExamDomainPicker
+              bank={bank}
+              domains={domains}
+              quota={quota}
+              count={n}
+              onChange={onDomainsChange}
+            />
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-muted-foreground">Mục tiêu luyện tập (80%)</span>
+              <span className="font-semibold tabular-nums">{passMark(n)} câu đúng</span>
             </div>
             <p
               role="status"
-              className="text-xs leading-relaxed text-muted-foreground"
+              className="text-xs text-muted-foreground"
             >
               {!n
-                ? 'Chọn ít nhất một domain có câu hỏi để bắt đầu thi.'
+                ? 'Chọn ít nhất một domain để bắt đầu.'
                 : n === total
-                  ? `Dùng toàn bộ ${total} câu trong các domain đã chọn; tỷ lệ theo ngân hàng câu hỏi.`
-                  : domains.length === 1
-                    ? `Thi riêng domain đã chọn: ${n}/${total} câu ngẫu nhiên.`
-                    : all
-                      ? `Chọn ngẫu nhiên ${n} câu theo trọng số của Anthropic (blueprint trước 07/12/2026).`
-                      : `Trộn ${n} câu từ ${domains.length} domain theo trọng số tương đối; mỗi domain có ít nhất một câu khi đủ số lượng. Đây là bài luyện tập tùy chỉnh.`}
+                  ? 'Dùng toàn bộ câu hỏi trong phạm vi đã chọn.'
+                  : all
+                    ? 'Phân bổ theo trọng số đề thi trước 07/12/2026.'
+                    : 'Đề tùy chỉnh · phân bổ theo trọng số các domain đã chọn.'}
             </p>
-            <div className="grid grid-cols-3 gap-1.5 text-center">
-              {[
-                { value: n, label: 'Số câu thi' },
-                { value: domains.length, label: 'Domain' },
-                { value: passMark(n), label: 'Đúng ≥80%' },
-              ].map(({ value, label }) => (
-                <div
-                  key={label}
-                  className="min-w-0 rounded-lg bg-card p-2"
-                >
-                  <p className="text-lg font-semibold tabular-nums">{value}</p>
-                  <p className="text-xs text-muted-foreground">{label}</p>
-                </div>
-              ))}
+            <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-card px-4 py-2 sm:static sm:mx-0 sm:border-0 sm:p-0">
+              <Button
+                className={buttonClass(
+                  'accent',
+                  'min-h-11 w-full rounded-lg font-semibold disabled:border-muted disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100',
+                )}
+                id="btn-start"
+                disabled={!n}
+                onClick={onStart}
+              >
+                <Icon name="play" />
+                Bắt đầu thi · {n} câu
+              </Button>
             </div>
-            <Button
-              className={buttonClass(
-                'accent',
-                'min-h-11 w-full rounded-lg font-semibold disabled:border-muted disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100',
-              )}
-              id="btn-start"
-              disabled={!n}
-              onClick={onStart}
-            >
-              <Icon name="play" />
-              Bắt đầu thi
-            </Button>
             {c.id === 'ccap' && (
               <p className="sub text-sm text-muted">
                 Đáp án từ nguồn chưa được kiểm chứng. Nếu domain thiếu câu hỏi, số câu còn thiếu
                 được phân bổ sang các domain khác; đề mô phỏng có thể lệch trọng số chính thức.
               </p>
-            )}
-            {n > 0 && (
-              <details className="blueprint-distribution text-xs text-muted-foreground">
-                <summary className="cursor-pointer font-medium">
-                  Phân bổ {n} câu theo domain
-                </summary>
-                <div className="mt-2 grid gap-2">
-                  {BLUEPRINTS[bank.cert].domains
-                    .filter((d) => domains.includes(d.id))
-                    .map((d) => (
-                      <div
-                        key={d.id}
-                        className="flex items-center justify-between gap-2"
-                      >
-                        <span>{d.id.toUpperCase()} · {d.vi}</span>
-                        <span className="shrink-0 font-semibold tabular-nums">{quota[d.id]} câu</span>
-                      </div>
-                    ))}
-                </div>
-              </details>
             )}
             <details className="text-xs leading-relaxed text-muted-foreground">
               <summary className="cursor-pointer font-medium">Cách chấm điểm và nguồn đề</summary>
