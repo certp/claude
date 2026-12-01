@@ -19,7 +19,7 @@ import type { SessionStore } from '../core/session-store';
 import { ExamPage } from '../exam/ExamPage';
 import { LearnPage } from '../learn/LearnPage';
 import { MemoryProvider } from '../memory/MemoryProvider';
-import { Button } from './components/button';
+import { Button, buttonVariants } from './components/button';
 import { StorageNoticeProvider } from './StorageNotice';
 
 export function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }) {
@@ -49,7 +49,7 @@ export function PracticeStatus({ error, retry }: { error?: string; retry?: () =>
               Tải lại trang
             </Button>
             <Link
-              variant="outline"
+              className={buttonVariants({ variant: 'outline' })}
               id="back-home"
               to="/"
             >
