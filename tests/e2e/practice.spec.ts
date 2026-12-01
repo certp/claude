@@ -469,7 +469,8 @@ test('exam deadline changes projected readiness and persists on reload', async (
     );
     window.dispatchEvent(new Event('ccprac:storage-change'));
   });
-  await page.getByText('Thi khi nào? Đặt thời điểm thi').click();
+  const deadlineTrigger = page.locator('#exam-deadline-trigger');
+  await deadlineTrigger.click();
   const picker = page.locator('#exam-deadline');
   const timezone = page.locator('#exam-deadline-timezone');
   const zone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -489,11 +490,13 @@ test('exam deadline changes projected readiness and persists on reload', async (
     await expect(timezone).toContainText(zone);
     await expect(timezone).toContainText(/UTC[+-]\d{2}:\d{2}/);
     await save.click();
+    await expect(page.getByRole('dialog', { name: 'Thời điểm thi' })).toBeHidden();
     await expect(page.locator('#main-slot .memory-tag')).toContainText(expected);
+    if (hours === 1) await deadlineTrigger.click();
   }
   await page.reload();
   await expect(page.locator('#main-slot .memory-tag')).toContainText('Cần ôn trước thi');
-  const countdown = page.locator('summary').filter({ hasText: 'đến giờ thi' });
+  const countdown = deadlineTrigger;
   const overviewTrigger = page.locator('#memory-overview');
   await page.setViewportSize({ width: 1366, height: 900 });
   const countdownBox = await countdown.boundingBox();
@@ -510,14 +513,20 @@ test('exam deadline changes projected readiness and persists on reload', async (
   await expect(analytics.locator('[data-slot="chart"] .recharts-surface')).toHaveCount(5);
   await analytics.getByRole('button', { name: 'Đóng thống kê' }).click();
   await expect(analytics).toBeHidden();
-  await page.locator('summary').filter({ hasText: 'đến giờ thi' }).click();
+  await deadlineTrigger.click();
   await expect(picker).not.toHaveValue('');
   await expect(timezone).toContainText(zone);
-  await page.locator('#exam-risk-review').click();
+  await expect(page.locator('#exam-risk-review')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Hủy', exact: true }).click();
+  await page.locator('#learn-filter').click();
+  const filters = page.getByRole('dialog', { name: 'Lọc câu hỏi' });
+  await filters.getByRole('button', { name: /^Cần ôn trước thi/ }).click();
+  await filters.getByRole('button', { name: 'Áp dụng', exact: true }).click();
   const round = await page.evaluate(() => {
     return JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn'));
   });
   expect(round.memoryFilters).toEqual(['exam-risk']);
+  await deadlineTrigger.click();
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(page.locator('#main-slot .memory-tag')).not.toContainText('Cần ôn trước thi');
   const cleared = await page.evaluate(() => {
