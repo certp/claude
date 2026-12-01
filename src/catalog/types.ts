@@ -37,6 +37,7 @@ export type QuestionGrades = Record<string, boolean>;
 export type QuestionReader = {
   get: (id: string, reveal: boolean, signal?: AbortSignal) => Promise<QuestionView>;
   grade: (answers: Answers, signal?: AbortSignal) => Promise<QuestionGrades>;
+  cachedGrades: (answers: Answers) => QuestionGrades | null;
 };
 
 export type QuestionBank = {
