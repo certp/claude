@@ -1,0 +1,39 @@
+import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
+import type { ComponentProps } from 'react';
+
+import { cn } from '../utils';
+import { overlayContainer } from './overlay-container';
+
+const AlertDialog = AlertDialogPrimitive.Root;
+const AlertDialogAction = AlertDialogPrimitive.Action;
+const AlertDialogCancel = AlertDialogPrimitive.Cancel;
+const AlertDialogTitle = AlertDialogPrimitive.Title;
+const AlertDialogDescription = AlertDialogPrimitive.Description;
+
+function AlertDialogContent({
+  className,
+  ...props
+}: ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  return (
+    <AlertDialogPrimitive.Portal container={overlayContainer()}>
+      <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 motion-safe:animate-dialog-fade" />
+      <AlertDialogPrimitive.Content
+        data-slot="alert-dialog-content"
+        className={cn(
+          'fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-32px)] w-[calc(100%_-_32px)] max-w-[440px] min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-4 text-foreground shadow-lg motion-safe:animate-dialog-fade sm:p-6',
+          className,
+        )}
+        {...props}
+      />
+    </AlertDialogPrimitive.Portal>
+  );
+}
+
+export {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+};

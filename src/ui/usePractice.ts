@@ -24,12 +24,13 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
 
     const key = (e: KeyboardEvent) => {
       if (
+        e.defaultPrevented ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
         (e.target instanceof Element &&
           e.target.closest(
-            'input,select,textarea,button,a,[contenteditable],dialog,[role="dialog"]',
+            'input,select,textarea,button,a,[contenteditable],[role="dialog"],[role="alertdialog"],[role="listbox"],[role="option"]',
           ))
       )
         return;

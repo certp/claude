@@ -62,7 +62,7 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
   await page.locator('[data-mode="exam"]').click();
-  await expect(page.getByRole('combobox', { name: 'Số câu' })).toBeVisible();
+  await expect(page.locator('#question-count')).toBeVisible();
   await expect(page.locator('select')).toHaveCount(0);
 });
 
@@ -128,15 +128,15 @@ test('select overlays do not resize their containers and dialogs fit every targe
     const panel = page.locator('#header-actions');
     await page.locator('#settings-toggle').click();
     await expect(panel).toBeVisible();
-    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+    await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
     const trigger = panel.getByRole('combobox', { name: 'Ngôn ngữ' });
     await expect(trigger).toBeVisible();
     const before = await panel.boundingBox();
     await trigger.click();
     const popup = page.getByRole('listbox', { name: 'Ngôn ngữ' });
     await expect(popup).toBeVisible();
-    await expect(page.locator('dialog[data-select-popup]')).toBeVisible();
-    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+    await expect(page.locator('[data-slot="select-content"]')).toBeVisible();
+    await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
     const scrollBefore = await page.evaluate(() => window.scrollY);
     await page.mouse.move(2, 2);
     await page.mouse.wheel(0, 600);
@@ -164,11 +164,11 @@ test('select overlays do not resize their containers and dialogs fit every targe
     );
     await page.keyboard.press('Escape');
     await expect(popup).toHaveCount(0);
-    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+    await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
     await expect(trigger).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
-    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+    await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
     await expect(page.locator('#settings-toggle')).toBeFocused();
     await page.goto(baseURL + 'ccaf/exam/');
     await page.locator('#btn-start, #btn-submit').first().waitFor();

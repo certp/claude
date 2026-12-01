@@ -97,11 +97,6 @@
   html {
     scrollbar-gutter: stable;
   }
-  html:has(dialog[data-select-popup][open], dialog[data-settings-popup][open]),
-  html:has(dialog[data-select-popup][open], dialog[data-settings-popup][open]) body {
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
   [data-cert-theme] {
     --accent: var(--primary);
     --primary-soft: color-mix(in srgb, var(--primary) 12%, white);
