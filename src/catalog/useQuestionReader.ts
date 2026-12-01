@@ -17,7 +17,8 @@ export function useQuestionReader(
   reveal: boolean,
   language: Language = 'en',
 ) {
-  const key = JSON.stringify([id, reveal, language]);
+  const [attempt, setAttempt] = useState(0);
+  const key = JSON.stringify([id, reveal, language, attempt]);
   const [state, setState] = useState<ReadState<QuestionView>>();
   useEffect(() => {
     if (!id) return;
@@ -38,10 +39,13 @@ export function useQuestionReader(
 
     return () => controller.abort();
   }, [bank, id, reveal, language, key]);
-  if (!id || state?.bank !== bank || state.key !== key) return null;
-  if (state.error) throw state.error;
+  const current = id && state?.bank === bank && state.key === key ? state : undefined;
 
-  return state.value ?? null;
+  return {
+    question: current?.value ?? null,
+    error: current?.error,
+    retry: () => setAttempt((value) => value + 1),
+  };
 }
 
 export function useQuestionGrades(

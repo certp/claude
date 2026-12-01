@@ -22,6 +22,7 @@ import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
 import { LanguageSelect } from '../ui/LanguageSelect';
 import { QuestionCard, Explanation } from '../ui/QuestionCard';
+import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { exSel } from './exam-session.ts';
 import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
 
@@ -54,7 +55,12 @@ export function ExamReview({
   const questionRef = useRef<HTMLElement>(null);
   const reviewedIds = filter ? examReviewIds(session.ids, session.ans, filter, grades) : [];
   const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
-  const rawQuestion = useQuestionReader(bank, id, true, language === 'en' ? 'en' : 'both');
+  const { question: rawQuestion, error, retry } = useQuestionReader(
+    bank,
+    id,
+    true,
+    language === 'en' ? 'en' : 'both',
+  );
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
   const ready = !id || rawQuestion?.id === id;
@@ -78,6 +84,8 @@ export function ExamReview({
       reviewedIds={reviewedIds}
       id={id}
       question={question}
+      questionError={error}
+      retryQuestion={retry}
     />
   );
 }
@@ -94,6 +102,8 @@ export function ExamReviewContent({
   reviewedIds,
   id,
   question,
+  questionError,
+  retryQuestion,
   grades,
   language = 'en',
   onLanguageChange,
@@ -101,6 +111,8 @@ export function ExamReviewContent({
   reviewedIds: string[];
   id: string;
   question: Question | null;
+  questionError?: Error;
+  retryQuestion?: () => void;
   language?: Language;
   onLanguageChange?: (language: Language) => void;
 }) {
@@ -146,12 +158,12 @@ export function ExamReviewContent({
         ))}
       </div>
       {id && !question ? (
-        <p
-          role="status"
-          className="min-h-[calc(100dvh-6rem)] text-sm text-muted"
-        >
-          Đang tải câu hỏi…
-        </p>
+        <div className="min-h-[calc(100dvh-6rem)] text-sm text-muted">
+          <QuestionLoadError
+            retry={retryQuestion}
+            loading={!questionError}
+          />
+        </div>
       ) : question ? (
         <div
           className="rv group/review"

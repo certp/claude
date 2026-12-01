@@ -15,6 +15,7 @@ import { Icon } from '../ui/Icon';
 import { LanguageSelect } from '../ui/LanguageSelect';
 import { Topbar, QuestionMap } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
+import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
 import { LearnFilterDialog } from './LearnFilterDialog';
 import { LearnProgressPanel } from './LearnProgressPanel';
@@ -34,6 +35,8 @@ export function LearnPage({
   const model = useLearnSession(bank, s, store);
   const {
     q,
+    questionError,
+    retryQuestion,
     id,
     n,
     selected,
@@ -122,9 +125,13 @@ export function LearnPage({
               {id && !q ? (
                 <Card
                   className={questionPanelClass}
-                  role="status"
+                  role={questionError ? 'alert' : 'status'}
                 >
-                  Đang tải câu hỏi…
+                  {questionError ? (
+                    <QuestionLoadError retry={retryQuestion} />
+                  ) : (
+                    'Đang tải câu hỏi…'
+                  )}
                 </Card>
               ) : !q ? (
                 <Card className={questionPanelClass}>

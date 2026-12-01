@@ -661,7 +661,7 @@ test('memory overview covers the full certificate and leaves learning progress u
   assert.deepEqual(await stored(), before);
 });
 
-test('question banks are loaded as independent hashed chunks on demand', async ({
+test('question banks load only the selected language packs', async ({
   page,
   baseURL,
 }) => {
@@ -688,7 +688,14 @@ test('question banks are loaded as independent hashed chunks on demand', async (
   expect((await requestedPaths()).filter((path) => path.endsWith('.bin'))).toEqual([]);
   await page.locator('#btn-start').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  expect((await requestedPaths()).filter((path) => path.endsWith('.bin'))).toHaveLength(2);
+  const examPacks = (await requestedPaths()).filter((path) => path.endsWith('.bin'));
+  expect(examPacks).toHaveLength(2);
+  expect(examPacks.some((path) => path.includes('/ccaf-core-'))).toBe(true);
+  expect(examPacks.some((path) => path.includes('/ccaf-en-'))).toBe(true);
+  await page.context().setOffline(true);
+  await page.locator('#btn-next').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await page.context().setOffline(false);
   await page.locator('#btn-home').click();
   await page.locator('[data-cert="ccao"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
@@ -700,7 +707,7 @@ test('question banks are loaded as independent hashed chunks on demand', async (
   expect((await requestedPaths()).filter((path) => path.endsWith('.json'))).toEqual([]);
 });
 
-test('a missing bank chunk can recover by reloading the current build', async ({
+test('a missing bank manifest can recover by reloading the current build', async ({
   page,
   baseURL,
 }) => {
@@ -1022,4 +1029,16 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
   await expect(trigger).toBeFocused();
   await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
   await expect(page.locator('dialog')).toHaveCount(0);
+});
+
+test('a missing language pack can retry without leaving learning', async ({ page, baseURL }) => {
+  await page.context().addCookies([
+    { name: 'e2e-bank-test', value: randomUUID(), url: baseURL! },
+    { name: 'e2e-missing-pack', value: 'ccdf-en', url: baseURL! },
+  ]);
+  await page.goto(baseURL + 'ccdf/learn/');
+  await expect(page.locator('#retry-question')).toBeVisible();
+  await page.context().clearCookies({ name: 'e2e-missing-pack' });
+  await page.locator('#retry-question').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
 });

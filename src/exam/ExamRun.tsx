@@ -21,6 +21,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard } from '../ui/QuestionCard';
+import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import { examProgress, exSel } from './exam-session.ts';
 
@@ -74,7 +75,7 @@ export function ExamRun({
   const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update);
   const id = s.ids[s.idx],
     n = s.ids.length;
-  const rawQuestion = useQuestionReader(bank, id, false);
+  const { question: rawQuestion, error, retry } = useQuestionReader(bank, id, false);
   const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
   const selected = exSel(s, id);
   const flagged = s.flagged ?? [];
@@ -257,7 +258,10 @@ export function ExamRun({
                   )}
                 </Card>
               ) : (
-                <p role="status">Đang tải câu hỏi…</p>
+                <QuestionLoadError
+                  retry={retry}
+                  loading={!error}
+                />
               )}
               <nav
                 aria-label="Điều hướng câu hỏi"
