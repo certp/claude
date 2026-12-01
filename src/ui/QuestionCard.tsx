@@ -65,7 +65,7 @@ export function QuestionCard({
 
   return (
     <>
-      <div className="qhead mb-3 flex flex-wrap items-center gap-2 text-[13px] min-[1800px]:text-sm font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5">
+      <div className="qhead mb-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5 min-[1800px]:text-sm">
         <span className="qnum rounded-md bg-primary px-3 py-[3px] text-[13px] font-semibold text-primary-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
           Câu {number}
         </span>

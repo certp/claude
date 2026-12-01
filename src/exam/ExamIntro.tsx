@@ -35,7 +35,7 @@ export function ExamIntro({
 
   return (
     <div
-      className="layout single mx-auto grid max-w-[820px] min-[1800px]:max-w-[1200px] grid-cols-[minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5"
+      className="layout single mx-auto grid max-w-[820px] grid-cols-[minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5 min-[1800px]:max-w-[1200px]"
       style={{ '--accent': c.accent } as CSSProperties}
     >
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
@@ -79,7 +79,7 @@ export function ExamIntro({
                 ))}
               </div>
             </fieldset>
-            <div className="min-w-0 min-[1800px]:col-start-1 min-[1800px]:row-start-1 min-[1800px]:row-span-6">
+            <div className="min-w-0 min-[1800px]:col-start-1 min-[1800px]:row-span-6 min-[1800px]:row-start-1">
               <ExamDomainPicker
                 bank={bank}
                 domains={domains}
@@ -104,7 +104,7 @@ export function ExamIntro({
                     ? 'Phân bổ theo trọng số đề thi trước 07/12/2026.'
                     : 'Đề tùy chỉnh · phân bổ theo trọng số các domain đã chọn.'}
             </p>
-            <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-card px-4 py-2 sm:static sm:mx-0 sm:border-0 sm:p-0 min-[1800px]:col-start-2">
+            <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-card px-4 py-2 min-[1800px]:col-start-2 sm:static sm:mx-0 sm:border-0 sm:p-0">
               <Button
                 className={buttonClass(
                   'accent',
