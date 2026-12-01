@@ -30,9 +30,7 @@ function DomainScores({ report }: { report: ExamReport }) {
     >
       <div>
         <h3 id="domain-score-heading">Kết quả theo từng domain</h3>
-        <p className="sub text-sm text-muted">
-          Tỷ lệ đúng theo domain trong lượt thi này.
-        </p>
+        <p className="sub text-sm text-muted">Tỷ lệ đúng theo domain trong lượt thi này.</p>
       </div>
       <div className="domain-scores grid grid-cols-[repeat(auto-fit,minmax(min(100%,285px),1fr))] gap-3">
         {report.domains
@@ -59,7 +57,9 @@ function DomainScores({ report }: { report: ExamReport }) {
                 aria-valuemax={100}
               >
                 <div
-                  className={'domain-fill h-full rounded-full ' + ((d.accuracy ?? 0) >= 80 ? 'bg-ok' : 'bg-warn')}
+                  className={
+                    'domain-fill h-full rounded-full ' + ((d.accuracy ?? 0) >= 80 ? 'bg-ok' : 'bg-warn')
+                  }
                   style={{ width: (d.accuracy ?? 0) + '%' }}
                 />
               </div>
