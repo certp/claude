@@ -11,13 +11,16 @@ import type {
   ReviewFilter,
   ReviewStatus,
   QuestionGrades,
+  Language,
 } from '../catalog/types';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
+import { useLanguagePreference } from '../core/useLanguagePreference';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
+import { LanguageSelect } from '../ui/LanguageSelect';
 import { QuestionCard, Explanation } from '../ui/QuestionCard';
 import { exSel } from './exam-session.ts';
 import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
@@ -45,6 +48,7 @@ export function ExamReview({
   selection: ReviewSelection | null;
 }) {
   const { bank, session, grades } = props;
+  const [language, setLanguage] = useLanguagePreference();
   const { filter, id: activeId } = selection ?? {};
   const sectionRef = useRef<HTMLElement>(null);
   const questionRef = useRef<HTMLElement>(null);
@@ -67,6 +71,8 @@ export function ExamReview({
     <ExamReviewContent
       {...props}
       filter={filter}
+      language={language}
+      onLanguageChange={setLanguage}
       sectionRef={sectionRef}
       questionRef={questionRef}
       reviewedIds={reviewedIds}
@@ -89,10 +95,14 @@ export function ExamReviewContent({
   id,
   question,
   grades,
+  language = 'en',
+  onLanguageChange,
 }: Omit<ReviewProps, 'bank' | 'activeId'> & {
   reviewedIds: string[];
   id: string;
   question: Question | null;
+  language?: Language;
+  onLanguageChange?: (language: Language) => void;
 }) {
   if (!filter) return null;
   const pos = reviewedIds.indexOf(id);
@@ -174,9 +184,21 @@ export function ExamReviewContent({
               <b className="answer-right text-ok">Đáp án đúng:</b>{' '}
               {answerLetters(question, question.a)}
             </div>
-            {(question.e || question.tip) && (
+            {(question.e || question.v?.e || question.tip) && (
               <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
-                <Explanation question={question} />
+                {question.v?.e && onLanguageChange && (
+                  <div className="mb-3 max-w-64">
+                    <LanguageSelect
+                      id="review-language-select"
+                      language={language}
+                      onChange={onLanguageChange}
+                    />
+                  </div>
+                )}
+                <Explanation
+                  question={question}
+                  language={language}
+                />
               </div>
             )}
           </Card>

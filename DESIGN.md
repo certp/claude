@@ -66,7 +66,7 @@ Use horizontal certificate cards with distinct learning/exam entry actions. Keep
 
 ### Learning
 
-Settings contain language and question order (Theo đề gốc / Ngẫu nhiên), applied immediately. Keep reshuffle, reveal/hide answers and new round one click away. Reshuffling preserves progress and priority order when applicable. New round clears current answers/results, disables reveal, regenerates the filtered list and preserves memory history; confirm if progress exists.
+Settings contain language and question order (Theo đề gốc / Ngẫu nhiên), applied immediately. Localized explanations follow the same language preference and the per-question EN+VI peek; missing translations fall back to the existing explanation without duplication. Post-submit exam review keeps the original English question and choices and offers the same persisted language preference for explanations only. Keep reshuffle, reveal/hide answers and new round one click away. Reshuffling preserves progress and priority order when applicable. New round clears current answers/results, disables reveal, regenerates the filtered list and preserves memory history; confirm if progress exists.
 
 The navigator displays question numbers, bold current question, semantic states and accessible status names. No legend, count or multi-answer badge. The filter trigger stays available when the mobile navigator is collapsed. Filters use draft multi-select domain and memory tags with stable count badges, including zero. Empty means unrestricted; OR within each group, AND across groups. Apply atomically, preserve existing answer/check history; cancel discards drafts. No learning question-count preference.
 

@@ -250,10 +250,16 @@ export function AnswerTip({ question: q }: { question: Question }) {
   );
 }
 
-export function Explanation({ question: q }: { question: Question }) {
+export function Explanation({
+  question: q,
+  language = 'en',
+}: {
+  question: Question;
+  language?: Language;
+}) {
   return (
     <>
-      {q.e && (
+      {(q.e || q.v?.e) && (
         <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
           <b>Giải thích:</b>
           {q.id.startsWith('ccarp-') && (
@@ -261,7 +267,15 @@ export function Explanation({ question: q }: { question: Question }) {
               Các chữ cái trong lời giải là ký hiệu đề gốc, không phải thứ tự sau khi xáo trộn.
             </p>
           )}
-          <Rich html={q.e} />
+          {q.e && q.v?.e ? (
+            <LocalizedRich
+              en={q.e}
+              vi={q.v.e}
+              language={language}
+            />
+          ) : (
+            <Rich html={q.e ?? q.v?.e ?? ''} />
+          )}
         </div>
       )}
       <AnswerTip question={q} />
@@ -273,10 +287,12 @@ export function Feedback({
   question: q,
   selected,
   reveal = false,
+  language = 'en',
 }: {
   question: Question;
   selected: string[];
   reveal?: boolean;
+  language?: Language;
 }) {
   const ok = same(selected, q.a),
     none = !selected.length && reveal;
@@ -300,7 +316,10 @@ export function Feedback({
       <div className="ans mb-2 text-sm">
         Đáp án đúng: <b>{letters}</b>
       </div>
-      <Explanation question={q} />
+      <Explanation
+        question={q}
+        language={language}
+      />
     </div>
   );
 }

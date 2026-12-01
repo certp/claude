@@ -16,7 +16,7 @@ import {
   answerLetters,
 } from '../src/exam/review.ts';
 import { formatQuestionStem } from '../src/ui/question-card.ts';
-import { QuestionCard, Feedback, AnswerTip } from '../src/ui/QuestionCard.tsx';
+import { QuestionCard, Feedback, AnswerTip, Explanation } from '../src/ui/QuestionCard.tsx';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -424,4 +424,28 @@ test('Professional explanations retain original choice labels only after grading
   assert.match(graded, /Second source choice[\s\S]*?Ký hiệu đề gốc: B/);
   assert.match(graded, /First source choice[\s\S]*?Ký hiệu đề gốc: A/);
   assert.match(feedbackHTML(shuffled, ['B']), /ký hiệu đề gốc, không phải thứ tự sau khi xáo trộn/);
+});
+
+test('explanations follow language preference and fall back to existing content', () => {
+  const question = {
+    ...questions[0],
+    e: 'English explanation marker',
+    v: { q: 'Translated question', o: ['A', 'B', 'C'], e: 'Vietnamese explanation marker' },
+  };
+  const en = render(Explanation, { question, language: 'en' });
+  const vi = render(Explanation, { question, language: 'vi' });
+  const both = render(Explanation, { question, language: 'both' });
+
+  assert.match(en, /English explanation marker/);
+  assert.doesNotMatch(en, /Vietnamese explanation marker/);
+  assert.match(vi, /Vietnamese explanation marker/);
+  assert.doesNotMatch(vi, /English explanation marker/);
+  assert.match(both, /Vietnamese explanation marker[\s\S]*English explanation marker/);
+  const feedback = render(Feedback, { question, selected: ['a'], language: 'vi' });
+  assert.match(feedback, /Vietnamese explanation marker/);
+  assert.doesNotMatch(feedback, /English explanation marker/);
+  for (const language of ['en', 'vi', 'both']) {
+    const legacy = render(Explanation, { question: questions[0], language });
+    assert.equal((legacy.match(/Multi-answer explanation/g) ?? []).length, 1);
+  }
 });

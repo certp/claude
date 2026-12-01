@@ -16,7 +16,7 @@ test('Professional practice bank preserves source IDs, choice keys and domain me
     BLUEPRINTS.ccap.domains.map((d) => bank.qs.filter((q) => q.topic === d.id).length),
     [9, 9, 15, 16, 25, 21, 18],
   );
-  assert.equal(bank.qs.filter((q) => q.e?.includes('bị cắt ngắn')).length, 112);
+  assert.equal(bank.qs.filter((q) => q.v?.e?.includes('bị cắt ngắn')).length, 112);
   assert.equal(BLUEPRINTS.ccap.items, 63);
   assert.deepEqual(
     BLUEPRINTS.ccap.domains.map((d) => d.weight),
@@ -32,12 +32,16 @@ test('Professional practice bank preserves source IDs, choice keys and domain me
     assert.equal(new Set(q.o.map((o) => o.k)).size, q.o.length);
     assert.ok(q.a.every((key) => q.o.some((o) => o.k === key)));
     assert.equal(q.v?.o.length, q.o.length);
-    assert.ok(q.e?.includes('chưa được kiểm chứng độc lập'));
-    assert.ok(q.e?.includes('English — Explanation'));
-    assert.ok(q.e?.includes('Tiếng Việt — Giải thích'));
+    assert.ok(q.e?.includes('Source answer not independently verified'));
+    assert.ok(q.v?.e?.includes('chưa được kiểm chứng độc lập'));
     assert.ok(q.e?.includes('Key takeaway:'));
-    assert.ok(q.e?.includes('Ghi nhớ:'));
-    if (q.qualityFlags?.includes('content')) assert.ok(q.e?.includes('Đề thiếu dữ kiện'));
+    assert.ok(q.v?.e?.includes('Ghi nhớ:'));
+    assert.ok(!q.e?.includes('Ghi nhớ:'));
+    assert.ok(!q.v?.e?.includes('Key takeaway:'));
+    if (q.qualityFlags?.includes('content')) {
+      assert.ok(q.e?.includes('The question is incomplete'));
+      assert.ok(q.v?.e?.includes('Đề thiếu dữ kiện'));
+    }
   }
   for (const id of ['ccarp-q105', 'ccarp-q108', 'ccarp-q109']) {
     assert.equal(bank.byId[id], undefined);

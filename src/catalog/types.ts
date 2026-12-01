@@ -21,7 +21,7 @@ export type QuestionContent = {
   q: string;
   o: Choice[];
   m: number;
-  v?: { q: string; o: string[] };
+  v?: { q: string; o: string[]; e?: string };
   qualityFlags?: string[];
 };
 

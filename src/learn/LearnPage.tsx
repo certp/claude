@@ -9,29 +9,16 @@ import { MemoryTag } from '../memory/MemoryTag';
 import { learnLayoutClass, practiceMainClass, questionPanelClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
-import { Field, FieldLabel } from '../ui/components/field';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/components/select';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
+import { LanguageSelect } from '../ui/LanguageSelect';
 import { Topbar, QuestionMap } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
 import { LearnFilterDialog } from './LearnFilterDialog';
 import { LearnProgressPanel } from './LearnProgressPanel';
 import { useLearnSession } from './useLearnSession';
-
-const languageOptions = [
-  { value: 'en', label: 'English' },
-  { value: 'vi', label: 'Tiếng Việt' },
-  { value: 'both', label: 'English + Tiếng Việt' },
-];
 
 export function LearnPage({
   cert,
@@ -183,6 +170,7 @@ export function LearnPage({
                         question={q}
                         selected={selected}
                         reveal={reveal}
+                        language={peek === id ? 'both' : language}
                       />
                     ) : (
                       q.m > 1 && (
@@ -331,33 +319,13 @@ function LearnSettings({ model }: { model: LearnModel }) {
   return (
     <>
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-        <Field>
-          <FieldLabel htmlFor="language-select">Ngôn ngữ</FieldLabel>
-          <Select
-            items={languageOptions}
-            value={language}
-            onValueChange={(value) => {
-              if (value === 'en' || value === 'vi' || value === 'both') {
-                setLanguage(value);
-                setPeek(null);
-              }
-            }}
-          >
-            <SelectTrigger id="language-select">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent aria-label="Ngôn ngữ">
-              {languageOptions.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                >
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
+        <LanguageSelect
+          language={language}
+          onChange={(value) => {
+            setLanguage(value);
+            setPeek(null);
+          }}
+        />
         <div className="grid gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">Thứ tự câu hỏi</span>
           <ToggleGroup

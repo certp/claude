@@ -21,7 +21,8 @@ export function questionView(question: Question, reveal: boolean): QuestionView 
   if (reveal) return question;
   const { id, topic, m, q, o, v, qualityFlags } = question;
 
-  return { id, topic, m, q, o, v, qualityFlags };
+  // Translated explanations are solution data, not part of an unrevealed question.
+  return { id, topic, m, q, o, v: v && { q: v.q, o: v.o }, qualityFlags };
 }
 
 export function hasSolution(question: QuestionView): question is Question {

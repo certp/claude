@@ -28,6 +28,7 @@ const questions: Question[] = [
     ],
     a: ['a', 'b'],
     e: 'Explanation',
+    v: { q: 'Câu hỏi', o: ['A', 'B'], e: 'Lời giải tiếng Việt' },
     tip: { text: 'Tip' },
   },
   { id: '2', topic: 'd2', m: 1, q: 'Another', o: [{ k: 'a', h: 'A' }], a: ['a'] },
@@ -37,6 +38,9 @@ async function contract(reader: QuestionReader) {
   const visible = await reader.get('1', false);
   assert.ok(!('a' in visible) && !('e' in visible) && !('tip' in visible));
   assert.equal(visible.q, questions[0].q);
+  assert.deepEqual(visible.v, { q: 'Câu hỏi', o: ['A', 'B'] });
+  assert.ok(!Object.hasOwn(visible.v ?? {}, 'e'));
+  assert.equal((await reader.get('1', true)).v?.e, 'Lời giải tiếng Việt');
   assert.deepEqual(await reader.get('1', true), questions[0]);
   assert.equal((await reader.grade({ 1: ['a'] }))['1'], false);
   assert.equal((await reader.grade({ 1: ['b', 'a'] }))['1'], true);
