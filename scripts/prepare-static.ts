@@ -141,6 +141,10 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
   }
   console.log('Bundled question bank: ' + bankChunks[0]);
 }
+const buildId = process.env.VITE_APP_BUILD_ID ?? '';
+assert.match(buildId, /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/);
+assert.ok(outputText.some((value) => value.includes(buildId)), 'Build ID missing from client');
+writeFileSync(join(output, 'version.txt'), buildId + '\n');
 writeFileSync(join(output, '.nojekyll'), '');
 writeFileSync(join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 console.log('PASS: static SPA entry points, encrypted hashed question banks, no server output');
