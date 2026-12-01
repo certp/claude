@@ -1,4 +1,7 @@
-import { decodeProtectedQuestionBank, type ProtectedQuestionBank } from './protected-question-bank';
+import {
+  decodeProtectedQuestionBank,
+  type ProtectedQuestionBank,
+} from './protected-question-bank.ts';
 import type { CertId, Question, QuestionBank } from './types';
 
 export const QUESTION_COUNTS = Object.freeze({ ccaf: 283, ccao: 193, ccdf: 155, ccap: 113 });
