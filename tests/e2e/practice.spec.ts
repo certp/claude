@@ -184,6 +184,43 @@ async function seedBackupRound(page: Page, appUrl: string, withLegacy = false) {
   return { snapshot, first };
 }
 
+test('learning progress combines deadline, statistics and correct/incorrect segments', async ({
+  page,
+  baseURL,
+}) => {
+  const { snapshot } = await seedBackupRound(page, baseURL);
+  await page.evaluate((snapshot) => {
+    const second = snapshot.order[1];
+    localStorage.setItem(
+      'ccprac.v1.ccaf.learn',
+      JSON.stringify({
+        ...snapshot,
+        ans: { ...snapshot.ans, [second]: [] },
+        checked: { ...snapshot.checked, [second]: true },
+      }),
+    );
+  }, snapshot);
+  await page.goto(baseURL + 'ccaf/learn/');
+  const panel = page.locator('#main-slot .stats');
+  await expect(panel).toHaveCount(1);
+  await expect(panel.locator('summary')).toBeVisible();
+  await expect(panel.locator('#memory-overview')).toBeVisible();
+  const progress = panel.getByRole('progressbar', { name: 'Tiến độ lượt học' });
+  await expect(progress).toHaveAttribute('aria-valuenow', '20');
+  await expect(progress).toHaveAttribute('aria-valuetext', '2/10 đã học, đúng 1, sai 1, còn 8');
+  for (const outcome of ['correct', 'incorrect']) {
+    await expect(progress.locator('[data-progress="' + outcome + '"]')).toHaveAttribute(
+      'style',
+      /width: 10%/,
+    );
+  }
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(panel.locator('#memory-overview')).toBeVisible();
+    expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  }
+});
+
 test('production dashboard, learning and persisted progress', async ({ page, baseURL }) => {
   const appUrl = baseURL;
   const pageErrors = [];
