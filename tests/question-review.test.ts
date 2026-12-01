@@ -451,7 +451,8 @@ test('choice labels and bilingual explanations agree after shuffling and grading
 
 test('explicit references support groups and arbitrary stable keys without changing literal text', () => {
   const options = [{ k: 'C' }, { k: 'A' }, { k: 'option-2' }, { k: 'B' }];
-  const source = '<p>A request calls tool B; <code>A–C</code>. [[choice:option-2]]; [[choices:B,C]].</p>';
+  const source =
+    '<p>A request calls tool B; <code>A–C</code>. [[choice:option-2]]; [[choices:B,C]].</p>';
   assert.equal(
     resolveChoiceReferences(source, options),
     '<p>A request calls tool B; <code>A–C</code>. C; A, D.</p>',

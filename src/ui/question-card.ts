@@ -109,7 +109,10 @@ function resolveChoiceReferences(value: string, options: QuestionMetadata['o']):
         return '';
       }
 
-      return keys.map((key) => labels.get(key)!).sort().join(', ');
+      return keys
+        .map((key) => labels.get(key)!)
+        .sort()
+        .join(', ');
     },
   );
 

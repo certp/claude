@@ -63,7 +63,9 @@ test('every normalized explanation resolves against every rotation of its option
           assert.ok(rendered !== null, 'Invalid authored choice reference');
           assert.doesNotMatch(rendered, /\[\[choices?:/);
           if (cert === 'ccap') {
-            const heading = rendered.match(/<strong>(?:Practice answer|Đáp án tham khảo): ([A-Z, ]+)<\/strong>/);
+            const heading = rendered.match(
+              /<strong>(?:Practice answer|Đáp án tham khảo): ([A-Z, ]+)<\/strong>/,
+            );
             const expected = options.flatMap((option, j) =>
               question.a.includes(option.k) ? [String.fromCharCode(65 + j)] : [],
             );
