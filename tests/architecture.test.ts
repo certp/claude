@@ -154,6 +154,10 @@ test('modal interactions use shared shadcn primitives instead of native dialog c
     const source = readFileSync(path, 'utf8');
     assert.doesNotMatch(source, /<dialog\b|\.showModal\(|HTMLDialogElement/, relative(root, path));
     if (!path.includes('/ui/components/'))
-      assert.doesNotMatch(source, /@radix-ui\/react-(?:dialog|alert-dialog|select)/, relative(root, path));
+      assert.doesNotMatch(
+        source,
+        /@radix-ui\/react-(?:dialog|alert-dialog|select)/,
+        relative(root, path),
+      );
   }
 });

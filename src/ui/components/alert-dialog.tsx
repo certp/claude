@@ -9,7 +9,10 @@ const AlertDialogCancel = AlertDialogPrimitive.Cancel;
 const AlertDialogTitle = AlertDialogPrimitive.Title;
 const AlertDialogDescription = AlertDialogPrimitive.Description;
 
-function AlertDialogContent({ className, ...props }: ComponentProps<typeof AlertDialogPrimitive.Content>) {
+function AlertDialogContent({
+  className,
+  ...props
+}: ComponentProps<typeof AlertDialogPrimitive.Content>) {
   return (
     <AlertDialogPrimitive.Portal container={document.getElementById('app') ?? undefined}>
       <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 motion-safe:animate-dialog-fade" />

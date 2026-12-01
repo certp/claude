@@ -3,7 +3,13 @@ import { lazy, Suspense, useState } from 'react';
 
 import type { QuestionBank } from '../catalog/types';
 import { Button } from '../ui/components/button';
-import { Dialog, DialogTrigger, DialogClose, DialogContent, DialogTitle } from '../ui/components/dialog';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from '../ui/components/dialog';
 
 const Overview = lazy(() => import('./MemoryOverviewCharts'));
 
@@ -17,21 +23,24 @@ export function MemoryOverviewDialog({
   const [open, setOpen] = useState(false);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={setOpen}
+    >
       <DialogTrigger asChild>
-      <Button
-        id="memory-overview"
-        variant="outline"
-        size="sm"
-        className="gap-1 px-2"
-        aria-label="Thống kê ghi nhớ"
-      >
-        <ChartNoAxesCombined
-          className="size-4"
-          aria-hidden="true"
-        />
-        <span className="max-[359px]:sr-only">Thống kê</span>
-      </Button>
+        <Button
+          id="memory-overview"
+          variant="outline"
+          size="sm"
+          className="gap-1 px-2"
+          aria-label="Thống kê ghi nhớ"
+        >
+          <ChartNoAxesCombined
+            className="size-4"
+            aria-hidden="true"
+          />
+          <span className="max-[359px]:sr-only">Thống kê</span>
+        </Button>
       </DialogTrigger>
       <DialogContent
         id="memory-overview-dialog"
@@ -42,24 +51,20 @@ export function MemoryOverviewDialog({
         <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)]">
           <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             <div className="min-w-0">
-              <DialogTitle
-                className="text-base font-semibold"
-              >
-                Thống kê ghi nhớ
-              </DialogTitle>
+              <DialogTitle className="text-base font-semibold">Thống kê ghi nhớ</DialogTitle>
               <p className="text-xs text-muted-foreground">Toàn bộ chứng chỉ</p>
             </div>
             <DialogClose asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Đóng thống kê"
-            >
-              <X
-                className="size-5"
-                aria-hidden="true"
-              />
-            </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Đóng thống kê"
+              >
+                <X
+                  className="size-5"
+                  aria-hidden="true"
+                />
+              </Button>
             </DialogClose>
           </div>
           <div className="grid min-h-0 gap-3 overflow-y-auto overscroll-contain bg-background p-3 sm:gap-4 sm:p-4">

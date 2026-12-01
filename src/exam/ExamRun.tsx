@@ -128,291 +128,292 @@ export function ExamRun({
   );
 
   return (
-    <Sheet open={mobile && mapOpen} onOpenChange={setMapOpen}>
-    <div aria-busy={pending}>
-      {pending && (
-        <p
-          role="status"
-          className="sr-only"
+    <Sheet
+      open={mobile && mapOpen}
+      onOpenChange={setMapOpen}
+    >
+      <div aria-busy={pending}>
+        {pending && (
+          <p
+            role="status"
+            className="sr-only"
+          >
+            Đang chấm điểm…
+          </p>
+        )}
+        <div
+          inert={pending}
+          className="min-h-screen"
+          style={{ '--accent': cert.accent } as CSSProperties}
         >
-          Đang chấm điểm…
-        </p>
-      )}
-      <div
-        inert={pending}
-        className="min-h-screen"
-        style={{ '--accent': cert.accent } as CSSProperties}
-      >
-        <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card shadow-sm">
-          <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
-            <Link
-              id="btn-home"
-              to="/"
-              aria-label="Về trang chọn chứng chỉ"
-              className="grid size-11 shrink-0 place-items-center rounded-lg border border-muted text-foreground sm:size-9"
-            >
-              <Icon name="back" />
-            </Link>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-foreground">
-                {cert.code} · Thi thử
-              </p>
-              <p className="hidden truncate text-xs text-muted-foreground sm:block">{cert.name}</p>
+          <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card shadow-sm">
+            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
+              <Link
+                id="btn-home"
+                to="/"
+                aria-label="Về trang chọn chứng chỉ"
+                className="grid size-11 shrink-0 place-items-center rounded-lg border border-muted text-foreground sm:size-9"
+              >
+                <Icon name="back" />
+              </Link>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-foreground">
+                  {cert.code} · Thi thử
+                </p>
+                <p className="hidden truncate text-xs text-muted-foreground sm:block">
+                  {cert.name}
+                </p>
+              </div>
+              <div className="hidden gap-1 rounded-lg bg-secondary p-1 sm:flex">
+                {['learn', 'exam'].map((mode) => (
+                  <Link
+                    key={mode}
+                    to="/$cert/$mode/"
+                    params={{ cert: cert.id, mode }}
+                    data-mode={mode}
+                    aria-current={mode === 'exam' ? 'page' : undefined}
+                    className={segmentClass(mode === 'exam')}
+                  >
+                    {mode === 'learn' ? 'Học' : 'Thi'}
+                  </Link>
+                ))}
+              </div>
+              <Timer start={s.start} />
+              <Button
+                className={buttonClass('primary', 'min-h-11 px-3 font-semibold sm:min-h-9')}
+                id="btn-submit"
+                disabled={pending}
+                onClick={() => setConfirm(true)}
+              >
+                {pending ? 'Đang chấm điểm…' : 'Nộp bài'}
+              </Button>
             </div>
-            <div className="hidden gap-1 rounded-lg bg-secondary p-1 sm:flex">
-              {['learn', 'exam'].map((mode) => (
-                <Link
-                  key={mode}
-                  to="/$cert/$mode/"
-                  params={{ cert: cert.id, mode }}
-                  data-mode={mode}
-                  aria-current={mode === 'exam' ? 'page' : undefined}
-                  className={segmentClass(mode === 'exam')}
+            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
+              <div className="grid min-w-0 flex-1 gap-1">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums">
+                  <span className="font-semibold">
+                    {answered}/{n} đã làm
+                  </span>
+                  <span className="text-muted-foreground">Còn {left}</span>
+                </div>
+                <Progress value={(answered / n) * 100} />
+              </div>
+              <Button
+                id="btn-flag"
+                variant="outline"
+                aria-label={marked ? 'Bỏ đánh dấu' : 'Đánh dấu'}
+                title={marked ? 'Bỏ đánh dấu' : 'Đánh dấu'}
+                size="icon"
+                aria-pressed={marked}
+                onClick={toggleFlag}
+                className={
+                  marked
+                    ? 'size-11 border-warn bg-warn text-warn-foreground hover:bg-warn hover:text-warn-foreground sm:size-9'
+                    : 'size-11 border-muted text-foreground sm:size-9'
+                }
+              >
+                <Bookmark className={marked ? 'size-4 fill-current' : 'size-4'} />
+              </Button>
+              <Button
+                id="btn-clear-answer"
+                variant="outline"
+                size="icon"
+                aria-label="Xóa chọn"
+                title="Xóa chọn"
+                className="size-11 border-muted text-foreground disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100 sm:size-9"
+                disabled={!selected.length}
+                onClick={clearAnswer}
+              >
+                <Eraser className="size-4" />
+              </Button>
+            </div>
+          </header>
+          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[901px]:[&>.side]:top-[108px] min-[901px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
+            {!mobile && navigator}
+            <main
+              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 min-[901px]:pb-0 min-[1800px]:max-w-[1240px]"
+              id="main-slot"
+            >
+              {q ? (
+                <Card
+                  ref={card}
+                  className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1536px]:p-6"
                 >
-                  {mode === 'learn' ? 'Học' : 'Thi'}
-                </Link>
-              ))}
-            </div>
-            <Timer start={s.start} />
-            <Button
-              className={buttonClass('primary', 'min-h-11 px-3 font-semibold sm:min-h-9')}
-              id="btn-submit"
-              disabled={pending}
-              onClick={() => setConfirm(true)}
+                  <QuestionCard
+                    question={q}
+                    number={s.idx + 1}
+                    selected={selected}
+                    mode="exam"
+                    onSelect={select}
+                  />
+                  {q.m > 1 && (
+                    <p
+                      className="mt-2 text-xs text-muted-foreground tabular-nums"
+                      role="status"
+                    >
+                      Đã chọn {selected.length}/{q.m} đáp án
+                    </p>
+                  )}
+                </Card>
+              ) : (
+                <p role="status">Đang tải câu hỏi…</p>
+              )}
+              <nav
+                aria-label="Điều hướng câu hỏi"
+                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[901px]:sticky min-[901px]:mt-2 min-[901px]:grid-cols-2 min-[901px]:rounded-xl min-[901px]:border min-[901px]:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"
+              >
+                <Button
+                  variant="outline"
+                  className="btn min-h-11 border-muted bg-card px-2 font-semibold"
+                  id="btn-prev"
+                  disabled={s.idx === 0}
+                  onClick={() => go(s.idx - 1)}
+                >
+                  <Icon name="arrowL" />
+                  Trước
+                </Button>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="outline"
+                    id="exam-map-open"
+                    className="min-h-11 border-muted px-2 min-[901px]:hidden"
+                  >
+                    <LayoutGrid className="size-4" />
+                    {s.idx + 1}/{n}
+                  </Button>
+                </SheetTrigger>
+                <Button
+                  className={buttonClass('primary', 'min-h-11 px-2 font-semibold')}
+                  id="btn-next"
+                  disabled={s.idx === n - 1}
+                  onClick={() => go(s.idx + 1)}
+                >
+                  Tiếp <Icon name="arrowR" />
+                </Button>
+              </nav>
+            </main>
+            <aside
+              id="exam-desktop-overview"
+              aria-label="Tổng quan bài thi"
+              className="sticky top-[108px] hidden max-h-[calc(100dvh-128px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm min-[1536px]:grid"
             >
-              {pending ? 'Đang chấm điểm…' : 'Nộp bài'}
-            </Button>
-          </div>
-          <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
-            <div className="grid min-w-0 flex-1 gap-1">
-              <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums">
-                <span className="font-semibold">
-                  {answered}/{n} đã làm
-                </span>
-                <span className="text-muted-foreground">Còn {left}</span>
+              <div>
+                <h2 className="text-sm font-semibold">Tổng quan bài thi</h2>
+                <p className="mt-1 text-xs text-muted-foreground">Theo dõi tiến độ trực tiếp</p>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-primary-soft p-3">
+                  <p className="text-xl font-bold text-primary tabular-nums">{answered}</p>
+                  <p className="text-xs text-muted-foreground">Đã làm</p>
+                </div>
+                <div className="rounded-lg bg-secondary p-3">
+                  <p className="text-xl font-bold tabular-nums">{left}</p>
+                  <p className="text-xs text-muted-foreground">Chưa xong</p>
+                </div>
+                <div className="col-span-2 flex items-center justify-between rounded-lg bg-warn-soft p-3">
+                  <span className="text-sm font-medium text-warn">Đã đánh dấu</span>
+                  <span className="font-bold text-warn tabular-nums">{flagged.length}</span>
+                </div>
               </div>
               <Progress value={(answered / n) * 100} />
-            </div>
-            <Button
-              id="btn-flag"
-              variant="outline"
-              aria-label={marked ? 'Bỏ đánh dấu' : 'Đánh dấu'}
-              title={marked ? 'Bỏ đánh dấu' : 'Đánh dấu'}
-              size="icon"
-              aria-pressed={marked}
-              onClick={toggleFlag}
-              className={
-                marked
-                  ? 'size-11 border-warn bg-warn text-warn-foreground hover:bg-warn hover:text-warn-foreground sm:size-9'
-                  : 'size-11 border-muted text-foreground sm:size-9'
-              }
-            >
-              <Bookmark className={marked ? 'size-4 fill-current' : 'size-4'} />
-            </Button>
-            <Button
-              id="btn-clear-answer"
-              variant="outline"
-              size="icon"
-              aria-label="Xóa chọn"
-              title="Xóa chọn"
-              className="size-11 border-muted text-foreground disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100 sm:size-9"
-              disabled={!selected.length}
-              onClick={clearAnswer}
-            >
-              <Eraser className="size-4" />
-            </Button>
+              <div className="grid gap-2 border-t border-border pt-4">
+                <Button
+                  variant="outline"
+                  disabled={nextUnanswered < 0}
+                  onClick={() => go(nextUnanswered)}
+                >
+                  Đến câu chưa làm
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={nextFlagged < 0}
+                  onClick={() => go(nextFlagged)}
+                >
+                  Đến câu đánh dấu
+                </Button>
+              </div>
+              <div className="grid gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+                <h3 className="font-semibold text-foreground">Phím tắt</h3>
+                <div className="flex justify-between gap-2">
+                  <span>Chọn đáp án</span>
+                  <kbd className="rounded border border-border px-2">1–9</kbd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span>Đổi câu hỏi</span>
+                  <kbd className="rounded border border-border px-2">← →</kbd>
+                </div>
+              </div>
+            </aside>
           </div>
-        </header>
-        <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[901px]:[&>.side]:top-[108px] min-[901px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
-          {!mobile && navigator}
-          <main
-            className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 min-[901px]:pb-0 min-[1800px]:max-w-[1240px]"
-            id="main-slot"
-          >
-            {q ? (
-              <Card
-                ref={card}
-                className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1536px]:p-6"
-              >
-                <QuestionCard
-                  question={q}
-                  number={s.idx + 1}
-                  selected={selected}
-                  mode="exam"
-                  onSelect={select}
-                />
-                {q.m > 1 && (
-                  <p
-                    className="mt-2 text-xs text-muted-foreground tabular-nums"
-                    role="status"
-                  >
-                    Đã chọn {selected.length}/{q.m} đáp án
-                  </p>
-                )}
-              </Card>
-            ) : (
-              <p role="status">Đang tải câu hỏi…</p>
-            )}
-            <nav
-              aria-label="Điều hướng câu hỏi"
-              className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[901px]:sticky min-[901px]:mt-2 min-[901px]:grid-cols-2 min-[901px]:rounded-xl min-[901px]:border min-[901px]:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"
+          {mobile && (
+            <SheetContent
+              aria-describedby={undefined}
+              showCloseButton={false}
             >
-              <Button
-                variant="outline"
-                className="btn min-h-11 border-muted bg-card px-2 font-semibold"
-                id="btn-prev"
-                disabled={s.idx === 0}
-                onClick={() => go(s.idx - 1)}
-              >
-                <Icon name="arrowL" />
-                Trước
-              </Button>
-              <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                id="exam-map-open"
-                className="min-h-11 border-muted px-2 min-[901px]:hidden"
-              >
-                <LayoutGrid className="size-4" />
-                {s.idx + 1}/{n}
-              </Button>
-              </SheetTrigger>
-              <Button
-                className={buttonClass('primary', 'min-h-11 px-2 font-semibold')}
-                id="btn-next"
-                disabled={s.idx === n - 1}
-                onClick={() => go(s.idx + 1)}
-              >
-                Tiếp <Icon name="arrowR" />
-              </Button>
-            </nav>
-          </main>
-          <aside
-            id="exam-desktop-overview"
-            aria-label="Tổng quan bài thi"
-            className="sticky top-[108px] hidden max-h-[calc(100dvh-128px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm min-[1536px]:grid"
-          >
-            <div>
-              <h2 className="text-sm font-semibold">Tổng quan bài thi</h2>
-              <p className="mt-1 text-xs text-muted-foreground">Theo dõi tiến độ trực tiếp</p>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-lg bg-primary-soft p-3">
-                <p className="text-xl font-bold text-primary tabular-nums">{answered}</p>
-                <p className="text-xs text-muted-foreground">Đã làm</p>
+              <div className="mb-2 flex items-center justify-between gap-2 px-2">
+                <SheetTitle className="font-semibold">Điều hướng bài thi</SheetTitle>
+                <SheetClose asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Đóng danh sách câu hỏi"
+                  >
+                    <X className="size-5" />
+                  </Button>
+                </SheetClose>
               </div>
-              <div className="rounded-lg bg-secondary p-3">
-                <p className="text-xl font-bold tabular-nums">{left}</p>
-                <p className="text-xs text-muted-foreground">Chưa xong</p>
+              <div className="mb-2 grid grid-cols-2 gap-2 px-2">
+                <Button
+                  variant="outline"
+                  disabled={nextUnanswered < 0}
+                  onClick={() => {
+                    setMapOpen(false);
+                    go(nextUnanswered);
+                  }}
+                >
+                  Chưa xong ({left})
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={nextFlagged < 0}
+                  onClick={() => {
+                    setMapOpen(false);
+                    go(nextFlagged);
+                  }}
+                >
+                  Đánh dấu ({flagged.length})
+                </Button>
               </div>
-              <div className="col-span-2 flex items-center justify-between rounded-lg bg-warn-soft p-3">
-                <span className="text-sm font-medium text-warn">Đã đánh dấu</span>
-                <span className="font-bold text-warn tabular-nums">{flagged.length}</span>
-              </div>
-            </div>
-            <Progress value={(answered / n) * 100} />
-            <div className="grid gap-2 border-t border-border pt-4">
-              <Button
-                variant="outline"
-                disabled={nextUnanswered < 0}
-                onClick={() => go(nextUnanswered)}
-              >
-                Đến câu chưa làm
-              </Button>
-              <Button
-                variant="outline"
-                disabled={nextFlagged < 0}
-                onClick={() => go(nextFlagged)}
-              >
-                Đến câu đánh dấu
-              </Button>
-            </div>
-            <div className="grid gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
-              <h3 className="font-semibold text-foreground">Phím tắt</h3>
-              <div className="flex justify-between gap-2">
-                <span>Chọn đáp án</span>
-                <kbd className="rounded border border-border px-2">1–9</kbd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span>Đổi câu hỏi</span>
-                <kbd className="rounded border border-border px-2">← →</kbd>
-              </div>
-            </div>
-          </aside>
+              {mapOpen && navigator}
+            </SheetContent>
+          )}
+          {confirm && (
+            <ConfirmDialog
+              title="Nộp bài thi?"
+              confirmLabel="Nộp bài"
+              cancelLabel="Làm tiếp"
+              onCancel={() => setConfirm(false)}
+              onConfirm={() => {
+                setConfirm(false);
+                onSubmit();
+              }}
+            >
+              {left ? (
+                <>
+                  Bạn còn <b>{left}</b> câu chưa hoàn tất ({left - partial} bỏ trống, {partial} chọn
+                  chưa đủ). Những câu này sẽ được tính là sai.
+                </>
+              ) : (
+                <>
+                  Bạn đã trả lời đủ {n}/{n} câu.
+                </>
+              )}
+              <br />
+              Bạn có chắc chắn muốn nộp bài?
+            </ConfirmDialog>
+          )}
         </div>
-        {mobile && (
-          <SheetContent
-            aria-describedby={undefined}
-            showCloseButton={false}
-          >
-            <div className="mb-2 flex items-center justify-between gap-2 px-2">
-              <SheetTitle
-                className="font-semibold"
-              >
-                Điều hướng bài thi
-              </SheetTitle>
-              <SheetClose asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Đóng danh sách câu hỏi"
-              >
-                <X className="size-5" />
-              </Button>
-              </SheetClose>
-            </div>
-            <div className="mb-2 grid grid-cols-2 gap-2 px-2">
-              <Button
-                variant="outline"
-                disabled={nextUnanswered < 0}
-                onClick={() => {
-                  setMapOpen(false);
-                  go(nextUnanswered);
-                }}
-              >
-                Chưa xong ({left})
-              </Button>
-              <Button
-                variant="outline"
-                disabled={nextFlagged < 0}
-                onClick={() => {
-                  setMapOpen(false);
-                  go(nextFlagged);
-                }}
-              >
-                Đánh dấu ({flagged.length})
-              </Button>
-            </div>
-            {mapOpen && navigator}
-          </SheetContent>
-        )}
-        {confirm && (
-          <ConfirmDialog
-            title="Nộp bài thi?"
-            confirmLabel="Nộp bài"
-            cancelLabel="Làm tiếp"
-            onCancel={() => setConfirm(false)}
-            onConfirm={() => {
-              setConfirm(false);
-              onSubmit();
-            }}
-          >
-            {left ? (
-              <>
-                Bạn còn <b>{left}</b> câu chưa hoàn tất ({left - partial} bỏ trống, {partial} chọn
-                chưa đủ). Những câu này sẽ được tính là sai.
-              </>
-            ) : (
-              <>
-                Bạn đã trả lời đủ {n}/{n} câu.
-              </>
-            )}
-            <br />
-            Bạn có chắc chắn muốn nộp bài?
-          </ConfirmDialog>
-        )}
       </div>
-    </div>
     </Sheet>
   );
 }

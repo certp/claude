@@ -6,7 +6,11 @@ import { cn } from '../utils';
 
 type SelectOption = { value: string; label: string };
 
-function SelectContent({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Content>) {
+function SelectContent({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Content>) {
   return (
     <SelectPrimitive.Portal container={document.getElementById('app') ?? undefined}>
       <SelectPrimitive.Content
@@ -15,14 +19,18 @@ function SelectContent({ className, children, ...props }: ComponentProps<typeof 
         sideOffset={4}
         collisionPadding={12}
         className={cn(
-          'z-[60] max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-24px)] overflow-hidden rounded-md border border-border bg-card text-foreground shadow-md',
+          'z-[60] max-h-[var(--radix-select-content-available-height)] max-w-[calc(100vw-24px)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-card text-foreground shadow-md',
           className,
         )}
         {...props}
       >
-        <SelectPrimitive.ScrollUpButton className="flex justify-center p-1"><ChevronUp className="size-4" /></SelectPrimitive.ScrollUpButton>
+        <SelectPrimitive.ScrollUpButton className="flex justify-center p-1">
+          <ChevronUp className="size-4" />
+        </SelectPrimitive.ScrollUpButton>
         <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
-        <SelectPrimitive.ScrollDownButton className="flex justify-center p-1"><ChevronDown className="size-4" /></SelectPrimitive.ScrollDownButton>
+        <SelectPrimitive.ScrollDownButton className="flex justify-center p-1">
+          <ChevronDown className="size-4" />
+        </SelectPrimitive.ScrollDownButton>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   );
@@ -43,15 +51,25 @@ export function Select({
 }) {
   return (
     <div className="grid min-w-0 gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-muted-foreground">{label}</label>
-      <SelectPrimitive.Root value={value} onValueChange={onValueChange}>
+      <label
+        htmlFor={id}
+        className="text-xs font-medium text-muted-foreground"
+      >
+        {label}
+      </label>
+      <SelectPrimitive.Root
+        value={value}
+        onValueChange={onValueChange}
+      >
         <SelectPrimitive.Trigger
           id={id}
           data-slot="select-trigger"
           className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-2 text-left text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/40 data-[state=open]:border-primary sm:min-h-9 [&>span]:min-w-0 [&>span]:truncate"
         >
           <SelectPrimitive.Value placeholder={label} />
-          <SelectPrimitive.Icon asChild><ChevronDown className="size-4 shrink-0 text-muted-foreground" /></SelectPrimitive.Icon>
+          <SelectPrimitive.Icon asChild>
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+          </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
         <SelectContent aria-label={label}>
           {options.map((option) => (
@@ -61,7 +79,9 @@ export function Select({
               className="relative flex min-h-11 cursor-default items-center rounded-sm py-2 pr-8 pl-2 text-sm outline-none focus:bg-primary-soft focus:text-primary sm:min-h-8"
             >
               <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-              <SelectPrimitive.ItemIndicator className="absolute right-2 flex items-center justify-center"><Check className="size-4 text-primary" /></SelectPrimitive.ItemIndicator>
+              <SelectPrimitive.ItemIndicator className="absolute right-2 flex items-center justify-center">
+                <Check className="size-4 text-primary" />
+              </SelectPrimitive.ItemIndicator>
             </SelectPrimitive.Item>
           ))}
         </SelectContent>

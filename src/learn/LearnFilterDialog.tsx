@@ -6,7 +6,13 @@ import type { QuestionBank } from '../catalog/types';
 import { MEMORY_LABELS, memoryFilterValue } from '../memory/ledger';
 import { useMemoryFilterOptions } from '../memory/useMemory';
 import { Button } from '../ui/components/button';
-import { Dialog, DialogTrigger, DialogClose, DialogContent, DialogTitle } from '../ui/components/dialog';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from '../ui/components/dialog';
 
 function toggle(values: string[], value: string) {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
@@ -46,35 +52,38 @@ export function LearnFilterDialog({
         : 'Tất cả mức ghi nhớ';
 
   return (
-    <Dialog open={open} onOpenChange={(next) => {
-      if (next) {
-        setDraftDomains([...domains]);
-        setDraftMemory([...memoryFilters]);
-      }
-      setOpen(next);
-    }}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          setDraftDomains([...domains]);
+          setDraftMemory([...memoryFilters]);
+        }
+        setOpen(next);
+      }}
+    >
       <DialogTrigger asChild>
-      <Button
-        id="learn-filter"
-        variant="outline"
-        className="h-auto min-h-11 w-full min-w-0 justify-start px-2 py-2 text-left"
-        aria-label="Lọc câu hỏi"
-      >
-        <ListFilter
-          className="size-4 shrink-0"
-          aria-hidden="true"
-        />
-        <span className="grid min-w-0 flex-1 gap-0.5">
-          <span className="truncate">
-            {domains.length || memoryFilters.length ? domainSummary : 'Tất cả câu hỏi'}
-          </span>
-          {(domains.length > 0 || memoryFilters.length > 0) && (
-            <span className="truncate text-xs font-normal text-muted-foreground">
-              {memorySummary}
+        <Button
+          id="learn-filter"
+          variant="outline"
+          className="h-auto min-h-11 w-full min-w-0 justify-start px-2 py-2 text-left"
+          aria-label="Lọc câu hỏi"
+        >
+          <ListFilter
+            className="size-4 shrink-0"
+            aria-hidden="true"
+          />
+          <span className="grid min-w-0 flex-1 gap-0.5">
+            <span className="truncate">
+              {domains.length || memoryFilters.length ? domainSummary : 'Tất cả câu hỏi'}
             </span>
-          )}
-        </span>
-      </Button>
+            {(domains.length > 0 || memoryFilters.length > 0) && (
+              <span className="truncate text-xs font-normal text-muted-foreground">
+                {memorySummary}
+              </span>
+            )}
+          </span>
+        </Button>
       </DialogTrigger>
       <DialogContent
         id="learn-filter-dialog"
@@ -84,22 +93,18 @@ export function LearnFilterDialog({
       >
         <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <DialogTitle
-              className="text-base font-semibold"
-            >
-              Lọc câu hỏi
-            </DialogTitle>
+            <DialogTitle className="text-base font-semibold">Lọc câu hỏi</DialogTitle>
             <DialogClose asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Đóng bộ lọc"
-            >
-              <X
-                className="size-5"
-                aria-hidden="true"
-              />
-            </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Đóng bộ lọc"
+              >
+                <X
+                  className="size-5"
+                  aria-hidden="true"
+                />
+              </Button>
             </DialogClose>
           </div>
           <div className="grid min-h-0 gap-5 overflow-y-auto overscroll-contain p-4">

@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 
+import { cn } from '../utils';
 import {
   Dialog as Sheet,
   DialogTrigger as SheetTrigger,
@@ -8,7 +9,6 @@ import {
   DialogTitle as SheetTitle,
   DialogDescription as SheetDescription,
 } from './dialog';
-import { cn } from '../utils';
 
 // shadcn Sheet uses the same Radix Dialog primitives; only placement differs.
 function SheetContent({ className, ...props }: ComponentProps<typeof DialogContent>) {
