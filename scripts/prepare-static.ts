@@ -12,7 +12,8 @@ import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId, Question } from '../src/catalog/types';
 import { deriveBuildMaterial } from './private/build-material.ts';
 
-const material = deriveBuildMaterial(process.env.QUESTION_BUILD_SEED ?? '');
+const seed = process.env.QUESTION_BUILD_SEED ?? '';
+const material = deriveBuildMaterial(seed);
 const output = fileURLToPath(new URL('../dist/', import.meta.url));
 const html = readFileSync(join(output, 'index.html'), 'utf8');
 assert.match(html, /<meta[^>]+name="robots"[^>]+content="noindex"/i);
@@ -36,6 +37,18 @@ assert.ok(
   'Expected isolated question worker',
 );
 const outputText = files.map((entry) => readFileSync(join(entry.parentPath, entry.name), 'utf8'));
+const workerChunks = chunks.filter((name) => name.startsWith('question-bank.worker-'));
+assert.equal(workerChunks.length, 1, 'Expected one obfuscated worker entry');
+const workerCode = readFileSync(join(output, 'assets', workerChunks[0]), 'utf8');
+assert.ok(workerCode.length <= 100_000, 'Worker exceeds 100 KB size budget');
+assert.ok(!outputText.some((value) => value.includes(seed)), 'Build seed must not be published');
+for (const [cert, mask] of Object.entries(material.masks)) {
+  assert.ok(
+    files.every((entry, i) => entry.name === workerChunks[0] || !outputText[i].includes(mask)),
+    'Worker key share leaked outside worker: ' + cert,
+  );
+}
+console.log('PHASE3 worker bytes=' + Buffer.byteLength(workerCode));
 assert.ok(
   !outputText.some((value) => /\/\/[#@]\s*sourceMappingURL=data:/i.test(value)),
   'No inline source maps in output',

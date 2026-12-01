@@ -2,6 +2,8 @@ import JavaScriptObfuscator from 'javascript-obfuscator';
 import type { Plugin } from 'vite';
 
 export function obfuscateQuestionWorker(seed: number): Plugin {
+  let transformed = false;
+
   return {
     name: 'obfuscate-question-worker',
     apply: 'build',
@@ -31,7 +33,15 @@ export function obfuscateQuestionWorker(seed: number): Plugin {
         sourceMap: false,
       });
 
+      transformed = true;
+
       return { code: result.getObfuscatedCode(), map: null };
+    },
+    generateBundle(_options, bundle) {
+      const worker = Object.values(bundle).some(
+        (chunk) => chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/question-bank.worker.ts'),
+      );
+      if (worker && !transformed) throw new Error('Question worker obfuscation was not applied');
     },
   };
 }
