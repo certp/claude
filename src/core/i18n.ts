@@ -1,7 +1,7 @@
 import { createInstance } from 'i18next';
 import { initReactI18next, useTranslation } from 'react-i18next';
 
-import { LANGUAGE_KEY, normalizeLanguage } from './language';
+import { UI_LANGUAGE_KEY, normalizeLanguage } from './language';
 import en from './locales/en.json';
 import vi from './locales/vi.json';
 import { LS } from './storage';
@@ -13,7 +13,7 @@ const resources = { en: { practice: en }, vi: { practice: vi } };
 
 void i18n.use(initReactI18next).init({
   resources,
-  lng: normalizeLanguage(LS.get(LANGUAGE_KEY)),
+  lng: normalizeLanguage(LS.get(UI_LANGUAGE_KEY)),
   supportedLngs: ['en', 'vi'],
   fallbackLng: 'en',
   keySeparator: false,
@@ -32,7 +32,7 @@ export function translate(key: string) {
 }
 
 export function synchronizeLanguage() {
-  const language = normalizeLanguage(LS.get(LANGUAGE_KEY));
+  const language = normalizeLanguage(LS.get(UI_LANGUAGE_KEY));
   if (i18n.language !== language) void i18n.changeLanguage(language);
   if (typeof document !== 'undefined') document.documentElement.lang = language;
 }

@@ -333,5 +333,7 @@
   "domain.ccap.d7": "Developer Productivity & Operational Enablement",
   "learn.domainCount": "{{count}} domains",
   "learn.reviewScope": "Review domain assignment",
-  "common.done": "Done"
+  "common.done": "Done",
+  "language.ui": "Interface language",
+  "language.question": "Question language"
 }

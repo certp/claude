@@ -6,7 +6,7 @@ import { useQuestionGrades, useQuestionReader } from '../catalog/useQuestionRead
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionStore } from '../core/session-store';
 import { KEY } from '../core/storage';
-import { useLanguagePreference } from '../core/useLanguagePreference';
+import { useQuestionLanguage } from '../core/useLanguagePreference';
 import { useSessionOperation } from '../core/useSessionOperation';
 import { useMemoryFilterOptions, useMemoryNow } from '../memory/useMemory';
 import { useStorageNotice } from '../ui/StorageNotice';
@@ -29,7 +29,7 @@ export function useLearnSession(
 ) {
   const report = useStorageNotice();
   const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'learn'));
-  const [language, setLanguage] = useLanguagePreference();
+  const [language, setLanguage] = useQuestionLanguage();
   const [reveal, setReveal] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update, reveal);

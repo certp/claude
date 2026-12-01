@@ -16,7 +16,7 @@ import type {
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { useUiTranslation } from '../core/i18n';
 import { displayedQuestion } from '../core/question-session.ts';
-import { useLanguagePreference } from '../core/useLanguagePreference';
+import { useQuestionLanguage } from '../core/useLanguagePreference';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
@@ -50,7 +50,7 @@ export function ExamReview({
   selection: ReviewSelection | null;
 }) {
   const { bank, session, grades } = props;
-  const [language, setLanguage] = useLanguagePreference();
+  const [language, setLanguage] = useQuestionLanguage();
   const { filter, id: activeId } = selection ?? {};
   const sectionRef = useRef<HTMLElement>(null);
   const questionRef = useRef<HTMLElement>(null);
@@ -158,6 +158,7 @@ export function ExamReviewContent({
         <div className="max-w-64">
           <LanguageSelect
             id="review-language-select"
+            kind="question"
             language={language}
             onChange={onLanguageChange}
           />

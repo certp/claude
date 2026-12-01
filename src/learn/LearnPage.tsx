@@ -13,6 +13,7 @@ import { Card } from '../ui/components/card';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
+import { useUiLanguage } from '../core/useLanguagePreference';
 import { LanguageSelect } from '../ui/LanguageSelect';
 import { Topbar, QuestionMap } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
@@ -316,11 +317,20 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
 function LearnSettings({ model }: { model: LearnModel }) {
   const { t } = useUiTranslation();
   const { s, language, setLanguage, reorder } = model;
+  const [uiLanguage, setUiLanguage] = useUiLanguage();
 
   return (
     <>
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
         <LanguageSelect
+          id="ui-language-select"
+          kind="ui"
+          language={uiLanguage}
+          onChange={setUiLanguage}
+        />
+        <LanguageSelect
+          id="language-select"
+          kind="question"
           language={language}
           onChange={setLanguage}
         />

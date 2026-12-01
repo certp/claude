@@ -7,7 +7,7 @@ import { BackupPanel } from '../backup/BackupPanel';
 import { CERTS } from '../catalog/certificates.ts';
 import { useUiTranslation } from '../core/i18n';
 import { KEY } from '../core/storage.ts';
-import { useLanguagePreference } from '../core/useLanguagePreference';
+import { useUiLanguage } from '../core/useLanguagePreference';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
 import { memorySummary } from '../memory/memory-summary';
 import { MemoryProvider } from '../memory/MemoryProvider';
@@ -40,7 +40,7 @@ function deadlineLabel(deadline: number, now: number, t: ReturnType<typeof useUi
 
 function HomeDashboard() {
   const { t } = useUiTranslation();
-  const [language, setLanguage] = useLanguagePreference();
+  const [language, setLanguage] = useUiLanguage();
   const snapshots = useStorageSnapshot<DeadlineSnapshot>(progressKeys);
   const { index, now, error } = useMemoryIndex();
 
@@ -66,6 +66,7 @@ function HomeDashboard() {
             language={language}
             onChange={setLanguage}
             id="home-language-select"
+            kind="ui"
           />
           <Badge
             variant="outline"

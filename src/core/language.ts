@@ -1,6 +1,9 @@
 import type { DisplayLanguage } from '../catalog/types';
 
-export const LANGUAGE_KEY = 'ccprac.v1.lang';
+// Preserve the existing question-language preference and old backup files.
+export const QUESTION_LANGUAGE_KEY = 'ccprac.v1.lang';
+
+export const UI_LANGUAGE_KEY = 'ccprac.v1.uiLang';
 
 export function isDisplayLanguage(value: unknown): value is DisplayLanguage {
   return value === 'en' || value === 'vi';
