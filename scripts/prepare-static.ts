@@ -10,6 +10,7 @@ import {
 } from '../src/catalog/protected-question-bank.ts';
 import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId, Question } from '../src/catalog/types';
+import { isBuildVersion } from '../src/core/build-version.ts';
 import { deriveBuildMaterial } from './private/build-material.ts';
 
 const seed = process.env.QUESTION_BUILD_SEED ?? '';
@@ -142,8 +143,11 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
   console.log('Bundled question bank: ' + bankChunks[0]);
 }
 const buildId = process.env.VITE_APP_BUILD_ID ?? '';
-assert.match(buildId, /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/);
-assert.ok(outputText.some((value) => value.includes(buildId)), 'Build ID missing from client');
+assert.ok(isBuildVersion(buildId), 'Invalid deployment version');
+assert.ok(
+  outputText.some((value) => value.includes(buildId)),
+  'Build ID missing from client',
+);
 writeFileSync(join(output, 'version.txt'), buildId + '\n');
 writeFileSync(join(output, '.nojekyll'), '');
 writeFileSync(join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
