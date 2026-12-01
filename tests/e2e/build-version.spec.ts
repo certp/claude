@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('prompts for a new deployment and reloads only on request', async ({ page }) => {
-  const version = '12345678-1234-4234-8234-123456789abc';
+  const version = '0.2.0+12345678-1234-4234-8234-123456789abc';
   const request = /\/version\.txt(?:\?|$)/;
   await page.route(request, (route) => route.fulfill({ contentType: 'text/plain', body: version }));
   await page.goto('./');
