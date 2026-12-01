@@ -1,198 +1,149 @@
-import { Check, ChevronDown, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 
 import { BLUEPRINTS } from '../catalog/certificates';
 import type { QuestionBank } from '../catalog/types';
 import { Button } from '../ui/components/button';
 import { examPools } from './sampling';
 
+const colors = ['#6d28d9', '#2563eb', '#0f766e', '#a16207', '#be185d', '#475569', '#b45309'];
+
 export function ExamDomainPicker({
   bank,
   domains,
+  quota,
+  count,
   onChange,
 }: {
   bank: QuestionBank;
   domains: string[];
+  quota: Record<string, number>;
+  count: number;
   onChange: (domains: string[]) => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<string[]>([]);
   const pools = examPools(bank);
   const options = BLUEPRINTS[bank.cert].domains;
   const available = options.filter((option) => pools[option.id].length).map((option) => option.id);
-  const all = domains.length === available.length && available.length > 0;
-  const total = domains.reduce((sum, id) => sum + pools[id].length, 0);
-  const draftTotal = draft.reduce((sum, id) => sum + pools[id].length, 0);
-
-  function close() {
-    dialog.current?.close();
-    setOpen(false);
-    trigger.current?.focus({ preventScroll: true });
-  }
+  const all = domains.length === available.length;
 
   return (
-    <div
+    <fieldset
       id="exam-setup-domains"
-      className="grid min-w-0 gap-1.5"
+      className="grid min-w-0 gap-2 border-0 p-0"
     >
-      <span
-        id="exam-domains-label"
-        className="text-xs font-medium text-muted-foreground"
-      >
-        Domain thi
-      </span>
-      <Button
-        ref={trigger}
-        id="exam-domain-picker"
-        variant="outline"
-        className="min-h-11 w-full min-w-0 justify-between px-3 text-left sm:min-h-9"
-        aria-labelledby="exam-domains-label exam-domains-summary"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        aria-controls="exam-domains-dialog"
-        onClick={() => {
-          setDraft([...domains]);
-          dialog.current?.showModal();
-          setOpen(true);
-        }}
-      >
-        <span
-          id="exam-domains-summary"
-          className="min-w-0 truncate"
+      <legend className="sr-only">Phạm vi thi</legend>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">Phạm vi thi</h3>
+        <Button
+          id={all ? 'exam-clear-all' : 'exam-select-all'}
+          variant="ghost"
+          size="sm"
+          className="px-2 text-primary"
+          disabled={!available.length}
+          onClick={() => onChange(all ? [] : available)}
         >
-          {all
-            ? 'Tất cả domain'
-            : domains.length
-              ? domains.map((id) => id.toUpperCase()).join(', ')
-              : 'Chưa chọn domain'}
-          <span className="ml-1.5 text-xs font-normal text-muted-foreground"> · {total} câu</span>
-        </span>
-        <ChevronDown
-          className="size-4 shrink-0 text-muted-foreground"
-          aria-hidden="true"
-        />
-      </Button>
-      <dialog
-        ref={dialog}
-        id="exam-domains-dialog"
-        data-settings-popup
-        aria-labelledby="exam-domains-title"
-        onCancel={(event) => {
-          event.preventDefault();
-          close();
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) close();
-        }}
-        className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh_-_32px)] w-[calc(100%_-_32px)] max-w-[640px] overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground shadow-xl backdrop:bg-black/40"
-      >
-        <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
-          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
-            <h2
-              id="exam-domains-title"
-              className="text-base font-semibold"
+          {all ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+        </Button>
+      </div>
+      <div className="grid gap-1.5">
+        {options.map((option, index) => {
+          const selected = domains.includes(option.id);
+
+          return (
+            <button
+              key={option.id}
+              type="button"
+              data-exam-domain={option.id}
+              aria-pressed={selected}
+              disabled={!pools[option.id].length}
+              onClick={() =>
+                onChange(
+                  selected ? domains.filter((id) => id !== option.id) : [...domains, option.id],
+                )
+              }
+              className="group grid min-h-12 min-w-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 text-left transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-secondary disabled:text-gray-ink aria-pressed:border-primary aria-pressed:bg-primary-soft"
             >
-              Chọn domain thi
-            </h2>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Đóng chọn domain"
-              onClick={close}
-            >
-              <X
-                className="size-5"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
-          <div className="grid min-h-0 gap-3 overflow-y-auto overscroll-contain p-3 sm:p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p
-                role="status"
-                className="text-xs font-medium text-muted-foreground"
+              <span
+                className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-xs font-semibold text-gray-ink group-aria-pressed:text-white"
+                style={selected ? { backgroundColor: colors[index] } : undefined}
               >
-                {draft.length}/{available.length} domain · {draftTotal} câu
-              </p>
-              <div className="flex gap-1">
-                <Button
-                  id="exam-select-all"
-                  variant="ghost"
-                  size="sm"
-                  className="px-2 text-primary"
-                  onClick={() => setDraft(available)}
-                  disabled={draft.length === available.length}
-                >
-                  Chọn tất cả
-                </Button>
-                <Button
-                  id="exam-clear-all"
-                  variant="ghost"
-                  size="sm"
-                  className="px-2"
-                  onClick={() => setDraft([])}
-                  disabled={!draft.length}
-                >
-                  Bỏ chọn
-                </Button>
-              </div>
-            </div>
-            <div
-              role="group"
-              aria-label="Các domain"
-              className="flex flex-wrap gap-2"
-            >
-              {options.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  data-exam-domain={option.id}
-                  aria-pressed={draft.includes(option.id)}
-                  disabled={!pools[option.id].length}
-                  onClick={() =>
-                    setDraft((current) =>
-                      current.includes(option.id)
-                        ? current.filter((id) => id !== option.id)
-                        : [...current, option.id],
-                    )
-                  }
-                  className="group inline-flex min-h-11 max-w-full cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-3 py-2 text-left text-sm font-medium transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-secondary disabled:text-gray-ink aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                >
-                  <Check
-                    aria-hidden="true"
-                    className="size-3.5 shrink-0 opacity-0 group-aria-pressed:opacity-100"
-                  />
-                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    {option.id.toUpperCase()} · {option.vi}
+                {option.id.toUpperCase()}
+              </span>
+              <span className="grid min-w-0 gap-0.5">
+                <span className="text-sm leading-snug font-medium [overflow-wrap:anywhere]">
+                  {option.vi}
+                </span>
+                <span className="text-xs leading-tight text-muted-foreground">
+                  Trọng số {option.weight}% · {pools[option.id].length} có sẵn
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5">
+                <span className="grid min-w-8 justify-items-end">
+                  <span
+                    data-domain-quota={option.id}
+                    className="text-base leading-tight font-semibold tabular-nums"
+                  >
+                    {quota[option.id] ?? 0}
                   </span>
-                  <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-xs text-gray-ink tabular-nums group-aria-pressed:bg-primary-foreground/20 group-aria-pressed:text-primary-foreground">
-                    {pools[option.id].length} câu · {option.weight}%
-                  </span>
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground">Tỷ lệ % là trọng số domain trong đề thi.</p>
-          </div>
-          <div className="flex items-center justify-between gap-2 border-t border-border p-3 sm:p-4">
-            <Button
-              variant="outline"
-              onClick={close}
-            >
-              Hủy
-            </Button>
-            <Button
-              onClick={() => {
-                onChange(draft);
-                close();
-              }}
-            >
-              Áp dụng
-            </Button>
-          </div>
+                  <span className="text-[11px] text-muted-foreground">câu</span>
+                </span>
+                <Check
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 text-primary opacity-0 group-aria-pressed:opacity-100"
+                />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="grid gap-1.5 pt-1">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-medium">Cấu trúc đề thi</span>
+          <span
+            className="text-muted-foreground tabular-nums"
+            data-domain-selection
+          >
+            {domains.length}/{available.length} domain
+          </span>
         </div>
-      </dialog>
-    </div>
+        <div
+          role="img"
+          aria-label={options
+            .map((option) => option.id.toUpperCase() + ': ' + (quota[option.id] ?? 0) + ' câu')
+            .join(', ')}
+          className="flex h-2 overflow-hidden rounded-full bg-secondary"
+        >
+          {options.map((option, index) =>
+            quota[option.id] > 0 ? (
+              <span
+                key={option.id}
+                data-domain-segment={option.id}
+                className="h-full shrink-0"
+                style={{
+                  backgroundColor: colors[index],
+                  width: (quota[option.id] / count) * 100 + '%',
+                }}
+              />
+            ) : null,
+          )}
+        </div>
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+          {options.map((option, index) =>
+            domains.includes(option.id) ? (
+              <span
+                key={option.id}
+                className="inline-flex items-center gap-1"
+              >
+                <span
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: colors[index] }}
+                  aria-hidden="true"
+                />
+                {option.id.toUpperCase()} · {quota[option.id] ?? 0}
+              </span>
+            ) : null,
+          )}
+        </div>
+      </div>
+    </fieldset>
   );
 }
