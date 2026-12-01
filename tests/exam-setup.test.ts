@@ -4,11 +4,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vite-plus/test';
 
-import { certById } from '../src/catalog/certificates';
-import type { QuestionBank } from '../src/catalog/types';
+import { BLUEPRINTS, certById } from '../src/catalog/certificates';
+import type { ExamIntroSession, QuestionBank } from '../src/catalog/types';
+import { startExam } from '../src/exam/exam-actions';
 import { ExamIntro } from '../src/exam/ExamIntro';
 
-const questions = ['d1', 'd1', 'd2'].map((topic, i) => ({
+const questions = [...Array<string>(35).fill('d1'), ...Array<string>(4).fill('d2')].map((topic, i) => ({
   id: String(i),
   topic,
   q: 'Question',
@@ -22,25 +23,34 @@ const bank: QuestionBank = {
   byId: Object.fromEntries(questions.map((question) => [question.id, question])),
 };
 
-test('exam setup summarizes scope and handles an explicitly empty domain selection', () => {
-  for (const domains of [undefined, ['d2'], []]) {
-    const html = renderToStaticMarkup(
-      createElement(ExamIntro, {
-        cert: certById('ccaf')!,
-        bank,
-        session: { phase: 'intro', domains },
-        onDomainsChange: () => {},
-        onSizeChange: () => {},
-        onStart: () => {},
-      }),
-    );
-    assert.match(html, /id="exam-domain-picker"/);
-    assert.match(html, /data-exam-domain="d1"/);
-    assert.match(html, /data-exam-domain="d3"[^>]*disabled=""/);
-    assert.doesNotMatch(html, /type="checkbox"/);
-    assert.equal(/id="btn-start"[^>]*disabled=""/.test(html), domains?.length === 0);
-    if (!domains) assert.match(html, /Tất cả domain/);
-    else if (domains.length) assert.match(html, /D2<span[^>]*> · 1 câu/);
-    else assert.match(html, /Chưa chọn domain/);
+test('exam builder previews exactly the questions that starting an exam will allocate', () => {
+  // Intentionally uneven availability to exercise capped domain allocation.
+  for (const domains of [undefined, ['d2'], ['d1', 'd2'], []]) {
+    for (const size of ['10', '20', '30', 'OFFICIAL', 'ALL']) {
+      const session: ExamIntroSession = { phase: 'intro', domains, size };
+      const html = renderToStaticMarkup(
+        createElement(ExamIntro, {
+          cert: certById('ccaf')!,
+          bank,
+          session,
+          onDomainsChange: () => {},
+          onSizeChange: () => {},
+          onStart: () => {},
+        }),
+      );
+      const run = startExam(bank, session);
+      assert.match(html, /id="exam-setup-domains"/);
+      assert.match(html, /data-exam-domain="d3"[^>]*disabled=""/);
+      assert.doesNotMatch(html, /type="checkbox"|<dialog|NaN|Infinity/);
+      assert.equal(/id="btn-start"[^>]*disabled=""/.test(html), run === null);
+      assert.match(html, new RegExp('Bắt đầu thi · ' + (run?.ids.length ?? 0) + ' câu'));
+      assert.match(html, new RegExp('data-exam-size="' + size + '" aria-pressed="true"'));
+      for (const domain of BLUEPRINTS.ccaf.domains) {
+        const count = run?.ids.filter((id) => bank.byId[id].topic === domain.id).length ?? 0;
+        const quota = new RegExp('data-domain-quota="' + domain.id + '"[^>]*>' + count + '</span>');
+        assert.match(html, quota);
+        assert.equal(html.includes('data-domain-segment="' + domain.id + '"'), count > 0);
+      }
+    }
   }
 });
