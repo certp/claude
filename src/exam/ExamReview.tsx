@@ -15,7 +15,6 @@ import type {
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import { MemoryTag } from '../memory/MemoryTag';
-import { buttonClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
@@ -103,7 +102,7 @@ export function ExamReviewContent({
           <button
             key={value}
             type="button"
-            className="review-filter cursor-pointer rounded-full border border-line bg-surface px-[13px] py-[9px] text-[13px] font-bold text-muted hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-sm max-[760px]:min-h-11"
+            className="review-filter cursor-pointer rounded-full border border-line bg-surface px-3 py-2 text-[13px] font-bold text-muted hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-sm max-[760px]:min-h-11"
             data-review-filter={value}
             aria-pressed={filter === value}
             onClick={() => onReview(value)}
@@ -119,7 +118,7 @@ export function ExamReviewContent({
           className="rv group/review"
           data-status={status}
         >
-          <Card className="panel qcard rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:p-[15px]">
+          <Card className="panel qcard rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:p-4">
             <QuestionCard
               question={question}
               number={session.ids.indexOf(id) + 1}
@@ -144,14 +143,14 @@ export function ExamReviewContent({
               {answerLetters(question, question.a)}
             </div>
             {(question.e || question.tip) && (
-              <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-[18px] py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
+              <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
                 <Explanation question={question} />
               </div>
             )}
           </Card>
           <div className="review-pager flex flex-wrap items-center justify-between gap-3 [&_span]:text-center [&_span]:text-[13px] [&_span]:font-bold [&_span]:text-muted max-[760px]:[&>button]:flex-1">
             <Button
-              className={buttonClass()}
+              variant="outline"
               id="btn-review-prev"
               disabled={pos === 0}
               onClick={() => onReview(filter, reviewedIds[pos - 1])}
@@ -163,7 +162,7 @@ export function ExamReviewContent({
               {pos + 1}/{reviewedIds.length} trong bộ lọc
             </span>
             <Button
-              className={buttonClass()}
+              variant="outline"
               id="btn-review-next"
               disabled={pos === reviewedIds.length - 1}
               onClick={() => onReview(filter, reviewedIds[pos + 1])}
@@ -173,7 +172,7 @@ export function ExamReviewContent({
           </div>
         </div>
       ) : (
-        <p className="panel review-empty rounded-[16px] border border-line bg-surface p-[18px] text-muted shadow-panel">
+        <p className="panel review-empty rounded-[16px] border border-line bg-surface p-4 text-muted shadow-panel">
           Không có câu hỏi trong bộ lọc này.
         </p>
       )}

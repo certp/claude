@@ -13,6 +13,7 @@ import {
   DialogContent,
   DialogTitle,
 } from '../ui/components/dialog';
+import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 
 function toggle(values: string[], value: string) {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
@@ -62,30 +63,32 @@ export function LearnFilterDialog({
         setOpen(next);
       }}
     >
-      <DialogTrigger asChild>
-        <Button
-          id="learn-filter"
-          aria-controls="learn-filter-dialog"
-          variant="outline"
-          className="h-auto min-h-11 w-full min-w-0 justify-start px-2 py-2 text-left"
-          aria-label="Lọc câu hỏi"
-        >
-          <ListFilter
-            className="size-4 shrink-0"
-            aria-hidden="true"
-          />
-          <span className="grid min-w-0 flex-1 gap-0.5">
-            <span className="truncate">
-              {domains.length || memoryFilters.length ? domainSummary : 'Tất cả câu hỏi'}
-            </span>
-            {(domains.length > 0 || memoryFilters.length > 0) && (
-              <span className="truncate text-xs font-normal text-muted-foreground">
-                {memorySummary}
+      <DialogTrigger
+        render={
+          <Button
+            id="learn-filter"
+            aria-controls="learn-filter-dialog"
+            variant="outline"
+            className="h-auto min-h-11 w-full min-w-0 justify-start px-2 py-2 text-left"
+            aria-label="Lọc câu hỏi"
+          >
+            <ListFilter
+              className="size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span className="grid min-w-0 flex-1 gap-0.5">
+              <span className="truncate">
+                {domains.length || memoryFilters.length ? domainSummary : 'Tất cả câu hỏi'}
               </span>
-            )}
-          </span>
-        </Button>
-      </DialogTrigger>
+              {(domains.length > 0 || memoryFilters.length > 0) && (
+                <span className="truncate text-xs font-normal text-muted-foreground">
+                  {memorySummary}
+                </span>
+              )}
+            </span>
+          </Button>
+        }
+      />
       <DialogContent
         id="learn-filter-dialog"
         aria-describedby={undefined}
@@ -95,18 +98,20 @@ export function LearnFilterDialog({
         <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <DialogTitle className="text-base font-semibold">Lọc câu hỏi</DialogTitle>
-            <DialogClose asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Đóng bộ lọc"
-              >
-                <X
-                  className="size-5"
-                  aria-hidden="true"
-                />
-              </Button>
-            </DialogClose>
+            <DialogClose
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Đóng bộ lọc"
+                >
+                  <X
+                    className="size-5"
+                    aria-hidden="true"
+                  />
+                </Button>
+              }
+            />
           </div>
           <div className="grid min-h-0 gap-5 overflow-y-auto overscroll-contain p-4">
             <FilterTags
@@ -183,16 +188,25 @@ function FilterTags({
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-sm font-semibold">{title}</legend>
-      <div className="flex flex-wrap gap-2">
+      <ToggleGroup
+        multiple
+        value={selected.filter((value) => options.some((option) => option.value === value))}
+        aria-label={title}
+        className="flex flex-wrap gap-2"
+        onValueChange={(values) => {
+          const changed = options.find(
+            (option) => values.includes(option.value) !== selected.includes(option.value),
+          );
+          if (changed) onToggle(changed.value);
+        }}
+      >
         {options.map((option) => (
-          <button
+          <ToggleGroupItem
             key={option.value}
-            type="button"
-            aria-pressed={selected.includes(option.value)}
+            value={option.value}
             aria-label={
               option.count === undefined ? undefined : `${option.label} (${option.count})`
             }
-            onClick={() => onToggle(option.value)}
             className="group inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
           >
             <span className="min-w-0">{option.label}</span>
@@ -205,9 +219,9 @@ function FilterTags({
                 {option.count}
               </span>
             )}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </fieldset>
   );
 }

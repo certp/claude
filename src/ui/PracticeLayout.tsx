@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { Certificate, PracticeMode } from '../catalog/types';
-import { buttonClass, segmentClass } from './classes';
+import { segmentClass } from './classes';
 import { Badge } from './components/badge';
 import { Button } from './components/button';
 import {
@@ -31,6 +31,7 @@ export function Topbar({
   children?: ReactNode;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsTriggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <Dialog
@@ -83,24 +84,25 @@ export function Topbar({
             ))}
           </div>
           {mode === 'learn' && children && (
-            <DialogTrigger asChild>
-              <Button
-                className={buttonClass(
-                  'default',
-                  'mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3',
-                )}
-                id="settings-toggle"
-                aria-controls="header-actions"
-                aria-label="Tùy chọn"
-                title="Tùy chọn"
-              >
-                <SlidersHorizontal
-                  className="size-4"
-                  aria-hidden="true"
-                />
-                <span className="max-[760px]:sr-only">Cài đặt</span>
-              </Button>
-            </DialogTrigger>
+            <DialogTrigger
+              render={
+                <Button
+                  variant="outline"
+                  className="mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3"
+                  ref={settingsTriggerRef}
+                  id="settings-toggle"
+                  aria-controls="header-actions"
+                  aria-label="Tùy chọn"
+                  title="Tùy chọn"
+                >
+                  <SlidersHorizontal
+                    className="size-4"
+                    aria-hidden="true"
+                  />
+                  <span className="max-[760px]:sr-only">Cài đặt</span>
+                </Button>
+              }
+            />
           )}
           {actions && (
             <div className="order-last flex w-full items-center justify-end gap-1 min-[1024px]:order-none min-[1024px]:w-auto min-[1024px]:shrink-0">
@@ -110,6 +112,7 @@ export function Topbar({
           {mode === 'learn' && children && (
             <DialogContent
               id="header-actions"
+              finalFocus={settingsTriggerRef}
               aria-describedby={undefined}
               showCloseButton={false}
               className="max-w-[600px] gap-0 overflow-hidden rounded-2xl p-0"
@@ -117,26 +120,28 @@ export function Topbar({
               <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)_auto]">
                 <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
                   <DialogTitle className="text-base font-semibold">Cài đặt ôn tập</DialogTitle>
-                  <DialogClose asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Đóng cài đặt"
-                    >
-                      <X
-                        className="size-5"
-                        aria-hidden="true"
-                      />
-                    </Button>
-                  </DialogClose>
+                  <DialogClose
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Đóng cài đặt"
+                      >
+                        <X
+                          className="size-5"
+                          aria-hidden="true"
+                        />
+                      </Button>
+                    }
+                  />
                 </div>
                 <div className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-5">
                   {children}
                 </div>
                 <div className="flex justify-end border-t border-border px-4 py-3 sm:px-5">
-                  <DialogClose asChild>
-                    <Button className="min-h-11 w-full sm:min-h-9 sm:w-auto">Xong</Button>
-                  </DialogClose>
+                  <DialogClose
+                    render={<Button className="min-h-11 w-full sm:min-h-9 sm:w-auto">Xong</Button>}
+                  />
                 </div>
               </div>
             </DialogContent>
@@ -257,7 +262,7 @@ export function Chip({ color, children }: { color?: string; children: ReactNode 
   return (
     <Badge
       variant="outline"
-      className="chip gap-2 px-3 py-1.5 text-xs max-[760px]:px-2 max-[760px]:py-[3px] [&_i]:size-2 [&_i]:rounded-full"
+      className="chip gap-2 px-3 py-1.5 text-xs max-[760px]:px-2 max-[760px]:py-1 [&_i]:size-2 [&_i]:rounded-full"
     >
       {color && <i style={{ background: 'var(--' + color + ')' }} />}
       {children}

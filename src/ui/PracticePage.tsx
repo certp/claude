@@ -19,8 +19,7 @@ import type { SessionStore } from '../core/session-store';
 import { ExamPage } from '../exam/ExamPage';
 import { LearnPage } from '../learn/LearnPage';
 import { MemoryProvider } from '../memory/MemoryProvider';
-import { buttonClass } from './classes';
-import { Button } from './components/button';
+import { Button, buttonVariants } from './components/button';
 import { StorageNoticeProvider } from './StorageNotice';
 
 export function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }) {
@@ -32,10 +31,10 @@ export function PracticeStatus({ error, retry }: { error?: string; retry?: () =>
       role={failed ? 'alert' : 'status'}
       aria-live={failed ? undefined : 'polite'}
     >
-      <h1 className="mt-[18px] mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
+      <h1 className="mt-4 mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
         {failed ? 'Không thể tải bộ câu hỏi' : 'Đang tải bộ câu hỏi…'}
       </h1>
-      <p className="lead mb-10 max-w-[620px] text-[17px] text-muted max-[760px]:mb-[22px]">
+      <p className="lead mb-10 max-w-[620px] text-[17px] text-muted max-[760px]:mb-6">
         {failed ? 'Vui lòng kiểm tra kết nối hoặc thử tải lại.' : 'Vui lòng chờ trong giây lát.'}
       </p>
       {failed && (
@@ -43,14 +42,14 @@ export function PracticeStatus({ error, retry }: { error?: string; retry?: () =>
           <p className="sub text-sm text-muted">{error}</p>
           <div className="actions flex flex-wrap items-center gap-2 empty:hidden">
             <Button
-              className={buttonClass('primary')}
+              variant="default"
               id="retry-bank"
               onClick={retry}
             >
               Tải lại trang
             </Button>
             <Link
-              className={buttonClass()}
+              className={buttonVariants({ variant: 'outline' })}
               id="back-home"
               to="/"
             >

@@ -3,11 +3,22 @@ import { useEffect, useRef, useState } from 'react';
 import { QUESTION_COUNTS } from '../catalog/question-bank';
 import { KEY } from '../core/storage.ts';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
-import { buttonClass } from '../ui/classes';
-import { Button } from '../ui/components/button';
+import { Button, buttonVariants } from '../ui/components/button';
 import { Card } from '../ui/components/card';
-import { Select } from '../ui/components/select';
+import { Field, FieldLabel } from '../ui/components/field';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/components/select';
 import { memoryExportText, memoryImportText } from './backup-service.ts';
+
+const backupPolicyOptions = [
+  { value: 'keep', label: 'Giữ dữ liệu thiết bị này (mặc định)' },
+  { value: 'restore', label: 'Ưu tiên dữ liệu từ backup' },
+];
 
 type Mode = 'export' | 'import' | null;
 type Policy = 'keep' | 'restore';
@@ -162,7 +173,7 @@ export function BackupPanel() {
   }
 
   return (
-    <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card px-[18px] py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
+    <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
       <div>
         <h3>Sao lưu toàn bộ dữ liệu</h3>
         <p className="sub text-sm text-muted">
@@ -174,7 +185,7 @@ export function BackupPanel() {
         <Button
           ref={exportButton}
           type="button"
-          className={buttonClass()}
+          variant="outline"
           id="memory-export"
           aria-expanded={mode === 'export'}
           aria-controls="memory-transfer"
@@ -185,7 +196,7 @@ export function BackupPanel() {
         <Button
           ref={importButton}
           type="button"
-          className={buttonClass()}
+          variant="outline"
           id="memory-import"
           aria-expanded={mode === 'import'}
           aria-controls="memory-transfer"
@@ -229,22 +240,38 @@ export function BackupPanel() {
             id="backup-policy-wrap"
             className="max-w-lg"
           >
-            <Select
-              id="backup-policy"
-              label="Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng"
-              value={policy}
-              options={[
-                { value: 'keep', label: 'Giữ dữ liệu thiết bị này (mặc định)' },
-                { value: 'restore', label: 'Ưu tiên dữ liệu từ backup' },
-              ]}
-              onValueChange={(value) => setPolicy(value as Policy)}
-            />
+            <Field>
+              <FieldLabel htmlFor="backup-policy">
+                Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng
+              </FieldLabel>
+              <Select
+                items={backupPolicyOptions}
+                value={policy}
+                onValueChange={(value) => {
+                  if (value === 'keep' || value === 'restore') setPolicy(value);
+                }}
+              >
+                <SelectTrigger id="backup-policy">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent aria-label="Khi dữ liệu tiến độ hoặc ngôn ngữ bị trùng">
+                  {backupPolicyOptions.map((option) => (
+                    <SelectItem
+                      key={option.value}
+                      value={option.value}
+                    >
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
           </div>
         )}
         <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
           <Button
             type="button"
-            className={buttonClass('primary')}
+            variant="default"
             id="memory-transfer-action"
             onClick={() => void transfer()}
           >
@@ -252,7 +279,7 @@ export function BackupPanel() {
           </Button>
           {mode === 'export' ? (
             <a
-              className={buttonClass()}
+              className={buttonVariants({ variant: 'outline' })}
               id="memory-transfer-file"
               href={download?.url}
               download={download?.filename}
@@ -263,7 +290,7 @@ export function BackupPanel() {
           ) : (
             <Button
               type="button"
-              className={buttonClass()}
+              variant="outline"
               id="memory-transfer-file"
               onClick={() => input.current?.click()}
             >
@@ -272,7 +299,7 @@ export function BackupPanel() {
           )}
           <Button
             type="button"
-            className={buttonClass()}
+            variant="outline"
             id="memory-transfer-close"
             onClick={() => {
               const trigger = mode === 'export' ? exportButton : importButton;

@@ -1,8 +1,8 @@
 import type { QuestionBank } from '../catalog/types';
 import { ExamDeadline } from '../memory/ExamDeadline';
 import { MemoryOverviewDialog } from '../memory/MemoryOverviewDialog';
-import { buttonClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
+import { Progress, ProgressTrack } from '../ui/components/progress';
 import type { useLearnSession } from './useLearnSession';
 
 type ProgressModel = Pick<
@@ -36,29 +36,29 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
           <span className="text-muted">Còn {st.left}</span>
         </div>
       </div>
-      <div
-        role="progressbar"
+      <Progress
         aria-label="Tiến độ lượt học"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={n ? (completed / n) * 100 : 0}
+        value={n ? (completed / n) * 100 : 0}
         aria-valuetext={`${completed}/${n} đã học, đúng ${st.ok}, sai ${st.ko}, còn ${st.left}`}
-        className="col-span-full flex h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+        className="col-span-full"
       >
-        <div
-          data-progress="correct"
-          className="h-full shrink-0 bg-ok transition-[width] motion-reduce:transition-none"
-          style={{ width: `${n ? (st.ok / n) * 100 : 0}%` }}
-        />
-        <div
-          data-progress="incorrect"
-          className="h-full shrink-0 bg-bad transition-[width] motion-reduce:transition-none"
-          style={{ width: `${n ? (st.ko / n) * 100 : 0}%` }}
-        />
-      </div>
+        <ProgressTrack className="flex h-1.5">
+          <div
+            data-progress="correct"
+            className="h-full shrink-0 bg-ok transition-[width] motion-reduce:transition-none"
+            style={{ width: `${n ? (st.ok / n) * 100 : 0}%` }}
+          />
+          <div
+            data-progress="incorrect"
+            className="h-full shrink-0 bg-bad transition-[width] motion-reduce:transition-none"
+            style={{ width: `${n ? (st.ko / n) * 100 : 0}%` }}
+          />
+        </ProgressTrack>
+      </Progress>
       {s.retry && (
         <Button
-          className={buttonClass('default', 'col-span-full')}
+          variant="outline"
+          className="col-span-full"
           id="btn-retry-exit"
           onClick={exit}
         >

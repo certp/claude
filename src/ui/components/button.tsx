@@ -1,5 +1,5 @@
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps } from 'react';
 
 import { cn } from '../utils';
 
@@ -15,7 +15,6 @@ const buttonVariants = cva(
         destructive:
           'border border-transparent bg-destructive text-bad-foreground hover:bg-destructive/90',
         ghost: 'border border-transparent hover:bg-secondary hover:text-foreground',
-        cert: 'border border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
       },
       size: {
         default: 'px-4 py-2',
@@ -34,12 +33,17 @@ function Button({
   size,
   type = 'button',
   ...props
-}: ComponentProps<'button'> & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
-    <button
+    <ButtonPrimitive
       data-slot="button"
       type={type}
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={(state) =>
+        cn(
+          buttonVariants({ variant, size }),
+          typeof className === 'function' ? className(state) : className,
+        )
+      }
       {...props}
     />
   );

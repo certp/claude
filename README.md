@@ -2,6 +2,10 @@
 
 TanStack Router / React practice app with Tailwind CSS v4 and four client-side certification question banks. Static SPA deployment, no backend or account required.
 
+## Design system
+
+[DESIGN.md](DESIGN.md) is the canonical UI/UX specification. Read it before changing UI and update it alongside design changes.
+
 ## Repository structure
 
 - `src/routes/`: Typed code-based routes and metadata.
@@ -122,7 +126,7 @@ Run `npm test` for Vitest domain, architecture, and SSR component checks, or `np
 
 ### React ecosystem
 
-All React components are typed TSX. TanStack Router loaders dynamically import one hashed Vite chunk per certificate and cache immutable loader data. All routes render in the browser, so bank data is not serialized into HTML. No raw JSON banks are published. If a chunk fails to load after deployment, the route error screen offers a full-page reload. Bank values are passed explicitly to domain functions, without global registries. Radix Alert Dialog manages focus and dismissal; Lucide provides icons; CVA, clsx and tailwind-merge compose Tailwind variants. Storage keys and the compact backup wire format are unchanged. Pure algorithm modules are deliberately independent of React.
+All React components are typed TSX. TanStack Router loaders dynamically import one hashed Vite chunk per certificate and cache immutable loader data. All routes render in the browser, so bank data is not serialized into HTML. No raw JSON banks are published. If a chunk fails to load after deployment, the route error screen offers a full-page reload. Bank values are passed explicitly to domain functions, without global registries. Shared shadcn/ui Radix Dialog, AlertDialog, Sheet and Select manage overlay interactions; Lucide provides icons; CVA, clsx and tailwind-merge compose Tailwind variants. Storage keys and the compact backup wire format are unchanged. Pure algorithm modules are deliberately independent of React.
 
 ### Code quality
 

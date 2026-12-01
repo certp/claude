@@ -13,7 +13,7 @@ import { useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionAction } from '../core/session-store';
 import { fmtTime } from '../core/utils.ts';
-import { buttonClass, segmentClass } from '../ui/classes';
+import { segmentClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetTitle } from '../ui/components/sheet';
@@ -180,7 +180,8 @@ export function ExamRun({
               </div>
               <Timer start={s.start} />
               <Button
-                className={buttonClass('primary', 'min-h-11 px-3 font-semibold sm:min-h-9')}
+                variant="default"
+                className="min-h-11 px-3 font-semibold sm:min-h-9"
                 id="btn-submit"
                 disabled={pending}
                 onClick={() => setConfirm(true)}
@@ -272,18 +273,21 @@ export function ExamRun({
                   <Icon name="arrowL" />
                   Trước
                 </Button>
-                <SheetTrigger asChild>
-                  <Button
-                    variant="outline"
-                    id="exam-map-open"
-                    className="min-h-11 border-muted px-2 min-[901px]:hidden"
-                  >
-                    <LayoutGrid className="size-4" />
-                    {s.idx + 1}/{n}
-                  </Button>
-                </SheetTrigger>
+                <SheetTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      id="exam-map-open"
+                      className="min-h-11 border-muted px-2 min-[901px]:hidden"
+                    >
+                      <LayoutGrid className="size-4" />
+                      {s.idx + 1}/{n}
+                    </Button>
+                  }
+                />
                 <Button
-                  className={buttonClass('primary', 'min-h-11 px-2 font-semibold')}
+                  variant="default"
+                  className="min-h-11 px-2 font-semibold"
                   id="btn-next"
                   disabled={s.idx === n - 1}
                   onClick={() => go(s.idx + 1)}
@@ -352,15 +356,17 @@ export function ExamRun({
             >
               <div className="mb-2 flex items-center justify-between gap-2 px-2">
                 <SheetTitle className="font-semibold">Điều hướng bài thi</SheetTitle>
-                <SheetClose asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Đóng danh sách câu hỏi"
-                  >
-                    <X className="size-5" />
-                  </Button>
-                </SheetClose>
+                <SheetClose
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Đóng danh sách câu hỏi"
+                    >
+                      <X className="size-5" />
+                    </Button>
+                  }
+                />
               </div>
               <div className="mb-2 grid grid-cols-2 gap-2 px-2">
                 <Button

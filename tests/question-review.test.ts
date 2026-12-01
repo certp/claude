@@ -174,12 +174,12 @@ test('review status, shuffled choices, feedback and read-only rendering', () => 
   assert.match(markup, /Đáp án đúng:<\/b> A, C/);
   assert.match(
     markup,
-    /class="opt [^"]*\bright\b[^"]*" data-opt="a" disabled="" aria-pressed="true"/,
+    /<button\b(?=[^>]*\sdata-opt="a")(?=[^>]*\sdisabled="")(?=[^>]*\saria-pressed="true")(?=[^>]*\sclass="[^"]*\bopt\b[^"]*\bright\b[^"]*")[^>]*>/,
     'A selected correct option must remain visibly selected',
   );
   assert.match(
     markup,
-    /class="opt [^"]*\bright\b[^"]*" data-opt="c" disabled="" aria-pressed="false"/,
+    /<button\b(?=[^>]*\sdata-opt="c")(?=[^>]*\sdisabled="")(?=[^>]*\saria-pressed="false")(?=[^>]*\sclass="[^"]*\bopt\b[^"]*\bright\b[^"]*")[^>]*>/,
     'An unselected correct option must not appear selected',
   );
   assert.match(markup, /class="choice-flag chosen[^"]*">Bạn đã chọn/);
@@ -219,7 +219,10 @@ test('review status, shuffled choices, feedback and read-only rendering', () => 
   assert.doesNotMatch(correct, /answer-tip/, 'Questions without tips must not show an empty tip');
   assert.match(blank, /data-status="unanswered"/);
   assert.match(blank, /Bạn chọn:<\/b> Không chọn/);
-  assert.match(blank, /disabled="" aria-pressed="false"/);
+  assert.match(
+    blank,
+    /<button\b(?=[^>]*\sdata-opt="[^"]+")(?=[^>]*\sdisabled="")(?=[^>]*\saria-pressed="false")[^>]*>/,
+  );
   assert.match(blank, /Lưu ý khi làm câu này/);
   assert.match(blank, /Uncertain source answer/);
   assert.doesNotMatch(

@@ -12,7 +12,7 @@ import { MemoryProvider } from '../memory/MemoryProvider';
 import { useMemoryIndex } from '../memory/useMemory';
 import { Badge } from '../ui/components/badge';
 import { CardContent } from '../ui/components/card';
-import { Progress } from '../ui/components/progress';
+import { Progress, ProgressIndicator, ProgressTrack } from '../ui/components/progress';
 
 type DeadlineSnapshot = { examDeadline?: number };
 const progressKeys = CERTS.map((cert) => KEY(cert.id, 'learn'));
@@ -145,8 +145,11 @@ function HomeDashboard() {
                       <Progress
                         value={percent}
                         aria-label={label}
-                        className="bg-accent/10"
-                      />
+                      >
+                        <ProgressTrack className="bg-accent/10">
+                          <ProgressIndicator />
+                        </ProgressTrack>
+                      </Progress>
                       <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
                         <span>
                           {learned}/{total} câu đã học

@@ -42,11 +42,17 @@ test('exam builder previews exactly the questions that starting an exam will all
       );
       const run = startExam(bank, session);
       assert.match(html, /id="exam-setup-domains"/);
-      assert.match(html, /data-exam-domain="d3"[^>]*disabled=""/);
+      assert.match(html, /<button\b(?=[^>]*\sdata-exam-domain="d3")(?=[^>]*\sdisabled="")[^>]*>/);
       assert.doesNotMatch(html, /type="checkbox"|<dialog|NaN|Infinity/);
-      assert.equal(/id="btn-start"[^>]*disabled=""/.test(html), run === null);
+      assert.equal(
+        /<button\b(?=[^>]*\sid="btn-start")(?=[^>]*\sdisabled="")[^>]*>/.test(html),
+        run === null,
+      );
       assert.match(html, new RegExp('Bắt đầu thi · ' + (run?.ids.length ?? 0) + ' câu'));
-      assert.match(html, new RegExp('data-exam-size="' + size + '" aria-pressed="true"'));
+      const selectedSize = html.match(
+        /<button\b(?=[^>]*\sdata-exam-size="([^"]+)")(?=[^>]*\saria-pressed="true")[^>]*>/,
+      );
+      assert.equal(selectedSize?.[1], size);
       for (const domain of BLUEPRINTS.ccaf.domains) {
         const count = run?.ids.filter((id) => bank.byId[id].topic === domain.id).length ?? 0;
         const quota = new RegExp('data-domain-quota="' + domain.id + '"[^>]*>' + count + '</span>');
