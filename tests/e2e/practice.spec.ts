@@ -471,7 +471,10 @@ test('exam deadline changes projected readiness and persists on reload', async (
   });
   const deadlineTrigger = page.locator('#exam-deadline-trigger');
   await deadlineTrigger.click();
-  const picker = page.locator('#exam-deadline');
+  const picker = page.locator('[data-slot="date-time-picker"]');
+  await expect(
+    picker.locator('input[type="datetime-local"], input[type="date"], input[type="time"]'),
+  ).toHaveCount(0);
   const timezone = page.locator('#exam-deadline-timezone');
   const zone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
   await expect(timezone).toContainText(zone);
@@ -486,7 +489,11 @@ test('exam deadline changes projected readiness and persists on reload', async (
 
       return new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
     }, hours);
-    await picker.fill(local);
+    const day = picker.locator('[data-day="' + local.slice(0, 10) + '"]');
+    if (!(await day.isVisible())) await picker.locator('.rdp-button_next').click();
+    await day.click();
+    await picker.getByRole('button', { name: 'Giờ ' + local.slice(11, 13), exact: true }).click();
+    await picker.getByRole('button', { name: 'Phút ' + local.slice(14, 16), exact: true }).click();
     await expect(timezone).toContainText(zone);
     await expect(timezone).toContainText(/UTC[+-]\d{2}:\d{2}/);
     await save.click();
@@ -514,7 +521,7 @@ test('exam deadline changes projected readiness and persists on reload', async (
   await analytics.getByRole('button', { name: 'Đóng thống kê' }).click();
   await expect(analytics).toBeHidden();
   await deadlineTrigger.click();
-  await expect(picker).not.toHaveValue('');
+  await expect(picker).toBeVisible();
   await expect(timezone).toContainText(zone);
   await expect(page.locator('#exam-risk-review')).toHaveCount(0);
   await page.getByRole('button', { name: 'Hủy', exact: true }).click();
