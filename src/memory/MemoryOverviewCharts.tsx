@@ -262,7 +262,12 @@ function Forecast({ data }: { data: OverviewData }) {
               x={(data.deadline - data.now) / 3_600_000}
               stroke="var(--warn)"
               strokeDasharray="4 3"
-              label={{ value: 'Giờ thi', position: 'insideTopLeft', fontSize: 11, fill: 'var(--warn)' }}
+              label={{
+                value: 'Giờ thi',
+                position: 'insideTopLeft',
+                fontSize: 11,
+                fill: 'var(--warn)',
+              }}
             />
           )}
           <Area
