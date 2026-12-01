@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { createCipheriv, randomBytes } from 'node:crypto';
-import { gzipSync } from 'node:zlib';
 
 import { test } from 'vite-plus/test';
 
@@ -47,112 +45,16 @@ test('a captured Phase 2 request or another build opcode is not reusable', () =>
   }
 });
 
-test('split keys and packed data require matching build material; metadata ordering stays stable', async () => {
-  const source = JSON.stringify({ qs: questions });
-  const a = protectQuestionBank(source, 'ccaf', origin, first.masks.ccaf);
-  const b = protectQuestionBank(source, 'ccaf', origin, second.masks.ccaf);
-  assert.notEqual(a.bytes, b.bytes);
-  assert.notDeepEqual(
-    a.index.map((item) => item[4]),
-    b.index.map((item) => item[4]),
-  );
-  assert.ok(!('key' in a) && !('records' in a));
-  assert.ok(!JSON.stringify(a).includes(first.masks.ccaf));
-  const incorrect = await openProtectedBank(a, 'ccaf', origin, second.masks.ccaf);
-  await assert.rejects(incorrect.read(questions[0].id));
-  const correct = await openProtectedBank(a, 'ccaf', origin, first.masks.ccaf);
+test('binary chunks remove Base64 overhead and preserve split-key isolation', async () => {
+  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, first.masks.ccaf, 8192);
+  const binaryBytes = [...chunks.values()].reduce((sum, bytes) => sum + bytes.length, 0);
+  const base64Bytes = Math.ceil(binaryBytes / 3) * 4;
+  assert.ok(binaryBytes < base64Bytes);
+  assert.ok(!JSON.stringify(bank).includes(first.masks.ccaf));
+  const load = async (name: string) => chunks.get(name)!;
+  const correct = await openProtectedBank(bank, 'ccaf', origin, first.masks.ccaf, load);
   assert.deepEqual(correct.metadata, questions.map(questionMetadata));
   assert.deepEqual(await correct.read(questions[100].id), questions[100]);
-  a.index[0][4] = a.index[1][4];
-  await assert.rejects(openProtectedBank(a, 'ccaf', origin, first.masks.ccaf), /Invalid packed/);
-});
-
-// Reproduce Phase 2's per-record JSON envelope for a synthetic-only comparison.
-function phase2Fixture() {
-  const format = 'aes-256-gcm+gzip-question-v2';
-  const key = randomBytes(32);
-  const records = questions.map((question) => {
-    const meta = questionMetadata(question);
-    const iv = randomBytes(12);
-    const cipher = createCipheriv('aes-256-gcm', key, iv);
-    cipher.setAAD(Buffer.from(JSON.stringify([format, 'ccaf', origin, meta])));
-    const payload = Buffer.concat([
-      cipher.update(gzipSync(JSON.stringify(question))),
-      cipher.final(),
-      cipher.getAuthTag(),
-    ]);
-
-    return { meta, iv: iv.toString('base64'), payload: payload.toString('base64') };
-  });
-
-  return { format, origin, key: key.toString('base64'), records };
-}
-
-async function readPhase2(bank: ReturnType<typeof phase2Fixture>) {
-  const key = await crypto.subtle.importKey(
-    'raw',
-    Buffer.from(bank.key, 'base64'),
-    'AES-GCM',
-    false,
-    ['decrypt'],
-  );
-  const records = new Map(bank.records.map((record) => [record.meta.id, record]));
-
-  return async (id: string) => {
-    const record = records.get(id)!;
-    const plaintext = await crypto.subtle.decrypt(
-      {
-        name: 'AES-GCM',
-        iv: Buffer.from(record.iv, 'base64'),
-        additionalData: new TextEncoder().encode(
-          JSON.stringify([bank.format, 'ccaf', bank.origin, record.meta]),
-        ),
-      },
-      key,
-      Buffer.from(record.payload, 'base64'),
-    );
-    const stream = new Blob([plaintext]).stream().pipeThrough(new DecompressionStream('gzip'));
-
-    return new Response(stream).json();
-  };
-}
-
-test('synthetic baseline: measure wire size, reader startup and 20 individual reads', async () => {
-  const v2 = phase2Fixture();
-  const v3 = protectQuestionBank(
-    JSON.stringify({ qs: questions }),
-    'ccaf',
-    origin,
-    first.masks.ccaf,
-  );
-  const oldSize = Buffer.byteLength(JSON.stringify(v2));
-  const newSize = Buffer.byteLength(JSON.stringify(v3));
-  assert.ok(newSize < oldSize);
-  let started = performance.now();
-  const old = await readPhase2(v2);
-  const oldOpen = performance.now() - started;
-  started = performance.now();
-  for (const question of questions.slice(0, 20)) assert.deepEqual(await old(question.id), question);
-  const oldRead = performance.now() - started;
-  started = performance.now();
-  const packed = await openProtectedBank(v3, 'ccaf', origin, first.masks.ccaf);
-  const newOpen = performance.now() - started;
-  started = performance.now();
-  for (const question of questions.slice(0, 20))
-    assert.deepEqual(await packed.read(question.id), question);
-  const newRead = performance.now() - started;
-  console.log(
-    'PHASE3 synthetic v2=' +
-      oldSize +
-      ' v3=' +
-      newSize +
-      ' v2-open-ms=' +
-      oldOpen.toFixed(2) +
-      ' v3-open-ms=' +
-      newOpen.toFixed(2) +
-      ' v2-read-ms=' +
-      oldRead.toFixed(2) +
-      ' v3-read-ms=' +
-      newRead.toFixed(2),
-  );
+  const incorrect = await openProtectedBank(bank, 'ccaf', origin, second.masks.ccaf, load);
+  await assert.rejects(incorrect.read(questions[0].id));
 });

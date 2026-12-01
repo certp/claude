@@ -27,7 +27,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - name: Prepare private question bank
-        run: npm run questions:prepare
+        run: npm run questions:prepare -- --engine-only
       - uses: actions/configure-pages@v5
         id: pages
       - run: npm ci --no-audit --no-fund

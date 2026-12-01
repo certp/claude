@@ -682,9 +682,13 @@ test('question banks are loaded as independent hashed chunks on demand', async (
   await page.goto(baseURL);
   await expect(page.locator('[data-cert="ccaf"]')).toBeVisible();
   expect(await requestedBanks()).toEqual([]);
-  await page.locator('[data-cert="ccaf"]').click();
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await page.goto(baseURL + 'ccaf/exam/');
+  await expect(page.locator('#btn-start')).toBeVisible();
   expect(await requestedBanks()).toEqual(['ccaf']);
+  expect((await requestedPaths()).filter((path) => path.endsWith('.bin'))).toEqual([]);
+  await page.locator('#btn-start').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  expect((await requestedPaths()).filter((path) => path.endsWith('.bin'))).toHaveLength(1);
   await page.locator('#btn-home').click();
   await page.locator('[data-cert="ccao"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();

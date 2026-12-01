@@ -35,7 +35,8 @@ const server = createServer((req, res) => {
       return;
     }
     const bank = path.match(/\/(ccaf|ccao|ccdf|ccap)-[\w-]+\.js$/)?.[1];
-    if (bank || (path.includes('/data/') && path.endsWith('.json'))) observed.add(path);
+    if (bank || path.endsWith('.bin') || (path.includes('/data/') && path.endsWith('.json')))
+      observed.add(path);
     const blocked = cookie.match(/(?:^|;\s*)e2e-missing-bank=(ccaf|ccao|ccdf|ccap)/)?.[1];
     if (bank && bank === blocked) {
       res.writeHead(404, { 'Cache-Control': 'no-store' }).end();

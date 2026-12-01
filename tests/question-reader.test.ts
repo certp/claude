@@ -54,12 +54,10 @@ async function contract(reader: QuestionReader) {
 
 test('plain development and encrypted production readers share the same contract', async () => {
   const source = memoryQuestionSource(questions);
-  const protectedSource = await openProtectedBank(
-    protectQuestionBank(JSON.stringify({ qs: questions }), 'ccaf', origin, mask),
-    'ccaf',
-    origin,
-    mask,
-  );
+  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
+  const protectedSource = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    return chunks.get(name)!;
+  });
   assert.deepEqual(protectedSource.metadata, source.metadata);
   await contract(memoryQuestionReader(source));
   await contract(memoryQuestionReader(protectedSource));

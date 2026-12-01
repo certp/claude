@@ -46,7 +46,7 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - name: Prepare private question bank
-        run: npm run questions:prepare
+        run: npm run questions:prepare -- --engine-only
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
       - name: Check code quality (Vite+)
