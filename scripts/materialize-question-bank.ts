@@ -3,7 +3,9 @@ import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const assembler = fileURLToPath(new URL('../questions/scripts/assemble-banks.mjs', import.meta.url));
+const assembler = fileURLToPath(
+  new URL('../questions/scripts/assemble-banks.mjs', import.meta.url),
+);
 const output = fileURLToPath(new URL('../data/', import.meta.url));
 const files = [
   'src/catalog/private/codec.ts',
