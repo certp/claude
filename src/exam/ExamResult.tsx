@@ -25,7 +25,7 @@ function DomainScores({ report }: { report: ExamReport }) {
 
   return (
     <Card
-      className="panel domain-scoreboard flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:p-5 shadow-sm [&_.sub]:text-[13px] [&_h3]:text-[19px]"
+      className="panel domain-scoreboard flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 [&_.sub]:text-[13px] [&_h3]:text-[19px]"
       aria-labelledby="domain-score-heading"
     >
       <div>
@@ -58,7 +58,8 @@ function DomainScores({ report }: { report: ExamReport }) {
               >
                 <div
                   className={
-                    'domain-fill h-full rounded-full ' + ((d.accuracy ?? 0) >= 80 ? 'bg-ok' : 'bg-warn')
+                    'domain-fill h-full rounded-full ' +
+                    ((d.accuracy ?? 0) >= 80 ? 'bg-ok' : 'bg-warn')
                   }
                   style={{ width: (d.accuracy ?? 0) + '%' }}
                 />
@@ -162,7 +163,7 @@ export function ExamResult({
           id="exam-result-summary"
           className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
         >
-          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] 2xl:grid-cols-1 2xl:justify-items-center max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
+          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-[18px] sm:p-5 2xl:grid-cols-1 2xl:justify-items-center max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
             <div className="relative size-32 sm:size-[152px] [&_svg]:size-full [&_svg]:-rotate-90">
               <svg
                 width="176"
@@ -199,7 +200,7 @@ export function ExamResult({
             <div>
               <div
                 className={
-                  'verdict mb-2 inline-block rounded-lg px-3 py-1.5 text-base sm:text-lg font-bold tracking-tight ' +
+                  'verdict mb-2 inline-block rounded-lg px-3 py-1.5 text-base font-bold tracking-tight sm:text-lg ' +
                   (passed ? 'pass bg-ok-soft text-ok' : 'fail bg-bad-soft text-bad')
                 }
               >
