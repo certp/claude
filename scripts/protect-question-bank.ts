@@ -11,7 +11,7 @@ import {
   bankContext,
   type ProtectedQuestionBank,
 } from '../src/catalog/protected-question-bank';
-import type { CertId } from '../src/catalog/types';
+import type { CertId, Question } from '../src/catalog/types';
 
 export function protectQuestionBank(
   source: string,
@@ -19,18 +19,30 @@ export function protectQuestionBank(
   origin: string,
 ): ProtectedQuestionBank {
   const key = randomBytes(32);
-  const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key, iv);
-  cipher.setAAD(bankContext(cert, origin));
-  const ciphertext = Buffer.concat([cipher.update(gzipSync(source)), cipher.final()]);
+  const { qs } = JSON.parse(source) as { qs: Question[] };
+  const records = qs.map((question) => {
+    const meta = {
+      id: question.id,
+      topic: question.topic,
+      m: question.m,
+      keys: question.o.map(({ k }) => k),
+    };
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', key, iv);
+    cipher.setAAD(bankContext(cert, origin, meta));
+    const ciphertext = Buffer.concat([
+      cipher.update(gzipSync(JSON.stringify(question))),
+      cipher.final(),
+    ]);
 
-  return {
-    format: BANK_FORMAT,
-    origin,
-    key: key.toString('base64'),
-    iv: iv.toString('base64'),
-    payload: Buffer.concat([ciphertext, cipher.getAuthTag()]).toString('base64'),
-  };
+    return {
+      meta,
+      iv: iv.toString('base64'),
+      payload: Buffer.concat([ciphertext, cipher.getAuthTag()]).toString('base64'),
+    };
+  });
+
+  return { format: BANK_FORMAT, origin, key: key.toString('base64'), records };
 }
 
 export function protectedQuestionBankPlugin(): Plugin {

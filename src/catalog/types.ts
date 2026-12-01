@@ -28,10 +28,19 @@ export type Question = {
   qualityFlags?: string[];
 };
 
+export type QuestionGrades = Record<string, boolean>;
+
+export type QuestionReader = {
+  get: (id: string, reveal: boolean) => Promise<Question>;
+  grade: (answers: Answers) => Promise<QuestionGrades>;
+};
+
 export type QuestionBank = {
   cert: CertId;
   qs: Question[];
   byId: Record<string, Question>;
+  /** Protected production banks expose metadata only; content is read through the worker. */
+  reader?: QuestionReader;
 };
 
 export type Certificate = {

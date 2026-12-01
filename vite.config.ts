@@ -95,5 +95,6 @@ export default defineConfig({
     ],
   },
   plugins: [protectedQuestionBankPlugin(), questionIdsPlugin(), tailwindcss(), react()],
+  worker: { format: 'es', plugins: () => [protectedQuestionBankPlugin()] },
   build: { target: ['safari16.4', 'chrome111', 'firefox128'], sourcemap: false },
 });

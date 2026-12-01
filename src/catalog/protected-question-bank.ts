@@ -1,28 +1,37 @@
 import type { CertId, Question } from './types';
 
-export const BANK_FORMAT = 'aes-256-gcm+gzip-v1';
+export const BANK_FORMAT = 'aes-256-gcm+gzip-question-v2';
+
+export type QuestionMetadata = Pick<Question, 'id' | 'topic' | 'm'> & {
+  keys: string[];
+};
+
+export interface ProtectedQuestionRecord {
+  meta: QuestionMetadata;
+  iv: string;
+  payload: string;
+}
 
 export interface ProtectedQuestionBank {
   format: typeof BANK_FORMAT;
   origin: string;
   key: string;
-  iv: string;
-  payload: string;
+  records: ProtectedQuestionRecord[];
 }
 
 function decodeBase64(value: string) {
   return Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
 }
 
-export function bankContext(cert: CertId, origin: string) {
-  return new TextEncoder().encode(BANK_FORMAT + ':' + cert + ':' + origin);
+export function bankContext(cert: CertId, origin: string, meta: QuestionMetadata) {
+  return new TextEncoder().encode(JSON.stringify([BANK_FORMAT, cert, origin, meta]));
 }
 
-export async function decodeProtectedQuestionBank(
+export async function openProtectedBank(
   bank: ProtectedQuestionBank,
   cert: CertId,
   origin = globalThis.location?.origin,
-): Promise<{ qs: Question[] }> {
+) {
   if (
     bank.format !== BANK_FORMAT ||
     !origin ||
@@ -31,16 +40,38 @@ export async function decodeProtectedQuestionBank(
   ) {
     throw new Error('Bộ câu hỏi chỉ hoạt động trên trang web được phép.');
   }
-
   const key = await crypto.subtle.importKey('raw', decodeBase64(bank.key), 'AES-GCM', false, [
     'decrypt',
   ]);
-  const plaintext = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv: decodeBase64(bank.iv), additionalData: bankContext(cert, bank.origin) },
-    key,
-    decodeBase64(bank.payload),
-  );
-  const stream = new Blob([plaintext]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const records = new Map(bank.records.map((record) => [record.meta.id, record]));
+  if (records.size !== bank.records.length) throw new Error('Duplicate question ID');
 
-  return (await new Response(stream).json()) as { qs: Question[] };
+  return {
+    metadata: bank.records.map(({ meta }) => meta),
+    async read(id: string): Promise<Question> {
+      const record = records.get(id);
+      if (!record) throw new Error('Unknown question ID');
+      const plaintext = await crypto.subtle.decrypt(
+        {
+          name: 'AES-GCM',
+          iv: decodeBase64(record.iv),
+          additionalData: bankContext(cert, bank.origin, record.meta),
+        },
+        key,
+        decodeBase64(record.payload),
+      );
+      const stream = new Blob([plaintext]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const question = (await new Response(stream).json()) as Question;
+      if (
+        question.id !== record.meta.id ||
+        question.topic !== record.meta.topic ||
+        question.m !== record.meta.m ||
+        JSON.stringify(question.o.map(({ k }) => k)) !== JSON.stringify(record.meta.keys)
+      ) {
+        throw new Error('Invalid question metadata');
+      }
+
+      return question;
+    },
+  };
 }

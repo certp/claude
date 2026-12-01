@@ -1,7 +1,4 @@
-import {
-  decodeProtectedQuestionBank,
-  type ProtectedQuestionBank,
-} from './protected-question-bank.ts';
+import { loadWorkerQuestionBank } from './question-worker-client.ts';
 import type { CertId, Question, QuestionBank } from './types';
 
 export const QUESTION_COUNTS = Object.freeze({ ccaf: 283, ccao: 193, ccdf: 155, ccap: 113 });
@@ -32,10 +29,7 @@ export function createQuestionBank(cert: CertId, questions: Question[]): Questio
   return { cert, qs: questions, byId };
 }
 
-const questionBanks: Record<
-  CertId,
-  () => Promise<{ default: { qs: Question[] } | ProtectedQuestionBank }>
-> = {
+const questionBanks = {
   ccaf: () => import('../../data/ccaf.json'),
   ccao: () => import('../../data/ccao.json'),
   ccdf: () => import('../../data/ccdf.json'),
@@ -43,8 +37,12 @@ const questionBanks: Record<
 };
 
 export async function loadQuestionBank(cert: CertId): Promise<QuestionBank> {
-  const { default: source } = await questionBanks[cert]();
-  const bank = 'format' in source ? await decodeProtectedQuestionBank(source, cert) : source;
+  if (import.meta.env.MODE === 'production') {
+    const bank = await loadWorkerQuestionBank(cert);
+    if (bank.qs.length !== QUESTION_COUNTS[cert]) throw new Error('Dữ liệu câu hỏi không đầy đủ.');
+    return bank;
+  }
+  const { default: bank } = await questionBanks[cert]();
   if (bank.qs.length !== QUESTION_COUNTS[cert]) {
     throw new Error('Dữ liệu câu hỏi không đầy đủ.');
   }
