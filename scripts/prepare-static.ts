@@ -33,9 +33,15 @@ assert.ok(
   chunks.some((name) => name.startsWith('question-bank.worker-') && name.endsWith('.js')),
   'Expected isolated question worker',
 );
-const outputText = files
-  .filter((entry) => /\.(?:js|mjs|html|css|txt|svg|xml)$/i.test(entry.name))
-  .map((entry) => readFileSync(join(entry.parentPath, entry.name), 'utf8'));
+const outputText = files.map((entry) => readFileSync(join(entry.parentPath, entry.name), 'utf8'));
+assert.ok(
+  !outputText.some((value) => /\/\/[#@]\s*sourceMappingURL=data:/i.test(value)),
+  'No inline source maps in output',
+);
+
+function assertKeys(value: object, keys: string[], label: string) {
+  assert.ok(Object.keys(value).sort().join(',') === keys.sort().join(','), label);
+}
 
 function contentStrings(question: Question) {
   const values = [
@@ -63,7 +69,21 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
   const { default: encrypted } = (await import(
     new URL('../dist/assets/' + bankChunks[0], import.meta.url).href
   )) as { default: ProtectedQuestionBank };
+  assertKeys(encrypted, ['format', 'origin', 'key', 'records'], 'Unexpected bank fields');
+  assert.equal(source.qs.length, QUESTION_COUNTS[cert], 'Source bank inventory mismatch');
   assert.equal(encrypted.records.length, source.qs.length, 'Protected bank inventory mismatch');
+  assert.equal(encrypted.origin, process.env.QUESTION_BANK_ORIGIN ?? '', 'Incorrect build origin');
+  assert.equal(Buffer.from(encrypted.key, 'base64').length, 32, 'Invalid key length');
+  const ivs = new Set<string>();
+  for (const record of encrypted.records) {
+    assertKeys(record, ['meta', 'iv', 'payload'], 'Unexpected protected record fields');
+    assertKeys(record.meta, ['id', 'topic', 'm', 'o'], 'Unexpected public metadata fields');
+    for (const option of record.meta.o) assertKeys(option, ['k'], 'Unexpected public option fields');
+    assert.equal(Buffer.from(record.iv, 'base64').length, 12, 'Invalid IV length');
+    assert.ok(!ivs.has(record.iv), 'Duplicate IV');
+    ivs.add(record.iv);
+    assert.ok(Buffer.from(record.payload, 'base64').length > 16, 'Invalid encrypted record');
+  }
   const reader = await openProtectedBank(
     encrypted,
     cert,

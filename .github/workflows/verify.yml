@@ -37,16 +37,16 @@ jobs:
           npm run format
           git diff --exit-code
       - name: Build static application at root path
-        run: npm run build
+        run: node scripts/run-private-check.ts npm run build
       - name: Build static production application
         env:
           APP_BASE: /claude/
           QUESTION_BANK_ORIGIN: http://127.0.0.1:4173
-        run: npm run build
+        run: node scripts/run-private-check.ts npm run build
       - name: Type-check React application
-        run: npx tsc --noEmit
+        run: node scripts/run-private-check.ts npx tsc --noEmit
       - name: Run Vitest unit, integration and component suites
-        run: npm test
+        run: node scripts/run-private-check.ts npm test
       - name: Upload verified production build
         uses: actions/upload-artifact@v4
         with:
@@ -90,4 +90,4 @@ jobs:
       - name: Run production E2E tests
         env:
           APP_BASE: /claude/
-        run: npm run test:e2e -- --project=${{ matrix.browser }}
+        run: node scripts/run-private-check.ts npm run test:e2e -- --project=${{ matrix.browser }}

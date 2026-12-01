@@ -1,4 +1,4 @@
-import { requireGrade } from '../catalog/question-reader';
+import { requireGrade } from '../catalog/question-reader.ts';
 import { examCount } from '../catalog/selectors.ts';
 import type {
   CertId,

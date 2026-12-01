@@ -1,4 +1,4 @@
-import { requireGrade } from '../catalog/question-reader';
+import { requireGrade } from '../catalog/question-reader.ts';
 import type {
   QuestionContent,
   Answers,

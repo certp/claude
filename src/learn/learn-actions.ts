@@ -1,4 +1,4 @@
-import { requireGrade } from '../catalog/question-reader';
+import { requireGrade } from '../catalog/question-reader.ts';
 import type { QuestionBank, LearnSession, QuestionGrades } from '../catalog/types';
 import { optionOrders } from '../core/question-session.ts';
 import { KEY } from '../core/storage.ts';

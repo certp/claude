@@ -1,5 +1,5 @@
 import { BLUEPRINTS } from '../catalog/certificates.ts';
-import { requireGrade } from '../catalog/question-reader';
+import { requireGrade } from '../catalog/question-reader.ts';
 import type { QuestionBank, Answers, ExamReport, QuestionGrades } from '../catalog/types';
 
 const passMark = (n: number) => Math.ceil((n * 4) / 5);
