@@ -1,5 +1,6 @@
+import { useRender } from '@base-ui/react/use-render';
+import { mergeProps } from '@base-ui/react/merge-props';
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps } from 'react';
 
 import { cn } from '../utils';
 
@@ -20,15 +21,15 @@ const badgeVariants = cva(
 function Badge({
   className,
   variant,
+  render,
   ...props
-}: ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
-  return (
-    <span
-      data-slot="badge"
-      className={cn(badgeVariants({ variant }), className)}
-      {...props}
-    />
-  );
+}: useRender.ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
+  return useRender({
+    defaultTagName: 'span',
+    render,
+    props: mergeProps<'span'>({ className: cn(badgeVariants({ variant }), className) }, props),
+    state: { slot: 'badge', variant },
+  });
 }
 
 export { Badge, badgeVariants };

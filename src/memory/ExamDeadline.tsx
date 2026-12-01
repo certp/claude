@@ -2,7 +2,7 @@ import { CalendarClock } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '../ui/components/button';
-import { DateTimePicker } from '../ui/components/date-time-picker';
+import { DateTimePicker, type DateTimeValue } from '../ui/components/date-time-picker';
 import {
   Dialog,
   DialogClose,
@@ -35,9 +35,8 @@ export function ExamDeadline({
   const now = useMemoryNow();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
-  const [date, setDate] = useState(() => new Date(now));
-  const [hour, setHour] = useState(0);
-  const [minute, setMinute] = useState(0);
+  const [draft, setDraft] = useState<DateTimeValue>(() => ({ date: new Date(now), hour: 0, minute: 0 }));
+  const { date, hour, minute } = draft;
   const active = deadline !== undefined && deadline > now;
   const minutes = active ? Math.ceil((deadline - now) / 60_000) : 0;
   const remaining = Math.floor(minutes / 60) + ' giờ ' + (minutes % 60) + ' phút';
@@ -72,9 +71,7 @@ export function ExamDeadline({
         setError('');
         if (next) {
           const initial = new Date(active ? deadline : Date.now() + 3_600_000);
-          setDate(initial);
-          setHour(initial.getHours());
-          setMinute(initial.getMinutes());
+          setDraft({ date: initial, hour: initial.getHours(), minute: initial.getMinutes() });
         }
       }}
     >
@@ -107,21 +104,11 @@ export function ExamDeadline({
         >
           <div className="grid min-w-0 gap-2">
             <DateTimePicker
-              date={date}
-              hour={hour}
-              minute={minute}
-              minimum={minimum}
-              onDateChange={(next) => {
+              value={draft}
+              min={minimum}
+              onValueChange={(next) => {
                 setError('');
-                setDate(next);
-              }}
-              onHourChange={(next) => {
-                setError('');
-                setHour(next);
-              }}
-              onMinuteChange={(next) => {
-                setError('');
-                setMinute(next);
+                setDraft(next);
               }}
             />
             <p

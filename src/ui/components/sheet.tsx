@@ -1,25 +1,46 @@
-import type { ComponentProps } from 'react';
+import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
+import { X } from 'lucide-react';
 
 import { cn } from '../utils';
-import {
-  Dialog as Sheet,
-  DialogTrigger as SheetTrigger,
-  DialogClose as SheetClose,
-  DialogContent,
-  DialogTitle as SheetTitle,
-  DialogDescription as SheetDescription,
-} from './dialog';
+import { Button } from './button';
+import { overlayContainer } from './overlay-container';
 
-// shadcn Sheet uses the same Base UI Dialog primitives; only placement differs.
-function SheetContent({ className, ...props }: ComponentProps<typeof DialogContent>) {
+const Sheet = SheetPrimitive.Root;
+const SheetTrigger = SheetPrimitive.Trigger;
+const SheetClose = SheetPrimitive.Close;
+const SheetTitle = SheetPrimitive.Title;
+const SheetDescription = SheetPrimitive.Description;
+
+function SheetContent({
+  className,
+  children,
+  showCloseButton = true,
+  ...props
+}: Omit<SheetPrimitive.Popup.Props, 'className'> & {
+  className?: string;
+  showCloseButton?: boolean;
+}) {
   return (
-    <DialogContent
-      className={cn(
-        'inset-x-0 top-auto bottom-0 max-h-[80dvh] w-full max-w-full translate-x-0 translate-y-0 gap-2 rounded-t-2xl rounded-b-none p-3 pb-[max(1rem,env(safe-area-inset-bottom))]',
-        className,
-      )}
-      {...props}
-    />
+    <SheetPrimitive.Portal container={overlayContainer()}>
+      <SheetPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/50 motion-safe:animate-dialog-fade" />
+      <SheetPrimitive.Popup
+        data-slot="sheet-content"
+        className={cn(
+          'fixed inset-x-0 bottom-0 z-50 grid max-h-[80dvh] w-full gap-2 overflow-y-auto rounded-t-2xl border border-border bg-card p-3 pb-[max(1rem,env(safe-area-inset-bottom))] text-foreground shadow-lg outline-none motion-safe:animate-dialog-fade',
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        {showCloseButton && (
+          <SheetClose
+            render={<Button variant="ghost" size="icon" className="absolute top-3 right-3" aria-label="Đóng" />}
+          >
+            <X className="size-4" />
+          </SheetClose>
+        )}
+      </SheetPrimitive.Popup>
+    </SheetPrimitive.Portal>
   );
 }
 

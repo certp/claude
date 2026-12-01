@@ -1,30 +1,55 @@
-import type { ComponentProps } from 'react';
+import { Progress as ProgressPrimitive } from '@base-ui/react/progress';
 
 import { cn } from '../utils';
 
-export function Progress({
-  value,
+function Progress({
+  children,
   className,
+  'aria-label': label = 'Tiến độ',
   ...props
-}: ComponentProps<'div'> & { value: number }) {
-  const percent = Math.max(0, Math.min(100, value));
-
+}: Omit<ProgressPrimitive.Root.Props, 'className'> & { className?: string }) {
   return (
-    <div
+    <ProgressPrimitive.Root
       data-slot="progress"
-      role="progressbar"
-      aria-label="Tiến độ"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      className={cn('relative h-2 w-full overflow-hidden rounded-full bg-secondary', className)}
+      aria-label={label}
       {...props}
     >
-      <div
-        data-slot="progress-indicator"
-        className="h-full rounded-full bg-accent transition-[width] motion-reduce:transition-none"
-        style={{ width: `${percent}%` }}
-      />
-    </div>
+      {children ?? (
+        <ProgressTrack className={className}>
+          <ProgressIndicator />
+        </ProgressTrack>
+      )}
+    </ProgressPrimitive.Root>
   );
 }
+
+function ProgressTrack({
+  className,
+  ...props
+}: Omit<ProgressPrimitive.Track.Props, 'className'> & { className?: string }) {
+  return (
+    <ProgressPrimitive.Track
+      data-slot="progress-track"
+      className={cn('relative h-2 w-full overflow-hidden rounded-full bg-secondary', className)}
+      {...props}
+    />
+  );
+}
+
+function ProgressIndicator({
+  className,
+  ...props
+}: Omit<ProgressPrimitive.Indicator.Props, 'className'> & { className?: string }) {
+  return (
+    <ProgressPrimitive.Indicator
+      data-slot="progress-indicator"
+      className={cn('h-full rounded-full bg-accent transition-[width] motion-reduce:transition-none', className)}
+      {...props}
+    />
+  );
+}
+
+const ProgressLabel = ProgressPrimitive.Label;
+const ProgressValue = ProgressPrimitive.Value;
+
+export { Progress, ProgressTrack, ProgressIndicator, ProgressLabel, ProgressValue };

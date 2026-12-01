@@ -39,7 +39,9 @@ function Button({
     <ButtonPrimitive
       data-slot="button"
       type={type}
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={(state) =>
+        cn(buttonVariants({ variant, size }), typeof className === 'function' ? className(state) : className)
+      }
       {...props}
     />
   );

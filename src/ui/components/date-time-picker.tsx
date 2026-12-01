@@ -1,6 +1,8 @@
+import type { Locale } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { useEffect, useRef } from 'react';
 
+import { cn } from '../utils';
 import { Button } from './button';
 import { Calendar } from './calendar';
 
@@ -55,50 +57,49 @@ function TimeColumn({
   );
 }
 
+export type DateTimeValue = { date: Date; hour: number; minute: number };
+
 export function DateTimePicker({
-  date,
-  hour,
-  minute,
-  minimum,
-  onDateChange,
-  onHourChange,
-  onMinuteChange,
+  value,
+  min,
+  locale = vi,
+  className,
+  onValueChange,
 }: {
-  date: Date;
-  hour: number;
-  minute: number;
-  minimum: Date;
-  onDateChange: (date: Date) => void;
-  onHourChange: (hour: number) => void;
-  onMinuteChange: (minute: number) => void;
+  value: DateTimeValue;
+  min: Date;
+  locale?: Locale;
+  className?: string;
+  onValueChange: (value: DateTimeValue) => void;
 }) {
+  const { date, hour, minute } = value;
   return (
     <div
       data-slot="date-time-picker"
-      className="grid min-w-0 gap-3"
+      className={cn('grid min-w-0 gap-3', className)}
     >
       <Calendar
         mode="single"
         required
         selected={date}
         defaultMonth={date}
-        startMonth={minimum}
-        disabled={{ before: minimum }}
-        locale={vi}
-        onSelect={onDateChange}
+        startMonth={min}
+        disabled={{ before: min }}
+        locale={locale}
+        onSelect={(date) => onValueChange({ ...value, date })}
       />
       <div className="grid grid-cols-2 gap-2">
         <TimeColumn
           label="Giờ"
           count={24}
           value={hour}
-          onChange={onHourChange}
+          onChange={(hour) => onValueChange({ ...value, hour })}
         />
         <TimeColumn
           label="Phút"
           count={60}
           value={minute}
-          onChange={onMinuteChange}
+          onChange={(minute) => onValueChange({ ...value, minute })}
         />
       </div>
     </div>

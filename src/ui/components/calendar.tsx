@@ -7,7 +7,7 @@ import { cn } from '../utils';
 import { Button, buttonVariants } from './button';
 
 // Adapted from the shadcn/ui New York Calendar registry for single-date selection.
-function Calendar({ className, classNames, ...props }: ComponentProps<typeof DayPicker>) {
+function Calendar({ className, classNames, components, ...props }: ComponentProps<typeof DayPicker>) {
   const defaults = getDefaultClassNames();
 
   return (
@@ -56,6 +56,7 @@ function Calendar({ className, classNames, ...props }: ComponentProps<typeof Day
             />
           ),
         DayButton: CalendarDayButton,
+        ...components,
       }}
       {...props}
     />

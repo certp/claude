@@ -43,6 +43,10 @@ Use locally owned shadcn/ui components in [src/ui/components](src/ui/components)
 
 Base UI owns modal focus trapping, Escape, outside dismissal where appropriate, scroll lock and focus restoration. Select opens anchored options, not a separate native dialog. No native dialog controllers or custom scroll-lock selectors. Dialogs fit the viewport with scrollable content and accessible titles. Preserve nested overlay behavior and certificate theme.
 
+### Composition and spacing
+
+Keep shared primitive APIs composable: Select root/trigger/value/content/item, Progress root/track/indicator, and independent Dialog/Sheet layouts. Compose labeled controls with Field and FieldLabel; keep business state in feature components. A composite picker may expose a single controlled draft value. Use Tailwind’s 4px spacing scale (1 = 4px): 1–2 for inline gaps, 3–4 for related controls and panels, 5–6 for larger sections; use half steps only for compact control geometry. Prefer scale utilities over arbitrary pixel spacing. Preserve minimum 44px touch targets and allow viewport/safe-area calculations where needed.
+
 ## 5. Responsive layout
 
 | CSS viewport width | Layout                                                                                               |
