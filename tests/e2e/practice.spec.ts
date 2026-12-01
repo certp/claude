@@ -794,3 +794,36 @@ test('combined multi-select filters preserve progress and apply union within eac
     await expect(nodes).toHaveCount(questions.length);
   }
 });
+
+test('protected practice reads questions through a dedicated worker without revealing answers', async ({
+  page,
+  baseURL,
+}) => {
+  const workers: string[] = [];
+  await page.addInitScript(() => {
+    const messages: unknown[] = [];
+    Object.defineProperty(window, '__questionWorkerMessages', { value: messages });
+    const original = Worker.prototype.postMessage;
+    const observed = new WeakSet<Worker>();
+    Worker.prototype.postMessage = function (...args: Parameters<Worker['postMessage']>) {
+      if (!observed.has(this)) {
+        observed.add(this);
+        this.addEventListener('message', (event) => messages.push(event.data));
+      }
+      Reflect.apply(original, this, args);
+    };
+  });
+  page.on('worker', (worker) => workers.push(worker.url()));
+  await page.goto(baseURL + 'ccaf/learn/');
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  expect(workers.some((url) => url.includes('question-bank.worker'))).toBe(true);
+  const messages = await page.evaluate(() => Reflect.get(window, '__questionWorkerMessages'));
+  const inventory = messages.find((message: { value?: unknown }) => Array.isArray(message.value));
+  expect(inventory.value.length).toBeGreaterThan(1);
+  expect(inventory.value.every((item: Record<string, unknown>) =>
+    !('q' in item) && !('a' in item) && !('e' in item))).toBe(true);
+  const question = messages.find((message: { value?: { q?: string } }) => message.value?.q);
+  expect(question.value.a).toEqual([]);
+  expect(question.value.e).toBeUndefined();
+  expect(question.value.tip).toBeUndefined();
+});
