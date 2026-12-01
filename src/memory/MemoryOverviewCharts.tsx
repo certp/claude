@@ -41,7 +41,10 @@ const workloadConfig = {
 } satisfies ChartConfig;
 
 type OverviewData = ReturnType<typeof memoryOverview>;
-type DistributionRow = { label: string; total: number; title?: string } & Record<string, string | number>;
+type DistributionRow = { label: string; total: number; title?: string } & Record<
+  string,
+  string | number | undefined
+>;
 
 function Distribution({
   rows,
@@ -127,21 +130,9 @@ function Distribution({
               stackId="memory"
               fill={'var(--color-' + key + ')'}
               barSize={single ? 18 : 20}
+              radius={[4, 4, 4, 4]}
               isAnimationActive={false}
-            >
-              {rows.map((row) => {
-                const visible = keys.filter((name) => Number(row[name]) > 0);
-                const first = visible[0] === key;
-                const last = visible.at(-1) === key;
-
-                return (
-                  <Cell
-                    key={row.label}
-                    radius={[first ? 5 : 0, last ? 5 : 0, last ? 5 : 0, first ? 5 : 0]}
-                  />
-                );
-              })}
-            </Bar>
+            />
           ))}
         </BarChart>
       </ChartContainer>
@@ -200,7 +191,8 @@ function Forecast({ data }: { data: OverviewData }) {
           <p className="mt-1 text-xs text-muted-foreground">Nếu không ôn thêm</p>
         </div>
         <p className="text-xl font-semibold text-foreground tabular-nums">
-          {points[0]?.score ?? 0}<span className="text-xs font-normal text-muted-foreground">/100</span>
+          {points[0]?.score ?? 0}
+          <span className="text-xs font-normal text-muted-foreground">/100</span>
         </p>
       </div>
       <ChartContainer
@@ -256,6 +248,7 @@ function Forecast({ data }: { data: OverviewData }) {
             axisLine={false}
           />
           <ChartTooltip
+            cursor={{ stroke: 'var(--line)', strokeDasharray: '3 4' }}
             content={
               <ChartTooltipContent
                 labelFormatter={(_, payload) =>
@@ -316,7 +309,11 @@ function Workload({ counts }: { counts: number[] }) {
           data={data}
           margin={{ left: 0, right: 8, top: 8 }}
         >
-          <CartesianGrid vertical={false} />
+          <CartesianGrid
+            vertical={false}
+            stroke="var(--line)"
+            strokeDasharray="3 4"
+          />
           <XAxis
             dataKey="period"
             tickLine={false}
