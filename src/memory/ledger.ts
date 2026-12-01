@@ -5,18 +5,18 @@ const MEMORY_KEY = 'ccprac.memory.v1';
 const MEMORY_SCHEMA = 'claude-cert-practice-memory';
 const MEMORY_DAY = 86400000;
 const MEMORY_LABELS = Object.freeze({
-  all: 'Tất cả câu hỏi',
-  focus: 'Ôn cấp tốc',
-  'exam-risk': 'Cần ôn trước thi',
-  due: 'Đến hạn ôn',
-  weak: 'Chưa nhớ',
-  'ever-wrong': 'Từng trả lời sai',
-  new: 'Chưa học',
-  learning: 'Đang ghi nhớ',
-  wrong: 'Cần củng cố',
-  forgotten: 'Hay quên',
-  good: 'Nhớ tốt',
-  stale: 'Cần kiểm tra lại',
+  all: 'learn.allQuestions',
+  focus: 'memory.focus',
+  'exam-risk': 'memory.exam-risk',
+  due: 'memory.due',
+  weak: 'memory.weak',
+  'ever-wrong': 'memory.ever-wrong',
+  new: 'memory.new',
+  learning: 'memory.learning',
+  wrong: 'memory.wrong',
+  forgotten: 'memory.forgotten',
+  good: 'memory.good',
+  stale: 'memory.stale',
 });
 
 export type MemoryFilter = keyof typeof MEMORY_LABELS;
@@ -30,9 +30,9 @@ const memoryFilterValue = (value: unknown): MemoryFilter =>
 const emptyMemoryLedger = (): MemoryLedger => ({ schema: MEMORY_SCHEMA, version: 1, events: [] });
 
 const invalidMemoryFormat = () =>
-  Error('File không đúng định dạng thống kê hoặc phiên bản chưa được hỗ trợ.');
+  Error('memory.invalidFormat');
 
-const invalidMemoryEvent = () => Error('File có lượt trả lời không hợp lệ.');
+const invalidMemoryEvent = () => Error('memory.invalidEvent');
 
 const validMemoryQuestion = (cert: unknown, id: unknown) =>
   typeof cert === 'string' &&
@@ -313,7 +313,7 @@ function validateMemoryLedger(value: unknown): MemoryLedger {
       !validMemoryTime(e.at) ||
       (e.mode !== 'learn' && e.mode !== 'exam')
     )
-      throw Error('File có lượt trả lời không hợp lệ.');
+      throw Error('memory.invalidEvent');
     const event: MemoryEvent = {
       id: e.id,
       cert: e.cert as CertId,
@@ -324,7 +324,7 @@ function validateMemoryLedger(value: unknown): MemoryLedger {
     };
     const previous = events.get(event.id);
     if (previous && JSON.stringify(previous) !== JSON.stringify(event))
-      throw Error('File có ID lượt trả lời trùng nhưng nội dung khác nhau.');
+      throw Error('memory.duplicateEvent');
     events.set(event.id, event);
   }
   return { ...emptyMemoryLedger(), events: [...events.values()] };

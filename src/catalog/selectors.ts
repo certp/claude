@@ -20,29 +20,29 @@ function topicIds(bank: QuestionBank, topic?: string | readonly string[]) {
   return bank.qs.filter((q) => !topics.length || topics.includes(q.topic)).map((q) => q.id);
 }
 
-function topicOptions(bank: QuestionBank) {
+function topicOptions(bank: QuestionBank, language: 'en' | 'vi' = 'vi') {
   const cert = bank.cert;
   const counts = new Map<string, number>();
   for (const q of bank.qs) counts.set(q.topic, (counts.get(q.topic) || 0) + 1);
   const options = BLUEPRINTS[cert].domains.map((d) => ({
     value: d.id,
-    label: `D${d.id.slice(1)} · ${d.vi} (${counts.get(d.id) || 0})`,
+    label: `D${d.id.slice(1)} · ${d[language]} (${counts.get(d.id) || 0})`,
   }));
   if (counts.has('review'))
-    options.push({ value: 'review', label: `Cần kiểm tra phạm vi (${counts.get('review')})` });
-  return [{ value: '', label: `Tất cả (${bank.qs.length})` }, ...options];
+    options.push({ value: 'review', label: `review (${counts.get('review')})` });
+  return [{ value: '', label: `all (${bank.qs.length})` }, ...options];
 }
 
 function examSizeOptions(cert: CertId, allDomains: boolean) {
   return [
     [
       'OFFICIAL',
-      `${allDomains ? 'Đề mô phỏng' : 'Số câu theo đề thi'} (${BLUEPRINTS[cert].items})`,
+      `${allDomains ? 'exam.officialSize' : 'exam.customSize'} (${BLUEPRINTS[cert].items})`,
     ],
-    ['10', '10 câu'],
-    ['20', '20 câu'],
-    ['30', '30 câu'],
-    ['ALL', 'Toàn bộ câu trong domain đã chọn'],
+    ['10', '10'],
+    ['20', '20'],
+    ['30', '30'],
+    ['ALL', 'exam.allQuestions'],
   ].map(([value, label]) => ({ value, label }));
 }
 

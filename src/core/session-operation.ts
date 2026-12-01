@@ -43,7 +43,7 @@ export function createSessionOperation<T>(
         const action = await prepare(snapshot, controller.signal);
         if (controller.signal.aborted) return;
         if (store.getSnapshot() !== snapshot || persistedValue() !== previous) {
-          report('Tiến độ đã thay đổi. Hãy tải lại trang trước khi thử lại.');
+          report('storage.changed');
           return;
         }
         commit(action, persist);

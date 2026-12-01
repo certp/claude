@@ -92,7 +92,7 @@ scope.onmessage = ({ data: encoded }) => {
       },
       () => {
         if (!controller.signal.aborted)
-          scope.postMessage({ requestId: data.requestId, error: 'Không thể đọc bộ câu hỏi.' });
+          scope.postMessage({ requestId: data.requestId, error: 'bank.readError' });
       },
     )
     .finally(() => operations.delete(data.requestId));

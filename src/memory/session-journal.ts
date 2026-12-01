@@ -24,7 +24,7 @@ function ensureMemorySession<T extends JournaledState>(
     return flushMemoryState(key, state);
   } catch {
     report(
-      'Chưa lưu được thống kê. Hãy giải phóng dung lượng hoặc kiểm tra bộ nhớ trình duyệt rồi thử lại.',
+      'storage.statsFailed',
     );
     return null;
   } finally {
@@ -42,11 +42,11 @@ function saveMemoryTransition<T extends object>(
     const result = commitMemoryState(key, next, events);
     if (result.pending)
       report(
-        'Kết quả đã lưu nhưng thống kê đang chờ đồng bộ vào bộ nhớ cục bộ. Hãy kiểm tra dung lượng và tải lại trang hoặc thử thao tác tiếp theo.',
+        'storage.statsPending',
       );
     return result.state;
   } catch {
-    report('Không thể lưu kết quả vào bộ nhớ trình duyệt. Hãy kiểm tra dung lượng và thử lại.');
+    report('storage.resultFailed');
     return null;
   } finally {
     notifyStorageChange();

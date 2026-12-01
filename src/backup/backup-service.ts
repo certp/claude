@@ -43,7 +43,7 @@ const backupIds = (v: unknown): v is string[] =>
 const backupInt = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 
-const backupError = () => Error('Dữ liệu phiên học, phiên thi hoặc cài đặt không hợp lệ.');
+const backupError = () => Error('backup.invalid');
 
 function backupMap(value: unknown, check: (v: unknown) => boolean) {
   if (!backupObject(value) || !Object.entries(value).every(([id, v]) => backupId(id) && check(v)))
@@ -292,15 +292,15 @@ function backupApply(storage: BackupStorage, changes: Map<string, string>) {
     }
     if (rollbackFailed)
       throw Error(
-        'Khôi phục dữ liệu sau lỗi lưu thất bại. Hãy giữ bản backup và kiểm tra dung lượng bộ nhớ.',
+        'backup.rollbackFailed',
       );
-    throw Error('Không thể lưu backup; dữ liệu trước import đã được giữ lại.');
+    throw Error('backup.saveFailed');
   }
 }
 
 function memoryImportText(text: string, policy = 'keep', storage: BackupStorage = localStorage) {
-  if (typeof text !== 'string' || !text.trim()) throw Error('Hãy dán dữ liệu JSON.');
-  if (new Blob([text]).size > 10 * 1024 * 1024) throw Error('Dữ liệu vượt quá 10 MB.');
+  if (typeof text !== 'string' || !text.trim()) throw Error('backup.pasteRequired');
+  if (new Blob([text]).size > 10 * 1024 * 1024) throw Error('backup.dataLimit');
   const value = JSON.parse(text.trim());
   if (value?.schema !== BACKUP_SCHEMA) {
     const incoming = validateMemoryLedger(value);

@@ -41,7 +41,7 @@ export function PracticeStatus({ error, retry }: { error?: string; retry?: () =>
       </p>
       {failed && (
         <>
-          <p className="sub text-sm text-muted">{error}</p>
+          <p className="sub text-sm text-muted">{t(error)}</p>
           <div className="actions flex flex-wrap items-center gap-2 empty:hidden">
             <Button
               variant="default"

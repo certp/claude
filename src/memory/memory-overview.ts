@@ -10,11 +10,11 @@ import {
 } from './statistics';
 
 export const MEMORY_LEVELS = {
-  new: 'Chưa học',
-  weak: 'Chưa nhớ',
-  learning: 'Đang ghi nhớ',
-  stale: 'Cần kiểm tra lại',
-  good: 'Nhớ tốt',
+  new: 'memory.new',
+  weak: 'memory.weak',
+  learning: 'memory.learning',
+  stale: 'memory.stale',
+  good: 'memory.good',
 } as const;
 
 export type MemoryLevel = keyof typeof MEMORY_LEVELS;
@@ -42,6 +42,7 @@ export function memoryOverview(
   bank: QuestionBank,
   now: number,
   deadline?: number,
+  language: 'en' | 'vi' = 'vi',
 ) {
   const levels = emptyLevels();
   const readiness = deadline && deadline > now ? emptyReadiness() : null;
@@ -60,7 +61,7 @@ export function memoryOverview(
     const level = memoryLevel(stats, now);
     const domain = domains.get(question.topic) ?? {
       id: question.topic,
-      label: domainLabel(bank.cert, question.topic)?.vi ?? 'Chưa phân loại',
+      label: domainLabel(bank.cert, question.topic)?.[language] ?? 'memory.unclassified',
       total: 0,
       levels: emptyLevels(),
       readiness: readiness ? emptyReadiness() : null,
