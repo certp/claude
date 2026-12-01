@@ -5,6 +5,7 @@ import { test } from 'vite-plus/test';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import { loadSourceQuestionBank } from '../src/catalog/question-bank.ts';
 import { MEMORY_CERTS } from '../src/memory/ledger.ts';
+import { resolveChoiceReferences } from '../src/ui/question-card.ts';
 
 test('Professional practice bank preserves source IDs, choice keys and domain membership', async () => {
   const bank = await loadSourceQuestionBank('ccap');
@@ -46,4 +47,32 @@ test('Professional practice bank preserves source IDs, choice keys and domain me
   for (const id of ['ccarp-q105', 'ccarp-q108', 'ccarp-q109']) {
     assert.equal(bank.byId[id], undefined);
   }
+});
+
+test('every normalized explanation resolves against every rotation of its options', async () => {
+  let normalized = 0;
+  for (const cert of ['ccaf', 'ccao', 'ccap', 'ccdf'] as const) {
+    const bank = await loadSourceQuestionBank(cert);
+    for (const question of bank.qs) {
+      for (const explanation of [question.e, question.v?.e]) {
+        if (!explanation?.includes('[[choice')) continue;
+        normalized++;
+        for (let i = 0; i < question.o.length; i++) {
+          const options = [...question.o.slice(i), ...question.o.slice(0, i)];
+          const rendered = resolveChoiceReferences(explanation, options);
+          assert.ok(rendered !== null, 'Invalid authored choice reference');
+          assert.doesNotMatch(rendered, /\[\[choices?:/);
+          if (cert === 'ccap') {
+            const heading = rendered.match(/<strong>(?:Practice answer|Đáp án tham khảo): ([A-Z, ]+)<\/strong>/);
+            const expected = options.flatMap((option, j) =>
+              question.a.includes(option.k) ? [String.fromCharCode(65 + j)] : [],
+            );
+            assert.ok(heading, 'Missing answer heading');
+            assert.deepEqual(heading[1].split(', ').sort(), expected, 'Displayed answer mismatch');
+          }
+        }
+      }
+    }
+  }
+  assert.equal(normalized, 244);
 });

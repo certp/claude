@@ -126,7 +126,6 @@
   "question.contrast": "Distinguish from similar questions:",
   "question.cues": "Phrases to recognize (in this question's context only):",
   "question.explanation": "Explanation:",
-  "question.sourceNote": "Letters in the explanation refer to original choices, not their shuffled order.",
   "question.reveal": "? answer",
   "question.correctBang": "✓ Correct!",
   "question.rightColon": "Correct answer:",
@@ -161,7 +160,6 @@
   "exam.submitIncomplete": "You have {{left}} incomplete questions ({{blank}} unanswered, {{partial}} partially answered). These count as incorrect.",
   "exam.submitComplete": "You answered all {{count}}/{{count}} questions.",
   "question.selectCount": "Select {{count}} answers",
-  "question.sourceChoice": "Original choice: {{key}}",
   "learn.checking": "Checking answers…",
   "learn.loadingProgress": "Loading progress…",
   "learn.noQuestions": "No matching questions",
@@ -335,5 +333,6 @@
   "learn.reviewScope": "Review domain assignment",
   "common.done": "Done",
   "language.ui": "Interface language",
-  "language.question": "Question language"
+  "language.question": "Question language",
+  "question.invalidExplanation": "This explanation is unavailable because its answer references are invalid."
 }

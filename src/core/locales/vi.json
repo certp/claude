@@ -126,7 +126,6 @@
   "question.contrast": "Phân biệt với câu dễ nhầm:",
   "question.cues": "Cụm từ cần nhận diện (chỉ trong ngữ cảnh câu này):",
   "question.explanation": "Giải thích:",
-  "question.sourceNote": "Các chữ cái trong lời giải là ký hiệu đề gốc, không phải thứ tự sau khi xáo trộn.",
   "question.reveal": "? đáp án",
   "question.correctBang": "✓ Chính xác!",
   "question.rightColon": "Đáp án đúng:",
@@ -161,7 +160,6 @@
   "exam.submitIncomplete": "Bạn còn {{left}} câu chưa hoàn tất ({{blank}} bỏ trống, {{partial}} chọn chưa đủ). Những câu này sẽ được tính là sai.",
   "exam.submitComplete": "Bạn đã trả lời đủ {{count}}/{{count}} câu.",
   "question.selectCount": "Chọn {{count}} đáp án",
-  "question.sourceChoice": "Ký hiệu đề gốc: {{key}}",
   "learn.checking": "Đang kiểm tra đáp án…",
   "learn.loadingProgress": "Đang tải tiến độ…",
   "learn.noQuestions": "Không có câu hỏi phù hợp",
@@ -335,5 +333,6 @@
   "learn.reviewScope": "Cần kiểm tra phạm vi",
   "common.done": "Xong",
   "language.ui": "Ngôn ngữ giao diện",
-  "language.question": "Ngôn ngữ đề thi"
+  "language.question": "Ngôn ngữ đề thi",
+  "question.invalidExplanation": "Không thể hiển thị lời giải vì tham chiếu đáp án không hợp lệ."
 }

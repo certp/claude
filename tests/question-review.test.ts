@@ -15,7 +15,7 @@ import {
   examReviewIds as idsForGrades,
   answerLetters,
 } from '../src/exam/review.ts';
-import { formatQuestionStem } from '../src/ui/question-card.ts';
+import { formatQuestionStem, resolveChoiceReferences } from '../src/ui/question-card.ts';
 import { QuestionCard, Feedback, AnswerTip, Explanation } from '../src/ui/QuestionCard.tsx';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -407,26 +407,67 @@ test('memory tags appear during learning and review only', () => {
   );
 });
 
-test('Professional explanations retain original choice labels only after grading', () => {
+test('choice labels and bilingual explanations agree after shuffling and grading', () => {
   const question = {
     ...questions[0],
-    id: 'ccarp-test',
+    id: 'synthetic-references',
     a: ['B'],
     m: 1,
     o: [
-      { k: 'A', h: 'First source choice' },
-      { k: 'B', h: 'Second source choice' },
+      { k: 'A', h: 'First choice' },
+      { k: 'B', h: 'Second choice' },
+      { k: 'C', h: 'Third choice' },
     ],
-    e: '<p>Practice answer: B</p>',
+    e: '<p>Practice answer: [[choice:B]]</p><p>[[choice:A]] is wrong.</p>',
+    v: {
+      q: 'Translated question',
+      o: ['First translation', 'Second translation', 'Third translation'],
+      e: '<p>Đáp án tham khảo: [[choice:B]]</p><p>[[choice:A]] không đúng.</p>',
+    },
   };
-  const shuffled = displayedQuestion(question, { optionOrders: { [question.id]: [1, 0] } });
+  const shuffled = displayedQuestion(question, { optionOrders: { [question.id]: [1, 2, 0] } });
   const active = questionHTML(shuffled, 1, { mode: 'exam' });
-  const graded = questionHTML(shuffled, 1, { mode: 'review', showResult: true });
+  const graded = questionHTML(shuffled, 1, {
+    mode: 'review',
+    showResult: true,
+    selected: ['B'],
+  });
 
-  assert.doesNotMatch(active, /Ký hiệu đề gốc/);
-  assert.match(graded, /Second source choice[\s\S]*?Ký hiệu đề gốc: B/);
-  assert.match(graded, /First source choice[\s\S]*?Ký hiệu đề gốc: A/);
-  assert.match(feedbackHTML(shuffled, ['B']), /ký hiệu đề gốc, không phải thứ tự sau khi xáo trộn/);
+  for (const html of [active, graded]) {
+    assert.match(html, /class="mark[^"]*">A<\/span>[\s\S]*?Second choice/);
+    assert.match(html, /class="mark[^"]*">C<\/span>[\s\S]*?First choice/);
+    assert.doesNotMatch(html, /Ký hiệu đề gốc|Original choice/);
+  }
+  const feedback = feedbackHTML(shuffled, ['B']);
+  assert.match(feedback, /Đáp án đúng: <b>A<\/b>/);
+  assert.match(feedback, /Practice answer: A/);
+  assert.match(feedback, /C is wrong/);
+  const vi = render(Explanation, { question: shuffled, language: 'vi' });
+  assert.match(vi, /Đáp án tham khảo: A/);
+  assert.match(vi, /C không đúng/);
+  assert.doesNotMatch(vi, /\[\[choices?:|Ký hiệu đề gốc/);
+  assert.equal(question.e, '<p>Practice answer: [[choice:B]]</p><p>[[choice:A]] is wrong.</p>');
+});
+
+test('explicit references support groups and arbitrary stable keys without changing literal text', () => {
+  const options = [{ k: 'C' }, { k: 'A' }, { k: 'option-2' }, { k: 'B' }];
+  const source = '<p>A request calls tool B; <code>A–C</code>. [[choice:option-2]]; [[choices:B,C]].</p>';
+  assert.equal(
+    resolveChoiceReferences(source, options),
+    '<p>A request calls tool B; <code>A–C</code>. C; A, D.</p>',
+  );
+  for (const invalid of [
+    '[[choice:missing]]',
+    '[[choice:A,B]]',
+    '[[choices:A,A]]',
+    '[[choices:A]]',
+    '[[choice:A]',
+  ]) {
+    assert.equal(resolveChoiceReferences(invalid, options), null);
+  }
+  const invalid = render(Explanation, { question: { ...questions[0], e: '[[choice:missing]]' } });
+  assert.match(invalid, /tham chiếu đáp án không hợp lệ/);
+  assert.doesNotMatch(invalid, /\[\[choice:/);
 });
 
 test('explanations follow language preference and fall back to existing content', () => {
