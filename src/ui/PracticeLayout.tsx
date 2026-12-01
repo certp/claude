@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { Certificate, PracticeMode } from '../catalog/types';
 import { segmentClass } from './classes';
@@ -31,6 +31,7 @@ export function Topbar({
   children?: ReactNode;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsTriggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <Dialog
@@ -88,6 +89,7 @@ export function Topbar({
                 <Button
                   variant="outline"
                   className="mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3"
+                  ref={settingsTriggerRef}
                   id="settings-toggle"
                   aria-controls="header-actions"
                   aria-label="Tùy chọn"
@@ -110,6 +112,7 @@ export function Topbar({
           {mode === 'learn' && children && (
             <DialogContent
               id="header-actions"
+              finalFocus={settingsTriggerRef}
               aria-describedby={undefined}
               showCloseButton={false}
               className="max-w-[600px] gap-0 overflow-hidden rounded-2xl p-0"
