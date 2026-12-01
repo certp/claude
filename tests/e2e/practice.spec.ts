@@ -115,7 +115,7 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
   await page.goto(baseURL + 'ccaf/learn/');
   const panel = page.locator('#main-slot .stats');
   await expect(panel).toHaveCount(1);
-  for (const width of [320, 390, 1366]) {
+  for (const width of [320, 390, 1366, 1920]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(panel.locator('#memory-overview')).toBeVisible();
     expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
@@ -848,4 +848,76 @@ test('protected practice reads questions through a dedicated worker without reve
   expect(question.value.a).toBeUndefined();
   expect(question.value.e).toBeUndefined();
   expect(question.value.tip).toBeUndefined();
+});
+
+test('Full HD learning workspace uses its width without sacrificing reading or navigation', async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(baseURL + 'ccaf/learn/');
+  const question = page.locator('#main-slot .qcard');
+  const navigator = page.locator('.side');
+  await expect(question).toBeVisible();
+  const laptop = await question.boundingBox();
+
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect(page.locator('#learn-filter')).toBeVisible();
+  await expect(page.locator('#settings-toggle')).toBeVisible();
+  await expect(question.locator('.qtext')).toHaveCSS('font-size', '18px');
+  await expect(question.locator('[data-opt]').first()).toHaveCSS('font-size', '17px');
+  const [wide, map, header] = await Promise.all([
+    question.boundingBox(),
+    navigator.boundingBox(),
+    page.locator('.topbar').boundingBox(),
+  ]);
+
+  assert.ok(laptop && wide && wide.width > laptop.width && wide.width >= 1400);
+  assert.ok(map && map.width >= 320 && map.x + map.width < wide.x);
+  assert.ok(header && header.height <= 72);
+  assert.equal(
+    await navigator
+      .locator('.map')
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length),
+    7,
+  );
+  await expect(question).toHaveCSS('overflow-y', 'visible');
+  await question.locator('[data-opt]').last().scrollIntoViewIfNeeded();
+  await expect(question.locator('[data-opt]').last()).toBeInViewport();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.locator('#learn-filter').click();
+  await expect(page.getByRole('dialog', { name: 'Lọc câu hỏi' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#learn-filter')).toBeFocused();
+});
+
+test('Full HD exam setup and run use wider aligned columns', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(baseURL + 'ccaf/exam/');
+  const domainPicker = page.locator('#exam-setup-domains');
+  await expect(domainPicker).toBeVisible();
+  const [domains, count] = await Promise.all([
+    domainPicker.boundingBox(),
+    page.locator('#question-count').boundingBox(),
+  ]);
+
+  assert.ok(domains && count && domains.x + domains.width < count.x);
+  await page.locator('[data-exam-size="10"]').click();
+  await page.locator('#btn-start').click();
+  const question = page.locator('#main-slot .qcard');
+  const overview = page.locator('#exam-desktop-overview');
+  await expect(question).toBeVisible();
+  await expect(overview).toBeVisible();
+  const [left, center, right] = await Promise.all([
+    page.locator('.side').boundingBox(),
+    question.boundingBox(),
+    overview.boundingBox(),
+  ]);
+
+  assert.ok(left && center && right);
+  assert.ok(left.width >= 320 && center.width >= 1100 && right.width >= 280);
+  assert.ok(left.x + left.width < center.x && center.x + center.width < right.x);
+  assert.ok(left.y + left.height <= 1080 && right.y + right.height <= 1080);
+  await expect(question).toHaveCSS('overflow-y', 'visible');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 });
