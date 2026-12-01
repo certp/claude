@@ -4,8 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 
-import { deriveBuildMaterial } from './scripts/private/build-material';
 import { obfuscateQuestionWorker } from './scripts/obfuscate-question-worker';
+import { deriveBuildMaterial } from './scripts/private/build-material';
 import { protectedQuestionBankPlugin } from './scripts/protect-question-bank';
 import { questionIdsPlugin } from './scripts/question-ids-plugin';
 
@@ -28,7 +28,14 @@ export default defineConfig({
   },
   lint: {
     plugins: ['oxc', 'typescript', 'unicorn', 'react'],
-    ignorePatterns: ['src/catalog/private/**', 'scripts/private/**', 'dist/**', 'test-results/**', 'playwright-report/**', '.vite/**'],
+    ignorePatterns: [
+      'src/catalog/private/**',
+      'scripts/private/**',
+      'dist/**',
+      'test-results/**',
+      'playwright-report/**',
+      '.vite/**',
+    ],
     jsPlugins: [{ name: 'stylistic', specifier: '@stylistic/eslint-plugin' }],
     rules: {
       'react/rules-of-hooks': 'error',
@@ -103,7 +110,12 @@ export default defineConfig({
       '.vite/**',
     ],
   },
-  plugins: [protectedQuestionBankPlugin(material.masks), questionIdsPlugin(), tailwindcss(), react()],
+  plugins: [
+    protectedQuestionBankPlugin(material.masks),
+    questionIdsPlugin(),
+    tailwindcss(),
+    react(),
+  ],
   worker: {
     format: 'es',
     plugins: () => [

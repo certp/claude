@@ -8,9 +8,9 @@ import {
   openProtectedBank,
   type ProtectedQuestionBank,
 } from '../src/catalog/protected-question-bank.ts';
-import { deriveBuildMaterial } from './private/build-material.ts';
 import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId, Question } from '../src/catalog/types';
+import { deriveBuildMaterial } from './private/build-material.ts';
 
 const material = deriveBuildMaterial(process.env.QUESTION_BUILD_SEED ?? '');
 const output = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -81,9 +81,22 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
   for (const record of encrypted.index) {
     assert.equal(record.length, 6, 'Unexpected packed metadata fields');
     const [id, topic, count, keys, offset, length] = record;
-    assert.ok(typeof id === 'string' && typeof topic === 'string' && Number.isSafeInteger(count), 'Invalid packed metadata');
-    assert.ok(Array.isArray(keys) && keys.every((key) => typeof key === 'string'), 'Invalid choice metadata');
-    assert.ok(Number.isSafeInteger(offset) && Number.isSafeInteger(length) && offset >= 0 && length > 28 && offset + length <= bytes.length, 'Invalid packed record boundaries');
+    assert.ok(
+      typeof id === 'string' && typeof topic === 'string' && Number.isSafeInteger(count),
+      'Invalid packed metadata',
+    );
+    assert.ok(
+      Array.isArray(keys) && keys.every((key) => typeof key === 'string'),
+      'Invalid choice metadata',
+    );
+    assert.ok(
+      Number.isSafeInteger(offset) &&
+        Number.isSafeInteger(length) &&
+        offset >= 0 &&
+        length > 28 &&
+        offset + length <= bytes.length,
+      'Invalid packed record boundaries',
+    );
     const iv = bytes.subarray(offset, offset + 12).toString('base64');
     assert.ok(!ivs.has(iv), 'Duplicate IV');
     ivs.add(iv);

@@ -6,11 +6,7 @@ import {
   type QuestionSource,
 } from './question-reader';
 import { wire, type WireMessage } from './question-worker-protocol';
-import type {
-  WorkerRequest,
-  WorkerResponse,
-  WorkerValue,
-} from './question-worker-protocol';
+import type { WorkerRequest, WorkerResponse, WorkerValue } from './question-worker-protocol';
 import type { CertId, Question } from './types';
 
 declare const __QUESTION_BANK_MASKS__: Record<CertId, string>;
@@ -31,7 +27,12 @@ function bankFor(cert: CertId) {
     bank = sources[cert]().then(({ default: source }) =>
       import.meta.env.DEV
         ? memoryQuestionSource((source as { qs: Question[] }).qs)
-        : openProtectedBank(source as unknown as ProtectedQuestionBank, cert, globalThis.location.origin, __QUESTION_BANK_MASKS__[cert]),
+        : openProtectedBank(
+            source as unknown as ProtectedQuestionBank,
+            cert,
+            globalThis.location.origin,
+            __QUESTION_BANK_MASKS__[cert],
+          ),
     );
     banks.set(cert, bank);
     void bank.catch(() => banks.delete(cert));

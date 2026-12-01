@@ -14,6 +14,7 @@ export type WorkerResponse =
   | { requestId: number; error: string };
 
 export type WorkerCodes = [number, number, number, number];
+
 export type WireMessage =
   | [number, number]
   | [number, number, CertId]
@@ -43,9 +44,16 @@ export function workerCodec(codes: WorkerCodes) {
       const [op, requestId, cert, data, reveal] = message;
       if (!Number.isSafeInteger(requestId)) throw new Error('Invalid worker request ID');
       if (op === cancel && message.length === 2) return { cancel: requestId };
-      if (!cert || !['ccaf', 'ccao', 'ccdf', 'ccap'].includes(cert)) throw new Error('Invalid certificate');
-      if (op === metadata && message.length === 3) return { requestId, cert, operation: 'metadata' };
-      if (op === question && typeof data === 'string' && typeof reveal === 'boolean' && message.length === 5)
+      if (!cert || !['ccaf', 'ccao', 'ccdf', 'ccap'].includes(cert))
+        throw new Error('Invalid certificate');
+      if (op === metadata && message.length === 3)
+        return { requestId, cert, operation: 'metadata' };
+      if (
+        op === question &&
+        typeof data === 'string' &&
+        typeof reveal === 'boolean' &&
+        message.length === 5
+      )
         return { requestId, cert, operation: 'question', id: data, reveal };
       if (op === grade && data && typeof data === 'object' && message.length === 4)
         return { requestId, cert, operation: 'grade', answers: data };

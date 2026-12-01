@@ -1,10 +1,6 @@
 import { createQuestionReader } from './question-reader';
 import { wire } from './question-worker-protocol';
-import type {
-  WorkerRequest,
-  WorkerResponse,
-  WorkerValue,
-} from './question-worker-protocol';
+import type { WorkerRequest, WorkerResponse, WorkerValue } from './question-worker-protocol';
 import type {
   CertId,
   QuestionGrades,
