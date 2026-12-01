@@ -150,9 +150,7 @@ export function ExamRun({
             <Icon name="back" />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-foreground">
-              {cert.code} · Thi thử
-            </p>
+            <p className="truncate text-xs font-semibold text-foreground">{cert.code} · Thi thử</p>
             <p className="hidden truncate text-xs text-muted-foreground sm:block">{cert.name}</p>
           </div>
           <div className="hidden gap-1 rounded-lg bg-secondary p-1 sm:flex">
@@ -181,7 +179,9 @@ export function ExamRun({
         <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs sm:gap-3 sm:px-6">
           <div className="grid min-w-0 flex-1 gap-1">
             <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums">
-              <span className="font-semibold">{answered}/{n} đã làm</span>
+              <span className="font-semibold">
+                {answered}/{n} đã làm
+              </span>
               <span className="text-muted-foreground">Còn {left}</span>
             </div>
             <Progress value={(answered / n) * 100} />
