@@ -62,7 +62,12 @@ function Calendar({ className, classNames, ...props }: ComponentProps<typeof Day
   );
 }
 
-function CalendarDayButton({ className, day, modifiers, ...props }: ComponentProps<typeof DayButton>) {
+function CalendarDayButton({
+  className,
+  day,
+  modifiers,
+  ...props
+}: ComponentProps<typeof DayButton>) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (modifiers.focused) ref.current?.focus();
