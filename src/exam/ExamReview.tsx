@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 
 import { hasSolution, requireGrade } from '../catalog/question-reader';
 import type {
@@ -22,6 +22,8 @@ import { QuestionCard, Explanation } from '../ui/QuestionCard';
 import { exSel } from './exam-session.ts';
 import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
 
+export type ReviewSelection = { filter: ReviewFilter; id?: string };
+
 type ReviewProps = {
   cert: Certificate;
   bank: ReadableQuestionBank;
@@ -32,20 +34,41 @@ type ReviewProps = {
   activeId?: string;
   onReview: (filter: ReviewFilter, id?: string) => void;
   sectionRef?: RefObject<HTMLElement | null>;
+  questionRef?: RefObject<HTMLElement | null>;
   memoryTagFor?: (id: string) => ReactNode;
 };
 
-export function ExamReview(props: ReviewProps) {
-  const { bank, session, filter, activeId, grades } = props;
+export function ExamReview({
+  selection,
+  ...props
+}: Omit<ReviewProps, 'filter' | 'activeId' | 'sectionRef' | 'questionRef'> & {
+  selection: ReviewSelection | null;
+}) {
+  const { bank, session, grades } = props;
+  const { filter, id: activeId } = selection ?? {};
+  const sectionRef = useRef<HTMLElement>(null);
+  const questionRef = useRef<HTMLElement>(null);
   const reviewedIds = filter ? examReviewIds(session.ids, session.ans, filter, grades) : [];
   const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
   const rawQuestion = useQuestionReader(bank, id, true);
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
+  const ready = !id || rawQuestion?.id === id;
+
+  // The question is decrypted asynchronously. Scroll only after its card has committed,
+  // not while the document ends at the short loading placeholder.
+  useLayoutEffect(() => {
+    if (!selection || !ready) return;
+    const target = questionRef.current ?? sectionRef.current;
+    target?.scrollIntoView({ behavior: 'instant', block: 'start', inline: 'nearest' });
+  }, [selection, ready]);
 
   return (
     <ExamReviewContent
       {...props}
+      filter={filter}
+      sectionRef={sectionRef}
+      questionRef={questionRef}
       reviewedIds={reviewedIds}
       id={id}
       question={question}
@@ -60,6 +83,7 @@ export function ExamReviewContent({
   filter,
   onReview,
   sectionRef,
+  questionRef,
   memoryTagFor,
   reviewedIds,
   id,
@@ -88,7 +112,7 @@ export function ExamReviewContent({
   return (
     <section
       ref={sectionRef}
-      className="review flex scroll-mt-[90px] flex-col gap-4 [&_h3]:text-lg"
+      className="review flex scroll-mt-24 flex-col gap-4 [&_h3]:text-lg"
       id="exam-review"
       aria-labelledby="review-heading"
     >
@@ -112,13 +136,21 @@ export function ExamReviewContent({
         ))}
       </div>
       {id && !question ? (
-        <p role="status">Đang tải câu hỏi…</p>
+        <p
+          role="status"
+          className="min-h-[calc(100dvh-6rem)] text-sm text-muted"
+        >
+          Đang tải câu hỏi…
+        </p>
       ) : question ? (
         <div
           className="rv group/review"
           data-status={status}
         >
-          <Card className="panel qcard rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:p-4">
+          <Card
+            ref={questionRef}
+            className="panel qcard scroll-mt-24 rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:p-4"
+          >
             <QuestionCard
               question={question}
               number={session.ids.indexOf(id) + 1}
