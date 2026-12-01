@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 import type { Question } from '../../src/catalog/types';
 const T = 1700000000000;
@@ -1057,6 +1057,26 @@ test('a missing language pack can retry without leaving learning', async ({ page
   await expect(page.locator('#main-slot .qcard .qtext')).toBeVisible();
 });
 
+// Base UI positions its popup asynchronously. Wait for real option focus rather
+// than clicking during popup placement or relying on browser-specific scrolling.
+async function chooseEnglish(page: Page, trigger: Locator, label: string) {
+  await expect(trigger).toContainText('Tiếng Việt');
+  await trigger.focus();
+  await trigger.press('ArrowDown');
+  const options = page.getByRole('listbox', { name: label });
+  const vietnamese = options.getByRole('option', { name: 'Tiếng Việt', exact: true });
+  const english = options.getByRole('option', { name: 'English', exact: true });
+
+  await expect(options).toHaveCount(1);
+  await expect(options.getByRole('option')).toHaveCount(2);
+  await expect(vietnamese).toBeFocused();
+  await vietnamese.press('ArrowUp');
+  await expect(english).toBeFocused();
+  await english.press('Enter');
+  await expect(options).toBeHidden();
+  await expect(trigger).toContainText('English');
+}
+
 test('question and interface languages change independently', async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
   await page.addInitScript(() => {
@@ -1082,10 +1102,7 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(page.locator('#btn-peek')).toHaveCount(0);
   await page.locator('#settings-toggle').click();
   const select = page.locator('#language-select');
-  await expect(select).toContainText('Tiếng Việt');
-  await select.click();
-  await expect(page.getByRole('option')).toHaveCount(2);
-  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await chooseEnglish(page, select, 'Ngôn ngữ đề thi');
   await page.keyboard.press('Escape');
   await expect(stem).not.toHaveText(vietnamese);
   await expect(stem).toBeVisible();
@@ -1096,9 +1113,7 @@ test('question and interface languages change independently', async ({ page, bas
   const english = await stem.innerText();
   await page.locator('#settings-toggle').click();
   const ui = page.locator('#ui-language-select');
-  await expect(ui).toContainText('Tiếng Việt');
-  await ui.click();
-  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await chooseEnglish(page, ui, 'Ngôn ngữ giao diện');
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#btn-check')).toContainText('Check answer');
@@ -1112,18 +1127,7 @@ test('exam preparation pins question locale independently of interface changes',
 }) => {
   await page.goto(baseURL + 'ccaf/exam/');
   const language = page.locator('#exam-language-select');
-  await expect(language).toContainText('Tiếng Việt');
-  await language.focus();
-  await language.press('ArrowDown');
-  const options = page.getByRole('listbox', { name: 'Ngôn ngữ đề thi' });
-  const vietnamese = options.getByRole('option', { name: 'Tiếng Việt', exact: true });
-  const english = options.getByRole('option', { name: 'English', exact: true });
-
-  await expect(vietnamese).toBeFocused();
-  await vietnamese.press('ArrowUp');
-  await expect(english).toBeFocused();
-  await english.press('Enter');
-  await expect(language).toContainText('English');
+  await chooseEnglish(page, language, 'Ngôn ngữ đề thi');
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await page.locator('#btn-start').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
