@@ -43,7 +43,6 @@ export function LearnPage({
     n,
     selected,
     checked,
-    st,
     items,
     language,
     reveal,
