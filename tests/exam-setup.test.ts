@@ -44,7 +44,10 @@ test('exam builder previews exactly the questions that starting an exam will all
       assert.match(html, /id="exam-setup-domains"/);
       assert.match(html, /data-exam-domain="d3"[^>]*disabled=""/);
       assert.doesNotMatch(html, /type="checkbox"|<dialog|NaN|Infinity/);
-      assert.equal(/<button\b(?=[^>]*\sid="btn-start")(?=[^>]*\sdisabled="")[^>]*>/.test(html), run === null);
+      assert.equal(
+        /<button\b(?=[^>]*\sid="btn-start")(?=[^>]*\sdisabled="")[^>]*>/.test(html),
+        run === null,
+      );
       assert.match(html, new RegExp('Bắt đầu thi · ' + (run?.ids.length ?? 0) + ' câu'));
       assert.match(html, new RegExp('data-exam-size="' + size + '" aria-pressed="true"'));
       for (const domain of BLUEPRINTS.ccaf.domains) {
