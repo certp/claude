@@ -7,6 +7,7 @@ const [base, head] = process.argv.slice(2);
 assert.ok(base && head, 'Usage: node scripts/check-version.ts <base SHA> <head SHA>');
 const shaPattern = /^[a-f0-9]{40}$/;
 assert.ok(shaPattern.test(base) && shaPattern.test(head), 'Expected exact commit SHAs');
+
 const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 
 const next = git(['show', head + ':VERSION']);
