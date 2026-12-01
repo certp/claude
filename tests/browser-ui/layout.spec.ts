@@ -98,9 +98,9 @@ test('large screens use dedicated desktop workspaces without horizontal overflow
   await expect(page.locator('#settings-toggle')).toBeVisible();
   await page.setViewportSize({ width: 1536, height: 900 });
   await page.locator('[data-mode="exam"]').click();
-  const domains = await page.locator('#exam-domain-picker').boundingBox();
+  const domains = await page.locator('#exam-setup-domains').boundingBox();
   const size = await page.locator('#question-count').boundingBox();
-  assert.ok(domains && size && domains.x + domains.width < size.x);
+  assert.ok(domains && size && size.y + size.height <= domains.y);
   await page.locator('#btn-start').click();
   await expect(page.locator('#exam-desktop-overview')).toBeVisible();
   await page.getByRole('button', { name: 'Đến câu chưa làm' }).click();
@@ -235,7 +235,6 @@ test('active controls are visually distinct and expose their state', async ({ pa
   await page.locator('#btn-reveal').click();
   await expect(page.locator('#btn-reveal')).toHaveAttribute('aria-pressed', 'true');
   await exam.click();
-  await page.locator('#exam-domain-picker').click();
   const domain = page.locator('[data-exam-domain]').first();
   await expect(domain).toHaveAttribute('aria-pressed', 'true');
   const checkedColor = await domain.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -245,10 +244,6 @@ test('active controls are visually distinct and expose their state', async ({ pa
     .poll(() => domain.evaluate((el) => getComputedStyle(el).backgroundColor))
     .not.toBe(checkedColor);
   await domain.click();
-  await page
-    .getByRole('dialog', { name: 'Chọn domain thi' })
-    .getByRole('button', { name: 'Áp dụng' })
-    .click();
   await page.locator('#btn-start').click();
   await page.locator('#btn-flag').click();
   await expect(page.locator('#btn-flag')).toHaveAttribute('aria-pressed', 'true');
