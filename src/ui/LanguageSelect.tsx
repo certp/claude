@@ -1,12 +1,6 @@
 import type { Language } from '../catalog/types';
 import { Field, FieldLabel } from './components/field';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from './components/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/select';
 
 const languageOptions = [
   { value: 'en', label: 'English' },
