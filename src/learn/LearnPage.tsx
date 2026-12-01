@@ -1,7 +1,8 @@
 import { Eye, EyeOff, ListOrdered, ListRestart, RefreshCw, Shuffle } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
-import type { Certificate, QuestionBank, LearnSession } from '../catalog/types';
+import { hasSolution } from '../catalog/question-reader';
+import type { Certificate, ReadableQuestionBank, LearnSession } from '../catalog/types';
 import type { SessionStore } from '../core/session-store';
 import { hasPriorityFilter } from '../memory/memory-view';
 import { MemoryTag } from '../memory/MemoryTag';
@@ -31,7 +32,7 @@ export function LearnPage({
   store,
 }: {
   cert: Certificate;
-  bank: QuestionBank;
+  bank: ReadableQuestionBank;
   session: LearnSession;
   store: SessionStore<LearnSession>;
 }) {
@@ -42,6 +43,8 @@ export function LearnPage({
     n,
     selected,
     checked,
+    pending,
+    gradesPending,
     items,
     language,
     reveal,
@@ -60,151 +63,177 @@ export function LearnPage({
   } = model;
 
   return (
-    <div>
-      <Topbar
-        cert={cert}
-        count={bank.qs.length}
-        mode="learn"
-        actions={<LearnQuickActions model={model} />}
-      >
-        <LearnSettings model={model} />
-      </Topbar>
-      <div
-        className={learnLayoutClass}
-        style={{ '--accent': cert.accent } as CSSProperties}
-      >
-        <QuestionMap
-          items={items}
-          current={s.idx}
-          onGo={go}
-          open={mapOpen}
-          setOpen={setMapOpen}
-          header={
-            <LearnFilterDialog
-              bank={bank}
-              domains={selectedDomains(bank, s)}
-              memoryFilters={selectedMemoryFilters(s)}
-              deadline={s.examDeadline}
-              onApply={applyFilters}
-            />
-          }
-        />
-        <main className={practiceMainClass + ' mx-auto w-full max-w-[1240px] min-[901px]:gap-2'}>
-          <div
-            className={practiceMainClass + ' min-[901px]:gap-2'}
-            id="main-slot"
-          >
-            <LearnProgressPanel
-              bank={bank}
-              model={model}
-            />
-            {!q ? (
-              <Card className={questionPanelClass}>
-                <h3>Không có câu hỏi phù hợp</h3>
-                <p className="sub text-sm text-muted">
-                  Hãy đổi domain hoặc bộ lọc ghi nhớ để tiếp tục.
-                </p>
-                <Button
-                  className={buttonClass()}
-                  id="memory-all"
-                  onClick={() => applyFilters([], [])}
-                >
-                  Tất cả câu hỏi
-                </Button>
-              </Card>
-            ) : (
-              <>
-                <Card
-                  ref={card}
-                  className={questionPanelClass + ' scroll-mt-32 sm:scroll-mt-20'}
-                >
-                  <QuestionCard
-                    question={q}
-                    number={s.idx + 1}
-                    selected={selected}
-                    checked={checked}
-                    mode="learn"
-                    showResult={checked}
-                    language={language}
-                    peek={peek === id}
-                    onPeek={() => setPeek(peek === id ? null : id)}
-                    onSelect={select}
-                    memoryTag={
-                      <MemoryTag
-                        cert={cert.id}
-                        id={id}
-                        deadline={s.examDeadline}
-                      />
-                    }
-                  />
-                  {checked ? (
-                    <Feedback
-                      question={q}
-                      selected={selected}
-                      reveal={reveal}
-                    />
-                  ) : (
-                    q.m > 1 && (
-                      <div className="hint mt-3.5 text-[13px] text-muted">
-                        Đã chọn {selected.length}/{q.m}
-                      </div>
-                    )
-                  )}
-                </Card>
-                <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
-                  <Button
-                    variant="outline"
-                    className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary"
-                    id="btn-prev"
-                    disabled={s.idx === 0}
-                    onClick={() => go(s.idx - 1)}
-                  >
-                    <Icon name="arrowL" />
-                    Câu trước
-                  </Button>
-                  {checked ? (
-                    <Button
-                      variant="default"
-                      className="btn primary min-h-11 flex-1 font-semibold sm:flex-none"
-                      id="btn-next"
-                      disabled={s.idx === n - 1}
-                      onClick={() => go(s.idx + 1)}
-                    >
-                      Câu tiếp <Icon name="arrowR" />
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="default"
-                      className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:flex-none sm:px-3"
-                      id="btn-check"
-                      disabled={selected.length !== q.m}
-                      onClick={check}
-                    >
-                      <Icon name="check" />
-                      Kiểm tra đáp án{' '}
-                      <span className="kbd rounded-[5px] border border-current px-[5px] text-[11px] max-[760px]:hidden">
-                        Enter
-                      </span>
-                    </Button>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-        </main>
-      </div>
-      {confirmReset && (
-        <ConfirmDialog
-          title="Bắt đầu lượt học mới?"
-          confirmLabel="Bắt đầu lượt mới"
-          danger
-          onCancel={() => setConfirmReset(false)}
-          onConfirm={reset}
+    <div aria-busy={pending}>
+      {pending && (
+        <p
+          role="status"
+          className="sr-only"
         >
-          Đáp án và kết quả của lượt hiện tại sẽ bị xóa. Danh sách câu hỏi được tạo lại theo domain
-          và bộ lọc ghi nhớ hiện tại. Lịch sử ghi nhớ vẫn được giữ.
-        </ConfirmDialog>
+          Đang kiểm tra đáp án…
+        </p>
       )}
+      <div inert={pending}>
+        <Topbar
+          cert={cert}
+          count={bank.qs.length}
+          mode="learn"
+          actions={<LearnQuickActions model={model} />}
+        >
+          <LearnSettings model={model} />
+        </Topbar>
+        <div
+          className={learnLayoutClass}
+          style={{ '--accent': cert.accent } as CSSProperties}
+        >
+          <QuestionMap
+            items={items}
+            current={s.idx}
+            onGo={go}
+            open={mapOpen}
+            setOpen={setMapOpen}
+            header={
+              <LearnFilterDialog
+                bank={bank}
+                domains={selectedDomains(bank, s)}
+                memoryFilters={selectedMemoryFilters(s)}
+                deadline={s.examDeadline}
+                onApply={applyFilters}
+              />
+            }
+          />
+          <main className={practiceMainClass + ' mx-auto w-full max-w-[1240px] min-[901px]:gap-2'}>
+            <div
+              className={practiceMainClass + ' min-[901px]:gap-2'}
+              id="main-slot"
+            >
+              {gradesPending ? (
+                <p
+                  role="status"
+                  className="text-sm text-muted"
+                >
+                  Đang tải tiến độ…
+                </p>
+              ) : (
+                <LearnProgressPanel
+                  bank={bank}
+                  model={model}
+                />
+              )}
+              {id && !q ? (
+                <Card
+                  className={questionPanelClass}
+                  role="status"
+                >
+                  Đang tải câu hỏi…
+                </Card>
+              ) : !q ? (
+                <Card className={questionPanelClass}>
+                  <h3>Không có câu hỏi phù hợp</h3>
+                  <p className="sub text-sm text-muted">
+                    Hãy đổi domain hoặc bộ lọc ghi nhớ để tiếp tục.
+                  </p>
+                  <Button
+                    className={buttonClass()}
+                    id="memory-all"
+                    onClick={() => applyFilters([], [])}
+                  >
+                    Tất cả câu hỏi
+                  </Button>
+                </Card>
+              ) : (
+                <>
+                  <Card
+                    ref={card}
+                    className={questionPanelClass + ' scroll-mt-32 sm:scroll-mt-20'}
+                  >
+                    <QuestionCard
+                      question={q}
+                      number={s.idx + 1}
+                      selected={selected}
+                      checked={checked}
+                      mode="learn"
+                      showResult={checked}
+                      language={language}
+                      peek={peek === id}
+                      onPeek={() => setPeek(peek === id ? null : id)}
+                      onSelect={select}
+                      memoryTag={
+                        <MemoryTag
+                          cert={cert.id}
+                          id={id}
+                          deadline={s.examDeadline}
+                        />
+                      }
+                    />
+                    {checked && hasSolution(q) ? (
+                      <Feedback
+                        question={q}
+                        selected={selected}
+                        reveal={reveal}
+                      />
+                    ) : (
+                      q.m > 1 && (
+                        <div className="hint mt-3.5 text-[13px] text-muted">
+                          Đã chọn {selected.length}/{q.m}
+                        </div>
+                      )
+                    )}
+                  </Card>
+                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
+                    <Button
+                      variant="outline"
+                      className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary"
+                      id="btn-prev"
+                      disabled={s.idx === 0}
+                      onClick={() => go(s.idx - 1)}
+                    >
+                      <Icon name="arrowL" />
+                      Câu trước
+                    </Button>
+                    {checked ? (
+                      <Button
+                        variant="default"
+                        className="btn primary min-h-11 flex-1 font-semibold sm:flex-none"
+                        id="btn-next"
+                        disabled={s.idx === n - 1}
+                        onClick={() => go(s.idx + 1)}
+                      >
+                        Câu tiếp <Icon name="arrowR" />
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="default"
+                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:flex-none sm:px-3"
+                        id="btn-check"
+                        disabled={pending || selected.length !== q.m}
+                        onClick={check}
+                      >
+                        <Icon name="check" />
+                        {pending ? 'Đang kiểm tra…' : 'Kiểm tra đáp án'}{' '}
+                        <span className="kbd rounded-[5px] border border-current px-[5px] text-[11px] max-[760px]:hidden">
+                          Enter
+                        </span>
+                      </Button>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </main>
+        </div>
+        {confirmReset && (
+          <ConfirmDialog
+            title="Bắt đầu lượt học mới?"
+            confirmLabel="Bắt đầu lượt mới"
+            danger
+            onCancel={() => setConfirmReset(false)}
+            onConfirm={reset}
+          >
+            Đáp án và kết quả của lượt hiện tại sẽ bị xóa. Danh sách câu hỏi được tạo lại theo
+            domain và bộ lọc ghi nhớ hiện tại. Lịch sử ghi nhớ vẫn được giữ.
+          </ConfirmDialog>
+        )}
+      </div>
     </div>
   );
 }

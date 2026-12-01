@@ -433,7 +433,7 @@ test('learning and exam actions record each answer exactly once', () => {
     byId: { 1: { m: 1, a: ['a'] }, 2: { m: 1, a: ['b'] }, 3: { m: 2, a: ['a', 'c'] } },
   };
   let learned = { order: ['1', '2', '3'], idx: 0, ans: { 1: ['a'] }, checked: {} };
-  learned = checkAnswer(bank, learned);
+  learned = checkAnswer(bank, learned, true);
   assert.equal(
     checkAnswer(bank, learned),
     null,
@@ -442,17 +442,17 @@ test('learning and exam actions record each answer exactly once', () => {
   assert.equal(learned.checked['1'], true);
   assert.equal(readMemoryLedger().events.length, 1);
   assert.equal(
-    checkAnswer(bank, { order: ['1'], idx: 0, ans: { 1: ['a'] }, checked: {} }, true),
+    checkAnswer(bank, { order: ['1'], idx: 0, ans: { 1: ['a'] }, checked: {} }, true, true),
     null,
   );
   assert.equal(readMemoryLedger().events.length, 1);
-  assert.ok(checkAnswer(bank, { order: ['1'], idx: 0, ans: { 1: ['b'] }, checked: {} }));
+  assert.ok(checkAnswer(bank, { order: ['1'], idx: 0, ans: { 1: ['b'] }, checked: {} }, false));
   assert.equal(readMemoryLedger().events.length, 2, 'retry may count again');
   const examState = { phase: 'run', ids: ['1', '2', '3'], ans: { 1: ['a'], 3: ['a'] }, start: T };
-  const submitted = submitExam(bank, examState);
+  const submitted = submitExam(bank, examState, { 1: true, 2: false, 3: false });
   assert.equal(submitted.phase, 'result');
   assert.equal(submitted.correct, 1);
-  assert.equal(submitExam(bank, submitted), null);
+  assert.equal(submitExam(bank, submitted, {}), null);
   const recorded = readMemoryLedger().events;
   assert.equal(recorded.length, 4, 'only answered items recorded once');
   assert.equal(new Set(recorded.map((e) => e.id)).size, 4);

@@ -1,0 +1,35 @@
+name: Checkout private question bank
+description: Materialize the pinned question bank as local build input
+inputs:
+  token:
+    description: Read-only access token for certp/questions
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Read pinned question bank revision
+      id: revision
+      shell: bash
+      run: |
+        revision=$(cat question-bank.ref)
+        if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "::error::question-bank.ref must contain a full Git commit SHA"
+          exit 1
+        fi
+        echo "sha=$revision" >> "$GITHUB_OUTPUT"
+    - name: Checkout pinned private question bank
+      uses: actions/checkout@v4
+      with:
+        repository: certp/questions
+        ref: ${{ steps.revision.outputs.sha }}
+        token: ${{ inputs.token }}
+        path: .question-bank
+        persist-credentials: false
+    - name: Materialize question bank
+      shell: bash
+      run: |
+        mkdir -p data
+        for cert in ccaf ccao ccap ccdf; do
+          cp ".question-bank/data/$cert.json" "data/$cert.json"
+        done
+        rm -rf .question-bank

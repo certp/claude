@@ -18,6 +18,7 @@ TanStack Router / React practice app with Tailwind CSS v4 and four client-side c
 - `src/home/`, `src/ui/`: home and reusable rendering components.
 - `styles/app.css`: Tailwind v4 theme tokens, custom responsive variant, animations and minimal global base. Component styles live in JSX utility classes.
 - `tests/architecture.test.ts`: module syntax, dependency graph and HTML shell checks.
+- `data/` is an ignored local build input sourced from [certp/questions](https://github.com/certp/questions) (private).
 - `data/ccaf.json`: 283 Claude Certified Architect questions.
 - `data/ccao.json`: 193 Claude Certified Associate questions.
 - `data/ccdf.json`: 155 Claude Certified Developer questions.
@@ -38,9 +39,14 @@ TanStack Router / React practice app with Tailwind CSS v4 and four client-side c
 Use Node.js 26.13.1 LTS, pinned in `.node-version` for local development and CI. Node.js runs the TypeScript build and E2E fixture scripts natively.
 
 ```sh
+git clone https://github.com/certp/questions.git .question-bank
+git -C .question-bank checkout --detach "$(cat question-bank.ref)"
+cp -R .question-bank/data .
 npm ci
 npm run dev
 ```
+
+Access to the private repository is required. To refresh the local data after a pin update, fetch and check out the new revision in `.question-bank`, then copy its `data/` directory again. Do not commit the local checkout or raw files.
 
 For production, run `npm run build`; the static site is emitted to `dist`. Set `APP_BASE=/claude/` for a GitHub Pages project site. The Vite build emits one HTML shell and the build script copies it to the six known practice paths, so deep links and refresh work on GitHub Pages without a server or rewrite rule. No server bundle is emitted. GitHub Pages must use **Settings → Pages → Source: GitHub Actions**; the deploy workflow publishes only the generated dist directory. Legacy hash bookmarks redirect to the corresponding route. The app origin and localStorage keys must remain unchanged to keep local progress.
 
@@ -56,6 +62,10 @@ npm run check  # Check formatting and lint, report all failures
 Commit the resulting source changes. CI checks rather than silently rewriting files. Question banks, generated routes and the npm lockfile remain excluded from automatic formatting.
 
 ## Editing questions
+
+Maintain the original files and question-specific audits in [certp/questions](https://github.com/certp/questions). After merging a bank change, update `question-bank.ref` in this repository to its full commit SHA and refresh the local data before running tests. This pins the input data version; encrypted output bytes vary per build because keys and IVs are randomized.
+
+GitHub Actions uses the `QUESTION_BANK_TOKEN` repository secret (a fine-grained token with Contents: read access to `certp/questions` only) to check out the pinned revision. The token is not persisted in Git configuration or passed to the build. Full verification is limited to trusted same-repository branches and main; fork PRs cannot access private banks. Do not expose raw question files in workflow logs or artifacts. Production Vite builds compress and encrypt each individual question with AES-256-GCM, using a fresh key per certificate/build and a unique random IV per record. A dedicated module Web Worker owns encrypted bank chunks and non-extractable Web Crypto keys. The main thread receives only question IDs, domains, answer counts and choice keys for filtering and shuffling, then requests the current question on demand. Unchecked learning and active exams receive no answer keys, explanations or tips; reveal/review requests return only the selected question's full content. The worker grades submitted answers one record at a time and returns booleans, not answer keys. Local development uses the same Worker protocol and reader, with an in-memory source adapter; production uses the encrypted record source. Grading caches only boolean results for the latest answer set per ID. Node/Vitest exercise both adapters. Pages binds the production build to its configured origin; set QUESTION_BANK_ORIGIN explicitly for custom deployments. Source maps are disabled and the static build checks for plaintext leakage. Public CI does not upload question screenshots or E2E failure diagnostics. Build, typecheck and test output involving the real bank is captured by `scripts/run-private-check.ts`; only allowlisted summaries and source locations are printed. Run the same npm commands locally with private repo access for full failure diagnostics. The leakage scan verifies the entire distribution's text and encrypted envelope schema, and round-trips all records; short common strings cannot be reliably distinguished from application UI text. The encryption key is distributed with the ciphertext: this is copy deterrence, not DRM or a security boundary, and previously published copies remain accessible.
 
 Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Questions use their exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.
 
@@ -112,10 +122,10 @@ Vite+ provides Oxlint and Oxfmt through the root `vite.config.ts`. Use `npm run 
 
 ### Testing
 
-Vite+ bundles Vitest. The `tests/*.test.ts` suites cover domain behavior, question-bank invariants, architecture and actual React SSR output with independent named test cases. Vitest owns memory codec, storage transitions, filter rules, scoring and component output checks. Playwright E2E runs only production user journeys and browser-dependent smoke checks: learning, backup/restore, exam, routing, lazy chunks, cross-tab synchronization and compact/mobile interaction. Exhaustive layout and visual checks live separately in `tests/browser-ui/` and are opt-in via `npm run test:browser-ui` after building the site; they are not part of the critical E2E gate. Failed E2E runs retain HTML reports, traces, screenshots and videos. No legacy verify-script runners remain; `scripts/prepare-static.ts` is a build step, not a test runner.
+Vite+ bundles Vitest. The `tests/*.test.ts` suites cover domain behavior, question-bank invariants, architecture and actual React SSR output with independent named test cases. Vitest owns memory codec, storage transitions, filter rules, scoring and component output checks. Playwright E2E runs only production user journeys and browser-dependent smoke checks: learning, backup/restore, exam, routing, lazy chunks, cross-tab synchronization and compact/mobile interaction. Exhaustive layout and visual checks live separately in `tests/browser-ui/` and are opt-in via `npm run test:browser-ui` after building the site; they are not part of the critical E2E gate. Failed E2E runs can produce local HTML reports, traces, screenshots and videos; public CI does not upload these diagnostics because they may contain question text. No legacy verify-script runners remain; `scripts/prepare-static.ts` is a build step, not a test runner.
 
 All application modules, test suites and tooling scripts are TypeScript. Production code and tooling are checked with strict TypeScript (`allowJs: false`); Vitest and Playwright transpile test fixtures.
 
 ### Professional practice bank
 
-CCAR-P uses the seven official November 2026 domains and a 63-question default. The source bank is not official; D1 has only nine questions, so capacity-aware sampling redistributes two slots. The 80% training goal remains unofficial. See [source audit](docs/ccap-source.md).
+CCAR-P uses the seven official November 2026 domains and a 63-question default. The source bank is not official; D1 has only nine questions, so capacity-aware sampling redistributes two slots. The 80% training goal remains unofficial. See [source audit](https://github.com/certp/questions/blob/main/docs/ccap-source.md).

@@ -1,0 +1,139 @@
+import { createQuestionReader } from './question-reader';
+import type {
+  WorkerMessage,
+  WorkerRequest,
+  WorkerResponse,
+  WorkerValue,
+} from './question-worker-protocol';
+import type {
+  CertId,
+  QuestionGrades,
+  QuestionMetadata,
+  QuestionView,
+  ReadableQuestionBank,
+} from './types';
+
+const REQUEST_TIMEOUT = 30_000;
+
+type PendingRequest = {
+  resolve: (value: WorkerValue) => void;
+  reject: (error: unknown) => void;
+  cleanup: () => void;
+};
+
+export function createWorkerTransport(createWorker: () => Worker, timeout = REQUEST_TIMEOUT) {
+  let worker: Worker | undefined;
+  let sequence = 0;
+  const pending = new Map<number, PendingRequest>();
+
+  function settle(requestId: number, result: WorkerResponse) {
+    const entry = pending.get(requestId);
+    if (!entry) return;
+    pending.delete(requestId);
+    entry.cleanup();
+    if ('error' in result) entry.reject(new Error(result.error));
+    else entry.resolve(result.value);
+  }
+
+  function reset(instance: Worker, error: Error) {
+    if (worker !== instance) return;
+    worker = undefined;
+    instance.terminate();
+    for (const entry of pending.values()) {
+      entry.cleanup();
+      entry.reject(error);
+    }
+    pending.clear();
+  }
+
+  function getWorker() {
+    if (worker) return worker;
+    const instance = createWorker();
+    instance.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
+      if (worker !== instance) return;
+      if (!data || !Number.isSafeInteger(data.requestId)) {
+        reset(instance, new Error('Invalid question worker response'));
+        return;
+      }
+      settle(data.requestId, data);
+    };
+    instance.onerror = () => reset(instance, new Error('Question worker failed'));
+    instance.onmessageerror = () => reset(instance, new Error('Invalid question worker response'));
+    worker = instance;
+
+    return instance;
+  }
+
+  async function request<T extends WorkerValue>(
+    message: WorkerRequest,
+    signal?: AbortSignal,
+  ): Promise<T> {
+    signal?.throwIfAborted();
+    const instance = getWorker();
+    const requestId = ++sequence;
+    const result = await new Promise<WorkerValue>((resolve, reject) => {
+      function cancel() {
+        const entry = pending.get(requestId);
+        if (!entry) return;
+        pending.delete(requestId);
+        entry.cleanup();
+        reject(signal?.reason ?? new DOMException('Request cancelled', 'AbortError'));
+        try {
+          instance.postMessage({ cancel: requestId } satisfies WorkerMessage);
+        } catch {
+          reset(instance, new Error('Question worker failed'));
+        }
+      }
+
+      const timer = setTimeout(
+        () => reset(instance, new Error('Question worker request timed out')),
+        timeout,
+      );
+      pending.set(requestId, {
+        resolve,
+        reject,
+        cleanup: () => {
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', cancel);
+        },
+      });
+      signal?.addEventListener('abort', cancel, { once: true });
+      if (signal?.aborted) {
+        cancel();
+        return;
+      }
+      try {
+        instance.postMessage({ ...message, requestId } satisfies WorkerMessage);
+      } catch {
+        reset(instance, new Error('Question worker failed'));
+      }
+    });
+
+    return result as T;
+  }
+
+  return { request };
+}
+
+const transport = createWorkerTransport(
+  () => new Worker(new URL('./question-bank.worker.ts', import.meta.url), { type: 'module' }),
+);
+
+export async function loadWorkerQuestionBank(cert: CertId): Promise<ReadableQuestionBank> {
+  const qs = await transport.request<QuestionMetadata[]>({ cert, operation: 'metadata' });
+
+  return {
+    cert,
+    qs,
+    byId: Object.assign(
+      Object.create(null),
+      Object.fromEntries(qs.map((question) => [question.id, question])),
+    ),
+    reader: createQuestionReader({
+      get: (id, reveal, signal) =>
+        transport.request<QuestionView>({ cert, operation: 'question', id, reveal }, signal),
+      grade: (answers, signal) =>
+        transport.request<QuestionGrades>({ cert, operation: 'grade', answers }, signal),
+    }),
+  };
+}

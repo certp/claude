@@ -8,8 +8,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vite-plus/test';
 
 import { displayedQuestion } from '../src/core/question-session.ts';
-import { ExamReview } from '../src/exam/ExamReview.tsx';
-import { examReviewStatus, examReviewIds, answerLetters } from '../src/exam/review.ts';
+import { same } from '../src/core/utils';
+import { ExamReviewContent } from '../src/exam/ExamReview.tsx';
+import {
+  examReviewStatus as statusForGrade,
+  examReviewIds as idsForGrades,
+  answerLetters,
+} from '../src/exam/review.ts';
 import { formatQuestionStem } from '../src/ui/question-card.ts';
 import { QuestionCard, Feedback, AnswerTip } from '../src/ui/QuestionCard.tsx';
 
@@ -79,20 +84,39 @@ const EXM = {
 };
 const snapshot = JSON.stringify(EXM);
 
+const grades = Object.fromEntries(questions.map((q) => [q.id, same(EXM.ans[q.id] || [], q.a)]));
+
+const examReviewStatus = (q, selected) => statusForGrade(selected, same(selected, q.a));
+
+const examReviewIds = (_bank, ids, answers, filter) =>
+  idsForGrades(
+    ids,
+    answers,
+    filter,
+    Object.fromEntries(ids.map((id) => [id, same(answers[id] || [], bank.byId[id].a)])),
+  );
+
 const makeReview = (filter) => ({
   examReviewStatus,
   examReviewIds,
   answerLetters,
-  examReviewHTML: (cert, n, correct, un, ids, activeId) =>
-    render(ExamReview, {
+  examReviewHTML: (cert, n, correct, un, ids, activeId) => {
+    const session = ids.length ? EXM : { ...EXM, ids: [] };
+    const reviewedIds = filter ? idsForGrades(session.ids, session.ans, filter, grades) : [];
+    const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
+
+    return render(ExamReviewContent, {
       cert,
-      bank,
-      session: ids.length ? EXM : { ...EXM, ids: [] },
+      grades,
+      session,
       report: { total: n, correct, unanswered: un },
       filter,
-      activeId,
+      reviewedIds,
+      id,
+      question: id ? displayedQuestion(bank.byId[id], session) : null,
       memoryTagFor: () => null,
-    }),
+    });
+  },
 });
 
 const review = makeReview('all');

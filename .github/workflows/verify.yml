@@ -14,9 +14,14 @@ permissions:
 
 jobs:
   verify:
+    # Fork PRs cannot access the private question bank. Never use pull_request_target.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/checkout-question-bank
+        with:
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -32,15 +37,16 @@ jobs:
           npm run format
           git diff --exit-code
       - name: Build static application at root path
-        run: npm run build
+        run: node scripts/run-private-check.ts npm run build
       - name: Build static production application
         env:
           APP_BASE: /claude/
-        run: npm run build
+          QUESTION_BANK_ORIGIN: http://127.0.0.1:4173
+        run: node scripts/run-private-check.ts npm run build
       - name: Type-check React application
-        run: npx tsc --noEmit
+        run: node scripts/run-private-check.ts npx tsc --noEmit
       - name: Run Vitest unit, integration and component suites
-        run: npm test
+        run: node scripts/run-private-check.ts npm test
       - name: Upload verified production build
         uses: actions/upload-artifact@v4
         with:
@@ -66,6 +72,9 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/checkout-question-bank
+        with:
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -78,118 +87,7 @@ jobs:
           name: production-static-site
           path: dist/
 
-      - name: Capture production UI screenshots
-        if: matrix.browser == 'chromium'
-        env:
-          APP_BASE: /claude/
-        run: |
-          node tests/e2e/server.ts &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          node --input-type=module <<'JS'
-          import { chromium } from 'playwright';
-          import { mkdir } from 'node:fs/promises';
-          const base = 'http://127.0.0.1:4173/claude/';
-          for (let i = 0; i < 50; i++) {
-            try { if ((await fetch(base)).ok) break; } catch {}
-            await new Promise(resolve => setTimeout(resolve, 200));
-          }
-          await mkdir('ui-screenshots', { recursive: true });
-          const browser = await chromium.launch();
-          try {
-            const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, colorScheme: 'light' });
-            const shot = async (name) => {
-              await page.evaluate(() => document.fonts.ready);
-              await page.screenshot({ path: 'ui-screenshots/' + name + '.png', fullPage: true, animations: 'disabled' });
-            };
-            await page.goto(base);
-            await page.locator('[data-cert="ccaf"]').waitFor();
-            await shot('home-light');
-            await page.setViewportSize({ width: 1920, height: 1080 });
-            await shot('home-desktop-wide');
-            await page.setViewportSize({ width: 1440, height: 1050 });
-            await page.locator('[data-cert="ccaf"]').click();
-            await page.locator('#main-slot .qcard').waitFor();
-            await shot('learning');
-            await page.setViewportSize({ width: 1280, height: 720 });
-            await page.screenshot({ path: 'ui-screenshots/learning-laptop.png', animations: 'disabled' });
-            await page.locator('#settings-toggle').click();
-            await page.screenshot({ path: 'ui-screenshots/learning-laptop-settings.png', animations: 'disabled' });
-            await page.keyboard.press('Escape');
-            await page.locator('#learn-filter').click();
-            await page.screenshot({ path: 'ui-screenshots/learning-laptop-select.png', animations: 'disabled' });
-            await page.keyboard.press('Escape');
-            await page.setViewportSize({ width: 1920, height: 1080 });
-            await shot('learning-desktop-wide');
-            await page.setViewportSize({ width: 390, height: 844 });
-            await page.screenshot({ path: 'ui-screenshots/learning-mobile.png', animations: 'disabled' });
-            await page.locator('#settings-toggle').click();
-            await page.screenshot({ path: 'ui-screenshots/learning-mobile-settings.png', animations: 'disabled' });
-            await page.keyboard.press('Escape');
-            await page.locator('#learn-filter').click();
-            await page.screenshot({ path: 'ui-screenshots/learning-mobile-select.png', animations: 'disabled' });
-            await page.keyboard.press('Escape');
-            await page.setViewportSize({ width: 1440, height: 1050 });
-            await page.locator('[data-mode="exam"]').click();
-            await page.locator('#btn-start').waitFor();
-            await shot('exam-setup');
-            await page.locator('#btn-start').click();
-            await page.locator('#main-slot .qcard').waitFor();
-            await shot('exam-running');
-            await page.setViewportSize({ width: 1280, height: 720 });
-            await page.locator('#btn-submit').click();
-            await page.screenshot({ path: 'ui-screenshots/exam-laptop-dialog.png', animations: 'disabled' });
-            await page.locator('#modal-root [data-x="0"]').click();
-            await page.setViewportSize({ width: 1920, height: 1080 });
-            await shot('exam-desktop-wide');
-            await page.setViewportSize({ width: 390, height: 844 });
-            await shot('exam-mobile');
-            await page.screenshot({ path: 'ui-screenshots/exam-mobile-viewport.png', animations: 'disabled' });
-            await page.locator('#exam-map-open').click();
-            await page.screenshot({ path: 'ui-screenshots/exam-mobile-navigator.png', animations: 'disabled' });
-            await page.getByRole('button', { name: 'Đóng danh sách câu hỏi' }).click();
-            await page.locator('#btn-submit').click();
-            await page.locator('#modal-root [data-x="1"]').click();
-            await page.locator('#btn-retake').waitFor();
-            await shot('exam-result-mobile');
-            await page.setViewportSize({ width: 1440, height: 1050 });
-            await shot('exam-result');
-            await page.setViewportSize({ width: 1920, height: 1080 });
-            await shot('exam-result-wide');
-            await page.locator('#btn-review-all').click();
-            await page.locator('#exam-review .qcard').waitFor();
-            await shot('exam-review');
-            await page.setViewportSize({ width: 390, height: 844 });
-            await page.goto(base);
-            await page.locator('[data-cert="ccaf"]').waitFor();
-            await shot('home-mobile');
-            await page.screenshot({ path: 'ui-screenshots/home-mobile-viewport.png', animations: 'disabled' });
-            await page.setViewportSize({ width: 320, height: 568 });
-            await shot('home-mobile-small');
-          } finally {
-            await browser.close();
-          }
-          JS
-      - name: Upload production UI screenshots
-        if: matrix.browser == 'chromium'
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-ui-screenshots
-          path: ui-screenshots/
-          if-no-files-found: error
-          retention-days: 7
-
       - name: Run production E2E tests
         env:
           APP_BASE: /claude/
-        run: npm run test:e2e -- --project=${{ matrix.browser }}
-      - name: Upload E2E failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-${{ matrix.browser }}
-          path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: ignore
-          retention-days: 7
+        run: node scripts/run-private-check.ts npm run test:e2e -- --project=${{ matrix.browser }}

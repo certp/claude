@@ -15,24 +15,43 @@ export type AnswerTip = {
   cues?: { key?: string; label?: string; phrase: string }[];
 };
 
-export type Question = {
+export type QuestionContent = {
   id: string;
   topic: string;
   q: string;
   o: Choice[];
-  a: string[];
   m: number;
   v?: { q: string; o: string[] };
-  e?: string;
-  tip?: AnswerTip;
   qualityFlags?: string[];
+};
+
+export type QuestionSolution = { a: string[]; e?: string; tip?: AnswerTip };
+
+export type Question = QuestionContent & QuestionSolution;
+
+export type QuestionView = QuestionContent & Partial<QuestionSolution>;
+
+export type QuestionMetadata = Pick<QuestionContent, 'id' | 'topic' | 'm'> & {
+  o: Pick<Choice, 'k'>[];
+};
+
+export type QuestionGrades = Record<string, boolean>;
+
+export type QuestionReader = {
+  get: (id: string, reveal: boolean, signal?: AbortSignal) => Promise<QuestionView>;
+  grade: (answers: Answers, signal?: AbortSignal) => Promise<QuestionGrades>;
+  cachedGrades: (answers: Answers) => QuestionGrades | null;
 };
 
 export type QuestionBank = {
   cert: CertId;
-  qs: Question[];
-  byId: Record<string, Question>;
+  qs: QuestionMetadata[];
+  byId: Record<string, QuestionMetadata>;
 };
+
+export type ReadableQuestionBank = QuestionBank & { reader: QuestionReader };
+
+export type SourceQuestionBank = QuestionBank & { qs: Question[]; byId: Record<string, Question> };
 
 export type Certificate = {
   id: CertId;

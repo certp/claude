@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import type { QuestionBank, LearnSession, Question } from '../catalog/types';
+import { requireGrade } from '../catalog/question-reader';
+import type { ReadableQuestionBank, LearnSession } from '../catalog/types';
+import { useQuestionGrades, useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionStore } from '../core/session-store';
+import { KEY } from '../core/storage';
 import { useLanguagePreference } from '../core/useLanguagePreference';
-import { same } from '../core/utils.ts';
+import { useSessionOperation } from '../core/useSessionOperation';
 import { useMemoryFilterOptions, useMemoryNow } from '../memory/useMemory';
 import { useStorageNotice } from '../ui/StorageNotice';
-import { useSessionActions, useKeyboard, useQuestionNavigation } from '../ui/usePractice';
+import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import {
   changeExamDeadline,
   checkAnswer,
@@ -20,12 +23,12 @@ import {
 import { selectedDomains } from './learn-session';
 
 export function useLearnSession(
-  bank: QuestionBank,
+  bank: ReadableQuestionBank,
   s: LearnSession,
   store: SessionStore<LearnSession>,
 ) {
   const report = useStorageNotice();
-  const update = useSessionActions(store);
+  const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'learn'));
   const [language, setLanguage] = useLanguagePreference();
   const [reveal, setReveal] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
@@ -38,10 +41,15 @@ export function useLearnSession(
   );
   const questions = bank.byId,
     n = s.order.length;
-  const id = s.order[s.idx],
-    q: Question | null = id ? displayedQuestion(questions[id], s) : null;
+  const id = s.order[s.idx];
   const selected = s.ans[id] || [],
     checked = !!s.checked[id] || reveal;
+  const rawQuestion = useQuestionReader(bank, id, checked);
+  const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
+  const grades = useQuestionGrades(
+    bank,
+    Object.fromEntries(s.order.filter((id) => s.checked[id]).map((id) => [id, s.ans[id] || []])),
+  );
   const now = useMemoryNow();
   const domains = useMemo(
     () => selectedDomains(bank, { domains: s.domains, topic: s.topic }),
@@ -56,7 +64,7 @@ export function useLearnSession(
   const items = s.order.map((id) => ({
     id,
     m: questions[id].m,
-    cls: s.checked[id] ? (same(s.ans[id] || [], questions[id].a) ? 'done' : 'bad') : '',
+    cls: s.checked[id] && grades ? (requireGrade(grades, id) ? 'done' : 'bad') : '',
   }));
 
   const st = { ok: 0, ko: 0, left: n };
@@ -68,7 +76,13 @@ export function useLearnSession(
   }
 
   function check() {
-    update((state) => checkAnswer(bank, state, reveal, report), false);
+    if (!q || checked || selected.length !== q.m) return;
+    void run(async (snapshot, signal) => {
+      const activeId = snapshot.order[snapshot.idx];
+      const result = await bank.reader.grade({ [activeId]: snapshot.ans[activeId] || [] }, signal);
+
+      return (state) => checkAnswer(bank, state, requireGrade(result, activeId), reveal, report);
+    }, 'Không thể kiểm tra đáp án. Hãy thử lại.');
   }
 
   function reorder(rnd: boolean, patch: Partial<LearnSession> = {}, force = false) {
@@ -114,7 +128,7 @@ export function useLearnSession(
   }
 
   function retry() {
-    if (update((state) => retryWrong(bank, state))) {
+    if (grades && update((state) => retryWrong(state, grades))) {
       setPeek(null);
       window.scrollTo(0, 0);
     }
@@ -134,7 +148,7 @@ export function useLearnSession(
       if (checked) go(s.idx + 1);
       else check();
     } else if (/^[1-9]$/.test(e.key) && !checked && q.o[+e.key - 1]) select(q.o[+e.key - 1].k);
-  }, confirmReset);
+  }, confirmReset || pending);
   return {
     s,
     q,
@@ -142,6 +156,8 @@ export function useLearnSession(
     n,
     selected,
     checked,
+    pending,
+    gradesPending: grades === null,
     st,
     items,
     language,

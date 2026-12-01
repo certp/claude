@@ -6,3 +6,7 @@ test-results/
 playwright-report/
 playwright/.cache/
 coverage/
+
+# Private question-bank checkout and local build input
+/data/
+/.question-bank/

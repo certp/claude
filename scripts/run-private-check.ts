@@ -1,0 +1,41 @@
+import { spawnSync } from 'node:child_process';
+import { stripVTControlCharacters } from 'node:util';
+
+// Keep raw bank assertions, rendered question text and compiler excerpts out of public CI logs.
+// Run the original command locally with access to the private bank for full diagnostics.
+const [command, ...args] = process.argv.slice(2);
+if (!command) throw new Error('Missing private check command');
+const result = spawnSync(command, args, {
+  encoding: 'utf8',
+  maxBuffer: 16 * 1024 * 1024,
+  env: process.env,
+});
+const output = stripVTControlCharacters((result.stdout ?? '') + '\n' + (result.stderr ?? ''));
+const locations = new Set<string>();
+for (const line of output.split('\n')) {
+  const summary = line.trim();
+  if (
+    /^(?:Test Files|Tests)\s+\d+ (?:passed|failed)(?:\s*\|\s*\d+ (?:passed|failed))*\s*\(\d+\)$/.test(
+      summary,
+    ) ||
+    /^\d+ (?:passed|failed)(?: \([\d.]+[ms]+\))?$/.test(summary) ||
+    /^dist\/assets\/[\w.-]+\s+[\d.]+ kB(?:\s*│ gzip:\s*[\d.]+ kB)?$/.test(summary) ||
+    /^PASS: static SPA entry points, encrypted hashed question banks, no server output$/.test(
+      summary,
+    )
+  ) {
+    console.log(summary);
+  }
+  for (const match of line.matchAll(
+    /(?:^|[\s(/])((?:src|tests|scripts)\/[\w./$-]+\.tsx?)(?::(\d+)(?::(\d+))?|\((\d+),(\d+)\))/g,
+  )) {
+    locations.add(match[1] + ':' + (match[2] ?? match[4]) + ':' + (match[3] ?? match[5] ?? '1'));
+  }
+}
+if (result.status !== 0) {
+  console.error('Private-data check failed; raw diagnostics intentionally withheld.');
+  for (const location of locations) console.error(location);
+  process.exitCode = result.status ?? 1;
+} else {
+  console.log('Private-data check passed.');
+}

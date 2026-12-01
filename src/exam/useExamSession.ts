@@ -1,12 +1,13 @@
-import type { ExamSession, QuestionBank } from '../catalog/types';
+import type { ExamSession, ReadableQuestionBank } from '../catalog/types';
 import type { SessionAction, SessionStore } from '../core/session-store';
+import { KEY } from '../core/storage';
+import { useSessionOperation } from '../core/useSessionOperation';
 import { useStorageNotice } from '../ui/StorageNotice';
-import { useSessionActions } from '../ui/usePractice';
 import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts';
 
-export function useExamSession(bank: QuestionBank, store: SessionStore<ExamSession>) {
+export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<ExamSession>) {
   const report = useStorageNotice();
-  const update = useSessionActions(store);
+  const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'exam'));
 
   function transition(action: SessionAction<ExamSession>, persist = true) {
     if (update(action, persist)) window.scrollTo(0, 0);
@@ -27,10 +28,19 @@ export function useExamSession(bank: QuestionBank, store: SessionStore<ExamSessi
 
   return {
     update,
+    pending,
     setDomains,
     setSize,
     start: () => transition((state) => (state.phase === 'intro' ? startExam(bank, state) : null)),
-    submit: () => transition((state) => submitExam(bank, state, report), false),
+    submit: () => {
+      void run(async (snapshot, signal) => {
+        if (snapshot.phase !== 'run') return () => null;
+        const answers = Object.fromEntries(snapshot.ids.map((id) => [id, snapshot.ans[id] || []]));
+        const grades = await bank.reader.grade(answers, signal);
+
+        return (state) => submitExam(bank, state, grades, report);
+      }, 'Không thể chấm điểm. Hãy thử nộp bài lại.');
+    },
     retry: () => transition((state) => retryExam(bank, state, report)),
     retake: () =>
       transition((state) =>

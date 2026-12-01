@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { test } from 'vite-plus/test';
 
-import { loadQuestionBank } from '../src/catalog/question-bank.ts';
+import { loadSourceQuestionBank } from '../src/catalog/question-bank.ts';
 import { formatQuestionStem } from '../src/ui/question-card.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -305,7 +305,7 @@ const associateTopics = {
 
 test('bundled question banks preserve the full source inventory', async () => {
   for (const cert of Object.keys(banks)) {
-    const bank = await loadQuestionBank(cert);
+    const bank = await loadSourceQuestionBank(cert);
     const source = JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8'));
     assert.equal(bank.cert, cert);
     assert.deepEqual(bank.qs, source.qs);

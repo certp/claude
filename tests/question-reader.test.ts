@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+
+import { test, vi } from 'vite-plus/test';
+
+import { protectQuestionBank } from '../scripts/protect-question-bank';
+import { openProtectedBank } from '../src/catalog/protected-question-bank';
+import {
+  createQuestionReader,
+  gradeQuestions,
+  memoryQuestionReader,
+  memoryQuestionSource,
+} from '../src/catalog/question-reader';
+import { createWorkerTransport } from '../src/catalog/question-worker-client';
+import type { Question, QuestionReader } from '../src/catalog/types';
+
+const origin = 'https://example.com';
+const questions: Question[] = [
+  {
+    id: '1',
+    topic: 'd1',
+    m: 2,
+    q: 'Synthetic',
+    o: [
+      { k: 'a', h: 'A' },
+      { k: 'b', h: 'B' },
+    ],
+    a: ['a', 'b'],
+    e: 'Explanation',
+    tip: { text: 'Tip' },
+  },
+  { id: '2', topic: 'd2', m: 1, q: 'Another', o: [{ k: 'a', h: 'A' }], a: ['a'] },
+];
+
+async function contract(reader: QuestionReader) {
+  const visible = await reader.get('1', false);
+  assert.ok(!('a' in visible) && !('e' in visible) && !('tip' in visible));
+  assert.equal(visible.q, questions[0].q);
+  assert.deepEqual(await reader.get('1', true), questions[0]);
+  assert.equal((await reader.grade({ 1: ['a'] }))['1'], false);
+  assert.equal((await reader.grade({ 1: ['b', 'a'] }))['1'], true);
+  assert.equal((await reader.grade({ 1: ['a', 'a'] }))['1'], false);
+  assert.equal((await reader.grade({ 2: [] }))['2'], false);
+  await assert.rejects(reader.get('unknown', false));
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(reader.get('1', false, controller.signal));
+}
+
+test('plain development and encrypted production readers share the same contract', async () => {
+  const source = memoryQuestionSource(questions);
+  const protectedSource = await openProtectedBank(
+    protectQuestionBank(JSON.stringify({ qs: questions }), 'ccaf', origin),
+    'ccaf',
+    origin,
+  );
+  assert.deepEqual(protectedSource.metadata, source.metadata);
+  await contract(memoryQuestionReader(source));
+  await contract(memoryQuestionReader(protectedSource));
+});
+
+test('incremental grading reads only changed nonempty answers and caches no plaintext', async () => {
+  const source = memoryQuestionSource(questions);
+  const grade = vi.fn((answers) => gradeQuestions(source, answers));
+  const reader = createQuestionReader({ get: memoryQuestionReader(source).get, grade });
+  await reader.grade({ 1: ['a', 'b'] });
+  await reader.grade({ 1: ['b', 'a'], 2: ['a'] });
+  assert.equal(grade.mock.calls.length, 2);
+  assert.deepEqual(Object.keys(grade.mock.calls[1][0]), ['2']);
+  assert.equal(reader.cachedGrades({ 1: ['a', 'b'] })?.['1'], true);
+  await reader.grade({ 1: ['a'], 2: ['a'] });
+  assert.deepEqual(Object.keys(grade.mock.calls[2][0]), ['1']);
+  assert.equal(reader.cachedGrades({ 1: ['a'] })?.['1'], false);
+  assert.equal(reader.cachedGrades({ 1: ['a', 'b'] }), null);
+});
+
+test('worker transport times out, cancels pending requests and recreates failed workers', async () => {
+  const instances: {
+    postMessage: ReturnType<typeof vi.fn>;
+    terminate: ReturnType<typeof vi.fn>;
+    onmessage?: (event: { data: unknown }) => void;
+    onmessageerror?: () => void;
+  }[] = [];
+  const transport = createWorkerTransport(() => {
+    const instance = { postMessage: vi.fn(), terminate: vi.fn() };
+    instances.push(instance);
+    return instance as unknown as Worker;
+  }, 15);
+  const message = { cert: 'ccaf' as const, operation: 'metadata' as const };
+  await assert.rejects(transport.request(message), /timed out/);
+  assert.equal(instances[0].terminate.mock.calls.length, 1);
+  const controller = new AbortController();
+  const cancelled = transport.request(message, controller.signal);
+  controller.abort();
+  await assert.rejects(cancelled);
+  assert.ok('cancel' in instances[1].postMessage.mock.calls[1][0]);
+  const pending = transport.request(message);
+  instances[1].onmessageerror?.();
+  await assert.rejects(pending, /Invalid question worker response/);
+  const recovered = transport.request(message);
+  const { requestId } = instances[2].postMessage.mock.calls[0][0];
+  instances[2].onmessage?.({ data: { requestId, value: [] } });
+  assert.deepEqual(await recovered, []);
+});

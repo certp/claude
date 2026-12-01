@@ -18,6 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/checkout-question-bank
+        with:
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -26,10 +29,15 @@ jobs:
         id: pages
       - run: npm ci --no-audit --no-fund
       - run: npm run check
-      - run: npm test
-      - run: npm run build
+      - run: node scripts/run-private-check.ts npm test
+      - name: Require deployment origin
+        env:
+          QUESTION_BANK_ORIGIN: ${{ steps.pages.outputs.origin }}
+        run: test -n "$QUESTION_BANK_ORIGIN"
+      - run: node scripts/run-private-check.ts npm run build
         env:
           APP_BASE: ${{ steps.pages.outputs.base_path }}/
+          QUESTION_BANK_ORIGIN: ${{ steps.pages.outputs.origin }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

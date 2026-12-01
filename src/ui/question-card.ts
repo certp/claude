@@ -1,4 +1,4 @@
-import type { Question } from '../catalog/types';
+import type { QuestionMetadata } from '../catalog/types';
 
 // Present only existing stem layout markers; the question bank remains unchanged.
 function formatQuestionStem(stem: string) {
@@ -83,7 +83,7 @@ function formatQuestionStem(stem: string) {
   );
 }
 
-function toggleSel(q: Question, sel: string[], k: string) {
+function toggleSel(q: Pick<QuestionMetadata, 'm'>, sel: string[], k: string) {
   if (q.m === 1) return [k];
   if (sel.includes(k)) return sel.filter((x) => x !== k);
   if (sel.length >= q.m) return sel;

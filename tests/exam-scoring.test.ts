@@ -10,11 +10,26 @@ import { test } from 'vite-plus/test';
 import { certById } from '../src/catalog/certificates.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import { createQuestionBank } from '../src/catalog/question-bank.ts';
+import { gradeQuestions, memoryQuestionSource } from '../src/catalog/question-reader';
 import { validTopic, topicIds, topicOptions } from '../src/catalog/selectors.ts';
 import { KEY } from '../src/core/storage.ts';
-import { ExamResult } from '../src/exam/ExamResult.tsx';
+import { ExamResultContent } from '../src/exam/ExamResult.tsx';
 import { examSelection } from '../src/exam/sampling.ts';
-import { scoreExam, weakestDomains, displayScorePercent, passMark } from '../src/exam/scoring.ts';
+import {
+  scoreExam as reportForGrades,
+  weakestDomains,
+  displayScorePercent,
+  passMark,
+} from '../src/exam/scoring.ts';
+
+async function scoreExam(bank, ids, answers) {
+  const grades = await gradeQuestions(
+    memoryQuestionSource(bank.qs),
+    Object.fromEntries(ids.map((id) => [id, answers[id] || []])),
+  );
+
+  return reportForGrades(bank, ids, answers, grades);
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const banks = Object.fromEntries(
@@ -59,7 +74,7 @@ test('stale review filters migrate and preserve Associate eligibility', () => {
 });
 
 for (const [cert, questions] of Object.entries(banks)) {
-  test(`${cert}: exact answer sets, domain reports and pass threshold`, () => {
+  test(`${cert}: exact answer sets, domain reports and pass threshold`, async () => {
     const valid = questions.filter((q) => q.topic !== 'review');
     const multi = valid.find((q) => q.a.length > 1);
     const single = valid.find((q) => q.a.length === 1 && q.id !== multi?.id);
@@ -69,7 +84,7 @@ for (const [cert, questions] of Object.entries(banks)) {
     const ids = [multi.id, single.id, skipped.id];
     const answers = { [multi.id]: multi.a.slice(0, -1), [single.id]: [...single.a] };
     const snapshot = JSON.stringify(answers);
-    const report = scoreExam(DATA[cert], ids, answers);
+    const report = await scoreExam(DATA[cert], ids, answers);
     assert.equal(JSON.stringify(answers), snapshot, 'Scoring must not mutate submitted answers');
     assert.equal(report.total, 3);
     assert.equal(report.correct, 1, cert + ': multi-choice partial response incorrectly credited');
@@ -95,7 +110,7 @@ for (const [cert, questions] of Object.entries(banks)) {
       cert + ': untested domain must have null accuracy, not a fabricated zero',
     );
 
-    const full = scoreExam(DATA[cert], ids, {
+    const full = await scoreExam(DATA[cert], ids, {
       [multi.id]: [...multi.a].reverse(),
       [single.id]: [...single.a],
       [skipped.id]: [...skipped.a],
@@ -118,7 +133,7 @@ for (const [cert, questions] of Object.entries(banks)) {
       'Weak domains must be ordered by ascending accuracy',
     );
 
-    const zero = scoreExam(DATA[cert], [], {});
+    const zero = await scoreExam(DATA[cert], [], {});
     assert.equal(zero.total, 0);
     assert.equal(zero.accuracy, 0);
     assert.equal(zero.targetReached, false);
@@ -127,7 +142,9 @@ for (const [cert, questions] of Object.entries(banks)) {
     // Persisted exams from an earlier release can contain questions marked review.
     const outOfScope = questions.find((q) => q.topic === 'review');
     if (outOfScope) {
-      const oldResult = scoreExam(DATA[cert], [outOfScope.id], { [outOfScope.id]: outOfScope.a });
+      const oldResult = await scoreExam(DATA[cert], [outOfScope.id], {
+        [outOfScope.id]: outOfScope.a,
+      });
       assert.equal(oldResult.correct, 1);
       assert.equal(oldResult.unclassified, 1);
       assert.equal(
@@ -141,18 +158,22 @@ for (const [cert, questions] of Object.entries(banks)) {
     const failingAnswers = Object.fromEntries(thresholdQs.slice(0, 3).map((q) => [q.id, q.a]));
     assert.equal(passMark(5), 4);
     assert.equal(
-      scoreExam(
-        DATA[cert],
-        thresholdQs.map((q) => q.id),
-        passingAnswers,
+      (
+        await scoreExam(
+          DATA[cert],
+          thresholdQs.map((q) => q.id),
+          passingAnswers,
+        )
       ).targetReached,
       true,
     );
     assert.equal(
-      scoreExam(
-        DATA[cert],
-        thresholdQs.map((q) => q.id),
-        failingAnswers,
+      (
+        await scoreExam(
+          DATA[cert],
+          thresholdQs.map((q) => q.id),
+          failingAnswers,
+        )
       ).targetReached,
       false,
     );
@@ -174,7 +195,12 @@ test('score UI terminology, formatting and storage compatibility', () => {
     end: 1700000001000,
   };
   const html = renderToStaticMarkup(
-    React.createElement(ExamResult, { cert, bank: DATA.ccaf, session }),
+    React.createElement(ExamResultContent, {
+      cert,
+      bank: DATA.ccaf,
+      session,
+      grades: { [question.id]: false },
+    }),
   );
   assert.match(html, /Kết quả theo từng domain/);
   assert.match(html, /Ưu tiên ôn thêm/);
@@ -182,9 +208,10 @@ test('score UI terminology, formatting and storage compatibility', () => {
   assert.match(html, /không phải chuẩn đạt kỳ thi Claude/);
   assert.match(html, /role="progressbar"/);
   const passed = renderToStaticMarkup(
-    React.createElement(ExamResult, {
+    React.createElement(ExamResultContent, {
       cert,
       bank: DATA.ccaf,
+      grades: { [question.id]: true },
       session: { ...session, ans: { [question.id]: question.a } },
     }),
   );

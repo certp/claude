@@ -1,6 +1,6 @@
 import React from 'react';
 
-import type { Certificate, QuestionBank, ExamSession } from '../catalog/types';
+import type { Certificate, ReadableQuestionBank, ExamSession } from '../catalog/types';
 import type { SessionStore } from '../core/session-store';
 import { Topbar } from '../ui/PracticeLayout';
 import { ExamIntro } from './ExamIntro';
@@ -15,7 +15,7 @@ export function ExamPage({
   store,
 }: {
   cert: Certificate;
-  bank: QuestionBank;
+  bank: ReadableQuestionBank;
   session: ExamSession;
   store: SessionStore<ExamSession>;
 }) {
@@ -28,6 +28,7 @@ export function ExamPage({
         session={session}
         update={actions.update}
         onSubmit={actions.submit}
+        pending={actions.pending}
       />
     );
   return (

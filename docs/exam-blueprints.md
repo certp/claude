@@ -19,13 +19,13 @@ This app intentionally targets the **November 2026 v1.1** Anthropic Exam Guides,
 
 ## Question metadata
 
-Every question has a `topic` field using an exam-specific official domain ID: `d1`, `d2`, etc. The IDs are **local to each exam**: `ccaf/d2` and `ccao/d2` are different competencies. The localized labels and percentages are maintained in `BLUEPRINTS` in `index.html`. Original question IDs, English prompts, choice text/order, and translations remain unchanged by domain reclassification. Two separately reviewed answer-key defects were corrected in CCAO-F; see [Associate domain and answer audit](associate-domain-audit.md).
+Every question has a `topic` field using an exam-specific official domain ID: `d1`, `d2`, etc. The IDs are **local to each exam**: `ccaf/d2` and `ccao/d2` are different competencies. The localized labels and percentages are maintained in `BLUEPRINTS` in `index.html`. Original question IDs, English prompts, choice text/order, and translations remain unchanged by domain reclassification. Two separately reviewed answer-key defects were corrected in CCAO-F; see [Associate domain and answer audit](https://github.com/certp/questions/blob/main/docs/associate-domain-audit.md).
 
-All **193 Associate questions** are now assigned to their nearest primary blueprint domain. The six questions previously marked `review` (**1046, 1050, 1051, 1052, 1104, 1264**) were individually mapped by their core competency; none are excluded from random mock exams. **1046 remains a borderline SIAM/ITSM knowledge question** with only a weak connection to Claude: it is mapped to D7 as the closest category, not as a claim that Anthropic officially includes ITSM incident management. See the [Associate domain audit](associate-domain-audit.md) for all six decisions.
+All **193 Associate questions** are now assigned to their nearest primary blueprint domain. The six questions previously marked `review` (**1046, 1050, 1051, 1052, 1104, 1264**) were individually mapped by their core competency; none are excluded from random mock exams. **1046 remains a borderline SIAM/ITSM knowledge question** with only a weak connection to Claude: it is mapped to D7 as the closest category, not as a claim that Anthropic officially includes ITSM incident management. See the [Associate domain audit](https://github.com/certp/questions/blob/main/docs/associate-domain-audit.md) for all six decisions.
 
 The former **Học → Cần kiểm tra phạm vi** filter disappears because there are no longer any review-only questions. Saved learning sessions using this old filter automatically migrate to **Tất cả**, avoiding an empty question screen.
 
-The Architect bank has 309 questions; 79 primary-domain assignments were updated against the November guide, with localized corrections and source answer warnings. See [Architect domain and answer audit](architect-domain-answer-audit.md). Original source keys are retained pending explicit correction approval.
+The Architect bank has 309 questions; 79 primary-domain assignments were updated against the November guide, with localized corrections and source answer warnings. See [Architect domain and answer audit](https://github.com/certp/questions/blob/main/docs/architect-domain-answer-audit.md). Original source keys are retained pending explicit correction approval.
 
 ## Exam sampling rules
 
@@ -41,7 +41,7 @@ For the official-length mode, target quotas by domain D1–D8 are:
 - Architect (60): **16, 11, 12, 12, 9**
 - Associate (60): **8, 13, 7, 10, 7, 9, 6**
 - Developer (53): **8, 17, 2, 1, 9, 6, 4, 6**
-- Architect Professional (63): ideal **11, 8, 12, 10, 9, 9, 4**; current capacity-adjusted **9, 9, 12, 10, 9, 9, 5**. See [Professional source audit](ccap-source.md).
+- Architect Professional (63): ideal **11, 8, 12, 10, 9, 9, 4**; current capacity-adjusted **9, 9, 12, 10, 9, 9, 5**. See [Professional source audit](https://github.com/certp/questions/blob/main/docs/ccap-source.md).
 
 **Domain-filtered practice** samples questions from the chosen domain only and does not weight the other domains. **ALL** returns every in-scope question; because no selection remains, the distribution reflects the content bank, not the official weights.
 
@@ -56,4 +56,4 @@ node scripts/verify-data.mjs
 node scripts/verify-weighted-exam.mjs
 ```
 
-The first command independently guards original English text and reviewed answer fingerprints, translations, official domain IDs, the Associate's curated domain classifications and answer-key corrections, and confirms that every question belongs to a domain. The second verifies published weights, all official-length quotas, no duplicate question IDs, correct counts across repeated random samples and capacity-aware quota redistribution. Domain assignment is a maintained editorial classification: borderline questions should still receive human review, and future questions must be assigned to an official objective rather than reusing broad topical tags. The [Associate audit trail](associate-domain-audit.md) documents 30 reviewed classification decisions (including the six previously deferred questions) and the two corrected single-answer questions.
+The first command independently guards original English text and reviewed answer fingerprints, translations, official domain IDs, the Associate's curated domain classifications and answer-key corrections, and confirms that every question belongs to a domain. The second verifies published weights, all official-length quotas, no duplicate question IDs, correct counts across repeated random samples and capacity-aware quota redistribution. Domain assignment is a maintained editorial classification: borderline questions should still receive human review, and future questions must be assigned to an official objective rather than reusing broad topical tags. The [Associate audit trail](https://github.com/certp/questions/blob/main/docs/associate-domain-audit.md) documents 30 reviewed classification decisions (including the six previously deferred questions) and the two corrected single-answer questions.
