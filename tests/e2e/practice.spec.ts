@@ -661,10 +661,7 @@ test('memory overview covers the full certificate and leaves learning progress u
   assert.deepEqual(await stored(), before);
 });
 
-test('question banks load only the selected language packs', async ({
-  page,
-  baseURL,
-}) => {
+test('question banks load only the selected language packs', async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
 
   async function requestedPaths(): Promise<string[]> {
