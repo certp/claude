@@ -41,7 +41,10 @@ export function LearnFilterDialog({
     .filter((option) => option.value)
     .map((option) => ({
       value: option.value,
-      label: t(option.labelKey),
+      label:
+        option.value === 'review'
+          ? t(option.labelKey)
+          : `${option.value.toUpperCase()} · ${t(option.labelKey)}`,
       count: option.count,
     }));
   const memoryOptions = useMemoryFilterOptions(bank, draftDomains, deadline).filter(

@@ -123,7 +123,7 @@ export function ExamReviewContent({
   const filters: [ReviewFilter, string][] = [
     ['all', t('exam.filterCount', { label: t('exam.all'), count: n })],
     ['correct', t('exam.filterCount', { label: t('common.correct'), count: correct })],
-    ['incorrect', `Sai (${n - correct - un})`],
+    ['incorrect', t('exam.filterCount', { label: t('common.incorrect'), count: n - correct - un })],
     ['unanswered', t('exam.filterCount', { label: t('exam.blank'), count: un })],
     ['missed', t('exam.filterCount', { label: t('exam.missed'), count: n - correct })],
   ];
