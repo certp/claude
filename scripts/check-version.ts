@@ -15,7 +15,10 @@ assert.ok(isReleaseVersion(next), 'VERSION must be MAJOR.MINOR.PATCH without lea
 const hasBaseVersion = git(['ls-tree', '--name-only', base, '--', 'VERSION']) === 'VERSION';
 if (hasBaseVersion) {
   const previous = git(['show', base + ':VERSION']);
-  assert.ok(isVersionIncrease(previous, next), 'VERSION must increase: ' + previous + ' -> ' + next);
+  assert.ok(
+    isVersionIncrease(previous, next),
+    'VERSION must increase: ' + previous + ' -> ' + next,
+  );
   console.log('Version increased: ' + previous + ' -> ' + next);
 } else {
   console.log('Initial version: ' + next);
