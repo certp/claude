@@ -65,7 +65,7 @@ export function QuestionCard({
 
   return (
     <>
-      <div className="qhead mb-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5">
+      <div className="qhead mb-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5 min-[1800px]:text-sm">
         <span className="qnum rounded-md bg-primary px-3 py-[3px] text-[13px] font-semibold text-primary-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
           Câu {number}
         </span>
@@ -124,7 +124,7 @@ export function QuestionCard({
           </button>
         )}
       </div>
-      <div className="qtext rich mb-4 min-w-0 text-base leading-relaxed font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] max-[560px]:text-base min-[1536px]:text-[17px] [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-[9px] [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-[3px] [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+      <div className="qtext rich mb-4 min-w-0 text-base leading-relaxed font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] max-[560px]:text-base min-[1536px]:text-[17px] min-[1800px]:text-lg [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-[9px] [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-[3px] [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
         <LocalizedRich
           en={formatQuestionStem(q.q)}
           vi={formatQuestionStem(q.v?.q ?? q.q)}
@@ -145,7 +145,7 @@ export function QuestionCard({
               ? 'sel'
               : 'default';
           const cls =
-            'opt group flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left leading-relaxed transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:gap-2 max-[760px]:px-2.5 max-[760px]:py-3 ' +
+            'opt group flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left leading-relaxed min-[1800px]:text-[17px] transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:gap-2 max-[760px]:px-2.5 max-[760px]:py-3 ' +
             {
               right: 'right border-ok/60 bg-ok-soft',
               wrong: 'wrong border-bad/60 bg-bad-soft',

@@ -152,7 +152,7 @@ export function ExamRun({
         style={{ '--accent': cert.accent } as CSSProperties}
       >
         <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card shadow-sm">
-          <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 sm:gap-3 sm:px-6">
+          <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
             <Link
               id="btn-home"
               to="/"
@@ -191,7 +191,7 @@ export function ExamRun({
               {pending ? 'Đang chấm điểm…' : 'Nộp bài'}
             </Button>
           </div>
-          <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs sm:gap-3 sm:px-6">
+          <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
             <div className="grid min-w-0 flex-1 gap-1">
               <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums">
                 <span className="font-semibold">
@@ -231,10 +231,10 @@ export function ExamRun({
             </Button>
           </div>
         </header>
-        <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[901px]:[&>.side]:top-[108px]">
+        <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[901px]:[&>.side]:top-[108px] min-[901px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
           {!mobile && navigator}
           <main
-            className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 min-[901px]:pb-0"
+            className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 min-[901px]:pb-0 min-[1800px]:max-w-[1240px]"
             id="main-slot"
           >
             {q ? (
