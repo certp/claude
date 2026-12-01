@@ -7,8 +7,9 @@ playwright-report/
 playwright/.cache/
 coverage/
 
-# Private question-bank checkout and local build input
+# Private question-bank local build input
 /data/
+# Ignore old manual checkout left over from pre-submodule versions.
 /.question-bank/
 
 # Pinned private protection implementation

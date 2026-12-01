@@ -19,6 +19,11 @@ export default defineConfig({
     __QUESTION_BANK_MASKS__: JSON.stringify(material.masks),
   },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  server: {
+    fs: {
+      deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/questions/**'],
+    },
+  },
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
@@ -29,6 +34,7 @@ export default defineConfig({
   lint: {
     plugins: ['oxc', 'typescript', 'unicorn', 'react'],
     ignorePatterns: [
+      'questions/**',
       'src/catalog/private/**',
       'scripts/private/**',
       'dist/**',
@@ -97,6 +103,7 @@ export default defineConfig({
     },
     sortPackageJson: false,
     ignorePatterns: [
+      'questions/**',
       'data/**',
       'src/catalog/private/**',
       'scripts/private/**',

@@ -22,7 +22,8 @@ TanStack Router / React practice app with Tailwind CSS v4 and four client-side c
 - `src/home/`, `src/ui/`: home and reusable rendering components.
 - `styles/app.css`: Tailwind v4 theme tokens, custom responsive variant, animations and minimal global base. Component styles live in JSX utility classes.
 - `tests/architecture.test.ts`: module syntax, dependency graph and HTML shell checks.
-- `data/` is an ignored local build input sourced from [certp/questions](https://github.com/certp/questions) (private).
+- `questions/` is a pinned Git submodule of [certp/questions](https://github.com/certp/questions) (private).
+- `data/`, `src/catalog/private/` and `scripts/private/` are ignored local build inputs copied from the submodule by `npm run questions:prepare`.
 - `data/ccaf.json`: 283 Claude Certified Architect questions.
 - `data/ccao.json`: 193 Claude Certified Associate questions.
 - `data/ccdf.json`: 155 Claude Certified Developer questions.
@@ -43,16 +44,13 @@ TanStack Router / React practice app with Tailwind CSS v4 and four client-side c
 Use Node.js 26.13.1 LTS, pinned in `.node-version` for local development and CI. Node.js runs the TypeScript build and E2E fixture scripts natively.
 
 ```sh
-git clone https://github.com/certp/questions.git .question-bank
-git -C .question-bank checkout --detach "$(cat question-bank.ref)"
-cp -R .question-bank/data .
-cp -R .question-bank/engine/src/catalog/private src/catalog/
-cp -R .question-bank/engine/scripts/private scripts/
+git clone --recurse-submodules https://github.com/certp/claude.git
+cd claude
 npm ci
 npm run dev
 ```
 
-Access to the private repository is required. To refresh the local data after a pin update, fetch and check out the new revision in `.question-bank`, then repeat the three copy commands above. Do not commit the local checkout or raw files.
+Access to the private repository is required. For an existing checkout, or after pulling a new submodule revision, run `git submodule update --init --checkout`. The parent repository's gitlink pins the revision; normal updates never follow the latest remote commit automatically. `npm run dev`, `npm run build`, `npm test` and `npm run test:watch` refresh the ignored build inputs automatically. To prepare them separately for editor TypeScript diagnostics or direct tooling commands, run `npm run questions:prepare`. Do not commit the copied raw files or private implementation into the parent repository.
 
 For production, run `npm run build`; the static site is emitted to `dist`. Set `APP_BASE=/claude/` for a GitHub Pages project site. The Vite build emits one HTML shell and the build script copies it to the six known practice paths, so deep links and refresh work on GitHub Pages without a server or rewrite rule. No server bundle is emitted. GitHub Pages must use **Settings → Pages → Source: GitHub Actions**; the deploy workflow publishes only the generated dist directory. Legacy hash bookmarks redirect to the corresponding route. The app origin and localStorage keys must remain unchanged to keep local progress.
 
@@ -75,9 +73,19 @@ Commit the resulting source changes. CI checks rather than silently rewriting fi
 
 ## Editing questions
 
-Maintain the original files and question-specific audits in [certp/questions](https://github.com/certp/questions). After merging a bank change, update `question-bank.ref` in this repository to its full commit SHA and refresh the local data before running tests. This pins the input data version; encrypted output bytes vary per build because keys, IVs, protocol opcodes, binary layout and obfuscation seed are randomized.
+Maintain the original files and question-specific audits in [certp/questions](https://github.com/certp/questions). After merging a bank change, explicitly update the pinned submodule revision in this repository:
 
-GitHub Actions uses the `QUESTION_BANK_TOKEN` repository secret (a fine-grained token with Contents: read access to `certp/questions` only) to check out the pinned revision. The token is not persisted in Git configuration or passed to the build. Full verification is limited to trusted same-repository branches and main; fork PRs cannot access private banks. Do not expose raw question files in workflow logs or artifacts. Production Vite builds compress and encrypt each individual question with AES-256-GCM, using a fresh key per certificate/build and a unique random IV per record. A dedicated module Web Worker owns encrypted bank chunks and non-extractable Web Crypto keys. The main thread receives only question IDs, domains, answer counts and choice keys for filtering and shuffling, then requests the current question on demand. Unchecked learning and active exams receive no answer keys, explanations or tips; reveal/review requests return only the selected question's full content. The worker grades submitted answers one record at a time and returns booleans, not answer keys. Local development uses the same Worker protocol and reader, with an in-memory source adapter; production uses the encrypted record source. Grading caches only boolean results for the latest answer set per ID. Node/Vitest exercise both adapters. Pages binds the production build to its configured origin; set QUESTION_BANK_ORIGIN explicitly for custom deployments. Source maps are disabled and the static build checks for plaintext leakage. Public CI does not upload question screenshots or E2E failure diagnostics. Build, typecheck and test output involving the real bank is captured by `scripts/run-private-check.ts`; only allowlisted summaries and source locations are printed. Run the same npm commands locally with private repo access for full failure diagnostics. The leakage scan verifies the entire distribution's text and encrypted envelope schema, and round-trips all records; short common strings cannot be reliably distinguished from application UI text. Phase 3 packs independently encrypted records into randomized binary storage, separates key shares between the bank and Worker, diversifies numeric request opcodes on each build and obfuscates only the Worker entry. The private implementation is pinned alongside the bank. Both key shares are still distributed to the browser: this is copy deterrence, not DRM or a security boundary, and previously published copies remain accessible.
+```sh
+git -C questions fetch origin
+git -C questions checkout --detach <approved-commit-sha>
+git add questions
+npm run questions:prepare
+npm test
+```
+
+Commit the gitlink update together with the required `VERSION` bump. This pins the input data version; encrypted output bytes vary per build because keys, IVs, protocol opcodes, binary layout and obfuscation seed are randomized.
+
+GitHub Actions uses `actions/checkout` with `submodules: true` and the existing `QUESTION_BANK_TOKEN` repository secret (a fine-grained token with Contents: read access to `certp/questions` only, and public read access to this repository). The version-only job does not initialize the submodule. Private source files are excluded from parent-project formatting, linting and Tailwind source discovery. The token is not persisted in Git configuration or passed to the build. Full verification is limited to trusted same-repository branches and main; fork PRs cannot access private banks. Do not expose raw question files in workflow logs or artifacts. Production Vite builds compress and encrypt each individual question with AES-256-GCM, using a fresh key per certificate/build and a unique random IV per record. A dedicated module Web Worker owns encrypted bank chunks and non-extractable Web Crypto keys. The main thread receives only question IDs, domains, answer counts and choice keys for filtering and shuffling, then requests the current question on demand. Unchecked learning and active exams receive no answer keys, explanations or tips; reveal/review requests return only the selected question's full content. The worker grades submitted answers one record at a time and returns booleans, not answer keys. Local development uses the same Worker protocol and reader, with an in-memory source adapter; production uses the encrypted record source. Grading caches only boolean results for the latest answer set per ID. Node/Vitest exercise both adapters. Pages binds the production build to its configured origin; set QUESTION_BANK_ORIGIN explicitly for custom deployments. Source maps are disabled and the static build checks for plaintext leakage. Public CI does not upload question screenshots or E2E failure diagnostics. Build, typecheck and test output involving the real bank is captured by `scripts/run-private-check.ts`; only allowlisted summaries and source locations are printed. Run the same npm commands locally with private repo access for full failure diagnostics. The leakage scan verifies the entire distribution's text and encrypted envelope schema, and round-trips all records; short common strings cannot be reliably distinguished from application UI text. Phase 3 packs independently encrypted records into randomized binary storage, separates key shares between the bank and Worker, diversifies numeric request opcodes on each build and obfuscates only the Worker entry. The private implementation is pinned alongside the bank through the Git submodule. Both key shares are still distributed to the browser: this is copy deterrence, not DRM or a security boundary, and previously published copies remain accessible.
 
 Each JSON file contains an object with a `qs` array. Preserve question IDs, answer keys, question/option order, and all English content (`q`, `o[].h`). Questions use their exam-specific official domain (`d1`, `d2`, etc.) or `review` for an explicitly flagged out-of-scope question. Vietnamese question and option translations live in `v.q` and `v.o` (matching option order); explanations live in `e`.
 
