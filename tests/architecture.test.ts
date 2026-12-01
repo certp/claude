@@ -157,3 +157,22 @@ test('modal interactions use shared shadcn primitives instead of native dialog c
     assert.doesNotMatch(source, /@radix-ui\//, relative(root, path));
   }
 });
+
+test('shared UI primitives remain composable and feature code uses their public API', () => {
+  const components = join(root, 'src/ui/components');
+  const select = readFileSync(join(components, 'select.tsx'), 'utf8');
+  for (const part of ['SelectTrigger', 'SelectValue', 'SelectContent', 'SelectItem']) {
+    assert.ok(select.includes(part), 'Missing Select composition part: ' + part);
+  }
+  const sheet = readFileSync(join(components, 'sheet.tsx'), 'utf8');
+  assert.doesNotMatch(sheet, /from ['"]\.\/dialog['"]/);
+  const progress = readFileSync(join(components, 'progress.tsx'), 'utf8');
+  assert.match(progress, /@base-ui\/react\/progress/);
+  for (const path of walk(join(root, 'src')).filter((path) => /\.tsx?$/.test(path))) {
+    const source = readFileSync(path, 'utf8');
+    assert.doesNotMatch(source, /\bbuttonClass\(/, relative(root, path));
+    if (!path.includes('/ui/components/')) {
+      assert.doesNotMatch(source, /from ['"]@base-ui\/react\//, relative(root, path));
+    }
+  }
+});

@@ -42,7 +42,7 @@ test('exam builder previews exactly the questions that starting an exam will all
       );
       const run = startExam(bank, session);
       assert.match(html, /id="exam-setup-domains"/);
-      assert.match(html, /<button\\b(?=[^>]*\\sdata-exam-domain="d3")(?=[^>]*\\sdisabled="")[^>]*>/);
+      assert.match(html, /<button\b(?=[^>]*\sdata-exam-domain="d3")(?=[^>]*\sdisabled="")[^>]*>/);
       assert.doesNotMatch(html, /type="checkbox"|<dialog|NaN|Infinity/);
       assert.equal(
         /<button\b(?=[^>]*\sid="btn-start")(?=[^>]*\sdisabled="")[^>]*>/.test(html),

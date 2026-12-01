@@ -175,7 +175,7 @@ for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
       const scope = examSelection(DATA[cert], selected);
       const markup = renderIntro(scope.domains);
       const selectedDomains = Array.from(
-        markup.matchAll(/data-exam-domain="([^"]+)" aria-pressed="true"/g),
+        markup.matchAll(/<button\b(?=[^>]*\sdata-exam-domain="([^"]+)")(?=[^>]*\saria-pressed="true")[^>]*>/g),
         (match) => match[1],
       );
       assert.deepEqual(selectedDomains, selected);

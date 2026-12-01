@@ -45,7 +45,7 @@ Base UI owns modal focus trapping, Escape, outside dismissal where appropriate, 
 
 ### Composition and spacing
 
-Keep shared primitive APIs composable: Select root/trigger/value/content/item, Progress root/track/indicator, and independent Dialog/Sheet layouts. Compose labeled controls with Field and FieldLabel; keep business state in feature components. A composite picker may expose a single controlled draft value. Use Tailwind’s 4px spacing scale (1 = 4px): 1–2 for inline gaps, 3–4 for related controls and panels, 5–6 for larger sections; use half steps only for compact control geometry. Prefer scale utilities over arbitrary pixel spacing. Preserve minimum 44px touch targets and allow viewport/safe-area calculations where needed.
+Keep shared primitive APIs composable: Select root/trigger/value/content/item, Progress root/track/indicator, and independent Dialog/Sheet layouts. Compose labeled controls with Field and FieldLabel; keep business state in feature components. A composite picker may expose a single controlled draft value. Use ToggleGroup for related selection controls and Toggle for independent pressed actions. Preserve click-to-deselect behavior for answer choices; use radio/checkbox semantics only where they match the domain interaction. Use Button variants directly rather than a parallel class mapping. Use native semantic elements for links and file input. Use Tailwind’s 4px spacing scale (1 = 4px): 1–2 for inline gaps, 3–4 for related controls and panels, 5–6 for larger sections; use half steps only for compact control geometry. Prefer scale utilities over arbitrary pixel spacing. Preserve minimum 44px touch targets and allow viewport/safe-area calculations where needed.
 
 ## 5. Responsive layout
 

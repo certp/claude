@@ -75,6 +75,7 @@ export function DateTimePicker({
   onValueChange: (value: DateTimeValue) => void;
 }) {
   const { date, hour, minute } = value;
+
   return (
     <div
       data-slot="date-time-picker"
