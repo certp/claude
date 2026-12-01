@@ -15,14 +15,20 @@ const locations = new Set<string>();
 for (const line of output.split('\n')) {
   const summary = line.trim();
   if (
-    /^(?:Test Files|Tests)\s+\d+ (?:passed|failed)(?:\s*\|\s*\d+ (?:passed|failed))*\s*\(\d+\)$/.test(summary) ||
+    /^(?:Test Files|Tests)\s+\d+ (?:passed|failed)(?:\s*\|\s*\d+ (?:passed|failed))*\s*\(\d+\)$/.test(
+      summary,
+    ) ||
     /^\d+ (?:passed|failed)(?: \([\d.]+[ms]+\))?$/.test(summary) ||
     /^dist\/assets\/[\w.-]+\s+[\d.]+ kB(?:\s*│ gzip:\s*[\d.]+ kB)?$/.test(summary) ||
-    /^PASS: static SPA entry points, encrypted hashed question banks, no server output$/.test(summary)
+    /^PASS: static SPA entry points, encrypted hashed question banks, no server output$/.test(
+      summary,
+    )
   ) {
     console.log(summary);
   }
-  for (const match of line.matchAll(/(?:^|[\s(/])((?:src|tests|scripts)\/[\w./$-]+\.tsx?)(?::(\d+)(?::(\d+))?|\((\d+),(\d+)\))/g)) {
+  for (const match of line.matchAll(
+    /(?:^|[\s(/])((?:src|tests|scripts)\/[\w./$-]+\.tsx?)(?::(\d+)(?::(\d+))?|\((\d+),(\d+)\))/g,
+  )) {
     locations.add(match[1] + ':' + (match[2] ?? match[4]) + ':' + (match[3] ?? match[5] ?? '1'));
   }
 }

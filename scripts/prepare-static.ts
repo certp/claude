@@ -78,7 +78,8 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
   for (const record of encrypted.records) {
     assertKeys(record, ['meta', 'iv', 'payload'], 'Unexpected protected record fields');
     assertKeys(record.meta, ['id', 'topic', 'm', 'o'], 'Unexpected public metadata fields');
-    for (const option of record.meta.o) assertKeys(option, ['k'], 'Unexpected public option fields');
+    for (const option of record.meta.o)
+      assertKeys(option, ['k'], 'Unexpected public option fields');
     assert.equal(Buffer.from(record.iv, 'base64').length, 12, 'Invalid IV length');
     assert.ok(!ivs.has(record.iv), 'Duplicate IV');
     ivs.add(record.iv);
