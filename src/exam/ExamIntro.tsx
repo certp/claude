@@ -40,28 +40,26 @@ export function ExamIntro({
       style={{ '--accent': c.accent } as CSSProperties}
     >
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
-        <Card className="panel hero flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-5 text-center shadow-sm max-[760px]:p-4 min-[1440px]:p-8 [&_h2]:text-[clamp(22px,3.5vw,30px)] [&_p]:m-0 [&_p]:max-w-[560px] [&_p]:text-muted">
-          <div
-            className="badge grid h-12 min-w-12 place-items-center rounded-xl bg-accent px-2.5 text-sm font-bold tracking-[.02em] whitespace-nowrap text-white"
-            style={{ background: c.accent }}
-          >
-            {c.code}
+        <Card className="panel hero grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:gap-4 sm:p-5">
+          <div>
+            <h2 className="text-lg font-semibold sm:text-xl">Thi thử</h2>
+            <p className="mt-1 text-xs text-muted-foreground">{c.name} · {c.sub}</p>
           </div>
-          <h2>Thi thử {c.name}</h2>
-          <div className="grid w-full min-w-0 items-start gap-5 text-left min-[1440px]:gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-5">
+          <div className="grid w-full min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-5">
             <section
               id="exam-setup-domains"
-              className="grid min-w-0 gap-4"
+              className="order-2 grid min-w-0 gap-3 lg:order-1"
             >
               <fieldset className="exam-domains w-full min-w-0 rounded-[14px] border border-line p-3.5 text-left [&_legend]:px-1.5 [&_legend]:font-bold">
                 <legend>Domain thi</legend>
-                <div className="exam-domain-toolbar mb-4 flex flex-wrap items-center gap-3 [&>span]:flex-[1_1_160px] [&>span]:text-[13px] [&>span]:text-muted">
+                <div className="exam-domain-toolbar mb-3 flex flex-wrap items-center gap-2 [&>span]:flex-[1_1_160px] [&>span]:text-[13px] [&>span]:text-muted">
                   <span>
                     {domains.length} domain đã chọn · {total} câu
                   </span>
                   <Button
                     type="button"
-                    className={buttonClass()}
+                    variant="outline"
+                    size="sm"
                     id="exam-select-all"
                     onClick={() => onDomainsChange(normalizeExamDomains(bank))}
                   >
@@ -69,18 +67,19 @@ export function ExamIntro({
                   </Button>
                   <Button
                     type="button"
-                    className={buttonClass()}
+                    variant="outline"
+                    size="sm"
                     id="exam-clear-all"
                     onClick={() => onDomainsChange([])}
                   >
                     Bỏ chọn hết
                   </Button>
                 </div>
-                <div className="exam-domain-grid grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-3">
+                <div className="exam-domain-grid grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-2">
                   {BLUEPRINTS[bank.cert].domains.map((d) => (
                     <label
                       key={d.id}
-                      className="exam-domain-option flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line p-2.5 has-checked:border-primary has-checked:bg-primary-soft has-checked:ring-1 has-checked:ring-primary has-disabled:cursor-default has-disabled:opacity-55 [&_b]:text-sm [&_b]:[overflow-wrap:anywhere] has-checked:[&_b]:text-primary [&_input]:size-[18px] [&_input]:shrink-0 [&_input]:accent-primary [&_small]:text-xs [&_small]:text-muted [&_span]:grid [&_span]:min-w-0 [&_span]:gap-[3px]"
+                      className="exam-domain-option flex min-h-12 cursor-pointer items-center gap-2 rounded-[10px] border border-line p-2.5 has-checked:border-primary has-checked:bg-primary-soft has-checked:ring-1 has-checked:ring-primary has-disabled:cursor-default has-disabled:opacity-55 [&_b]:text-sm [&_b]:[overflow-wrap:anywhere] has-checked:[&_b]:text-primary [&_input]:size-[18px] [&_input]:shrink-0 [&_input]:accent-primary [&_small]:text-xs [&_small]:text-muted [&_span]:grid [&_span]:min-w-0 [&_span]:gap-[3px]"
                     >
                       <input
                         type="checkbox"
@@ -100,7 +99,7 @@ export function ExamIntro({
                           D{d.id.slice(1)} · {d.vi}
                         </b>
                         <small>
-                          {pools[d.id].length} câu · {d.weight}% blueprint
+                          {pools[d.id].length} câu · Trọng số {d.weight}%
                         </small>
                       </span>
                     </label>
@@ -110,9 +109,8 @@ export function ExamIntro({
               {n > 0 && (
                 <details
                   className="blueprint-distribution max-w-full text-left [&_summary]:cursor-pointer [&_ul]:list-disc [&_ul]:pl-6"
-                  open={!all}
                 >
-                  <summary>Phân bổ {n} câu theo domain</summary>
+                  <summary className="text-sm font-medium">Phân bổ {n} câu theo domain</summary>
                   <ul>
                     {BLUEPRINTS[bank.cert].domains
                       .filter((d) => domains.includes(d.id))
@@ -127,9 +125,9 @@ export function ExamIntro({
             </section>
             <section
               id="exam-setup-summary"
-              className="grid min-w-0 gap-4 rounded-xl border border-border bg-surface-alt p-4 lg:sticky lg:top-[76px] lg:p-5"
+              className="order-1 grid min-w-0 gap-3 rounded-xl border border-border bg-surface-alt p-3 sm:p-4 lg:sticky lg:top-[76px] lg:order-2"
             >
-              <h3 className="text-base font-semibold">Cấu hình lượt thi</h3>
+              <h3 className="text-sm font-semibold">Cấu hình lượt thi</h3>
               <div className="w-full max-w-[760px] text-left">
                 <Select
                   id="question-count"
@@ -139,7 +137,7 @@ export function ExamIntro({
                   onValueChange={onSizeChange}
                 />
               </div>
-              <p role="status">
+              <p role="status" className="text-xs leading-relaxed text-muted-foreground">
                 {!n
                   ? 'Chọn ít nhất một domain có câu hỏi để bắt đầu thi.'
                   : n === total
@@ -150,45 +148,23 @@ export function ExamIntro({
                         ? `Chọn ngẫu nhiên ${n} câu theo trọng số của Anthropic (blueprint trước 07/12/2026).`
                         : `Trộn ${n} câu từ ${domains.length} domain theo trọng số tương đối; mỗi domain có ít nhất một câu khi đủ số lượng. Đây là bài luyện tập tùy chỉnh.`}
               </p>
-              {c.id === 'ccap' && (
-                <p className="sub text-sm text-muted">
-                  Đáp án từ nguồn chưa được kiểm chứng. Nếu domain thiếu câu hỏi, số câu còn thiếu
-                  được phân bổ sang các domain khác; đề mô phỏng có thể lệch trọng số chính thức.
-                </p>
-              )}
-              <p className="sub text-sm text-muted">
-                Mục tiêu 80% chỉ dùng để tự đánh giá khi luyện tập. Anthropic chấm theo scaled score
-                và không công bố công thức quy đổi từ tỷ lệ đúng.
-              </p>
-              <p className="sub text-sm text-muted">
-                <a
-                  className="text-primary underline"
-                  href={BLUEPRINTS[bank.cert].source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Exam Guide chính thức (November 2026)
-                </a>
-              </p>
-              <div className="rules grid w-full min-w-0 grid-cols-3 gap-2 text-center [overflow-wrap:anywhere]">
-                <div className="rule min-w-0 rounded-xl bg-card p-3.5 max-[760px]:px-[3px] max-[760px]:py-2 [&_b]:block [&_b]:text-2xl [&_b]:text-accent [&_span]:text-[13px] [&_span]:text-muted max-[760px]:[&_span]:text-xs">
-                  <b>{n}</b>
-                  <span>câu hỏi ngẫu nhiên</span>
-                </div>
-                <div className="rule min-w-0 rounded-xl bg-card p-3.5 max-[760px]:px-[3px] max-[760px]:py-2 [&_b]:block [&_b]:text-2xl [&_b]:text-accent [&_span]:text-[13px] [&_span]:text-muted max-[760px]:[&_span]:text-xs">
-                  <b>≥ {passMark(n)}</b>
-                  <span>câu đúng theo mục tiêu luyện tập</span>
-                </div>
-                <div className="rule min-w-0 rounded-xl bg-card p-3.5 max-[760px]:px-[3px] max-[760px]:py-2 [&_b]:block [&_b]:text-2xl [&_b]:text-accent [&_span]:text-[13px] [&_span]:text-muted max-[760px]:[&_span]:text-xs">
-                  <b>80%</b>
-                  <span>Mục tiêu luyện tập (không phải điểm chuẩn Anthropic)</span>
-                </div>
+              <div className="grid grid-cols-3 gap-1.5 text-center">
+                {[
+                  { value: n, label: 'Số câu thi' },
+                  { value: domains.length, label: 'Domain' },
+                  { value: passMark(n), label: 'Mục tiêu đúng' },
+                ].map(({ value, label }) => (
+                  <div
+                    key={label}
+                    className="min-w-0 rounded-lg bg-card p-2"
+                  >
+                    <p className="text-lg font-semibold tabular-nums">{value}</p>
+                    <p className="text-xs text-muted-foreground">{label}</p>
+                  </div>
+                ))}
               </div>
               <Button
-                className={buttonClass(
-                  'accent',
-                  'lg min-h-12 w-full max-w-[760px] rounded-xl px-6 py-3 text-base',
-                )}
+                className={buttonClass('accent', 'min-h-11 w-full rounded-lg font-semibold disabled:border-muted disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100')}
                 id="btn-start"
                 disabled={!n}
                 onClick={onStart}
@@ -196,6 +172,31 @@ export function ExamIntro({
                 <Icon name="play" />
                 Bắt đầu thi
               </Button>
+              {c.id === 'ccap' && (
+                <p className="sub text-sm text-muted">
+                  Đáp án từ nguồn chưa được kiểm chứng. Nếu domain thiếu câu hỏi, số câu còn thiếu
+                  được phân bổ sang các domain khác; đề mô phỏng có thể lệch trọng số chính thức.
+                </p>
+              )}
+              <details className="text-xs leading-relaxed text-muted-foreground">
+                <summary className="cursor-pointer font-medium">Cách chấm điểm và nguồn đề</summary>
+                <div className="mt-2 grid gap-2">
+                  <p className="sub text-sm text-muted">
+                    Mục tiêu 80% chỉ dùng để tự đánh giá khi luyện tập. Anthropic chấm theo scaled score
+                    và không công bố công thức quy đổi từ tỷ lệ đúng.
+                  </p>
+                  <p className="sub text-sm text-muted">
+                    <a
+                      className="text-primary underline"
+                      href={BLUEPRINTS[bank.cert].source}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Exam Guide chính thức (November 2026)
+                    </a>
+                  </p>
+                </div>
+              </details>
             </section>
           </div>
         </Card>
