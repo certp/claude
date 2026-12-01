@@ -98,6 +98,7 @@ export function useMemoryOverview(bank: QuestionBank, deadline?: number) {
     () => memoryOverview(index, bank, now, deadline),
     [index, bank, now, deadline],
   );
+
   return {
     overview: {
       ...overview,

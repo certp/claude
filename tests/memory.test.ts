@@ -152,7 +152,10 @@ test('classification, filtering, event merging and omitted exam answers', () => 
   const merge = mergeMemoryLedgers(ledger(good), ledger([...good, event('d', false, T + 3)]));
   assert.equal(merge.added, 1);
   assert.equal(mergeMemoryLedgers(merge.ledger, merge.ledger).added, 0);
-  assert.throws(() => mergeMemoryLedgers(ledger(good), ledger([event('a', false)])), /memory\.duplicateEvent/);
+  assert.throws(
+    () => mergeMemoryLedgers(ledger(good), ledger([event('a', false)])),
+    /memory\.duplicateEvent/,
+  );
   for (const bad of [
     null,
     {},

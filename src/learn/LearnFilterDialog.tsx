@@ -49,7 +49,8 @@ export function LearnFilterDialog({
   );
   const domainSummary =
     domains.length === 1
-      ? (domainOptions.find((option) => option.value === domains[0])?.label ?? t('learn.domainCount', { count: 1 }))
+      ? (domainOptions.find((option) => option.value === domains[0])?.label ??
+        t('learn.domainCount', { count: 1 }))
       : domains.length
         ? t('learn.domainCount', { count: domains.length })
         : t('learn.allDomains');

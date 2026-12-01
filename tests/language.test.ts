@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import en from '../src/core/locales/en.json';
-import vi from '../src/core/locales/vi.json';
 import { i18n } from '../src/core/i18n';
 import { isDisplayLanguage, normalizeLanguage } from '../src/core/language';
+import en from '../src/core/locales/en.json';
+import vi from '../src/core/locales/vi.json';
 
 test('only English and Vietnamese are display languages; legacy preferences normalize', () => {
   assert.equal(normalizeLanguage('both'), 'vi');
@@ -29,7 +29,9 @@ test('UI locale catalogs have exactly the same nonempty keys and interpolation p
   assert.deepEqual(Object.keys(en).sort(), Object.keys(vi).sort());
   for (const key of Object.keys(en) as (keyof typeof en)[]) {
     assert.ok(en[key].trim() && vi[key].trim(), 'Missing translation: ' + key);
-    const parameters = (value: string) => [...value.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((match) => match[1]).sort();
+
+    const parameters = (value: string) =>
+      [...value.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((match) => match[1]).sort();
 
     assert.deepEqual(parameters(en[key]), parameters(vi[key]), 'Interpolation mismatch: ' + key);
   }
