@@ -5,6 +5,7 @@ import type {
   ExamResultSession,
   Answers,
 } from '../catalog/types';
+import { isDisplayLanguage, normalizeLanguage, QUESTION_LANGUAGE_KEY } from '../core/language';
 import { optionOrders } from '../core/question-session.ts';
 import { KEY, LS } from '../core/storage.ts';
 import { recoverMemorySession } from '../memory/session-journal.ts';
@@ -22,6 +23,7 @@ function loadExam(bank: QuestionBank): ExamSession {
     s.ids.length &&
     s.ids.every((id) => Object.prototype.hasOwnProperty.call(bank.byId, id))
   ) {
+    if (!isDisplayLanguage(s.language)) s.language = normalizeLanguage(LS.get(QUESTION_LANGUAGE_KEY));
     if (s.flagged !== undefined) {
       s.flagged = Array.isArray(s.flagged)
         ? [...new Set(s.flagged.filter((id) => s.ids.includes(id)))]

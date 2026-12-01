@@ -13,7 +13,7 @@ import { useQuestionReader } from '../catalog/useQuestionReader';
 import { useUiTranslation } from '../core/i18n';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionAction } from '../core/session-store';
-import { useLanguagePreference } from '../core/useLanguagePreference';
+import { useQuestionLanguage } from '../core/useLanguagePreference';
 import { fmtTime } from '../core/utils.ts';
 import { segmentClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
@@ -73,7 +73,8 @@ export function ExamRun({
   pending: boolean;
 }) {
   const { t } = useUiTranslation();
-  const [language] = useLanguagePreference();
+  const [preferredLanguage] = useQuestionLanguage();
+  const language = s.language ?? preferredLanguage;
   const [confirm, setConfirm] = useState(false);
   const mobile = useSyncExternalStore(subscribeMobile, isMobile, () => false);
   const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update);

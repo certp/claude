@@ -112,6 +112,7 @@ export type ExamIntroSession = ExamSettings & { phase: 'intro' };
 
 export type ExamRunSession = ExamSettings & {
   phase: 'run';
+  language?: DisplayLanguage;
   ids: string[];
   ans: Answers;
   idx: number;
