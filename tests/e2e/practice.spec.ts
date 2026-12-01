@@ -1025,8 +1025,14 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
   await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
   await language.press('ArrowDown');
   await expect(options).toBeVisible();
-  await page.keyboard.press('Home');
-  await page.keyboard.press('Enter');
+  const vietnamese = options.getByRole('option', { name: 'Tiếng Việt', exact: true });
+  const english = options.getByRole('option', { name: 'English', exact: true });
+
+  // Popup visibility does not guarantee Base UI has finished moving keyboard focus.
+  await expect(vietnamese).toBeFocused();
+  await vietnamese.press('ArrowUp');
+  await expect(english).toBeFocused();
+  await english.press('Enter');
   await expect(language).toContainText('English');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(dialog).toBeVisible();
