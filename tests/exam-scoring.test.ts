@@ -160,7 +160,7 @@ for (const [cert, questions] of Object.entries(banks)) {
         DATA[cert],
         thresholdQs.map((q) => q.id),
         failingAnswers,
-      ).targetReached,
+      )).targetReached,
       false,
     );
   });

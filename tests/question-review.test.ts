@@ -81,7 +81,9 @@ const EXM = {
 const snapshot = JSON.stringify(EXM);
 
 const grades = Object.fromEntries(questions.map((q) => [q.id, same(EXM.ans[q.id] || [], q.a)]));
+
 const examReviewStatus = (q, selected) => statusForGrade(selected, same(selected, q.a));
+
 const examReviewIds = (_bank, ids, answers, filter) =>
   idsForGrades(ids, answers, filter, Object.fromEntries(ids.map((id) => [id, same(answers[id] || [], bank.byId[id].a)])));
 

@@ -26,8 +26,11 @@ export type QuestionContent = {
 };
 
 export type QuestionSolution = { a: string[]; e?: string; tip?: AnswerTip };
+
 export type Question = QuestionContent & QuestionSolution;
+
 export type QuestionView = QuestionContent & Partial<QuestionSolution>;
+
 export type QuestionMetadata = Pick<QuestionContent, 'id' | 'topic' | 'm'> & {
   o: Pick<Choice, 'k'>[];
 };
@@ -47,6 +50,7 @@ export type QuestionBank = {
 };
 
 export type ReadableQuestionBank = QuestionBank & { reader: QuestionReader };
+
 export type SourceQuestionBank = QuestionBank & { qs: Question[]; byId: Record<string, Question> };
 
 export type Certificate = {

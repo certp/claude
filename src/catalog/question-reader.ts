@@ -79,6 +79,7 @@ export function createQuestionReader(
 ): QuestionReader {
   // Cache only the latest answer set and boolean result for each question.
   const cache = new Map<string, { key: string; correct: boolean }>();
+
   const answerKey = (selected: string[]) => JSON.stringify([...selected].sort());
 
   function cachedGrades(answers: Answers): QuestionGrades | null {

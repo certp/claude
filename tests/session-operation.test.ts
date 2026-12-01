@@ -19,11 +19,13 @@ test('pending grading locks updates and duplicate submissions, and commits once'
   const { store, operation } = fixture();
   const deferred = Promise.withResolvers<void>();
   let calls = 0;
+
   const prepare = async () => {
     calls++;
     await deferred.promise;
     return (state: { count: number }) => ({ count: state.count + 1 });
   };
+
   const first = operation.run(prepare, 'failed');
   assert.equal(operation.getSnapshot(), true);
   await operation.run(prepare, 'failed');
