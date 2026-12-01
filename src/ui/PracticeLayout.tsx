@@ -240,9 +240,11 @@ export function QuestionMap({
                     : 'done border-ok/30 bg-ok-soft text-ok'
                   : it.cls === 'bad'
                     ? 'bad border-bad/30 bg-bad-soft text-bad'
-                    : 'border-line bg-surface-alt text-gray-ink') +
+                    : it.cls === 'partial'
+                      ? 'partial border-warn bg-warn-soft text-warn'
+                      : 'border-line bg-surface-alt text-gray-ink') +
                 (i === current
-                  ? it.cls === 'done' || it.cls === 'bad'
+                  ? it.cls === 'done' || it.cls === 'bad' || it.cls === 'partial'
                     ? ' cur border-primary! ring-2 ring-primary ring-offset-1 ring-offset-card'
                     : ' cur border-primary! bg-primary! text-primary-foreground! ring-2 ring-primary ring-offset-1 ring-offset-card'
                   : '')
@@ -250,7 +252,7 @@ export function QuestionMap({
               data-go={i}
               aria-current={i === current ? 'step' : undefined}
               data-flagged={it.flagged || undefined}
-              aria-label={`Câu ${i + 1}${it.cls === 'done' ? (mode === 'run' ? ' • Đã chọn' : ' • Đúng') : it.cls === 'bad' ? ' • Sai' : ' • Chưa làm'}${it.flagged ? ' • Đánh dấu' : ''}`}
+              aria-label={`Câu ${i + 1}${it.cls === 'done' ? (mode === 'run' ? ' • Đã làm' : ' • Đúng') : it.cls === 'bad' ? ' • Sai' : it.cls === 'partial' ? ' • Chọn chưa đủ' : ' • Chưa làm'}${it.flagged ? ' • Đánh dấu' : ''}`}
               onClick={() => onGo(i)}
             >
               {i + 1}
