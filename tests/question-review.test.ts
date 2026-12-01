@@ -403,3 +403,25 @@ test('memory tags appear during learning and review only', () => {
     /Hay sai · Sai 2 · Đúng 0/,
   );
 });
+
+test('Professional explanations retain original choice labels only after grading', () => {
+  const question = {
+    ...questions[0],
+    id: 'ccarp-test',
+    a: ['B'],
+    m: 1,
+    o: [
+      { k: 'A', h: 'First source choice' },
+      { k: 'B', h: 'Second source choice' },
+    ],
+    e: '<p>Practice answer: B</p>',
+  };
+  const shuffled = displayedQuestion(question, { optionOrders: { [question.id]: [1, 0] } });
+  const active = questionHTML(shuffled, 1, { mode: 'exam' });
+  const graded = questionHTML(shuffled, 1, { mode: 'review', showResult: true });
+
+  assert.doesNotMatch(active, /Ký hiệu đề gốc/);
+  assert.match(graded, /Second source choice[\s\S]*?Ký hiệu đề gốc: B/);
+  assert.match(graded, /First source choice[\s\S]*?Ký hiệu đề gốc: A/);
+  assert.match(feedbackHTML(shuffled, ['B']), /ký hiệu đề gốc, không phải thứ tự sau khi xáo trộn/);
+});

@@ -70,7 +70,7 @@ Settings contain language and question order (Theo đề gốc / Ngẫu nhiên),
 
 The navigator displays question numbers, bold current question, semantic states and accessible status names. No legend, count or multi-answer badge. The filter trigger stays available when the mobile navigator is collapsed. Filters use draft multi-select domain and memory tags with stable count badges, including zero. Empty means unrestricted; OR within each group, AND across groups. Apply atomically, preserve existing answer/check history; cancel discards drafts. No learning question-count preference.
 
-Before grading, use primary border/ring/letter marker and aria-pressed without inserting a selected label. Multi-answer count may be shown separately. After grading, show explicit correct/incorrect feedback. Keep progress and exam-deadline controls compact; detailed memory charts open on demand.
+Before grading, use primary border/ring/letter marker and aria-pressed without inserting a selected label. Multi-answer count may be shown separately. After grading, show explicit correct/incorrect feedback. When an explanation references source choice letters (CCAR-P), show the original choice identifiers only after grading, alongside the normal shuffled-choice feedback. Keep progress and exam-deadline controls compact; detailed memory charts open on demand.
 
 ### Exam
 

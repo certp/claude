@@ -184,6 +184,9 @@ export function QuestionCard({
                   vi={q.v?.o[i] ?? op.h}
                   language={lang}
                 />
+                {showResult && q.id.startsWith('ccarp-') && (
+                  <p className="mt-1 text-xs text-muted">Ký hiệu đề gốc: {op.k}</p>
+                )}
                 {showResult && (chosen || correct) && (
                   <span className="choice-flags mt-2 flex flex-wrap gap-1.5">
                     {chosen && (
@@ -252,7 +255,13 @@ export function Explanation({ question: q }: { question: Question }) {
     <>
       {q.e && (
         <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-          <b>Giải thích:</b> <Rich html={q.e} />
+          <b>Giải thích:</b>
+          {q.id.startsWith('ccarp-') && (
+            <p className="text-xs text-muted">
+              Các chữ cái trong lời giải là ký hiệu đề gốc, không phải thứ tự sau khi xáo trộn.
+            </p>
+          )}
+          <Rich html={q.e} />
         </div>
       )}
       <AnswerTip question={q} />

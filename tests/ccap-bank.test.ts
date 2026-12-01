@@ -33,6 +33,11 @@ test('Professional practice bank preserves source IDs, choice keys and domain me
     assert.ok(q.a.every((key) => q.o.some((o) => o.k === key)));
     assert.equal(q.v?.o.length, q.o.length);
     assert.ok(q.e?.includes('chưa được kiểm chứng độc lập'));
+    assert.ok(q.e?.includes('English — Explanation'));
+    assert.ok(q.e?.includes('Tiếng Việt — Giải thích'));
+    assert.ok(q.e?.includes('Key takeaway:'));
+    assert.ok(q.e?.includes('Ghi nhớ:'));
+    if (q.qualityFlags?.includes('content')) assert.ok(q.e?.includes('Đề thiếu dữ kiện'));
   }
   for (const id of ['ccarp-q105', 'ccarp-q108', 'ccarp-q109']) {
     assert.equal(bank.byId[id], undefined);
