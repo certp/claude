@@ -2,6 +2,7 @@ import type { QuestionBank } from '../catalog/types';
 import { ExamDeadline } from '../memory/ExamDeadline';
 import { MemoryOverviewDialog } from '../memory/MemoryOverviewDialog';
 import { Button } from '../ui/components/button';
+import { Progress, ProgressTrack } from '../ui/components/progress';
 import type { useLearnSession } from './useLearnSession';
 
 type ProgressModel = Pick<
@@ -35,15 +36,13 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
           <span className="text-muted">Còn {st.left}</span>
         </div>
       </div>
-      <div
-        role="progressbar"
+      <Progress
         aria-label="Tiến độ lượt học"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={n ? (completed / n) * 100 : 0}
+        value={n ? (completed / n) * 100 : 0}
         aria-valuetext={`${completed}/${n} đã học, đúng ${st.ok}, sai ${st.ko}, còn ${st.left}`}
-        className="col-span-full flex h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+        className="col-span-full"
       >
+        <ProgressTrack className="flex h-1.5">
         <div
           data-progress="correct"
           className="h-full shrink-0 bg-ok transition-[width] motion-reduce:transition-none"
@@ -54,7 +53,8 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
           className="h-full shrink-0 bg-bad transition-[width] motion-reduce:transition-none"
           style={{ width: `${n ? (st.ko / n) * 100 : 0}%` }}
         />
-      </div>
+        </ProgressTrack>
+      </Progress>
       {s.retry && (
         <Button
           variant="outline"

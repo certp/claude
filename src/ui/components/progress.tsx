@@ -12,10 +12,11 @@ function Progress({
     <ProgressPrimitive.Root
       data-slot="progress"
       aria-label={label}
+      className={className}
       {...props}
     >
       {children ?? (
-        <ProgressTrack className={className}>
+        <ProgressTrack>
           <ProgressIndicator />
         </ProgressTrack>
       )}

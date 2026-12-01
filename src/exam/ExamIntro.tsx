@@ -6,6 +6,7 @@ import { examCount } from '../catalog/selectors.ts';
 import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/types';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
+import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { Icon } from '../ui/Icon';
 import { ExamDomainPicker } from './ExamDomainPicker';
 import { examSelection, examDomainQuotas } from './sampling.ts';
@@ -51,7 +52,12 @@ export function ExamIntro({
           >
             <fieldset className="grid min-w-0 gap-1.5 border-0 p-0 min-[1800px]:col-start-2 min-[1800px]:row-start-1">
               <legend className="mb-1.5 text-sm font-semibold">Số câu hỏi</legend>
-              <div
+              <ToggleGroup
+                value={[choice]}
+                onValueChange={(values) => {
+                  if (values[0]) onSizeChange(values[0]);
+                }}
+                aria-label="Số câu hỏi"
                 id="question-count"
                 className="grid grid-cols-3 gap-1 rounded-lg bg-secondary p-1 sm:grid-cols-5"
               >
@@ -65,18 +71,16 @@ export function ExamIntro({
                   },
                   { value: 'ALL', label: 'Tất cả' },
                 ].map(({ value, label }) => (
-                  <button
+                  <ToggleGroupItem
                     key={value}
-                    type="button"
+                    value={value}
                     data-exam-size={value}
-                    aria-pressed={choice === value}
-                    onClick={() => onSizeChange(value)}
                     className="min-h-11 cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-foreground transition-colors hover:bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
                   >
                     {label}
-                  </button>
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
             </fieldset>
             <div className="min-w-0 min-[1800px]:col-start-1 min-[1800px]:row-span-6 min-[1800px]:row-start-1">
               <ExamDomainPicker

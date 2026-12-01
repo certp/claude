@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { BLUEPRINTS } from '../catalog/certificates';
 import type { QuestionBank } from '../catalog/types';
 import { Button } from '../ui/components/button';
+import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { examPools } from './sampling';
 
 const colors = ['#6d28d9', '#2563eb', '#0f766e', '#a16207', '#be185d', '#475569', '#b45309'];
@@ -44,22 +45,23 @@ export function ExamDomainPicker({
           {all ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
         </Button>
       </div>
-      <div className="grid gap-1.5">
+      <ToggleGroup
+        multiple
+        value={domains}
+        onValueChange={onChange}
+        orientation="vertical"
+        aria-label="Domain"
+        className="grid gap-1.5"
+      >
         {options.map((option, index) => {
           const selected = domains.includes(option.id);
 
           return (
-            <button
+            <ToggleGroupItem
               key={option.id}
-              type="button"
+              value={option.id}
               data-exam-domain={option.id}
-              aria-pressed={selected}
               disabled={!pools[option.id].length}
-              onClick={() =>
-                onChange(
-                  selected ? domains.filter((id) => id !== option.id) : [...domains, option.id],
-                )
-              }
               className="group grid min-h-12 min-w-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 text-left transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-secondary disabled:text-gray-ink aria-pressed:border-primary aria-pressed:bg-primary-soft"
             >
               <span
@@ -91,10 +93,10 @@ export function ExamDomainPicker({
                   className="size-3.5 shrink-0 text-primary opacity-0 group-aria-pressed:opacity-100"
                 />
               </span>
-            </button>
+            </ToggleGroupItem>
           );
         })}
-      </div>
+      </ToggleGroup>
       <div className="grid gap-1.5 pt-1">
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-medium">Cấu trúc đề thi</span>

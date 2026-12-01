@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { cn } from '../utils';
 import { Button } from './button';
 import { Calendar } from './calendar';
+import { ToggleGroup, ToggleGroupItem } from './toggle-group';
 
 function TimeColumn({
   label,
@@ -32,27 +33,28 @@ function TimeColumn({
       <span className="text-xs font-medium text-muted-foreground">
         {label}: {String(value).padStart(2, '0')}
       </span>
-      <div
+      <ToggleGroup
         ref={list}
-        role="group"
+        orientation="vertical"
+        value={[String(value)]}
+        onValueChange={(values) => {
+          if (values[0] !== undefined) onChange(Number(values[0]));
+        }}
         aria-label={label}
         className="grid max-h-28 gap-1 overflow-y-auto overscroll-contain rounded-md border border-border p-1"
       >
         {Array.from({ length: count }, (_, index) => (
-          <Button
+          <ToggleGroupItem
             key={index}
-            type="button"
-            size="sm"
-            variant={value === index ? 'default' : 'ghost'}
-            aria-pressed={value === index}
+            value={String(index)}
+            render={<Button size="sm" variant={value === index ? 'default' : 'ghost'} />}
             aria-label={label + ' ' + String(index).padStart(2, '0')}
             className="min-h-8 w-full tabular-nums"
-            onClick={() => onChange(index)}
           >
             {String(index).padStart(2, '0')}
-          </Button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </div>
   );
 }

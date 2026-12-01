@@ -162,7 +162,7 @@ for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
       );
 
     const emptyMarkup = renderIntro([]);
-    assert.doesNotMatch(emptyMarkup, /data-exam-domain="[^"]+" aria-pressed="true"/);
+    assert.doesNotMatch(emptyMarkup, /<button\b(?=[^>]*\sdata-exam-domain="([^"]+)")(?=[^>]*\saria-pressed="true")[^>]*>/);
     assert.match(emptyMarkup, /<button\b(?=[^>]*\sid="btn-start")(?=[^>]*\sdisabled="")[^>]*>/);
     assert.equal(startExam(DATA[cert], { phase: 'intro', domains: [] }), null);
     assert.deepEqual(retakeExam(cert, { phase: 'result', domains: [all[0]], size: '10' }), {

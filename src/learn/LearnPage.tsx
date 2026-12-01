@@ -7,7 +7,6 @@ import type { SessionStore } from '../core/session-store';
 import { hasPriorityFilter } from '../memory/memory-view';
 import { MemoryTag } from '../memory/MemoryTag';
 import {
-  segmentClass,
   learnLayoutClass,
   practiceMainClass,
   questionPanelClass,
@@ -16,6 +15,7 @@ import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Field, FieldLabel } from '../ui/components/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/components/select';
+import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Topbar, QuestionMap } from '../ui/PracticeLayout';
@@ -355,39 +355,42 @@ function LearnSettings({ model }: { model: LearnModel }) {
         </Field>
         <div className="grid gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">Thứ tự câu hỏi</span>
-          <div
+          <ToggleGroup
+            value={[s.shuffle ? 'rnd' : 'seq']}
+            onValueChange={(values) => {
+              if (values[0]) reorder(values[0] === 'rnd');
+            }}
+            aria-label="Thứ tự câu hỏi"
             className="seg grid w-full auto-cols-fr grid-flow-col gap-1 rounded-lg bg-surface-alt p-1"
             title="Thứ tự câu hỏi"
           >
-            <button
+            <ToggleGroupItem
               data-order="seq"
-              aria-pressed={!s.shuffle}
-              className={segmentClass(!s.shuffle, 'px-2')}
+              value="seq"
+              className="inline-flex min-h-10 items-center justify-center gap-1 rounded-md px-2 text-sm font-semibold text-muted hover:bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-8"
               title="Theo đề gốc"
               aria-label="Theo đề gốc"
-              onClick={() => reorder(false)}
             >
               <ListOrdered
                 className="size-4"
                 aria-hidden="true"
               />
               <span className="ml-1">Theo đề gốc</span>
-            </button>
-            <button
+            </ToggleGroupItem>
+            <ToggleGroupItem
               data-order="rnd"
-              aria-pressed={s.shuffle}
-              className={segmentClass(s.shuffle, 'px-2')}
+              value="rnd"
+              className="inline-flex min-h-10 items-center justify-center gap-1 rounded-md px-2 text-sm font-semibold text-muted hover:bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-8"
               title="Ngẫu nhiên"
               aria-label="Ngẫu nhiên"
-              onClick={() => reorder(true)}
             >
               <Shuffle
                 className="size-4"
                 aria-hidden="true"
               />
               <span className="ml-1">Ngẫu nhiên</span>
-            </button>
-          </div>
+            </ToggleGroupItem>
+          </ToggleGroup>
         </div>
       </div>
     </>

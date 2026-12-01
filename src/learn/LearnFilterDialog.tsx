@@ -6,6 +6,7 @@ import type { QuestionBank } from '../catalog/types';
 import { MEMORY_LABELS, memoryFilterValue } from '../memory/ledger';
 import { useMemoryFilterOptions } from '../memory/useMemory';
 import { Button } from '../ui/components/button';
+import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import {
   Dialog,
   DialogTrigger,
@@ -187,16 +188,23 @@ function FilterTags({
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-sm font-semibold">{title}</legend>
-      <div className="flex flex-wrap gap-2">
+      <ToggleGroup
+        multiple
+        value={selected.filter((value) => options.some((option) => option.value === value))}
+        aria-label={title}
+        className="flex flex-wrap gap-2"
+        onValueChange={(values) => {
+          const changed = options.find((option) => values.includes(option.value) !== selected.includes(option.value));
+          if (changed) onToggle(changed.value);
+        }}
+      >
         {options.map((option) => (
-          <button
+          <ToggleGroupItem
             key={option.value}
-            type="button"
-            aria-pressed={selected.includes(option.value)}
+            value={option.value}
             aria-label={
               option.count === undefined ? undefined : `${option.label} (${option.count})`
             }
-            onClick={() => onToggle(option.value)}
             className="group inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:min-h-9"
           >
             <span className="min-w-0">{option.label}</span>
@@ -209,9 +217,9 @@ function FilterTags({
                 {option.count}
               </span>
             )}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </fieldset>
   );
 }
