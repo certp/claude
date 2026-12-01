@@ -107,6 +107,7 @@ type ResultProps = {
   bank: ReadableQuestionBank;
   session: ExamResultSession;
   onRetry: () => void;
+  pending?: boolean;
   onRetake: () => void;
 };
 
@@ -130,6 +131,7 @@ export function ExamResultContent({
   bank,
   session: s,
   onRetry,
+  pending = false,
   onRetake,
   grades,
 }: ResultProps & { grades: QuestionGrades }) {
@@ -274,7 +276,7 @@ export function ExamResultContent({
                 <Button
                   variant="outline"
                   id="btn-retrywrong"
-                  disabled={!wrongIds.length}
+                  disabled={!wrongIds.length || pending}
                   onClick={onRetry}
                 >
                   <Icon name="reset" />

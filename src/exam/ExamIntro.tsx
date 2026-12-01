@@ -19,6 +19,7 @@ export function ExamIntro({
   onDomainsChange,
   onSizeChange,
   onStart,
+  pending = false,
 }: {
   cert: Certificate;
   bank: QuestionBank;
@@ -26,6 +27,7 @@ export function ExamIntro({
   onDomainsChange: (domains: string[]) => void;
   onSizeChange: (size: string) => void;
   onStart: () => void;
+  pending?: boolean;
 }) {
   const choice = s.size || 'OFFICIAL',
     scope = examSelection(bank, s.domains, s.topic);
@@ -112,11 +114,11 @@ export function ExamIntro({
                 variant="default"
                 className="min-h-11 w-full rounded-lg font-semibold disabled:border-muted disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100"
                 id="btn-start"
-                disabled={!n}
+                disabled={!n || pending}
                 onClick={onStart}
               >
                 <Icon name="play" />
-                Bắt đầu thi · {n} câu
+                {pending ? 'Đang tải đề thi…' : 'Bắt đầu thi · ' + n + ' câu'}
               </Button>
             </div>
             {c.id === 'ccap' && (

@@ -688,7 +688,7 @@ test('question banks are loaded as independent hashed chunks on demand', async (
   expect((await requestedPaths()).filter((path) => path.endsWith('.bin'))).toEqual([]);
   await page.locator('#btn-start').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  expect((await requestedPaths()).filter((path) => path.endsWith('.bin'))).toHaveLength(1);
+  expect((await requestedPaths()).filter((path) => path.endsWith('.bin'))).toHaveLength(2);
   await page.locator('#btn-home').click();
   await page.locator('[data-cert="ccao"]').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();

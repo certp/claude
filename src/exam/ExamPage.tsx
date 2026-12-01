@@ -46,6 +46,7 @@ export function ExamPage({
           onDomainsChange={actions.setDomains}
           onSizeChange={actions.setSize}
           onStart={actions.start}
+          pending={actions.pending}
         />
       ) : (
         <ExamResult
@@ -53,6 +54,7 @@ export function ExamPage({
           bank={bank}
           session={session}
           onRetry={actions.retry}
+          pending={actions.pending}
           onRetake={actions.retake}
         />
       )}

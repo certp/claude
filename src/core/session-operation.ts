@@ -32,7 +32,7 @@ export function createSessionOperation<T>(
       operation = null;
       publish();
     },
-    async run(prepare: Prepare<T>, failureMessage: string) {
+    async run(prepare: Prepare<T>, failureMessage: string, persist = false) {
       const snapshot = store.getSnapshot();
       if (snapshot === null || operation) return;
       const controller = new AbortController();
@@ -46,7 +46,7 @@ export function createSessionOperation<T>(
           report('Tiến độ đã thay đổi. Hãy tải lại trang trước khi thử lại.');
           return;
         }
-        commit(action, false);
+        commit(action, persist);
       } catch {
         if (!controller.signal.aborted) report(failureMessage);
       } finally {

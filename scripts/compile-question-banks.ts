@@ -31,7 +31,7 @@ export function compileQuestionBanks(masks: Record<CertId, string>) {
         ' manifest=' +
         Buffer.byteLength(manifest) +
         ' binary=' +
-        bank.chunks.reduce((total, [, size]) => total + size, 0) +
+        Object.values(bank.packs).reduce((total, pack) => total + pack.size, 0) +
         ' chunks=' +
         chunks.size,
     );
