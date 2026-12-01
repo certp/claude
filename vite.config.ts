@@ -4,13 +4,20 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 
+import { deriveBuildMaterial } from './scripts/private/build-material';
+import { obfuscateQuestionWorker } from './scripts/obfuscate-question-worker';
 import { protectedQuestionBankPlugin } from './scripts/protect-question-bank';
 import { questionIdsPlugin } from './scripts/question-ids-plugin';
 
 const base = process.env.APP_BASE || '/';
+const material = deriveBuildMaterial(process.env.QUESTION_BUILD_SEED ?? '0'.repeat(64));
 
 export default defineConfig({
   base,
+  define: {
+    __QUESTION_WORKER_CODES__: JSON.stringify(material.codes),
+    __QUESTION_BANK_MASKS__: JSON.stringify(material.masks),
+  },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
     include: ['tests/**/*.test.ts'],
@@ -21,7 +28,7 @@ export default defineConfig({
   },
   lint: {
     plugins: ['oxc', 'typescript', 'unicorn', 'react'],
-    ignorePatterns: ['dist/**', 'test-results/**', 'playwright-report/**', '.vite/**'],
+    ignorePatterns: ['src/catalog/private/**', 'scripts/private/**', 'dist/**', 'test-results/**', 'playwright-report/**', '.vite/**'],
     jsPlugins: [{ name: 'stylistic', specifier: '@stylistic/eslint-plugin' }],
     rules: {
       'react/rules-of-hooks': 'error',
@@ -84,6 +91,8 @@ export default defineConfig({
     sortPackageJson: false,
     ignorePatterns: [
       'data/**',
+      'src/catalog/private/**',
+      'scripts/private/**',
       'docs/**',
       'README.md',
       'package-lock.json',
@@ -94,7 +103,7 @@ export default defineConfig({
       '.vite/**',
     ],
   },
-  plugins: [protectedQuestionBankPlugin(), questionIdsPlugin(), tailwindcss(), react()],
+  plugins: [protectedQuestionBankPlugin(material.masks), questionIdsPlugin(), tailwindcss(), react()],
   worker: { format: 'es', plugins: () => [protectedQuestionBankPlugin()] },
   build: { target: ['safari16.4', 'chrome111', 'firefox128'], sourcemap: false },
 });

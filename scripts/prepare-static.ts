@@ -8,9 +8,11 @@ import {
   openProtectedBank,
   type ProtectedQuestionBank,
 } from '../src/catalog/protected-question-bank.ts';
+import { deriveBuildMaterial } from './private/build-material.ts';
 import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId, Question } from '../src/catalog/types';
 
+const material = deriveBuildMaterial(process.env.QUESTION_BUILD_SEED ?? '');
 const output = fileURLToPath(new URL('../dist/', import.meta.url));
 const html = readFileSync(join(output, 'index.html'), 'utf8');
 assert.match(html, /<meta[^>]+name="robots"[^>]+content="noindex"/i);
@@ -69,26 +71,28 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
   const { default: encrypted } = (await import(
     new URL('../dist/assets/' + bankChunks[0], import.meta.url).href
   )) as { default: ProtectedQuestionBank };
-  assertKeys(encrypted, ['format', 'origin', 'key', 'records'], 'Unexpected bank fields');
+  assertKeys(encrypted, ['format', 'origin', 'share', 'index', 'bytes'], 'Unexpected bank fields');
   assert.equal(source.qs.length, QUESTION_COUNTS[cert], 'Source bank inventory mismatch');
-  assert.equal(encrypted.records.length, source.qs.length, 'Protected bank inventory mismatch');
+  assert.equal(encrypted.index.length, source.qs.length, 'Protected bank inventory mismatch');
   assert.equal(encrypted.origin, process.env.QUESTION_BANK_ORIGIN ?? '', 'Incorrect build origin');
-  assert.equal(Buffer.from(encrypted.key, 'base64').length, 32, 'Invalid key length');
+  assert.equal(Buffer.from(encrypted.share, 'base64').length, 32, 'Invalid key fragment length');
+  const bytes = Buffer.from(encrypted.bytes, 'base64');
   const ivs = new Set<string>();
-  for (const record of encrypted.records) {
-    assertKeys(record, ['meta', 'iv', 'payload'], 'Unexpected protected record fields');
-    assertKeys(record.meta, ['id', 'topic', 'm', 'o'], 'Unexpected public metadata fields');
-    for (const option of record.meta.o)
-      assertKeys(option, ['k'], 'Unexpected public option fields');
-    assert.equal(Buffer.from(record.iv, 'base64').length, 12, 'Invalid IV length');
-    assert.ok(!ivs.has(record.iv), 'Duplicate IV');
-    ivs.add(record.iv);
-    assert.ok(Buffer.from(record.payload, 'base64').length > 16, 'Invalid encrypted record');
+  for (const record of encrypted.index) {
+    assert.equal(record.length, 6, 'Unexpected packed metadata fields');
+    const [id, topic, count, keys, offset, length] = record;
+    assert.ok(typeof id === 'string' && typeof topic === 'string' && Number.isSafeInteger(count), 'Invalid packed metadata');
+    assert.ok(Array.isArray(keys) && keys.every((key) => typeof key === 'string'), 'Invalid choice metadata');
+    assert.ok(Number.isSafeInteger(offset) && Number.isSafeInteger(length) && offset >= 0 && length > 28 && offset + length <= bytes.length, 'Invalid packed record boundaries');
+    const iv = bytes.subarray(offset, offset + 12).toString('base64');
+    assert.ok(!ivs.has(iv), 'Duplicate IV');
+    ivs.add(iv);
   }
   const reader = await openProtectedBank(
     encrypted,
     cert,
     encrypted.origin || 'https://build-verification.invalid',
+    material.masks[cert],
   );
   for (const question of source.qs) {
     // Compare without printing the confidential expected/actual payload on failure.

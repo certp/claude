@@ -1,6 +1,6 @@
 import { createQuestionReader } from './question-reader';
+import { wire } from './question-worker-protocol';
 import type {
-  WorkerMessage,
   WorkerRequest,
   WorkerResponse,
   WorkerValue,
@@ -79,7 +79,7 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
         entry.cleanup();
         reject(signal?.reason ?? new DOMException('Request cancelled', 'AbortError'));
         try {
-          instance.postMessage({ cancel: requestId } satisfies WorkerMessage);
+          instance.postMessage(wire.encode({ cancel: requestId }));
         } catch {
           reset(instance, new Error('Question worker failed'));
         }
@@ -103,7 +103,7 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
         return;
       }
       try {
-        instance.postMessage({ ...message, requestId } satisfies WorkerMessage);
+        instance.postMessage(wire.encode({ ...message, requestId }));
       } catch {
         reset(instance, new Error('Question worker failed'));
       }

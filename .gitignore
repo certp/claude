@@ -10,3 +10,7 @@ coverage/
 # Private question-bank checkout and local build input
 /data/
 /.question-bank/
+
+# Pinned private protection implementation
+/src/catalog/private/
+/scripts/private/

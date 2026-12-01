@@ -5,13 +5,15 @@ import {
   questionView,
   type QuestionSource,
 } from './question-reader';
+import { wire, type WireMessage } from './question-worker-protocol';
 import type {
-  WorkerMessage,
   WorkerRequest,
   WorkerResponse,
   WorkerValue,
 } from './question-worker-protocol';
 import type { CertId, Question } from './types';
+
+declare const __QUESTION_BANK_MASKS__: Record<CertId, string>;
 
 const sources = {
   ccaf: () => import('../../data/ccaf.json'),
@@ -29,7 +31,7 @@ function bankFor(cert: CertId) {
     bank = sources[cert]().then(({ default: source }) =>
       import.meta.env.DEV
         ? memoryQuestionSource((source as { qs: Question[] }).qs)
-        : openProtectedBank(source as unknown as ProtectedQuestionBank, cert),
+        : openProtectedBank(source as unknown as ProtectedQuestionBank, cert, globalThis.location.origin, __QUESTION_BANK_MASKS__[cert]),
     );
     banks.set(cert, bank);
     void bank.catch(() => banks.delete(cert));
@@ -49,10 +51,16 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
 }
 
 const scope = globalThis as unknown as {
-  onmessage: (event: MessageEvent<WorkerMessage>) => void;
+  onmessage: (event: MessageEvent<WireMessage>) => void;
   postMessage: (response: WorkerResponse) => void;
 };
-scope.onmessage = ({ data }) => {
+scope.onmessage = ({ data: encoded }) => {
+  let data;
+  try {
+    data = wire.decode(encoded);
+  } catch {
+    return;
+  }
   if ('cancel' in data) {
     operations.get(data.cancel)?.abort();
     return;
