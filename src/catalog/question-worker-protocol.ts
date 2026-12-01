@@ -1,4 +1,11 @@
-import type { Answers, CertId, Language, QuestionGrades, QuestionMetadata, QuestionView } from './types';
+import type {
+  Answers,
+  CertId,
+  Language,
+  QuestionGrades,
+  QuestionMetadata,
+  QuestionView,
+} from './types';
 
 export type WorkerRequest =
   | { cert: CertId; operation: 'metadata'; language?: Language }

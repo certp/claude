@@ -40,7 +40,12 @@ export type QuestionMetadata = Pick<QuestionContent, 'id' | 'topic' | 'm'> & {
 export type QuestionGrades = Record<string, boolean>;
 
 export type QuestionReader = {
-  get: (id: string, reveal: boolean, signal?: AbortSignal, language?: Language) => Promise<QuestionView>;
+  get: (
+    id: string,
+    reveal: boolean,
+    signal?: AbortSignal,
+    language?: Language,
+  ) => Promise<QuestionView>;
   prepare?: (language: Language, signal?: AbortSignal) => Promise<void>;
   grade: (answers: Answers, signal?: AbortSignal) => Promise<QuestionGrades>;
   cachedGrades: (answers: Answers) => QuestionGrades | null;

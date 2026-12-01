@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 
 import { hasSolution } from './question-reader';
-import type { Language, Answers, QuestionGrades, QuestionView, ReadableQuestionBank } from './types';
+import type {
+  Language,
+  Answers,
+  QuestionGrades,
+  QuestionView,
+  ReadableQuestionBank,
+} from './types';
 
 type ReadState<T> = { bank: ReadableQuestionBank; key: string; value?: T; error?: Error };
 

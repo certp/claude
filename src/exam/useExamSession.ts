@@ -32,11 +32,15 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
     setDomains,
     setSize,
     start: () => {
-      void run(async (_, signal) => {
-        await bank.reader.prepare?.('en', signal);
+      void run(
+        async (_, signal) => {
+          await bank.reader.prepare?.('en', signal);
 
-        return (state) => (state.phase === 'intro' ? startExam(bank, state) : null);
-      }, 'Không thể tải đề thi. Hãy thử lại.', true);
+          return (state) => (state.phase === 'intro' ? startExam(bank, state) : null);
+        },
+        'Không thể tải đề thi. Hãy thử lại.',
+        true,
+      );
     },
     submit: () => {
       const end = Date.now();
@@ -49,11 +53,15 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
       }, 'Không thể chấm điểm. Hãy thử nộp bài lại.');
     },
     retry: () => {
-      void run(async (_, signal) => {
-        await bank.reader.prepare?.('en', signal);
+      void run(
+        async (_, signal) => {
+          await bank.reader.prepare?.('en', signal);
 
-        return (state) => retryExam(bank, state, report);
-      }, 'Không thể tải đề thi. Hãy thử lại.', true);
+          return (state) => retryExam(bank, state, report);
+        },
+        'Không thể tải đề thi. Hãy thử lại.',
+        true,
+      );
     },
     retake: () =>
       transition((state) =>
