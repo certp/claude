@@ -137,7 +137,10 @@ export function ExamIntro({
                   onValueChange={onSizeChange}
                 />
               </div>
-              <p role="status" className="text-xs leading-relaxed text-muted-foreground">
+              <p
+                role="status"
+                className="text-xs leading-relaxed text-muted-foreground"
+              >
                 {!n
                   ? 'Chọn ít nhất một domain có câu hỏi để bắt đầu thi.'
                   : n === total
@@ -152,7 +155,7 @@ export function ExamIntro({
                 {[
                   { value: n, label: 'Số câu thi' },
                   { value: domains.length, label: 'Domain' },
-                  { value: passMark(n), label: 'Mục tiêu đúng' },
+                  { value: passMark(n), label: 'Đúng ≥80%' },
                 ].map(({ value, label }) => (
                   <div
                     key={label}
@@ -164,7 +167,10 @@ export function ExamIntro({
                 ))}
               </div>
               <Button
-                className={buttonClass('accent', 'min-h-11 w-full rounded-lg font-semibold disabled:border-muted disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100')}
+                className={buttonClass(
+                  'accent',
+                  'min-h-11 w-full rounded-lg font-semibold disabled:border-muted disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100',
+                )}
                 id="btn-start"
                 disabled={!n}
                 onClick={onStart}
@@ -182,8 +188,8 @@ export function ExamIntro({
                 <summary className="cursor-pointer font-medium">Cách chấm điểm và nguồn đề</summary>
                 <div className="mt-2 grid gap-2">
                   <p className="sub text-sm text-muted">
-                    Mục tiêu 80% chỉ dùng để tự đánh giá khi luyện tập. Anthropic chấm theo scaled score
-                    và không công bố công thức quy đổi từ tỷ lệ đúng.
+                    Mục tiêu 80% chỉ dùng để tự đánh giá khi luyện tập. Anthropic chấm theo scaled
+                    score và không công bố công thức quy đổi từ tỷ lệ đúng.
                   </p>
                   <p className="sub text-sm text-muted">
                     <a
