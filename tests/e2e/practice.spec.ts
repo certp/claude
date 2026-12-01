@@ -218,6 +218,8 @@ test('learning progress combines deadline, statistics and correct/incorrect segm
     await page.setViewportSize({ width, height: 844 });
     await expect(panel.locator('#memory-overview')).toBeVisible();
     expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    const bounds = await panel.boundingBox();
+    expect(bounds?.height).toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
   }
 });
 
