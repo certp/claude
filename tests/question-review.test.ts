@@ -507,10 +507,7 @@ test('revealed questions without explanations have a compact localized empty sta
     assert.match(feedback, /data-explanation-empty="true"/);
   }
   assert.match(correct, /data-explanation-empty="true"/);
-  assert.doesNotMatch(
-    questionHTML(questions[1], 1, { mode: 'exam' }),
-    /data-explanation-empty/,
-  );
+  assert.doesNotMatch(questionHTML(questions[1], 1, { mode: 'exam' }), /data-explanation-empty/);
 });
 
 test('explanation loading and errors do not appear as missing content', () => {
