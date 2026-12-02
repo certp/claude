@@ -1,13 +1,13 @@
 # Vercel PR previews
 
-Production stays on GitHub Pages. GitHub Actions builds the private bank and sends only verified static output to Vercel. Each successful trusted same-repository PR run creates a protected preview URL. No Vercel Git integration or private submodule access is needed.
+Production stays on GitHub Pages. GitHub Actions builds the private bank and sends only verified static output to Vercel. Trusted same-repository PRs can publish a protected preview after version and verification checks pass, independently of browser E2E. No Vercel Git integration or private submodule access is needed.
 
 ## One-time setup
 
 1. Create a dedicated empty Vercel project (no Git connection). If necessary create it using the Vercel CLI project add command. Never deploy production content to it.
 2. In project Settings → Deployment Protection enable Vercel Authentication (Standard Protection or stronger). Restrict access to trusted reviewers. Do not enable public sharing or bypass links.
 3. Add GitHub Actions secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID. Obtain the IDs from project settings or the local .vercel/project.json after linking. Use a token scoped to the appropriate account/team.
-4. Push a commit or rerun the PR workflow. Open the URL from the GitHub deployment or workflow summary after all tests pass.
+4. Push a commit or rerun the PR workflow. Open the URL from the GitHub deployment or workflow summary after version and verification checks pass; browser E2E runs independently and remains a merge gate.
 
 ## Behavior and tradeoffs
 
@@ -17,4 +17,4 @@ Each deployment gets a distinct origin and browser storage. A new commit creates
 
 ## First deployment acceptance
 
-Verify signed-out access to the preview and direct asset/bank URLs is denied, authorized login works, practice routes refresh, questions load, the preview strip appears, and production progress/version remain unchanged. Verify a new commit creates a separate preview. Delete old previews and confirm they are inaccessible. Do not merge until the live checks succeed. Missing secrets skip publishing; this is not a successful live deployment.
+Verify signed-out access to the preview and direct asset/bank URLs is denied, authorized login works, practice routes refresh, questions load, the preview strip appears, and production progress/version remain unchanged. Verify a new commit creates a separate preview. Delete old previews and confirm they are inaccessible. Do not merge until the live checks succeed. Missing secrets fail the deployment job.
