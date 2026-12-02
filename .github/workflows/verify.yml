@@ -4,10 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Serialize deploy and close events for each PR, including in-flight uploads.
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -15,7 +17,7 @@ permissions:
 jobs:
   version:
     name: Verify version bump
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +35,7 @@ jobs:
 
   verify:
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || (github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -115,3 +117,144 @@ jobs:
         env:
           APP_BASE: /claude/
         run: node scripts/run-private-check.ts npm run test:e2e -- --project=${{ matrix.browser }}
+
+  preview-build:
+    name: Build isolated PR preview
+    needs: [version, e2e]
+    if: github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository && vars.PREVIEW_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROJECT: ${{ vars.CLOUDFLARE_PREVIEW_PROJECT }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Validate preview configuration
+        run: |
+          [[ "$PROJECT" =~ ^[a-z0-9][a-z0-9-]*[a-z0-9]$ ]]
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build for stable PR origin
+        env:
+          APP_BASE: /
+          QUESTION_BANK_ORIGIN: https://pr-${{ github.event.pull_request.number }}.${{ vars.CLOUDFLARE_PREVIEW_PROJECT }}.pages.dev
+          VITE_PREVIEW_PR: ${{ github.event.pull_request.number }}
+        run: node scripts/run-private-check.ts npm run build
+      - name: Prevent stale preview responses
+        run: |
+          printf '/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n' > dist/_headers
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-preview-static-site
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  preview-deploy:
+    name: Deploy isolated PR preview
+    needs: preview-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: preview/pr-${{ github.event.pull_request.number }}
+      url: ${{ steps.publish.outputs.url }}
+    env:
+      PROJECT: ${{ vars.CLOUDFLARE_PREVIEW_PROJECT }}
+      PR: ${{ github.event.pull_request.number }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Check current PR and preview-only project
+        id: guard
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha')
+          if [[ "$state" != "open $EXPECTED_HEAD" ]]; then
+            echo "PR is closed or superseded; skipping deployment."
+            exit 0
+          fi
+          [[ "$PROJECT" =~ ^[a-z0-9][a-z0-9-]*[a-z0-9]$ ]]
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ ]]
+          test -n "$CLOUDFLARE_API_TOKEN"
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT"
+          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" |
+            jq -e --arg project "$PROJECT" '.success and .result.subdomain == ($project + ".pages.dev") and .result.production_branch == "unused-production" and .result.source == null' >/dev/null
+          echo "current=true" >> "$GITHUB_OUTPUT"
+      - name: Require authenticated access on a harmless probe preview
+        if: steps.guard.outputs.current == 'true'
+        run: |
+          # The administrator provisions pr-access-probe before enabling preview.
+          # Never follow the redirect or print authentication response bodies.
+          redirect=$(curl --silent --show-error --max-time 20 -o /dev/null -w '%{redirect_url}' "https://pr-access-probe.$PROJECT.pages.dev/")
+          [[ "$redirect" =~ ^https://[a-zA-Z0-9-]+\.cloudflareaccess\.com/cdn-cgi/access/login/ ]]
+      - uses: actions/download-artifact@v4
+        if: steps.guard.outputs.current == 'true'
+        with:
+          name: pr-preview-static-site
+          path: dist
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.current == 'true'
+        with:
+          node-version: '26'
+      - name: Publish verified preview
+        id: publish
+        if: steps.guard.outputs.current == 'true'
+        run: |
+          npx --yes wrangler@4.50.0 pages deploy dist --project-name "$PROJECT" --branch "pr-$PR" --commit-hash "$GITHUB_SHA" --commit-dirty=true
+          url="https://pr-$PR.$PROJECT.pages.dev"
+          redirect=$(curl --silent --show-error --max-time 20 -o /dev/null -w '%{redirect_url}' "$url/")
+          [[ "$redirect" =~ ^https://[a-zA-Z0-9-]+\.cloudflareaccess\.com/cdn-cgi/access/login/ ]]
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          printf '### PR preview\n\n[Open authenticated preview](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+
+  preview-cleanup:
+    name: Delete closed PR previews
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && vars.PREVIEW_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PROJECT: ${{ vars.CLOUDFLARE_PREVIEW_PROJECT }}
+      PR: ${{ github.event.pull_request.number }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Delete only preview deployments for this closed PR
+        run: |
+          [[ "$PROJECT" =~ ^[a-z0-9][a-z0-9-]*[a-z0-9]$ ]]
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ ]]
+          test -n "$CLOUDFLARE_API_TOKEN"
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state')
+          if [[ "$state" != closed ]]; then exit 0; fi
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl --fail --silent --show-error -H "$auth" "$api" |
+            jq -e --arg project "$PROJECT" '.success and .result.subdomain == ($project + ".pages.dev") and .result.production_branch == "unused-production" and .result.source == null' >/dev/null
+          # Collect all matching IDs before deleting, so pagination cannot skip items.
+          ids=$(mktemp)
+          page=1
+          while :; do
+            result=$(curl --fail --silent --show-error -H "$auth" "$api/deployments?env=preview&page=$page&per_page=25")
+            jq -e '.success and (.result | type == "array")' <<< "$result" >/dev/null
+            jq -r --arg branch "pr-$PR" '.result[] | select(.environment == "preview" and .deployment_trigger.metadata.branch == $branch) | .id' <<< "$result" >> "$ids"
+            count=$(jq '.result | length' <<< "$result")
+            if (( count < 25 )); then break; fi
+            page=$((page + 1))
+          done
+          while IFS= read -r id; do
+            [[ "$id" =~ ^[a-fA-F0-9-]{36}$ ]]
+            curl --fail --silent --show-error -X DELETE -H "$auth" "$api/deployments/$id?force=true" |
+              jq -e '.success' >/dev/null
+          done < "$ids"
+          rm -f "$ids"
