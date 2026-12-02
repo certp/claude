@@ -6,7 +6,11 @@ import { useQuestionGrades, useQuestionReader } from '../catalog/useQuestionRead
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionStore } from '../core/session-store';
 import { KEY } from '../core/storage';
-import { useExplanationLanguage, useQuestionLanguage, useUiLanguage } from '../core/useLanguagePreference';
+import {
+  useExplanationLanguage,
+  useQuestionLanguage,
+  useUiLanguage,
+} from '../core/useLanguagePreference';
 import { useSessionOperation } from '../core/useSessionOperation';
 import { useMemoryFilterOptions, useMemoryNow } from '../memory/useMemory';
 import { useStorageNotice } from '../ui/StorageNotice';
