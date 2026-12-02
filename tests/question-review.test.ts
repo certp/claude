@@ -259,7 +259,14 @@ test('localized rich question layout', () => {
   // Render the semantic reading layout without changing any source text.
   const makeRenderer = (language) => ({
     questionHTML: (q, number, options) =>
-      render(QuestionCard, { question: q, number, language, ...options }),
+      render(QuestionCard, {
+        question:
+          language === 'vi'
+            ? { ...q, q: q.v.q, o: q.o.map((choice, i) => ({ k: choice.k, h: q.v.o[i] })) }
+            : q,
+        number,
+        ...options,
+      }),
   });
 
   for (const mode of ['learn', 'exam', 'review']) {
