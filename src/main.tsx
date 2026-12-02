@@ -15,7 +15,10 @@ const previewPr = import.meta.env.VITE_PREVIEW_PR;
 createRoot(root).render(
   <StrictMode>
     {previewPr && (
-      <div className="bg-warn-soft py-1 text-center text-xs font-medium text-warn" role="status">
+      <div
+        className="bg-warn-soft py-1 text-center text-xs font-medium text-warn"
+        role="status"
+      >
         Preview · PR #{previewPr}
       </div>
     )}
