@@ -1246,12 +1246,14 @@ test('revealed explanations switch quickly between UI language and English', asy
   await toggle.evaluate((element) => {
     window.scrollBy({ top: element.getBoundingClientRect().top - 180, behavior: 'instant' });
   });
+
   const geometry = () =>
     toggle.evaluate((element) => ({
       top: element.getBoundingClientRect().top,
       scrollY: window.scrollY,
       height: document.scrollingElement!.scrollHeight,
     }));
+
   const before = await geometry();
   await toggle.click();
   await expect(explanation.getByRole('status')).toHaveText('Đang tải giải thích…');
@@ -1262,6 +1264,7 @@ test('revealed explanations switch quickly between UI language and English', asy
   expect(loading.height).toBeGreaterThanOrEqual(before.height - 2);
   await expect(explanation).toContainText('Background:');
   await expect(toggle).toBeInViewport();
+  expect(Math.abs((await geometry()).top - before.top)).toBeLessThanOrEqual(2);
   await expect(explanation).not.toContainText('Kiến thức nền:');
   await expect(stem).toHaveText(original);
   await expect(toggle).toContainText('Tiếng Việt');
@@ -1307,12 +1310,14 @@ test('exam review explanation language change does not scroll to question header
   await toggle.evaluate((element) => {
     window.scrollBy({ top: element.getBoundingClientRect().top - 180, behavior: 'instant' });
   });
+
   const geometry = () =>
     toggle.evaluate((element) => ({
       top: element.getBoundingClientRect().top,
       scrollY: window.scrollY,
       height: document.scrollingElement!.scrollHeight,
     }));
+
   const before = await geometry();
   const number = await review.locator('.qnum').innerText();
   await toggle.click();
@@ -1323,5 +1328,6 @@ test('exam review explanation language change does not scroll to question header
   expect(loading.height).toBeGreaterThanOrEqual(before.height - 2);
   await expect(explanation.getByRole('status')).toHaveCount(0);
   await expect(toggle).toBeInViewport();
+  expect(Math.abs((await geometry()).top - before.top)).toBeLessThanOrEqual(2);
   await expect(review.locator('.qnum')).toHaveText(number);
 });

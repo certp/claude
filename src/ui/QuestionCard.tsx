@@ -256,30 +256,50 @@ export function Explanation({
   const missing = q.missingExplanation;
   const resolved = explanation ? resolveChoiceReferences(explanation, q.o) : null;
   const region = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const lastSize = useRef<{ id: string; height: number } | null>(null);
 
-  // A long solution may briefly become a one-line loading or error state.
-  // Reserve its measured height before paint to prevent document scroll clamping.
+  // Preserve document geometry through loading, including when the final
+  // translation is much shorter. Release only height that cannot clamp scrolling.
   useLayoutEffect(() => {
     const element = region.current;
-    if (!element) return;
+    const body = content.current;
+    if (!element || !body) return;
+    const previous = lastSize.current;
+    if (previous?.id !== q.id) element.style.minHeight = '';
     if (loading || error) {
-      const previous = lastSize.current;
       element.style.minHeight = previous?.id === q.id ? previous.height + 'px' : '';
 
       return;
     }
-    element.style.minHeight = '';
 
     function measure() {
-      if (element) lastSize.current = { id: q.id, height: element.getBoundingClientRect().height };
+      if (!element || !body) return;
+      const viewport = document.scrollingElement;
+      if (element.style.minHeight && viewport) {
+        const slack = Math.max(0, viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop);
+        const needed = Math.ceil(element.getBoundingClientRect().height - slack);
+        const natural = Math.ceil(body.getBoundingClientRect().height);
+        element.style.minHeight = needed > natural ? needed + 'px' : '';
+      }
+      lastSize.current = { id: q.id, height: element.getBoundingClientRect().height };
+    }
+
+    function release() {
+      if (element?.style.minHeight) measure();
     }
 
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(element);
+    observer.observe(body);
+    window.addEventListener('scroll', release, { passive: true });
+    window.addEventListener('resize', release);
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', release);
+      window.removeEventListener('resize', release);
+    };
   }, [q.id, loading, error]);
 
   return (
@@ -288,33 +308,38 @@ export function Explanation({
       className="flow-root"
       aria-busy={loading}
     >
-      {(explanation || missing || loading || error || (switchLanguage && q.tip)) && (
-        <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <b>{t('question.explanation')}</b>
-            {switchLanguage && <ExplanationLanguageToggle />}
-          </div>
-          {loading ? (
-            <p role="status">{t('loading.explanation')}</p>
-          ) : error ? (
-            <div role="alert">
-              <p>{t('loading.explanationError')}</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={retry}
-              >
-                {t('common.retry')}
-              </Button>
+      <div
+        ref={content}
+        className="flow-root"
+      >
+        {(explanation || missing || loading || error || (switchLanguage && q.tip)) && (
+          <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <b>{t('question.explanation')}</b>
+              {switchLanguage && <ExplanationLanguageToggle />}
             </div>
-          ) : resolved !== null ? (
-            <Rich html={resolved} />
-          ) : explanation || missing ? (
-            <p>{t(explanation ? 'question.invalidExplanation' : 'missingExplanation')}</p>
-          ) : null}
-        </div>
-      )}
-      {!loading && !error && <AnswerTip question={q} />}
+            {loading ? (
+              <p role="status">{t('loading.explanation')}</p>
+            ) : error ? (
+              <div role="alert">
+                <p>{t('loading.explanationError')}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={retry}
+                >
+                  {t('common.retry')}
+                </Button>
+              </div>
+            ) : resolved !== null ? (
+              <Rich html={resolved} />
+            ) : explanation || missing ? (
+              <p>{t(explanation ? 'question.invalidExplanation' : 'missingExplanation')}</p>
+            ) : null}
+          </div>
+        )}
+        {!loading && !error && <AnswerTip question={q} />}
+      </div>
     </div>
   );
 }
