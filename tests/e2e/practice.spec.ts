@@ -365,10 +365,12 @@ test('production full backup restore, exam resume, submission and review', async
   assert.deepEqual(await stored(), snapshot);
   await page.locator('#memory-import').click();
   await page.locator('#memory-text').fill(JSON.stringify(full));
-  await backupPolicy.press('Enter');
+  await backupPolicy.click();
   await expect(backupPolicy).toHaveAttribute('aria-expanded', 'true');
-  await page.keyboard.press('End');
-  await page.keyboard.press('Enter');
+  const restorePolicy = page.getByRole('option', { name: 'Ưu tiên dữ liệu từ backup' });
+  await expect(restorePolicy).toBeVisible();
+  await restorePolicy.scrollIntoViewIfNeeded();
+  await restorePolicy.click();
   await expect(backupPolicy).toContainText('Ưu tiên dữ liệu từ backup');
   await page.locator('#memory-transfer-action').click();
   await page.locator('#memory-message').filter({ hasText: 'Khôi phục 1 mục' }).waitFor();
