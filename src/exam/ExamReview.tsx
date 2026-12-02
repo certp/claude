@@ -230,7 +230,11 @@ export function ExamReviewContent({
               <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
               {answerLetters(question, question.a)}
             </div>
-            {(question.e || question.tip || question.missingExplanation || solutionLoading || questionError) && (
+            {(question.e ||
+              question.tip ||
+              question.missingExplanation ||
+              solutionLoading ||
+              questionError) && (
               <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
                 <Explanation
                   question={question}
