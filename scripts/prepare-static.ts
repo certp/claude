@@ -8,12 +8,13 @@ import { isDeepStrictEqual } from 'node:util';
 import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
 import {
   BANK_FORMAT,
-  PACKS,
+  packNames,
+  type QuestionRecord,
   openProtectedBank,
   type ProtectedQuestionBank,
 } from '../src/catalog/protected-question-bank.ts';
 import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
-import type { CertId, Question } from '../src/catalog/types';
+import type { CertId } from '../src/catalog/types';
 import { isBuildVersion } from '../src/core/build-version.ts';
 import { deriveBuildMaterial } from './private/build-material.ts';
 
@@ -63,17 +64,12 @@ function assertKeys(value: object, keys: string[], label: string) {
   assert.ok(Object.keys(value).sort().join(',') === keys.sort().join(','), label);
 }
 
-function contentStrings(question: Question) {
+function contentStrings(question: QuestionRecord) {
   const values = [
-    question.q,
-    question.e,
-    question.v?.q,
-    question.v?.e,
-    ...question.o.map(({ h }) => h),
-    ...(question.v?.o ?? []),
-    question.tip?.text,
-    question.tip?.contrast,
-    ...(question.tip?.cues ?? []).flatMap(({ phrase, label }) => [phrase, label]),
+    ...Object.values(question.questions).flatMap(({ stem, choices }) => [stem, ...Object.values(choices)]),
+    ...Object.values(question.explanations).flatMap(({ html, tip }) => [
+      html, tip?.text, tip?.contrast, ...(tip?.cues ?? []).flatMap(({ phrase, label }) => [phrase, label]),
+    ]),
   ];
 
   return values.filter((value): value is string => typeof value === 'string' && value.length >= 40);
@@ -94,7 +90,7 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
   assert.equal(encrypted.origin, process.env.QUESTION_BANK_ORIGIN ?? '', 'Incorrect build origin');
   const binary = new Map<string, Buffer>();
   const ivs = new Set<string>();
-  for (const pack of PACKS) {
+  for (const pack of packNames(encrypted)) {
     const descriptor = encrypted.packs[pack];
     assertKeys(descriptor, ['name', 'size', 'share', 'records'], 'Unexpected pack fields');
     const { name, size, share, records } = descriptor;
@@ -104,7 +100,9 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
     assert.equal(name, cert + '-' + pack + '-' + hash + '.bin', 'Invalid pack digest');
     assert.equal(Buffer.from(share, 'base64').length, 32, 'Invalid key share');
     assert.equal(records.length, encrypted.index.length, 'Invalid pack inventory');
-    for (const [offset, length] of records) {
+    for (const range of records) {
+      if (!range) continue;
+      const [offset, length] = range;
       assert.ok(offset >= 0 && length > 28 && offset + length <= size, 'Invalid record range');
       const iv = bytes.subarray(offset, offset + 12).toString('base64');
       assert.ok(!ivs.has(iv), 'Duplicate IV');
@@ -122,7 +120,7 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
   );
   let count = 0;
   const source = fileURLToPath(new URL('../questions/data/', import.meta.url));
-  for (const question of readQuestions(source, cert) as Iterable<Question>) {
+  for (const question of readQuestions(source, cert) as Iterable<QuestionRecord>) {
     assert.equal(reader.metadata[count++]?.id, question.id, 'Question order mismatch');
     assert.ok(isDeepStrictEqual(await reader.read(question.id), question), 'Record mismatch');
     for (const value of contentStrings(question)) {

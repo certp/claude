@@ -4,7 +4,10 @@ import { test } from 'vite-plus/test';
 
 import { i18n } from '../src/core/i18n';
 import {
+  EXPLANATION_LANGUAGE_KEY,
   isDisplayLanguage,
+  isExplanationPreference,
+  resolveExplanationLanguage,
   normalizeLanguage,
   QUESTION_LANGUAGE_KEY,
   UI_LANGUAGE_KEY,
@@ -45,4 +48,15 @@ test('UI locale catalogs have exactly the same nonempty keys and interpolation p
 test('question and interface language have distinct storage keys', () => {
   assert.equal(QUESTION_LANGUAGE_KEY, 'ccprac.v1.lang');
   assert.notEqual(QUESTION_LANGUAGE_KEY, UI_LANGUAGE_KEY);
+});
+
+test('explanation language follows the interface by default or uses an independent override', () => {
+  assert.notEqual(EXPLANATION_LANGUAGE_KEY, QUESTION_LANGUAGE_KEY);
+  assert.notEqual(EXPLANATION_LANGUAGE_KEY, UI_LANGUAGE_KEY);
+  assert.equal(resolveExplanationLanguage(null, 'vi'), 'vi');
+  assert.equal(resolveExplanationLanguage('auto', 'en'), 'en');
+  assert.equal(resolveExplanationLanguage('vi', 'en'), 'vi');
+  assert.equal(resolveExplanationLanguage('en', 'vi'), 'en');
+  assert.equal(isExplanationPreference('both'), false);
+  assert.equal(isExplanationPreference('auto'), true);
 });

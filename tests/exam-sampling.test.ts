@@ -1,7 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -9,7 +6,7 @@ import { test, beforeEach, afterEach, vi } from 'vite-plus/test';
 
 import { certById } from '../src/catalog/certificates.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import { createQuestionBank } from '../src/catalog/question-bank.ts';
+import { createAuditBank, readAuditQuestions } from './source-bank.ts';
 import { startExam, retakeExam } from '../src/exam/exam-actions.ts';
 import { ExamIntro } from '../src/exam/ExamIntro.tsx';
 import {
@@ -25,14 +22,10 @@ import {
 
 beforeEach(() => vi.stubGlobal('localStorage', { getItem: () => null }));
 afterEach(() => vi.unstubAllGlobals());
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = Object.fromEntries(
   Object.keys(BLUEPRINTS).map((cert) => [
     cert,
-    createQuestionBank(
-      cert,
-      JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8')).qs,
-    ),
+    createAuditBank(cert, readAuditQuestions(cert)),
   ]),
 );
 

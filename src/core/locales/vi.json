@@ -334,5 +334,7 @@
   "common.done": "Xong",
   "language.ui": "Ngôn ngữ giao diện",
   "language.question": "Ngôn ngữ đề thi",
-  "question.invalidExplanation": "Không thể hiển thị lời giải vì tham chiếu đáp án không hợp lệ."
+  "question.invalidExplanation": "Không thể hiển thị lời giải vì tham chiếu đáp án không hợp lệ.",
+  "language.explanation": "Ngôn ngữ giải thích",
+  "language.followUi": "Theo giao diện"
 }

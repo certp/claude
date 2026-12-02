@@ -334,5 +334,7 @@
   "common.done": "Done",
   "language.ui": "Interface language",
   "language.question": "Question language",
-  "question.invalidExplanation": "This explanation is unavailable because its answer references are invalid."
+  "question.invalidExplanation": "This explanation is unavailable because its answer references are invalid.",
+  "language.explanation": "Explanation language",
+  "language.followUi": "Follow interface"
 }

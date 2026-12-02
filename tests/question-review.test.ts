@@ -1,7 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -17,8 +14,8 @@ import {
 } from '../src/exam/review.ts';
 import { formatQuestionStem, resolveChoiceReferences } from '../src/ui/question-card.ts';
 import { QuestionCard, Feedback, AnswerTip, Explanation } from '../src/ui/QuestionCard.tsx';
+import { readAuditQuestions } from './source-bank.ts';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const render = (component, props) => renderToStaticMarkup(React.createElement(component, props));
 
@@ -287,7 +284,7 @@ test('localized rich question layout', () => {
 });
 
 test('all original question stems preserve content and literal quotations', () => {
-  const ccaf = JSON.parse(readFileSync(join(root, 'data', 'ccaf.json'), 'utf8')).qs;
+  const ccaf = readAuditQuestions('ccaf');
   const example = ccaf.find((q) => q.id === '297');
 
   const stripMarkup = (value) => value.replace(/<[^>]*>/g, '');
@@ -308,7 +305,7 @@ test('all original question stems preserve content and literal quotations', () =
   };
   const affected = [];
   for (const cert of ['ccaf', 'ccao', 'ccdf']) {
-    const bank = JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8')).qs;
+    const bank = readAuditQuestions(cert);
     for (const q of bank) {
       for (const [lang, stem] of [
         ['en', q.q],
@@ -442,7 +439,7 @@ test('choice labels and bilingual explanations agree after shuffling and grading
   assert.match(feedback, /Đáp án đúng: <b>A<\/b>/);
   assert.match(feedback, /Practice answer: A/);
   assert.match(feedback, /C is wrong/);
-  const vi = render(Explanation, { question: shuffled, language: 'vi' });
+  const vi = render(Explanation, { question: { ...shuffled, e: question.v.e } });
   assert.match(vi, /Đáp án tham khảo: A/);
   assert.match(vi, /C không đúng/);
   assert.doesNotMatch(vi, /\[\[choices?:|Ký hiệu đề gốc/);
@@ -471,30 +468,23 @@ test('explicit references support groups and arbitrary stable keys without chang
   assert.doesNotMatch(invalid, /\[\[choice:/);
 });
 
-test('explanations follow language preference and fall back to existing content', () => {
-  const question = {
-    ...questions[0],
-    e: 'English explanation marker',
-    v: { q: 'Translated question', o: ['A', 'B', 'C'], e: 'Vietnamese explanation marker' },
-  };
-  const en = render(Explanation, { question, language: 'en' });
-  const vi = render(Explanation, { question, language: 'vi' });
+test('explanations render only the selected solution and never fall back', () => {
+  const en = render(Explanation, {
+    question: { ...questions[0], e: 'English explanation marker' },
+  });
+  const viQuestion = { ...questions[0], e: 'Vietnamese explanation marker' };
+  const vi = render(Explanation, { question: viQuestion });
 
   assert.match(en, /English explanation marker/);
   assert.doesNotMatch(en, /Vietnamese explanation marker/);
   assert.match(vi, /Vietnamese explanation marker/);
   assert.doesNotMatch(vi, /English explanation marker/);
   const missing = render(Explanation, {
-    question: { ...question, v: { q: question.v.q, o: question.v.o } },
-    language: 'vi',
+    question: { ...questions[0], e: undefined, missingExplanation: true },
   });
   assert.match(missing, /Chưa có lời giải bằng ngôn ngữ này/);
-  assert.doesNotMatch(missing, /English explanation marker/);
-  const feedback = render(Feedback, { question, selected: ['a'], language: 'vi' });
+  assert.doesNotMatch(missing, /English explanation marker|Multi-answer explanation/);
+  const feedback = render(Feedback, { question: viQuestion, selected: ['a'] });
   assert.match(feedback, /Vietnamese explanation marker/);
   assert.doesNotMatch(feedback, /English explanation marker/);
-  for (const language of ['en', 'vi']) {
-    const legacy = render(Explanation, { question: questions[0], language });
-    assert.equal((legacy.match(/Multi-answer explanation/g) ?? []).length, 1);
-  }
 });

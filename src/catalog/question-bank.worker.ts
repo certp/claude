@@ -1,13 +1,12 @@
-import { openProtectedBank, type ProtectedQuestionBank } from './protected-question-bank';
+import { memoryMultilingualSource, openProtectedBank, type ProtectedQuestionBank, type QuestionRecord } from './protected-question-bank';
 import {
   gradeQuestions,
-  memoryQuestionSource,
   readQuestionView,
   type QuestionSource,
 } from './question-reader';
 import { wire, type WireMessage } from './question-worker-protocol';
 import type { WorkerRequest, WorkerResponse, WorkerValue } from './question-worker-protocol';
-import type { CertId, Question } from './types';
+import type { CertId } from './types';
 
 declare const __QUESTION_BANK_MASKS__: Record<CertId, string>;
 
@@ -34,7 +33,7 @@ function bankFor(cert: CertId) {
   if (!bank) {
     bank = sources[cert]().then(({ default: source }) =>
       import.meta.env.DEV
-        ? memoryQuestionSource((source as { qs: Question[] }).qs)
+        ? memoryMultilingualSource((source as { qs: QuestionRecord[] }).qs)
         : openProtectedBank(
             source as unknown as ProtectedQuestionBank,
             cert,
@@ -65,7 +64,6 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
       signal,
       request.language ?? 'en',
       request.explanationLanguage,
-      request.cert !== 'ccap',
     );
   }
 

@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import type { DisplayLanguage } from '../catalog/types';
 import { useStorageNotice } from '../ui/StorageNotice';
 import { i18n } from './i18n';
-import { QUESTION_LANGUAGE_KEY, UI_LANGUAGE_KEY, normalizeLanguage } from './language';
+import { EXPLANATION_LANGUAGE_KEY, QUESTION_LANGUAGE_KEY, UI_LANGUAGE_KEY, isExplanationPreference, normalizeLanguage, resolveExplanationLanguage, type ExplanationPreference } from './language';
 import { LS } from './storage';
 import { useStorageSnapshot } from './useStorageSnapshot';
 
 const questionLanguageKeys = [QUESTION_LANGUAGE_KEY];
+const explanationLanguageKeys = [EXPLANATION_LANGUAGE_KEY];
 
 export function useUiLanguage() {
   const { i18n: instance } = useTranslation('practice', { i18n });
@@ -31,4 +32,18 @@ export function useQuestionLanguage() {
   }
 
   return [language, setLanguage] as const;
+}
+
+export function useExplanationLanguage() {
+  const [stored] = useStorageSnapshot(explanationLanguageKeys);
+  const [uiLanguage] = useUiLanguage();
+  const report = useStorageNotice();
+  const preference = isExplanationPreference(stored) ? stored : 'auto';
+  const language = resolveExplanationLanguage(preference, uiLanguage);
+
+  function setPreference(next: ExplanationPreference) {
+    if (!LS.set(EXPLANATION_LANGUAGE_KEY, next)) report('storage.language');
+  }
+
+  return [language, preference, setPreference] as const;
 }

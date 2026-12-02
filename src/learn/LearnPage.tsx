@@ -5,7 +5,7 @@ import { hasSolution } from '../catalog/question-reader';
 import type { Certificate, ReadableQuestionBank, LearnSession } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
 import type { SessionStore } from '../core/session-store';
-import { useUiLanguage } from '../core/useLanguagePreference';
+import { useExplanationLanguage, useUiLanguage } from '../core/useLanguagePreference';
 import { hasPriorityFilter } from '../memory/memory-view';
 import { MemoryTag } from '../memory/MemoryTag';
 import { learnLayoutClass, practiceMainClass, questionPanelClass } from '../ui/classes';
@@ -47,7 +47,6 @@ export function LearnPage({
     pending,
     gradesPending,
     items,
-    language,
     reveal,
     confirmReset,
     setConfirmReset,
@@ -159,7 +158,6 @@ export function LearnPage({
                       checked={checked}
                       mode="learn"
                       showResult={checked}
-                      language={language}
                       onSelect={select}
                       memoryTag={
                         <MemoryTag
@@ -174,7 +172,6 @@ export function LearnPage({
                         question={q}
                         selected={selected}
                         reveal={reveal}
-                        language={language}
                       />
                     ) : (
                       q.m > 1 && (
@@ -318,6 +315,7 @@ function LearnSettings({ model }: { model: LearnModel }) {
   const { t } = useUiTranslation();
   const { s, language, setLanguage, reorder } = model;
   const [uiLanguage, setUiLanguage] = useUiLanguage();
+  const [, explanationPreference, setExplanationPreference] = useExplanationLanguage();
 
   return (
     <>
@@ -333,6 +331,12 @@ function LearnSettings({ model }: { model: LearnModel }) {
           kind="question"
           language={language}
           onChange={setLanguage}
+        />
+        <LanguageSelect
+          id="explanation-language-select"
+          kind="explanation"
+          language={explanationPreference}
+          onChange={setExplanationPreference}
         />
         <div className="grid gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">{t('learn.order')}</span>

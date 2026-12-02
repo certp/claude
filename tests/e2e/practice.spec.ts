@@ -2,11 +2,10 @@ import * as ledger from '../../src/memory/ledger.ts';
 const api = ledger;
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
-import type { Question } from '../../src/catalog/types';
+import { readAuditQuestions } from '../source-bank.ts';
 const T = 1700000000000;
 const events = [
   {
@@ -69,9 +68,7 @@ function productionPractice(page: Page) {
 }
 
 async function seedBackupRound(page: Page, appUrl: string, withLegacy = false) {
-  const questions: Question[] = JSON.parse(
-    readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
-  ).qs;
+  const questions = readAuditQuestions('ccaf');
   const first = questions[0];
   const next = questions[1];
   const snapshot = {
@@ -220,9 +217,7 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await expect(page.locator('#question-count')).toHaveCount(0);
   await page.locator('[data-order="rnd"]').click();
   await page.getByRole('button', { name: 'Xong', exact: true }).click();
-  const questions = JSON.parse(
-    readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
-  ).qs;
+  const questions = readAuditQuestions('ccaf');
   const byQuestion = new Map(questions.map((q) => [q.id, q]));
   const initial = await stored();
   assert.equal(initial.order.length, questions.length);
@@ -813,9 +808,7 @@ test('combined multi-select filters preserve progress and apply union within eac
   const trigger = navigator.getByRole('button', { name: 'Lọc câu hỏi' });
   const popup = page.getByRole('dialog', { name: 'Lọc câu hỏi' });
   const nodes = navigator.locator('[data-go]');
-  const questions: Question[] = JSON.parse(
-    readFileSync(new URL('../../data/ccaf.json', import.meta.url), 'utf8'),
-  ).qs;
+  const questions = readAuditQuestions('ccaf');
   const { stored } = productionPractice(page);
   const selectedTopics = ['d1', 'd2'];
 
@@ -1176,4 +1169,37 @@ test('exam preparation pins question locale independently of interface changes',
   await page.reload();
   await expect(page.locator('#main-slot .qnum')).toHaveText('Question 2');
   expect(await sessionLanguage()).toBe('en');
+});
+
+test('explicit Vietnamese explanation with English UI and question loads only three packs', async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
+  await page.addInitScript(() => {
+    localStorage.setItem('ccprac.v1.lang', JSON.stringify('en'));
+    localStorage.setItem('ccprac.v1.uiLang', JSON.stringify('en'));
+    localStorage.setItem('ccprac.v1.explanationLang', JSON.stringify('vi'));
+  });
+  await page.goto(baseURL + 'ccap/learn/');
+  const stem = page.locator('#main-slot .qtext');
+  await expect(stem).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.locator('#settings-toggle').click();
+  await expect(page.locator('#explanation-language-select')).toContainText('Tiếng Việt');
+  await page.keyboard.press('Escape');
+  const english = await stem.innerText();
+  const choices = page.locator('#main-slot [data-opt]');
+  const check = page.locator('#btn-check');
+  for (let i = 0; i < (await choices.count()); i++) {
+    await choices.nth(i).click();
+    if (await check.isEnabled()) break;
+  }
+  await check.click();
+  const explanation = page.locator('#main-slot .why');
+  await expect(explanation).toContainText('Kiến thức nền:');
+  await expect(explanation).not.toContainText('Background:');
+  await expect(stem).toHaveText(english);
+  const response = await page.request.get(baseURL + '__e2e_bank_requests');
+  expect(response.ok()).toBe(true);
+  const paths = (await response.json()) as string[];
+  const packs = paths.flatMap((path) => path.match(/\/ccap-(core|questions-en|questions-vi|explanations-en|explanations-vi)-[0-9a-f]+\.bin$/)?.[1] ?? []).sort();
+  expect(packs).toEqual(['core', 'explanations-vi', 'questions-en']);
 });

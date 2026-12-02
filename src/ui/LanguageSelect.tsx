@@ -2,26 +2,21 @@ import { useTranslation } from 'react-i18next';
 
 import type { DisplayLanguage } from '../catalog/types';
 import { i18n } from '../core/i18n';
-import { isDisplayLanguage } from '../core/language';
+import { isDisplayLanguage, isExplanationPreference, type ExplanationPreference } from '../core/language';
 import { Field, FieldLabel } from './components/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/select';
 
-export function LanguageSelect({
-  language,
-  onChange,
-  id,
-  kind,
-  disabled = false,
-}: {
-  language: DisplayLanguage;
-  onChange: (language: DisplayLanguage) => void;
-  id: string;
-  kind: 'ui' | 'question';
-  disabled?: boolean;
-}) {
+type LanguageSelectProps = { id: string; disabled?: boolean } & (
+  | { kind: 'ui' | 'question'; language: DisplayLanguage; onChange: (language: DisplayLanguage) => void }
+  | { kind: 'explanation'; language: ExplanationPreference; onChange: (language: ExplanationPreference) => void }
+);
+
+export function LanguageSelect(props: LanguageSelectProps) {
+  const { id, kind, language, disabled = false } = props;
   const { t } = useTranslation('practice', { i18n });
-  const label = t(kind === 'ui' ? 'language.ui' : 'language.question');
+  const label = t(`language.${kind}`);
   const languageOptions = [
+    ...(kind === 'explanation' ? [{ value: 'auto', label: t('language.followUi') }] : []),
     { value: 'en', label: t('english') },
     { value: 'vi', label: t('vietnamese') },
   ];
@@ -34,7 +29,9 @@ export function LanguageSelect({
         items={languageOptions}
         value={language}
         onValueChange={(value) => {
-          if (isDisplayLanguage(value)) onChange(value);
+          if (props.kind === 'explanation') {
+            if (isExplanationPreference(value)) props.onChange(value);
+          } else if (isDisplayLanguage(value)) props.onChange(value);
         }}
       >
         <SelectTrigger id={id}>

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
-import { PACKS } from '../src/catalog/protected-question-bank.ts';
-import type { CertId, Question } from '../src/catalog/types';
+import { packNames, type QuestionRecord } from '../src/catalog/protected-question-bank.ts';
+import type { CertId } from '../src/catalog/types';
 import { protectQuestionBank } from './private/protection.ts';
 
 const source = fileURLToPath(new URL('../questions/data/', import.meta.url));
@@ -18,7 +18,7 @@ export function compileQuestionBanks(masks: Record<CertId, string>) {
   mkdirSync(assets, { recursive: true });
   for (const cert of Object.keys(masks) as CertId[]) {
     const { bank, chunks } = protectQuestionBank(
-      readQuestions(source, cert) as Iterable<Question>,
+      readQuestions(source, cert) as Iterable<QuestionRecord>,
       cert,
       process.env.QUESTION_BANK_ORIGIN ?? '',
       masks[cert],
@@ -27,12 +27,12 @@ export function compileQuestionBanks(masks: Record<CertId, string>) {
     const manifest = JSON.stringify(bank);
     writeFileSync(join(manifests, cert + '.json'), manifest);
     console.log(
-      'BANK6 ' +
+      'BANK7 ' +
         cert +
         ' manifest=' +
         Buffer.byteLength(manifest) +
         ' ' +
-        PACKS.map((pack) => pack + '=' + bank.packs[pack].size).join(' '),
+        packNames(bank).map((pack) => pack + '=' + bank.packs[pack].size).join(' '),
     );
   }
 }

@@ -4,7 +4,7 @@ export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap';
 
 export type PracticeMode = 'learn' | 'exam';
 
-// The compiler's round-trip verifier can read both packs; the UI cannot.
+// Legacy backup preferences may contain 'both'; runtime selects one locale.
 export type Language = 'en' | 'vi' | 'both';
 
 export type DisplayLanguage = Exclude<Language, 'both'>;
@@ -24,10 +24,7 @@ export type QuestionContent = {
   q: string;
   o: Choice[];
   m: number;
-  v?: { q: string; o: string[]; e?: string };
   qualityFlags?: string[];
-  hasTranslation?: boolean;
-  hasLocalizedExplanation?: boolean;
 };
 
 export type QuestionSolution = {
@@ -68,7 +65,6 @@ export type QuestionBank = {
 
 export type ReadableQuestionBank = QuestionBank & { reader: QuestionReader };
 
-export type SourceQuestionBank = QuestionBank & { qs: Question[]; byId: Record<string, Question> };
 
 export type Certificate = {
   id: CertId;
