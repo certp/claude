@@ -1137,10 +1137,10 @@ test('question and interface languages change independently', async ({ page, bas
   const vietnamese = await stem.innerText();
   expect(await requestedPacks()).toEqual(['core', 'questions-vi']);
   await expect(page.locator('#btn-peek')).toHaveCount(0);
-  await page.locator('#settings-toggle').click();
-  const select = page.locator('#language-select');
-  await chooseEnglish(page, select, 'Ngôn ngữ đề thi');
-  await page.keyboard.press('Escape');
+  const questionToggle = page.locator('#question-language-toggle');
+  await expect(questionToggle).toHaveText('EN');
+  await questionToggle.click();
+  await expect(questionToggle).toHaveText('VI');
   await expect(stem).not.toHaveText(vietnamese);
   await expect(stem).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
@@ -1249,9 +1249,21 @@ test('explicit Vietnamese explanation with English UI and question loads only th
     )
     .sort();
   expect(packs).toEqual(['core', 'explanations-vi', 'questions-en']);
+
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect(explanation).toHaveCSS('font-size', '18px');
+  const toggle = page.locator('#explanation-language-toggle');
+  await expect(toggle).toContainText('English');
+  await toggle.click();
+  await expectExplanation(explanation, translated.en);
+  await expect(toggle).toContainText('Tiếng Việt');
+  await toggle.click();
+  await expectExplanation(explanation, translated.vi);
+  await expect(stem).toHaveText(english);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-test('revealed explanations switch quickly between UI language and English', async ({
+test('revealed explanations switch quickly between Vietnamese and English', async ({
   page,
   baseURL,
 }) => {

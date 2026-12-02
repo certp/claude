@@ -4,7 +4,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 
 import type { Question, QuestionView, ReviewStatus } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
-import { useExplanationLanguage, useUiLanguage } from '../core/useLanguagePreference';
+import { useExplanationLanguage } from '../core/useLanguagePreference';
 import { L, same } from '../core/utils.ts';
 import { Button } from './components/button';
 import { Toggle } from './components/toggle-group';
@@ -186,7 +186,7 @@ export function AnswerTip({ question: q }: { question: Question }) {
   return (
     <aside
       className={
-        'answer-tip mt-3.5 rounded-[10px] border border-l-[3px] border-line bg-surface px-3.5 py-3 text-sm leading-[1.65] [overflow-wrap:anywhere] text-ink [&_code]:[overflow-wrap:anywhere] [&_code]:whitespace-normal [&_h5]:mb-1.5 [&_h5]:font-bold ' +
+        'answer-tip mt-3.5 rounded-[10px] border border-l-[3px] border-line bg-surface px-3.5 py-3 text-sm leading-[1.65] min-[1800px]:text-lg [overflow-wrap:anywhere] text-ink [&_code]:[overflow-wrap:anywhere] [&_code]:whitespace-normal [&_h5]:mb-1.5 [&_h5]:font-bold ' +
         (caution ? 'caution border-l-bad!' : 'border-l-accent!')
       }
     >
@@ -198,7 +198,7 @@ export function AnswerTip({ question: q }: { question: Question }) {
         </p>
       )}
       {cues.length > 0 && (
-        <div className="tip-keywords mt-2 text-[13px] text-muted">
+        <div className="tip-keywords mt-2 text-[13px] text-muted min-[1800px]:text-lg">
           <b>{t('question.cues')}</b>{' '}
           {cues.map((cue, i) => (
             <React.Fragment key={i}>
@@ -221,10 +221,8 @@ type ExplanationOptions = {
 
 function ExplanationLanguageToggle() {
   const { t } = useUiTranslation();
-  const [uiLanguage] = useUiLanguage();
   const [language, , setPreference] = useExplanationLanguage();
-  if (uiLanguage === 'en') return null;
-  const target = language === 'en' ? 'auto' : 'en';
+  const target = language === 'en' ? 'vi' : 'en';
   const label = t(target === 'en' ? 'english' : 'vietnamese');
 
   return (
@@ -314,7 +312,7 @@ export function Explanation({
         ref={content}
         className="flow-root"
       >
-        <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+        <div className="why rich min-w-0 text-sm leading-relaxed min-[1800px]:text-lg [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <b>{t('question.explanation')}</b>
             {switchLanguage && <ExplanationLanguageToggle />}
