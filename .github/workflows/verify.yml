@@ -190,7 +190,7 @@ jobs:
           fi
           protection=$(jq -r '.ssoProtection.deploymentType // "disabled"' <<< "$project")
           case "$protection" in
-            preview|all|prod_deployment_urls_and_all_previews) ;;
+            preview|all|all_except_custom_domains|prod_deployment_urls_and_all_previews) ;;
             *)
               echo "::error::Unsupported Vercel Authentication setting: $protection. Enable Standard Protection or stronger."
               exit 1
