@@ -39,6 +39,7 @@ export function LearnPage({
   const {
     q,
     questionError,
+    solutionLoading,
     retryQuestion,
     id,
     n,
@@ -172,6 +173,12 @@ export function LearnPage({
                         question={q}
                         selected={selected}
                         reveal={reveal}
+                        explanationOptions={{
+                          switchLanguage: true,
+                          loading: solutionLoading,
+                          error: questionError,
+                          retry: retryQuestion,
+                        }}
                       />
                     ) : (
                       q.m > 1 && (

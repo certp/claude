@@ -62,6 +62,7 @@ export function ExamReview({
   const {
     question: rawQuestion,
     error,
+    solutionLoading,
     retry,
   } = useQuestionReader(bank, id, true, language, explanationLanguage);
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
@@ -90,6 +91,7 @@ export function ExamReview({
       id={id}
       question={question}
       questionError={error}
+      solutionLoading={solutionLoading}
       retryQuestion={retry}
     />
   );
@@ -108,6 +110,7 @@ export function ExamReviewContent({
   id,
   question,
   questionError,
+  solutionLoading,
   retryQuestion,
   grades,
   language = 'en',
@@ -119,6 +122,7 @@ export function ExamReviewContent({
   id: string;
   question: Question | null;
   questionError?: Error;
+  solutionLoading?: boolean;
   retryQuestion?: () => void;
   language?: DisplayLanguage;
   onLanguageChange?: (language: DisplayLanguage) => void;
@@ -226,9 +230,15 @@ export function ExamReviewContent({
               <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
               {answerLetters(question, question.a)}
             </div>
-            {(question.e || question.tip || question.missingExplanation) && (
+            {(question.e || question.tip || question.missingExplanation || solutionLoading || questionError) && (
               <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
-                <Explanation question={question} />
+                <Explanation
+                  question={question}
+                  switchLanguage={!!onExplanationChange}
+                  loading={solutionLoading}
+                  error={questionError}
+                  retry={retryQuestion}
+                />
               </div>
             )}
           </Card>

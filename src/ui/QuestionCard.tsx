@@ -1,9 +1,12 @@
+import { Languages } from 'lucide-react';
 import type { ReactNode } from 'react';
 import React from 'react';
 
 import type { Question, QuestionView, ReviewStatus } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
+import { useExplanationLanguage, useUiLanguage } from '../core/useLanguagePreference';
 import { L, same } from '../core/utils.ts';
+import { Button } from './components/button';
 import { Toggle } from './components/toggle-group';
 import { formatQuestionStem, resolveChoiceReferences } from './question-card.ts';
 
@@ -209,7 +212,45 @@ export function AnswerTip({ question: q }: { question: Question }) {
   );
 }
 
-export function Explanation({ question: q }: { question: Question }) {
+type ExplanationOptions = {
+  switchLanguage?: boolean;
+  loading?: boolean;
+  error?: Error;
+  retry?: () => void;
+};
+
+function ExplanationLanguageToggle() {
+  const { t } = useUiTranslation();
+  const [uiLanguage] = useUiLanguage();
+  const [language, , setPreference] = useExplanationLanguage();
+  if (uiLanguage === 'en') return null;
+  const target = language === 'en' ? 'auto' : 'en';
+  const label = t(target === 'en' ? 'english' : 'vietnamese');
+
+  return (
+    <Button
+      id="explanation-language-toggle"
+      variant="outline"
+      size="sm"
+      aria-label={t('language.switchExplanation', { language: label })}
+      onClick={() => setPreference(target)}
+    >
+      <Languages
+        className="size-3.5"
+        aria-hidden="true"
+      />
+      {label}
+    </Button>
+  );
+}
+
+export function Explanation({
+  question: q,
+  switchLanguage = false,
+  loading = false,
+  error,
+  retry,
+}: { question: Question } & ExplanationOptions) {
   const { t } = useUiTranslation();
   const explanation = q.e;
   const missing = q.missingExplanation;
@@ -217,17 +258,33 @@ export function Explanation({ question: q }: { question: Question }) {
 
   return (
     <>
-      {(explanation || missing) && (
+      {(explanation || missing || loading || error || (switchLanguage && q.tip)) && (
         <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-          <b>{t('question.explanation')}</b>
-          {resolved !== null ? (
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <b>{t('question.explanation')}</b>
+            {switchLanguage && <ExplanationLanguageToggle />}
+          </div>
+          {loading ? (
+            <p role="status">{t('loading.explanation')}</p>
+          ) : error ? (
+            <div role="alert">
+              <p>{t('loading.explanationError')}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={retry}
+              >
+                {t('common.retry')}
+              </Button>
+            </div>
+          ) : resolved !== null ? (
             <Rich html={resolved} />
-          ) : (
+          ) : explanation || missing ? (
             <p>{t(explanation ? 'question.invalidExplanation' : 'missingExplanation')}</p>
-          )}
+          ) : null}
         </div>
       )}
-      <AnswerTip question={q} />
+      {!loading && !error && <AnswerTip question={q} />}
     </>
   );
 }
@@ -236,10 +293,12 @@ export function Feedback({
   question: q,
   selected,
   reveal = false,
+  explanationOptions,
 }: {
   question: Question;
   selected: string[];
   reveal?: boolean;
+  explanationOptions?: ExplanationOptions;
 }) {
   const { t } = useUiTranslation();
   const ok = same(selected, q.a),
@@ -266,7 +325,10 @@ export function Feedback({
       <div className="ans mb-2 text-sm">
         {t('question.rightColon')} <b>{letters}</b>
       </div>
-      <Explanation question={q} />
+      <Explanation
+        question={q}
+        {...explanationOptions}
+      />
     </div>
   );
 }

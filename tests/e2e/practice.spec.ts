@@ -1213,3 +1213,51 @@ test('explicit Vietnamese explanation with English UI and question loads only th
     .sort();
   expect(packs).toEqual(['core', 'explanations-vi', 'questions-en']);
 });
+
+test('revealed explanations switch quickly between UI language and English', async ({
+  page,
+  baseURL,
+}) => {
+  await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
+  await page.addInitScript(() => {
+    localStorage.setItem('ccprac.v1.lang', JSON.stringify('en'));
+    localStorage.setItem('ccprac.v1.uiLang', JSON.stringify('vi'));
+  });
+  await page.goto(baseURL + 'ccap/learn/');
+  const stem = page.locator('#main-slot .qtext');
+  await expect(stem).toBeVisible();
+  const original = await stem.innerText();
+  const choices = page.locator('#main-slot [data-opt]');
+  const check = page.locator('#btn-check');
+  for (let i = 0; i < (await choices.count()); i++) {
+    await choices.nth(i).click();
+    if (await check.isEnabled()) break;
+  }
+  const toggle = page.locator('#explanation-language-toggle');
+  await expect(toggle).toHaveCount(0);
+  await check.click();
+  const explanation = page.locator('#main-slot .why');
+  await expect(explanation).toContainText('Kiến thức nền:');
+  await expect(toggle).toContainText('English');
+  await toggle.click();
+  await expect(explanation).toContainText('Background:');
+  await expect(explanation).not.toContainText('Kiến thức nền:');
+  await expect(stem).toHaveText(original);
+  await expect(toggle).toContainText('Tiếng Việt');
+  await toggle.click();
+  await expect(explanation).toContainText('Kiến thức nền:');
+  await expect(explanation).not.toContainText('Background:');
+  await expect(stem).toHaveText(original);
+  const response = await page.request.get(baseURL + '__e2e_bank_requests');
+  expect(response.ok()).toBe(true);
+  const paths = (await response.json()) as string[];
+  const packs = paths
+    .flatMap(
+      (path) =>
+        path.match(
+          /\/ccap-(core|questions-en|questions-vi|explanations-en|explanations-vi)-[0-9a-f]+\.bin$/,
+        )?.[1] ?? [],
+    )
+    .sort();
+  expect(packs).toEqual(['core', 'explanations-en', 'explanations-vi', 'questions-en']);
+});

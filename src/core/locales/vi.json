@@ -336,5 +336,8 @@
   "language.question": "Ngôn ngữ đề thi",
   "question.invalidExplanation": "Không thể hiển thị lời giải vì tham chiếu đáp án không hợp lệ.",
   "language.explanation": "Ngôn ngữ giải thích",
-  "language.followUi": "Theo giao diện"
+  "language.followUi": "Theo giao diện",
+  "language.switchExplanation": "Chuyển giải thích sang {{language}}",
+  "loading.explanation": "Đang tải giải thích…",
+  "loading.explanationError": "Không thể tải giải thích. Hãy kiểm tra kết nối rồi thử lại."
 }

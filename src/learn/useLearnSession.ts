@@ -42,6 +42,7 @@ export function useLearnSession(
   const {
     question: rawQuestion,
     error: questionError,
+    solutionLoading,
     retry: retryQuestion,
   } = useQuestionReader(bank, id, checked, language, explanationLanguage);
   const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
@@ -146,6 +147,7 @@ export function useLearnSession(
     s,
     q,
     questionError,
+    solutionLoading,
     retryQuestion,
     id,
     n,
