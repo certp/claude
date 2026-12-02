@@ -2,7 +2,7 @@
   "language": "Language",
   "english": "English",
   "vietnamese": "Tiếng Việt",
-  "missingExplanation": "No explanation available in this language.",
+  "missingExplanation": "No explanation available in this language. The answer remains visible above.",
   "home.chooseTrack": "Choose a track",
   "home.certificates": "Your certifications",
   "home.subtitle": "Study at your own pace or try a mock exam.",

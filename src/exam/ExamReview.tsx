@@ -236,21 +236,15 @@ export function ExamReviewContent({
               <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
               {answerLetters(question, question.a)}
             </div>
-            {(question.e ||
-              question.tip ||
-              question.missingExplanation ||
-              solutionLoading ||
-              questionError) && (
-              <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
-                <Explanation
-                  question={question}
-                  switchLanguage={!!onExplanationChange}
-                  loading={solutionLoading}
-                  error={questionError}
-                  retry={retryQuestion}
-                />
-              </div>
-            )}
+            <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
+              <Explanation
+                question={question}
+                switchLanguage={!!onExplanationChange}
+                loading={solutionLoading}
+                error={questionError}
+                retry={retryQuestion}
+              />
+            </div>
           </Card>
           <div className="review-pager flex flex-wrap items-center justify-between gap-3 [&_span]:text-center [&_span]:text-[13px] [&_span]:font-bold [&_span]:text-muted max-[760px]:[&>button]:flex-1">
             <Button
