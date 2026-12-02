@@ -3,7 +3,15 @@ import { useTranslation } from 'react-i18next';
 import type { DisplayLanguage } from '../catalog/types';
 import { useStorageNotice } from '../ui/StorageNotice';
 import { i18n } from './i18n';
-import { EXPLANATION_LANGUAGE_KEY, QUESTION_LANGUAGE_KEY, UI_LANGUAGE_KEY, isExplanationPreference, normalizeLanguage, resolveExplanationLanguage, type ExplanationPreference } from './language';
+import {
+  EXPLANATION_LANGUAGE_KEY,
+  QUESTION_LANGUAGE_KEY,
+  UI_LANGUAGE_KEY,
+  isExplanationPreference,
+  normalizeLanguage,
+  resolveExplanationLanguage,
+  type ExplanationPreference,
+} from './language';
 import { LS } from './storage';
 import { useStorageSnapshot } from './useStorageSnapshot';
 

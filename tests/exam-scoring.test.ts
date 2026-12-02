@@ -8,7 +8,6 @@ import { certById } from '../src/catalog/certificates.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import { memoryMultilingualSource } from '../src/catalog/protected-question-bank.ts';
 import { gradeQuestions } from '../src/catalog/question-reader';
-import { createAuditBank, readAuditQuestions, readRecords } from './source-bank.ts';
 import { validTopic, topicIds, topicOptions } from '../src/catalog/selectors.ts';
 import { KEY } from '../src/core/storage.ts';
 import { ExamResultContent } from '../src/exam/ExamResult.tsx';
@@ -19,6 +18,7 @@ import {
   displayScorePercent,
   passMark,
 } from '../src/exam/scoring.ts';
+import { createAuditBank, readAuditQuestions, readRecords } from './source-bank.ts';
 
 async function scoreExam(bank, ids, answers) {
   const grades = await gradeQuestions(
@@ -30,10 +30,7 @@ async function scoreExam(bank, ids, answers) {
 }
 
 const banks = Object.fromEntries(
-  Object.keys(BLUEPRINTS).map((cert) => [
-    cert,
-    readAuditQuestions(cert),
-  ]),
+  Object.keys(BLUEPRINTS).map((cert) => [cert, readAuditQuestions(cert)]),
 );
 // Regression: an old persisted `review` filter must migrate to all domains now
 // that all 193 Associate questions have been assigned a primary domain.

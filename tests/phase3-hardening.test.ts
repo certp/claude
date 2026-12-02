@@ -4,7 +4,11 @@ import { test } from 'vite-plus/test';
 
 import { deriveBuildMaterial } from '../scripts/private/build-material';
 import { protectQuestionBank } from '../scripts/protect-question-bank';
-import { openProtectedBank, recordMetadata, type QuestionRecord } from '../src/catalog/protected-question-bank';
+import {
+  openProtectedBank,
+  recordMetadata,
+  type QuestionRecord,
+} from '../src/catalog/protected-question-bank';
 import { workerCodec, type WorkerMessage } from '../src/catalog/question-worker-protocol';
 
 const origin = 'https://example.invalid';
@@ -16,9 +20,14 @@ const questions: QuestionRecord[] = Array.from({ length: 200 }, (_, i) => ({
   choiceIds: ['a', 'b'],
   correctChoiceIds: ['a'],
   questions: {
-    en: { stem: 'Synthetic fixture ' + i + ': compare two unrelated sample designs.', choices: { a: 'Design A', b: 'Design B' } },
+    en: {
+      stem: 'Synthetic fixture ' + i + ': compare two unrelated sample designs.',
+      choices: { a: 'Design A', b: 'Design B' },
+    },
   },
-  explanations: { en: { html: 'Synthetic explanation: a deliberately generic test fixture, not exam content.' } },
+  explanations: {
+    en: { html: 'Synthetic explanation: a deliberately generic test fixture, not exam content.' },
+  },
 }));
 
 test('a captured Phase 2 request or another build opcode is not reusable', () => {

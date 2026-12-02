@@ -34,7 +34,12 @@ export async function readQuestionView(
   explanationLanguage?: DisplayLanguage,
 ): Promise<QuestionView> {
   signal?.throwIfAborted();
-  const view = await source.readView(id, reveal, language, reveal ? explanationLanguage : undefined);
+  const view = await source.readView(
+    id,
+    reveal,
+    language,
+    reveal ? explanationLanguage : undefined,
+  );
   signal?.throwIfAborted();
 
   return view;

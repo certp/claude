@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { test } from 'vite-plus/test';
 
 import { protectQuestionBank } from '../scripts/protect-question-bank';
-import { localeCoverage, memoryMultilingualSource, openProtectedBank, type QuestionRecord } from '../src/catalog/protected-question-bank';
+import {
+  localeCoverage,
+  memoryMultilingualSource,
+  openProtectedBank,
+  type QuestionRecord,
+} from '../src/catalog/protected-question-bank';
 
 const origin = 'https://example.com';
 const mask = Buffer.alloc(32, 7).toString('base64');
@@ -18,7 +23,11 @@ const one: QuestionRecord = {
   },
   explanations: { en: { html: 'English explanation' }, vi: { html: 'Vietnamese explanation' } },
 };
-const two: QuestionRecord = { ...one, id: 'two', explanations: { vi: { html: 'Legacy Vietnamese' } } };
+const two: QuestionRecord = {
+  ...one,
+  id: 'two',
+  explanations: { vi: { html: 'Legacy Vietnamese' } },
+};
 const questions = [one, two];
 
 test('metadata is network-free; exam works offline after preparation', async () => {
@@ -57,7 +66,10 @@ test('mixed locale sparse packs never fetch unused or missing translations', asy
     return chunks.get(name)!;
   });
   assert.deepEqual(localeCoverage(bank), {
-    'questions-en': 2, 'questions-vi': 2, 'explanations-en': 1, 'explanations-vi': 2,
+    'questions-en': 2,
+    'questions-vi': 2,
+    'explanations-en': 1,
+    'explanations-vi': 2,
   });
   const memory = memoryMultilingualSource(questions);
   const missing = await reader.readView('two', true, 'en', 'en');
@@ -68,9 +80,14 @@ test('mixed locale sparse packs never fetch unused or missing translations', asy
   assert.equal(mixed.q, two.questions.en.stem);
   assert.equal(mixed.e, two.explanations.vi.html);
   assert.deepEqual(mixed, await memory.readView('two', true, 'en', 'vi'));
-  assert.deepEqual(requests.sort(), [
-    bank.packs.core.name, bank.packs['questions-en'].name, bank.packs['explanations-vi'].name,
-  ].sort());
+  assert.deepEqual(
+    requests.sort(),
+    [
+      bank.packs.core.name,
+      bank.packs['questions-en'].name,
+      bank.packs['explanations-vi'].name,
+    ].sort(),
+  );
   assert.deepEqual(await reader.read('two'), two);
 });
 
@@ -91,11 +108,18 @@ test('corrupt pack is rejected before caching and retry succeeds', async () => {
 
 test('wrong origin, key and record boundaries are rejected', async () => {
   const { bank, chunks } = protectQuestionBank(questions, 'ccao', origin, mask);
+
   const load = async (name: string) => chunks.get(name)!;
 
   await assert.rejects(openProtectedBank(bank, 'ccao', 'https://other.example', mask, load));
   await assert.rejects(openProtectedBank(bank, 'ccao', 'null', mask, load));
-  const wrong = await openProtectedBank(bank, 'ccao', origin, Buffer.alloc(32, 8).toString('base64'), load);
+  const wrong = await openProtectedBank(
+    bank,
+    'ccao',
+    origin,
+    Buffer.alloc(32, 8).toString('base64'),
+    load,
+  );
   await assert.rejects(wrong.read('one'));
   bank.packs['questions-en'].records[0]![0] += 1;
   await assert.rejects(openProtectedBank(bank, 'ccao', origin, mask, load), /Invalid packed/);

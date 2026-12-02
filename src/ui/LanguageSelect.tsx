@@ -2,13 +2,25 @@ import { useTranslation } from 'react-i18next';
 
 import type { DisplayLanguage } from '../catalog/types';
 import { i18n } from '../core/i18n';
-import { isDisplayLanguage, isExplanationPreference, type ExplanationPreference } from '../core/language';
+import {
+  isDisplayLanguage,
+  isExplanationPreference,
+  type ExplanationPreference,
+} from '../core/language';
 import { Field, FieldLabel } from './components/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/select';
 
 type LanguageSelectProps = { id: string; disabled?: boolean } & (
-  | { kind: 'ui' | 'question'; language: DisplayLanguage; onChange: (language: DisplayLanguage) => void }
-  | { kind: 'explanation'; language: ExplanationPreference; onChange: (language: ExplanationPreference) => void }
+  | {
+      kind: 'ui' | 'question';
+      language: DisplayLanguage;
+      onChange: (language: DisplayLanguage) => void;
+    }
+  | {
+      kind: 'explanation';
+      language: ExplanationPreference;
+      onChange: (language: ExplanationPreference) => void;
+    }
 );
 
 export function LanguageSelect(props: LanguageSelectProps) {

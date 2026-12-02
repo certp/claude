@@ -1,9 +1,10 @@
-import { memoryMultilingualSource, openProtectedBank, type ProtectedQuestionBank, type QuestionRecord } from './protected-question-bank';
 import {
-  gradeQuestions,
-  readQuestionView,
-  type QuestionSource,
-} from './question-reader';
+  memoryMultilingualSource,
+  openProtectedBank,
+  type ProtectedQuestionBank,
+  type QuestionRecord,
+} from './protected-question-bank';
+import { gradeQuestions, readQuestionView, type QuestionSource } from './question-reader';
 import { wire, type WireMessage } from './question-worker-protocol';
 import type { WorkerRequest, WorkerResponse, WorkerValue } from './question-worker-protocol';
 import type { CertId } from './types';

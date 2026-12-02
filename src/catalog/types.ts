@@ -65,7 +65,6 @@ export type QuestionBank = {
 
 export type ReadableQuestionBank = QuestionBank & { reader: QuestionReader };
 
-
 export type Certificate = {
   id: CertId;
   code: string;

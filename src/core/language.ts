@@ -15,12 +15,16 @@ export function normalizeLanguage(value: unknown): DisplayLanguage {
 }
 
 export const EXPLANATION_LANGUAGE_KEY = 'ccprac.v1.explanationLang';
+
 export type ExplanationPreference = DisplayLanguage | 'auto';
 
 export function isExplanationPreference(value: unknown): value is ExplanationPreference {
   return value === 'auto' || isDisplayLanguage(value);
 }
 
-export function resolveExplanationLanguage(value: unknown, uiLanguage: DisplayLanguage): DisplayLanguage {
+export function resolveExplanationLanguage(
+  value: unknown,
+  uiLanguage: DisplayLanguage,
+): DisplayLanguage {
   return isDisplayLanguage(value) ? value : uiLanguage;
 }

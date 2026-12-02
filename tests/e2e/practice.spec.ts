@@ -1171,7 +1171,10 @@ test('exam preparation pins question locale independently of interface changes',
   expect(await sessionLanguage()).toBe('en');
 });
 
-test('explicit Vietnamese explanation with English UI and question loads only three packs', async ({ page, baseURL }) => {
+test('explicit Vietnamese explanation with English UI and question loads only three packs', async ({
+  page,
+  baseURL,
+}) => {
   await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
   await page.addInitScript(() => {
     localStorage.setItem('ccprac.v1.lang', JSON.stringify('en'));
@@ -1200,6 +1203,13 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   const response = await page.request.get(baseURL + '__e2e_bank_requests');
   expect(response.ok()).toBe(true);
   const paths = (await response.json()) as string[];
-  const packs = paths.flatMap((path) => path.match(/\/ccap-(core|questions-en|questions-vi|explanations-en|explanations-vi)-[0-9a-f]+\.bin$/)?.[1] ?? []).sort();
+  const packs = paths
+    .flatMap(
+      (path) =>
+        path.match(
+          /\/ccap-(core|questions-en|questions-vi|explanations-en|explanations-vi)-[0-9a-f]+\.bin$/,
+        )?.[1] ?? [],
+    )
+    .sort();
   expect(packs).toEqual(['core', 'explanations-vi', 'questions-en']);
 });

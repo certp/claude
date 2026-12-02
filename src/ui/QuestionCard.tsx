@@ -209,11 +209,7 @@ export function AnswerTip({ question: q }: { question: Question }) {
   );
 }
 
-export function Explanation({
-  question: q,
-}: {
-  question: Question;
-}) {
+export function Explanation({ question: q }: { question: Question }) {
   const { t } = useUiTranslation();
   const explanation = q.e;
   const missing = q.missingExplanation;

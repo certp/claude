@@ -32,7 +32,9 @@ export function compileQuestionBanks(masks: Record<CertId, string>) {
         ' manifest=' +
         Buffer.byteLength(manifest) +
         ' ' +
-        packNames(bank).map((pack) => pack + '=' + bank.packs[pack].size).join(' '),
+        packNames(bank)
+          .map((pack) => pack + '=' + bank.packs[pack].size)
+          .join(' '),
     );
   }
 }

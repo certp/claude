@@ -66,9 +66,15 @@ function assertKeys(value: object, keys: string[], label: string) {
 
 function contentStrings(question: QuestionRecord) {
   const values = [
-    ...Object.values(question.questions).flatMap(({ stem, choices }) => [stem, ...Object.values(choices)]),
+    ...Object.values(question.questions).flatMap(({ stem, choices }) => [
+      stem,
+      ...Object.values(choices),
+    ]),
     ...Object.values(question.explanations).flatMap(({ html, tip }) => [
-      html, tip?.text, tip?.contrast, ...(tip?.cues ?? []).flatMap(({ phrase, label }) => [phrase, label]),
+      html,
+      tip?.text,
+      tip?.contrast,
+      ...(tip?.cues ?? []).flatMap(({ phrase, label }) => [phrase, label]),
     ]),
   ];
 

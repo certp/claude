@@ -15,8 +15,8 @@ import type {
 } from '../catalog/types';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { useUiTranslation } from '../core/i18n';
-import { displayedQuestion } from '../core/question-session.ts';
 import type { ExplanationPreference } from '../core/language';
+import { displayedQuestion } from '../core/question-session.ts';
 import { useExplanationLanguage, useQuestionLanguage } from '../core/useLanguagePreference';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Button } from '../ui/components/button';
@@ -52,7 +52,8 @@ export function ExamReview({
 }) {
   const { bank, session, grades } = props;
   const [language, setLanguage] = useQuestionLanguage();
-  const [explanationLanguage, explanationPreference, setExplanationPreference] = useExplanationLanguage();
+  const [explanationLanguage, explanationPreference, setExplanationPreference] =
+    useExplanationLanguage();
   const { filter, id: activeId } = selection ?? {};
   const sectionRef = useRef<HTMLElement>(null);
   const questionRef = useRef<HTMLElement>(null);

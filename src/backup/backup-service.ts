@@ -242,9 +242,12 @@ function backupValidate(value: unknown) {
     !backupObject(value.sessions) ||
     !backupObject(value.settings) ||
     Object.keys(value.sessions).some((cert) => !MEMORY_CERTS.includes(cert as CertId)) ||
-    Object.keys(value.settings).some((key) => !['lang', 'uiLang', 'explanationLang', 'theme'].includes(key)) ||
+    Object.keys(value.settings).some(
+      (key) => !['lang', 'uiLang', 'explanationLang', 'theme'].includes(key),
+    ) ||
     (backupOwn(value.settings, 'uiLang') && !isDisplayLanguage(value.settings.uiLang)) ||
-    (backupOwn(value.settings, 'explanationLang') && !isExplanationPreference(value.settings.explanationLang)) ||
+    (backupOwn(value.settings, 'explanationLang') &&
+      !isExplanationPreference(value.settings.explanationLang)) ||
     (backupOwn(value.settings, 'lang') && !isLanguage(value.settings.lang))
   )
     throw backupError();
@@ -277,7 +280,9 @@ function backupValidate(value: unknown) {
     settings: {
       ...(isLanguage(lang) ? { lang: normalizeLanguage(lang) } : {}),
       ...(isDisplayLanguage(value.settings.uiLang) ? { uiLang: value.settings.uiLang } : {}),
-      ...(isExplanationPreference(value.settings.explanationLang) ? { explanationLang: value.settings.explanationLang } : {}),
+      ...(isExplanationPreference(value.settings.explanationLang)
+        ? { explanationLang: value.settings.explanationLang }
+        : {}),
     },
     memory,
   };

@@ -10,7 +10,10 @@ import { auditQuestion, createAuditBank } from './source-bank.ts';
 
 test('Professional practice bank preserves source IDs, choice keys and domain membership', async () => {
   const source = await loadSourceQuestionBank('ccap');
-  const bank = createAuditBank('ccap', source.qs.map((record) => auditQuestion(record, 'en')));
+  const bank = createAuditBank(
+    'ccap',
+    source.qs.map((record) => auditQuestion(record, 'en')),
+  );
   assert.equal(bank.qs.length, 113);
   assert.equal(Object.keys(bank.byId).length, 113);
   assert.equal(bank.qs.filter((q) => q.m === 2).length, 45);
@@ -67,7 +70,10 @@ test('every normalized explanation resolves against every rotation of its option
         normalized++;
         for (let i = 0; i < question.choiceIds.length; i++) {
           const options = [...question.choiceIds.slice(i), ...question.choiceIds.slice(0, i)];
-          const rendered = resolveChoiceReferences(explanation, options.map((k) => ({ k })));
+          const rendered = resolveChoiceReferences(
+            explanation,
+            options.map((k) => ({ k })),
+          );
           assert.ok(rendered !== null, 'Invalid authored choice reference');
           assert.doesNotMatch(rendered, /\[\[choices?:/);
           if (cert === 'ccap') {
@@ -83,7 +89,12 @@ test('every normalized explanation resolves against every rotation of its option
             );
             const displayed = references
               .flatMap((reference) =>
-                (resolveChoiceReferences(reference[0], options.map((k) => ({ k }))) ?? '').split(', '),
+                (
+                  resolveChoiceReferences(
+                    reference[0],
+                    options.map((k) => ({ k })),
+                  ) ?? ''
+                ).split(', '),
               )
               .sort();
             assert.deepEqual([...new Set(displayed)], expected, 'Displayed answer mismatch');

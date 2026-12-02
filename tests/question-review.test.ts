@@ -16,7 +16,6 @@ import { formatQuestionStem, resolveChoiceReferences } from '../src/ui/question-
 import { QuestionCard, Feedback, AnswerTip, Explanation } from '../src/ui/QuestionCard.tsx';
 import { readAuditQuestions } from './source-bank.ts';
 
-
 const render = (component, props) => renderToStaticMarkup(React.createElement(component, props));
 
 const questionHTML = (q, number, options) =>

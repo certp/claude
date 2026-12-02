@@ -1,6 +1,6 @@
+import type { QuestionRecord } from './protected-question-bank.ts';
 import { QUESTION_COUNTS } from './question-counts.ts';
 import { loadWorkerQuestionBank } from './question-worker-client.ts';
-import type { QuestionRecord } from './protected-question-bank.ts';
 import type { CertId, ReadableQuestionBank } from './types';
 
 export { QUESTION_COUNTS } from './question-counts.ts';

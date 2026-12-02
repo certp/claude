@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { test, vi } from 'vite-plus/test';
 
 import { protectQuestionBank } from '../scripts/protect-question-bank';
-import { memoryMultilingualSource, openProtectedBank, type QuestionRecord } from '../src/catalog/protected-question-bank';
+import {
+  memoryMultilingualSource,
+  openProtectedBank,
+  type QuestionRecord,
+} from '../src/catalog/protected-question-bank';
 import {
   createQuestionReader,
   gradeQuestions,
@@ -127,9 +131,14 @@ test('mixed locales download only selected packs and preserve missing translatio
   const revealed = await reader.get('1', true, undefined, 'en', 'vi');
   assert.equal(revealed.q, questions[0].questions.en.stem);
   assert.equal(revealed.e, questions[0].explanations.vi.html);
-  assert.deepEqual(requests.sort(), [
-    bank.packs.core.name, bank.packs['questions-en'].name, bank.packs['explanations-vi'].name,
-  ].sort());
+  assert.deepEqual(
+    requests.sort(),
+    [
+      bank.packs.core.name,
+      bank.packs['questions-en'].name,
+      bank.packs['explanations-vi'].name,
+    ].sort(),
+  );
   await reader.get('1', true, undefined, 'en', 'vi');
   assert.equal(requests.length, 3);
   const reversed = await reader.get('1', true, undefined, 'vi', 'en');
@@ -145,7 +154,9 @@ test('explicit Vietnamese-only solutions never appear as English', async () => {
     explanations: { vi: { html: 'Giải thích tiếng Việt', tip: { text: 'Mẹo tiếng Việt' } } },
   };
   const { bank, chunks } = protectQuestionBank([legacy], 'ccaf', origin, mask);
-  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => chunks.get(name)!);
+  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) =>
+    chunks.get(name)!,
+  );
   for (const reader of [
     memoryQuestionReader(memoryMultilingualSource([legacy])),
     memoryQuestionReader(source),

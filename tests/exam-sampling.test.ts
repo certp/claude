@@ -6,7 +6,6 @@ import { test, beforeEach, afterEach, vi } from 'vite-plus/test';
 
 import { certById } from '../src/catalog/certificates.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import { createAuditBank, readAuditQuestions } from './source-bank.ts';
 import { startExam, retakeExam } from '../src/exam/exam-actions.ts';
 import { ExamIntro } from '../src/exam/ExamIntro.tsx';
 import {
@@ -19,14 +18,12 @@ import {
   balancedExamOrder,
   retryExamIds,
 } from '../src/exam/sampling.ts';
+import { createAuditBank, readAuditQuestions } from './source-bank.ts';
 
 beforeEach(() => vi.stubGlobal('localStorage', { getItem: () => null }));
 afterEach(() => vi.unstubAllGlobals());
 const DATA = Object.fromEntries(
-  Object.keys(BLUEPRINTS).map((cert) => [
-    cert,
-    createAuditBank(cert, readAuditQuestions(cert)),
-  ]),
+  Object.keys(BLUEPRINTS).map((cert) => [cert, createAuditBank(cert, readAuditQuestions(cert))]),
 );
 
 // For counts c_i, the minimum number of equal adjacent pairs is
