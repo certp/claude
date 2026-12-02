@@ -61,13 +61,14 @@ test('Professional practice bank preserves source IDs, choice keys and domain me
 });
 
 test('every normalized explanation resolves against every rotation of its options', async () => {
-  let normalized = 0;
   for (const cert of ['ccaf', 'ccao', 'ccap', 'ccdf'] as const) {
     const bank = await loadSourceQuestionBank(cert);
     for (const question of bank.qs) {
       for (const { html: explanation } of Object.values(question.explanations)) {
-        if (!explanation?.includes('[[choice')) continue;
-        normalized++;
+        if (!explanation?.includes('[[choice')) {
+          assert.notEqual(cert, 'ccap', 'Professional explanation must reference its answer');
+          continue;
+        }
         for (let i = 0; i < question.choiceIds.length; i++) {
           const options = [...question.choiceIds.slice(i), ...question.choiceIds.slice(0, i)];
           const rendered = resolveChoiceReferences(
@@ -103,5 +104,4 @@ test('every normalized explanation resolves against every rotation of its option
       }
     }
   }
-  assert.equal(normalized, 286);
 });

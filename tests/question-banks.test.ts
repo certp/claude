@@ -7,7 +7,7 @@ import { test } from 'vite-plus/test';
 
 import { loadSourceQuestionBank } from '../src/catalog/question-bank.ts';
 import { formatQuestionStem } from '../src/ui/question-card.ts';
-import { readAuditQuestions } from './source-bank.ts';
+import { readAuditQuestions, readRecords } from './source-bank.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -353,10 +353,9 @@ for (const [cert, expected] of Object.entries(banks)) {
         q.v && typeof q.v.q === 'string' && Array.isArray(q.v.o) && q.v.o.length === q.o.length,
         `${cert}:${q.id} translated choices mismatch`,
       );
-      assert.equal(typeof q.e, 'string', `${cert}:${q.id} missing explanation`);
       if (cert === 'ccaf' || cert === 'ccdf' || cert === 'ccao') {
-        // Vietnamese banks: guard against corrupted text and markup.
-        const vietnamese = [q.v.q, ...q.v.o, q.e];
+        // Question translations are required; explanations may be intentionally absent.
+        const vietnamese = [q.v.q, ...q.v.o, ...(q.e === undefined ? [] : [q.e])];
         for (const translation of vietnamese) {
           assert.ok(
             typeof translation === 'string' && translation.trim().length > 0,
@@ -891,6 +890,14 @@ for (const [cert, expected] of Object.entries(banks)) {
       }
     }
     if (cert === 'ccao') {
+      const records = readRecords(cert);
+      // The reviewed omission must remain absent, not an empty shell or unverified tip.
+      assert.deepEqual(records.find((record) => record.id === '1002')?.explanations, {});
+      for (const record of records) {
+        for (const explanation of Object.values(record.explanations)) {
+          if (explanation.html !== undefined) assert.ok(explanation.html.trim());
+        }
+      }
       const byId = new Map(bank.qs.map((q) => [q.id, q]));
       for (const [id, topic] of Object.entries(associateTopics)) {
         assert.equal(byId.get(id)?.topic, topic, `ccao:${id} reviewed domain drifted`);
