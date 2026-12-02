@@ -37,23 +37,6 @@ test('Professional practice bank preserves source IDs, choice keys and domain me
     assert.equal(new Set(q.o.map((o) => o.k)).size, q.o.length);
     assert.ok(q.a.every((key) => q.o.some((o) => o.k === key)));
     assert.equal(q.v?.o.length, q.o.length);
-    assert.match(q.e ?? '', /not (?:been )?independently verified/);
-    assert.match(q.v?.e ?? '', /chưa được (?:kiểm chứng|xác minh) độc lập/);
-    assert.ok(q.e?.includes('Background:'));
-    assert.ok(q.v?.e?.includes('Kiến thức nền:'));
-    assert.ok(q.e?.includes('Key takeaway:'));
-    assert.ok(q.v?.e?.includes('Ghi nhớ:'));
-    assert.ok(!q.e?.includes('Ghi nhớ:'));
-    assert.ok(!q.v?.e?.includes('Key takeaway:'));
-    if (q.qualityFlags?.includes('content')) {
-      assert.ok(q.e?.includes('Why the answer cannot be verified:'));
-      assert.ok(q.v?.e?.includes('Vì sao chưa thể kết luận:'));
-    } else {
-      assert.ok(q.e?.includes('Why the answer fits:'));
-      assert.ok(q.v?.e?.includes('Vì sao đáp án phù hợp:'));
-      assert.ok(q.e?.includes('Why the other choices do not fit:'));
-      assert.ok(q.v?.e?.includes('Vì sao các lựa chọn khác không phù hợp:'));
-    }
   }
   for (const id of ['ccarp-q105', 'ccarp-q108', 'ccarp-q109']) {
     assert.equal(bank.byId[id], undefined);
@@ -64,7 +47,40 @@ test('every normalized explanation resolves against every rotation of its option
   for (const cert of ['ccaf', 'ccao', 'ccap', 'ccdf'] as const) {
     const bank = await loadSourceQuestionBank(cert);
     for (const question of bank.qs) {
-      for (const { html: explanation } of Object.values(question.explanations)) {
+      for (const [locale, { html: explanation }] of Object.entries(question.explanations)) {
+        // Explanation locales are optional. Validate only supplied content, not a fallback.
+        let references: RegExpMatchArray[] = [];
+        if (cert === 'ccap') {
+          assert.ok(explanation, 'Professional explanation must contain HTML');
+          assert.match(
+            explanation,
+            locale === 'en'
+              ? /not (?:been )?independently verified/
+              : /chưa được (?:kiểm chứng|xác minh) độc lập/,
+          );
+          // Support both legacy paragraph labels and the skill's heading markup.
+          // Section order and stable choice coverage matter, not translated heading wording.
+          const sections = explanation
+            .split(/<p><strong>[^<]+:<\/strong>|<h3>[^<]+<\/h3>/)
+            .slice(1);
+          assert.equal(sections.length, 4, 'Missing explanation section');
+          assert.ok(
+            sections.every((section) => section.replace(/<[^>]*>/g, '').trim()),
+            'Empty explanation section',
+          );
+          references = [...sections[1].matchAll(/\[\[choices?:([A-Za-z0-9_,-]+)\]\]/g)];
+          const keys = references.flatMap((reference) => reference[1].split(','));
+          assert.deepEqual([...new Set(keys)].sort(), [...question.correctChoiceIds].sort());
+          const distractorKeys = [
+            ...sections[2].matchAll(/\[\[choices?:([A-Za-z0-9_,-]+)\]\]/g),
+          ].flatMap((reference) => reference[1].split(','));
+          assert.ok(
+            question.choiceIds.every(
+              (key) => question.correctChoiceIds.includes(key) || distractorKeys.includes(key),
+            ),
+            'Missing distractor reasoning',
+          );
+        }
         if (!explanation?.includes('[[choice')) {
           assert.notEqual(cert, 'ccap', 'Professional explanation must reference its answer');
           continue;
@@ -78,13 +94,6 @@ test('every normalized explanation resolves against every rotation of its option
           assert.ok(rendered !== null, 'Invalid authored choice reference');
           assert.doesNotMatch(rendered, /\[\[choices?:/);
           if (cert === 'ccap') {
-            const section = explanation.match(
-              /<p><strong>(?:Why the answer fits|Why the answer cannot be verified|Vì sao đáp án phù hợp|Vì sao chưa thể kết luận):<\/strong>(.*?)<\/p>/,
-            );
-            assert.ok(section, 'Missing answer reasoning');
-            const references = [...section[1].matchAll(/\[\[choices?:([A-Za-z0-9_,-]+)\]\]/g)];
-            const keys = references.flatMap((reference) => reference[1].split(','));
-            assert.deepEqual([...new Set(keys)].sort(), [...question.correctChoiceIds].sort());
             const expected = options.flatMap((option, j) =>
               question.correctChoiceIds.includes(option) ? [String.fromCharCode(65 + j)] : [],
             );
