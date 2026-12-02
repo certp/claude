@@ -57,6 +57,7 @@ export function ExamReview({
   const { filter, id: activeId } = selection ?? {};
   const sectionRef = useRef<HTMLElement>(null);
   const questionRef = useRef<HTMLElement>(null);
+  const lastScrolledSelection = useRef<ReviewSelection | null>(null);
   const reviewedIds = filter ? examReviewIds(session.ids, session.ans, filter, grades) : [];
   const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
   const {
@@ -72,7 +73,12 @@ export function ExamReview({
   // The question is decrypted asynchronously. Scroll only after its card has committed,
   // not while the document ends at the short loading placeholder.
   useLayoutEffect(() => {
-    if (!selection || !ready) return;
+    if (!selection) {
+      lastScrolledSelection.current = null;
+      return;
+    }
+    if (!ready || lastScrolledSelection.current === selection) return;
+    lastScrolledSelection.current = selection;
     const target = questionRef.current ?? sectionRef.current;
     target?.scrollIntoView({ behavior: 'instant', block: 'start', inline: 'nearest' });
   }, [selection, ready]);

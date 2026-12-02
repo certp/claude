@@ -1,6 +1,6 @@
 import { Languages } from 'lucide-react';
 import type { ReactNode } from 'react';
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 
 import type { Question, QuestionView, ReviewStatus } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
@@ -255,9 +255,39 @@ export function Explanation({
   const explanation = q.e;
   const missing = q.missingExplanation;
   const resolved = explanation ? resolveChoiceReferences(explanation, q.o) : null;
+  const region = useRef<HTMLDivElement>(null);
+  const lastSize = useRef<{ id: string; height: number } | null>(null);
+
+  // A long solution may briefly become a one-line loading or error state.
+  // Reserve its measured height before paint to prevent document scroll clamping.
+  useLayoutEffect(() => {
+    const element = region.current;
+    if (!element) return;
+    if (loading || error) {
+      const previous = lastSize.current;
+      element.style.minHeight = previous?.id === q.id ? previous.height + 'px' : '';
+
+      return;
+    }
+    element.style.minHeight = '';
+
+    function measure() {
+      if (element) lastSize.current = { id: q.id, height: element.getBoundingClientRect().height };
+    }
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [q.id, loading, error]);
 
   return (
-    <>
+    <div
+      ref={region}
+      className="flow-root"
+      aria-busy={loading}
+    >
       {(explanation || missing || loading || error || (switchLanguage && q.tip)) && (
         <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -285,7 +315,7 @@ export function Explanation({
         </div>
       )}
       {!loading && !error && <AnswerTip question={q} />}
-    </>
+    </div>
   );
 }
 

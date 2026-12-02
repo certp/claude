@@ -1218,7 +1218,11 @@ test('revealed explanations switch quickly between UI language and English', asy
   page,
   baseURL,
 }) => {
-  await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.context().addCookies([
+    { name: 'e2e-bank-test', value: randomUUID(), url: baseURL! },
+    { name: 'e2e-slow-pack', value: 'ccap-explanations-en', url: baseURL! },
+  ]);
   await page.addInitScript(() => {
     localStorage.setItem('ccprac.v1.lang', JSON.stringify('en'));
     localStorage.setItem('ccprac.v1.uiLang', JSON.stringify('vi'));
@@ -1239,8 +1243,25 @@ test('revealed explanations switch quickly between UI language and English', asy
   const explanation = page.locator('#main-slot .why');
   await expect(explanation).toContainText('Kiến thức nền:');
   await expect(toggle).toContainText('English');
+  await toggle.evaluate((element) => {
+    window.scrollBy({ top: element.getBoundingClientRect().top - 180, behavior: 'instant' });
+  });
+  const geometry = () =>
+    toggle.evaluate((element) => ({
+      top: element.getBoundingClientRect().top,
+      scrollY: window.scrollY,
+      height: document.scrollingElement!.scrollHeight,
+    }));
+  const before = await geometry();
   await toggle.click();
+  await expect(explanation.getByRole('status')).toHaveText('Đang tải giải thích…');
+  await expect(explanation).not.toContainText('Kiến thức nền:');
+  const loading = await geometry();
+  expect(Math.abs(loading.top - before.top)).toBeLessThanOrEqual(2);
+  expect(Math.abs(loading.scrollY - before.scrollY)).toBeLessThanOrEqual(2);
+  expect(loading.height).toBeGreaterThanOrEqual(before.height - 2);
   await expect(explanation).toContainText('Background:');
+  await expect(toggle).toBeInViewport();
   await expect(explanation).not.toContainText('Kiến thức nền:');
   await expect(stem).toHaveText(original);
   await expect(toggle).toContainText('Tiếng Việt');
@@ -1260,4 +1281,47 @@ test('revealed explanations switch quickly between UI language and English', asy
     )
     .sort();
   expect(packs).toEqual(['core', 'explanations-en', 'explanations-vi', 'questions-en']);
+});
+
+test('exam review explanation language change does not scroll to question header', async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.context().addCookies([
+    { name: 'e2e-bank-test', value: randomUUID(), url: baseURL! },
+    { name: 'e2e-slow-pack', value: 'ccap-explanations-en', url: baseURL! },
+  ]);
+  await page.goto(baseURL + 'ccap/exam/');
+  await page.locator('[data-exam-size="10"]').click();
+  await page.locator('#btn-start').click();
+  await expect(page.locator('#main-slot .qcard')).toBeVisible();
+  await page.locator('#main-slot [data-opt]').first().click();
+  await page.locator('#btn-submit').click();
+  await page.locator('#modal-root [data-x="1"]').click();
+  await page.locator('#btn-review-all').click();
+  const review = page.locator('#exam-review');
+  const explanation = review.locator('.why');
+  const toggle = review.locator('#explanation-language-toggle');
+  await expect(toggle).toContainText('English');
+  await toggle.evaluate((element) => {
+    window.scrollBy({ top: element.getBoundingClientRect().top - 180, behavior: 'instant' });
+  });
+  const geometry = () =>
+    toggle.evaluate((element) => ({
+      top: element.getBoundingClientRect().top,
+      scrollY: window.scrollY,
+      height: document.scrollingElement!.scrollHeight,
+    }));
+  const before = await geometry();
+  const number = await review.locator('.qnum').innerText();
+  await toggle.click();
+  await expect(explanation.getByRole('status')).toHaveText('Đang tải giải thích…');
+  const loading = await geometry();
+  expect(Math.abs(loading.top - before.top)).toBeLessThanOrEqual(2);
+  expect(Math.abs(loading.scrollY - before.scrollY)).toBeLessThanOrEqual(2);
+  expect(loading.height).toBeGreaterThanOrEqual(before.height - 2);
+  await expect(explanation.getByRole('status')).toHaveCount(0);
+  await expect(toggle).toBeInViewport();
+  await expect(review.locator('.qnum')).toHaveText(number);
 });
