@@ -178,9 +178,24 @@ jobs:
           [[ "$state" == "open $EXPECTED_HEAD" ]] || exit 0
           query=""
           if [[ "$VERCEL_ORG_ID" == team_* ]]; then query="?teamId=$VERCEL_ORG_ID"; fi
-          curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" \
-            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID$query" |
-            jq -e --arg id "$VERCEL_PROJECT_ID" '.id == $id and .link == null and (.ssoProtection.deploymentType == "preview" or .ssoProtection.deploymentType == "all" or .ssoProtection.deploymentType == "prod_deployment_urls_and_all_previews")' >/dev/null
+          project=$(curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID$query")
+          if ! jq -e --arg id "$VERCEL_PROJECT_ID" '.id == $id' <<< "$project" >/dev/null; then
+            echo "::error::Vercel project ID mismatch."
+            exit 1
+          fi
+          if ! jq -e '.link == null' <<< "$project" >/dev/null; then
+            echo "::error::Disconnect the Vercel Git integration; GitHub Actions owns deployment."
+            exit 1
+          fi
+          protection=$(jq -r '.ssoProtection.deploymentType // "disabled"' <<< "$project")
+          case "$protection" in
+            preview|all|prod_deployment_urls_and_all_previews) ;;
+            *)
+              echo "::error::Unsupported Vercel Authentication setting: $protection. Enable Standard Protection or stronger."
+              exit 1
+              ;;
+          esac
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         if: steps.guard.outputs.ready == 'true'
