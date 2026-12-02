@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
+import { resolveChoiceReferences } from '../../src/ui/question-card.ts';
 import { readAuditQuestions } from '../source-bank.ts';
 const T = 1700000000000;
 const events = [
@@ -1070,6 +1071,43 @@ async function chooseEnglish(page: Page, trigger: Locator, label: string) {
   await expect(trigger).toContainText('English');
 }
 
+// Pin a translated record rather than depending on the first available question or editorial wording.
+async function seedBilingualProfessionalRound(page: Page) {
+  const question = readAuditQuestions('ccap').find((q) => q.e && q.v.e);
+  assert.ok(question?.e && question.v.e);
+  const en = resolveChoiceReferences(question.e.trim(), question.o);
+  const vi = resolveChoiceReferences(question.v.e.trim(), question.o);
+  assert.ok(en && vi && en !== vi);
+  await page.addInitScript((id) => {
+    localStorage.setItem(
+      'ccprac.v1.ccap.learn',
+      JSON.stringify({
+        order: [id],
+        idx: 0,
+        ans: {},
+        checked: {},
+        topic: '',
+        memoryFilter: 'all',
+        shuffle: false,
+        optionOrders: null,
+      }),
+    );
+  }, question.id);
+
+  return { en, vi };
+}
+
+async function expectExplanation(explanation: Locator, html: string) {
+  const expected = await explanation.page().evaluate((value) => {
+    const element = document.createElement('div');
+    element.innerHTML = value;
+
+    return element.innerHTML;
+  }, html);
+  await expect(explanation.locator(':scope > div')).toHaveCount(2);
+  await expect(explanation.locator(':scope > div').nth(1)).toHaveJSProperty('innerHTML', expected);
+}
+
 test('question and interface languages change independently', async ({ page, baseURL }) => {
   await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
   await page.addInitScript(() => {
@@ -1092,6 +1130,7 @@ test('question and interface languages change independently', async ({ page, bas
       .sort();
   }
 
+  const translated = await seedBilingualProfessionalRound(page);
   await page.goto(baseURL + 'ccap/learn/');
   const stem = page.locator('#main-slot .qtext');
   await expect(stem).toBeVisible();
@@ -1117,8 +1156,7 @@ test('question and interface languages change independently', async ({ page, bas
   }
   await check.click();
   const explanation = page.locator('#main-slot .why');
-  await expect(explanation).toContainText('Kiến thức nền:');
-  await expect(explanation).not.toContainText('Background:');
+  await expectExplanation(explanation, translated.vi);
   expect(await requestedPacks()).toEqual([
     'core',
     'explanations-vi',
@@ -1130,8 +1168,7 @@ test('question and interface languages change independently', async ({ page, bas
   await chooseEnglish(page, ui, 'Ngôn ngữ giao diện');
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(explanation).toContainText('Background:');
-  await expect(explanation).not.toContainText('Kiến thức nền:');
+  await expectExplanation(explanation, translated.en);
   await expect(stem).toHaveText(english);
   expect(await requestedPacks()).toEqual([
     'core',
@@ -1181,6 +1218,7 @@ test('explicit Vietnamese explanation with English UI and question loads only th
     localStorage.setItem('ccprac.v1.uiLang', JSON.stringify('en'));
     localStorage.setItem('ccprac.v1.explanationLang', JSON.stringify('vi'));
   });
+  const translated = await seedBilingualProfessionalRound(page);
   await page.goto(baseURL + 'ccap/learn/');
   const stem = page.locator('#main-slot .qtext');
   await expect(stem).toBeVisible();
@@ -1197,8 +1235,7 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   }
   await check.click();
   const explanation = page.locator('#main-slot .why');
-  await expect(explanation).toContainText('Kiến thức nền:');
-  await expect(explanation).not.toContainText('Background:');
+  await expectExplanation(explanation, translated.vi);
   await expect(stem).toHaveText(english);
   const response = await page.request.get(baseURL + '__e2e_bank_requests');
   expect(response.ok()).toBe(true);
@@ -1227,6 +1264,7 @@ test('revealed explanations switch quickly between UI language and English', asy
     localStorage.setItem('ccprac.v1.lang', JSON.stringify('en'));
     localStorage.setItem('ccprac.v1.uiLang', JSON.stringify('vi'));
   });
+  const translated = await seedBilingualProfessionalRound(page);
   await page.goto(baseURL + 'ccap/learn/');
   const stem = page.locator('#main-slot .qtext');
   await expect(stem).toBeVisible();
@@ -1241,7 +1279,7 @@ test('revealed explanations switch quickly between UI language and English', asy
   await expect(toggle).toHaveCount(0);
   await check.click();
   const explanation = page.locator('#main-slot .why');
-  await expect(explanation).toContainText('Kiến thức nền:');
+  await expectExplanation(explanation, translated.vi);
   await expect(toggle).toContainText('English');
   await toggle.evaluate((element) => {
     window.scrollBy({ top: element.getBoundingClientRect().top - 180, behavior: 'instant' });
@@ -1257,20 +1295,18 @@ test('revealed explanations switch quickly between UI language and English', asy
   const before = await geometry();
   await toggle.click();
   await expect(explanation.getByRole('status')).toHaveText('Đang tải giải thích…');
-  await expect(explanation).not.toContainText('Kiến thức nền:');
+  await expect(explanation.locator(':scope > div')).toHaveCount(1);
   const loading = await geometry();
   expect(Math.abs(loading.top - before.top)).toBeLessThanOrEqual(2);
   expect(Math.abs(loading.scrollY - before.scrollY)).toBeLessThanOrEqual(2);
   expect(loading.height).toBeGreaterThanOrEqual(before.height - 2);
-  await expect(explanation).toContainText('Background:');
+  await expectExplanation(explanation, translated.en);
   await expect(toggle).toBeInViewport();
   expect(Math.abs((await geometry()).top - before.top)).toBeLessThanOrEqual(2);
-  await expect(explanation).not.toContainText('Kiến thức nền:');
   await expect(stem).toHaveText(original);
   await expect(toggle).toContainText('Tiếng Việt');
   await toggle.click();
-  await expect(explanation).toContainText('Kiến thức nền:');
-  await expect(explanation).not.toContainText('Background:');
+  await expectExplanation(explanation, translated.vi);
   await expect(stem).toHaveText(original);
   const response = await page.request.get(baseURL + '__e2e_bank_requests');
   expect(response.ok()).toBe(true);
