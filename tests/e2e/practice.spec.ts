@@ -1090,7 +1090,12 @@ test('question and interface languages change independently', async ({ page, bas
     const paths = (await response.json()) as string[];
 
     return paths
-      .flatMap((path) => path.match(/\/ccap-(core|questions-en|questions-vi|explanations-en|explanations-vi)-[0-9a-f]+\.bin$/)?.[1] ?? [])
+      .flatMap(
+        (path) =>
+          path.match(
+            /\/ccap-(core|questions-en|questions-vi|explanations-en|explanations-vi)-[0-9a-f]+\.bin$/,
+          )?.[1] ?? [],
+      )
       .sort();
   }
 
@@ -1121,7 +1126,12 @@ test('question and interface languages change independently', async ({ page, bas
   const explanation = page.locator('#main-slot .why');
   await expect(explanation).toContainText('Kiến thức nền:');
   await expect(explanation).not.toContainText('Background:');
-  expect(await requestedPacks()).toEqual(['core', 'explanations-vi', 'questions-en', 'questions-vi']);
+  expect(await requestedPacks()).toEqual([
+    'core',
+    'explanations-vi',
+    'questions-en',
+    'questions-vi',
+  ]);
   await page.locator('#settings-toggle').click();
   const ui = page.locator('#ui-language-select');
   await chooseEnglish(page, ui, 'Ngôn ngữ giao diện');

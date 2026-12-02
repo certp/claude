@@ -122,7 +122,11 @@ test('explicit locale returns only one rendition and withholds solutions before 
   assert.equal(english.v, undefined);
   assert.deepEqual(
     requests.sort(),
-    [bank.packs.core.name, bank.packs['questions-en'].name, bank.packs['explanations-en'].name].sort(),
+    [
+      bank.packs.core.name,
+      bank.packs['questions-en'].name,
+      bank.packs['explanations-en'].name,
+    ].sort(),
   );
   const vietnamese = await reader.get('1', true, undefined, 'vi');
   assert.equal(vietnamese.q, questions[0].v?.q);
@@ -160,7 +164,11 @@ test('mixed locales download only the selected question and explanation packs', 
   assert.equal(revealed.v, undefined);
   assert.deepEqual(
     requests.sort(),
-    [bank.packs.core.name, bank.packs['questions-en'].name, bank.packs['explanations-vi'].name].sort(),
+    [
+      bank.packs.core.name,
+      bank.packs['questions-en'].name,
+      bank.packs['explanations-vi'].name,
+    ].sort(),
   );
   await reader.get('1', true, undefined, 'en', 'vi');
   assert.equal(requests.length, 3);

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
-import type { CertId, Question } from '../src/catalog/types';
 import { PACKS } from '../src/catalog/protected-question-bank.ts';
+import type { CertId, Question } from '../src/catalog/types';
 import { protectQuestionBank } from './private/protection.ts';
 
 const source = fileURLToPath(new URL('../questions/data/', import.meta.url));

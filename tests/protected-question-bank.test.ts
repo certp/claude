@@ -73,7 +73,11 @@ test('Vietnamese loads no English pack and reports unavailable translations', as
   assert.equal(missing.missingExplanation, true);
   assert.deepEqual(
     requests.sort(),
-    [bank.packs.core.name, bank.packs['questions-vi'].name, bank.packs['explanations-vi'].name].sort(),
+    [
+      bank.packs.core.name,
+      bank.packs['questions-vi'].name,
+      bank.packs['explanations-vi'].name,
+    ].sort(),
   );
   assert.deepEqual(await reader.read('two'), questions[1]);
   assert.equal(requests.length, 5);
