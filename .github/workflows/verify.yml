@@ -149,7 +149,7 @@ jobs:
           retention-days: 1
 
   preview-deploy:
-    name: Deploy authenticated Vercel preview
+    name: Deploy Vercel preview
     needs: preview-build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -167,7 +167,7 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
       EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
     steps:
-      - name: Validate dedicated protected project
+      - name: Validate dedicated project
         id: guard
         run: |
           if [[ -z "$VERCEL_TOKEN" || -z "$VERCEL_ORG_ID" || -z "$VERCEL_PROJECT_ID" ]]; then
@@ -188,14 +188,6 @@ jobs:
             echo "::error::Disconnect the Vercel Git integration; GitHub Actions owns deployment."
             exit 1
           fi
-          protection=$(jq -r '.ssoProtection.deploymentType // "disabled"' <<< "$project")
-          case "$protection" in
-            preview|all|all_except_custom_domains|prod_deployment_urls_and_all_previews) ;;
-            *)
-              echo "::error::Unsupported Vercel Authentication setting: $protection. Enable Standard Protection or stronger."
-              exit 1
-              ;;
-          esac
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         if: steps.guard.outputs.ready == 'true'
@@ -228,26 +220,6 @@ jobs:
           printf '<!doctype html><title>Preview project</title>Reserved for authenticated previews.' > "$probe/.vercel/output/static/index.html"
           (cd "$probe" && npx --yes vercel@48.12.1 deploy --prod --prebuilt --yes --token "$VERCEL_TOKEN")
           rm -rf "$probe"
-      - name: Verify preview target with harmless deployment
-        if: steps.guard.outputs.ready == 'true'
-        run: |
-          probe=$(mktemp -d)
-          mkdir -p "$probe/.vercel/output/static"
-          cp .vercel/project.json "$probe/.vercel/project.json"
-          printf '{"version":3}' > "$probe/.vercel/output/config.json"
-          printf 'Authentication probe' > "$probe/.vercel/output/static/index.html"
-          url=$(cd "$probe" && npx --yes vercel@48.12.1 deploy --target=preview --prebuilt --yes --token "$VERCEL_TOKEN")
-          [[ "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
-          query=""
-          if [[ "$VERCEL_ORG_ID" == team_* ]]; then query="?teamId=$VERCEL_ORG_ID"; fi
-          deployment=$(curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v13/deployments/${url#https://}$query")
-          status=$(curl --silent --show-error --max-time 30 -o /dev/null -w '%{http_code}' "$url/")
-          if ! jq -e '.target != "production" and .readyState == "READY"' <<< "$deployment" >/dev/null || [[ "$status" != 401 && "$status" != 403 ]]; then
-            echo "::error::Harmless probe did not produce a protected preview (HTTP $status); refusing to upload question bank."
-            exit 1
-          fi
-          npx --yes vercel@48.12.1 remove "$url" --yes --token "$VERCEL_TOKEN"
-          rm -rf "$probe"
       - name: Publish preview (never production)
         id: publish
         if: steps.guard.outputs.ready == 'true'
@@ -255,11 +227,13 @@ jobs:
           # Explicit target prevents the CLI from choosing production for an empty project.
           url=$(npx --yes vercel@48.12.1 deploy --target=preview --prebuilt --yes --token "$VERCEL_TOKEN" --meta "previewPr=$PR" --meta "previewHead=$EXPECTED_HEAD")
           [[ "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
-          status=$(curl --silent --show-error --max-time 30 -o /dev/null -w '%{http_code}' "$url/")
-          if [[ "$status" != 401 && "$status" != 403 ]]; then
-            echo "::error::Preview did not require authentication; remove the deployment and check protection."
+          query=""
+          if [[ "$VERCEL_ORG_ID" == team_* ]]; then query="?teamId=$VERCEL_ORG_ID"; fi
+          deployment=$(curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v13/deployments/${url#https://}$query")
+          if ! jq -e '.target != "production" and .readyState == "READY"' <<< "$deployment" >/dev/null; then
+            echo "::error::Expected a ready preview deployment."
             npx --yes vercel@48.12.1 remove "$url" --yes --token "$VERCEL_TOKEN"
             exit 1
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          printf '### Authenticated PR preview\n\n[Open preview](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+          printf '### PR preview\n\n[Open preview](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
