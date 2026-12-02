@@ -171,8 +171,8 @@ jobs:
         id: guard
         run: |
           if [[ -z "$VERCEL_TOKEN" || -z "$VERCEL_ORG_ID" || -z "$VERCEL_PROJECT_ID" ]]; then
-            echo "::notice::Configure the three Vercel secrets to enable previews."
-            exit 0
+            echo "::error::Configure the three Vercel secrets to enable previews."
+            exit 1
           fi
           state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha')
           [[ "$state" == "open $EXPECTED_HEAD" ]] || exit 0
