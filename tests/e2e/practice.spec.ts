@@ -1178,8 +1178,6 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(stem.locator('.question-translation')).toBeVisible();
   await expect(selectedChoice).toHaveAttribute('data-opt', selectedKey!);
   await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
-  await selectedChoice.click();
-  await expect(selectedChoice).toHaveAttribute('aria-pressed', 'false');
   await page.locator('#settings-toggle').click();
   await page.locator('#language-select').click();
   await page.getByRole('option', { name: 'English', exact: true }).click();
@@ -1195,9 +1193,11 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(stem).toHaveText(english);
   const choices = page.locator('#main-slot [data-opt]');
   const check = page.locator('#btn-check');
+  await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
   for (let i = 0; i < (await choices.count()); i++) {
-    await choices.nth(i).click();
     if (await check.isEnabled()) break;
+    const choice = choices.nth(i);
+    if ((await choice.getAttribute('aria-pressed')) !== 'true') await choice.click();
   }
   await check.click();
   const explanation = page.locator('#main-slot .why');
