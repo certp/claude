@@ -11,10 +11,10 @@ Production stays on GitHub Pages. GitHub Actions builds the private bank and sen
 
 ## Behavior and tradeoffs
 
-The deployment URL is allocated by Vercel after upload. Preview builds therefore deliberately omit origin binding; production retains its existing binding. Encryption, worker isolation and plaintext verification are unchanged. Authentication is mandatory and checked before and after upload, but cannot prevent an authorized browser from copying content. If protection fails after upload the workflow attempts to remove the deployment; verify removal manually if that fails.
+The deployment URL is allocated by Vercel after upload. Preview builds therefore deliberately omit origin binding; production retains its existing binding. Encryption, worker isolation and plaintext verification are unchanged. Authentication is managed in Vercel settings and is not checked by CI. The first deployment is a harmless production placeholder; subsequent deployments target preview.
 
 Each deployment gets a distinct origin and browser storage. A new commit creates a new URL, so preview progress does not carry over automatically. Production data and version polling are unaffected. Old previews remain protected; remove them in the Vercel dashboard after review or configure deployment retention where available. There is no automated deletion on PR closure in this implementation.
 
 ## First deployment acceptance
 
-Verify signed-out access to the preview and direct asset/bank URLs is denied, authorized login works, practice routes refresh, questions load, the preview strip appears, and production progress/version remain unchanged. Verify a new commit creates a separate preview. Delete old previews and confirm they are inaccessible. Do not merge until the live checks succeed. Missing secrets fail the deployment job.
+Verify signed-out access to the preview and direct asset/bank URLs is denied, authorized login works, practice routes refresh, questions load, the preview footer appears, and production progress/version remain unchanged. Verify a new commit creates a separate preview. Delete old previews and confirm they are inaccessible. Do not merge until the live checks succeed. Missing secrets fail the deployment job.
