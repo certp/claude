@@ -273,16 +273,16 @@ export function Explanation({
     function measure() {
       if (!element || !body) return;
       const viewport = document.scrollingElement;
-      if (element.style.minHeight && viewport) {
-        const slack = Math.max(
-          0,
-          viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop,
-        );
-        const needed = Math.ceil(element.getBoundingClientRect().height - slack);
-        const natural = Math.ceil(body.getBoundingClientRect().height);
-        element.style.minHeight = needed > natural ? needed + 'px' : '';
-      }
-      lastSize.current = { id: q.id, height: element.getBoundingClientRect().height };
+      const natural = Math.ceil(body.getBoundingClientRect().height);
+      const slack = viewport
+        ? Math.max(0, viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop)
+        : 0;
+      const needed = Math.ceil(element.getBoundingClientRect().height - slack);
+      // Reserve the measured height before React removes the previous locale.
+      // Firefox can clamp the scroll offset during the intermediate layout.
+      const height = Math.max(natural, needed);
+      element.style.minHeight = height + 'px';
+      lastSize.current = { id: q.id, height };
     }
 
     function release() {
@@ -305,7 +305,7 @@ export function Explanation({
   return (
     <div
       ref={region}
-      className="flow-root"
+      className="flow-root [overflow-anchor:none]"
       aria-busy={loading}
     >
       <div
