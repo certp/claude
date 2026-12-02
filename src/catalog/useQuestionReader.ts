@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 
-import { hasSolution } from './question-reader';
+import { readQuestionDisplay } from './question-reader';
 import type {
   DisplayLanguage,
   Answers,
   QuestionGrades,
   QuestionView,
   ReadableQuestionBank,
+  StudyLanguage,
 } from './types';
 
 type ReadState<T> = { bank: ReadableQuestionBank; key: string; value?: T; error?: Error };
@@ -26,7 +27,7 @@ export function useQuestionReader(
   bank: ReadableQuestionBank,
   id: string | undefined,
   reveal: boolean,
-  language: DisplayLanguage = 'en',
+  language: StudyLanguage = 'en',
   explanationLanguage?: DisplayLanguage,
 ) {
   const [attempt, setAttempt] = useState(0);
@@ -37,13 +38,16 @@ export function useQuestionReader(
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    void bank.reader.get(id, reveal, controller.signal, language, solutionLanguage).then(
+    void readQuestionDisplay(
+      bank.reader,
+      id,
+      reveal,
+      controller.signal,
+      language,
+      solutionLanguage,
+    ).then(
       (value) => {
         if (controller.signal.aborted) return;
-        if (value.id !== id || hasSolution(value) !== reveal) {
-          setState({ bank, key, scope, error: new Error('Invalid question response') });
-          return;
-        }
         setState({ bank, key, scope, value });
       },
       (error: Error) => {

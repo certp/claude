@@ -519,3 +519,21 @@ test('explanation loading and errors do not appear as missing content', () => {
   assert.match(failed, /Không thể tải giải thích/);
   assert.doesNotMatch(failed, /data-explanation-empty/);
 });
+
+test('bilingual question renders English first and one selectable option per stable key', () => {
+  const question = {
+    ...questions[0],
+    translation: {
+      q: 'Vietnamese stem',
+      choices: { c: 'Vietnamese C', a: 'Vietnamese A', b: 'Vietnamese B' },
+    },
+  };
+  const html = questionHTML(displayedQuestion(question, EXM), 1, {
+    mode: 'learn',
+    selected: ['a'],
+  });
+  assert.match(html, /Multiple answer[^]*question-translation[^]*Vietnamese stem/);
+  assert.match(html, /data-opt="c"[^]*Gamma[^]*choice-translation[^]*Vietnamese C/);
+  assert.equal((html.match(/data-opt=/g) || []).length, 3);
+  assert.equal((html.match(/choice-translation/g) || []).length, 3);
+});

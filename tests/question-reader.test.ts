@@ -12,6 +12,7 @@ import {
   createQuestionReader,
   gradeQuestions,
   memoryQuestionReader,
+  readQuestionDisplay,
 } from '../src/catalog/question-reader';
 import { createWorkerTransport } from '../src/catalog/question-worker-client';
 import { wire } from '../src/catalog/question-worker-protocol';
@@ -186,4 +187,30 @@ test('worker protocol carries a separate solution language only for revealed que
   assert.deepEqual(wire.decode(wire.encode(message)), message);
   const hidden = wire.decode(wire.encode({ ...message, reveal: false }));
   assert.ok(!('explanationLanguage' in hidden));
+});
+
+test('bilingual display requests only current question and joins Vietnamese by choice key', async () => {
+  const source = memoryQuestionReader(memoryMultilingualSource(questions));
+  const get = vi.fn(source.get);
+  const reader = { ...source, get };
+  const signal = new AbortController().signal;
+  const single = await readQuestionDisplay(reader, '1', false, signal, 'en');
+  assert.equal(single.translation, undefined);
+  assert.equal(get.mock.calls.length, 1);
+  get.mockClear();
+  const bilingual = await readQuestionDisplay(reader, '1', true, signal, 'bilingual', 'en');
+  assert.equal(bilingual.q, 'Synthetic');
+  assert.equal(bilingual.translation?.q, 'Câu hỏi');
+  assert.deepEqual(bilingual.translation?.choices, { a: 'A', b: 'B' });
+  assert.deepEqual(bilingual.a, ['a', 'b']);
+  assert.equal(bilingual.e, 'Explanation');
+  assert.deepEqual(get.mock.calls, [
+    ['1', true, signal, 'en', 'en'],
+    ['1', false, signal, 'vi'],
+  ]);
+  const hidden = await readQuestionDisplay(reader, '1', false, signal, 'bilingual');
+  assert.equal(hidden.a, undefined);
+  assert.equal(hidden.e, undefined);
+  assert.equal(hidden.tip, undefined);
+  await assert.rejects(readQuestionDisplay(reader, '2', false, signal, 'bilingual'));
 });

@@ -1,16 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { requireGrade } from '../catalog/question-reader';
-import type { ReadableQuestionBank, LearnSession, DisplayLanguage } from '../catalog/types';
+import type { ReadableQuestionBank, LearnSession } from '../catalog/types';
 import { useQuestionGrades, useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionStore } from '../core/session-store';
 import { KEY } from '../core/storage';
-import {
-  useExplanationLanguage,
-  useQuestionLanguage,
-  useUiLanguage,
-} from '../core/useLanguagePreference';
+import { useExplanationLanguage, useStudyQuestionLanguage } from '../core/useLanguagePreference';
 import { useSessionOperation } from '../core/useSessionOperation';
 import { useMemoryFilterOptions, useMemoryNow } from '../memory/useMemory';
 import { useStorageNotice } from '../ui/StorageNotice';
@@ -33,10 +29,7 @@ export function useLearnSession(
 ) {
   const report = useStorageNotice();
   const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'learn'));
-  const [language, setPreferredLanguage] = useQuestionLanguage();
-  const [uiLanguage] = useUiLanguage();
-  const [useUiQuestionLanguage, setUseUiQuestionLanguage] = useState(false);
-  const questionLanguage = useUiQuestionLanguage ? uiLanguage : language;
+  const languageModel = useStudyQuestionLanguage();
   const [explanationLanguage] = useExplanationLanguage();
   const [reveal, setReveal] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -51,7 +44,7 @@ export function useLearnSession(
     error: questionError,
     solutionLoading,
     retry: retryQuestion,
-  } = useQuestionReader(bank, id, checked, questionLanguage, explanationLanguage);
+  } = useQuestionReader(bank, id, checked, languageModel.questionLanguage, explanationLanguage);
   const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
   const grades = useQuestionGrades(
     bank,
@@ -164,14 +157,7 @@ export function useLearnSession(
     gradesPending: grades === null,
     st,
     items,
-    language,
-    setLanguage: (next: DisplayLanguage) => {
-      setPreferredLanguage(next);
-      setUseUiQuestionLanguage(false);
-    },
-    targetQuestionLanguage: useUiQuestionLanguage ? language : uiLanguage,
-    canSwitchQuestionLanguage: language !== uiLanguage,
-    switchQuestionLanguage: () => setUseUiQuestionLanguage((value) => !value),
+    ...languageModel,
     reveal,
     setReveal,
     confirmReset,

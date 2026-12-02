@@ -1,14 +1,17 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { DisplayLanguage } from '../catalog/types';
+import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
 import { useStorageNotice } from '../ui/StorageNotice';
 import { i18n } from './i18n';
 import {
   EXPLANATION_LANGUAGE_KEY,
   QUESTION_LANGUAGE_KEY,
   UI_LANGUAGE_KEY,
+  examLanguage,
   isExplanationPreference,
   normalizeLanguage,
+  normalizeStudyLanguage,
   resolveExplanationLanguage,
   type ExplanationPreference,
 } from './language';
@@ -30,16 +33,40 @@ export function useUiLanguage() {
   return [language, setLanguage] as const;
 }
 
-export function useQuestionLanguage() {
+function useQuestionPreference() {
   const [stored] = useStorageSnapshot(questionLanguageKeys);
   const report = useStorageNotice();
-  const language = normalizeLanguage(stored);
+  const language = normalizeStudyLanguage(stored);
 
-  function setLanguage(next: DisplayLanguage) {
+  function setLanguage(next: StudyLanguage) {
     if (!LS.set(QUESTION_LANGUAGE_KEY, next)) report('storage.language');
   }
 
   return [language, setLanguage] as const;
+}
+
+export function useQuestionLanguage() {
+  const [language, setLanguage] = useQuestionPreference();
+
+  return [examLanguage(language), setLanguage] as const;
+}
+
+export function useStudyQuestionLanguage() {
+  const [language, setPreferredLanguage] = useQuestionPreference();
+  const [uiLanguage] = useUiLanguage();
+  const [useUi, setUseUi] = useState(false);
+
+  return {
+    language,
+    questionLanguage: useUi ? uiLanguage : language,
+    targetQuestionLanguage: useUi ? language : uiLanguage,
+    canSwitchQuestionLanguage: language !== uiLanguage,
+    switchQuestionLanguage: () => setUseUi((value) => !value),
+    setLanguage: (next: StudyLanguage) => {
+      setPreferredLanguage(next);
+      setUseUi(false);
+    },
+  };
 }
 
 export function useExplanationLanguage() {

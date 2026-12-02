@@ -1,9 +1,10 @@
-import type { CertId, PracticeMode, Language } from '../catalog/types';
+import type { CertId, PracticeMode, Language, StudyLanguage } from '../catalog/types';
 import {
   EXPLANATION_LANGUAGE_KEY,
   isDisplayLanguage,
   isExplanationPreference,
-  normalizeLanguage,
+  isStudyLanguage,
+  normalizeStudyLanguage,
   QUESTION_LANGUAGE_KEY,
   UI_LANGUAGE_KEY,
 } from '../core/language';
@@ -12,8 +13,8 @@ type JsonRecord = Record<string, unknown>;
 type BackupSessions = Partial<Record<CertId, Partial<Record<PracticeMode, JsonRecord>>>>;
 const modesList: PracticeMode[] = ['learn', 'exam'];
 
-const isLanguage = (value: unknown): value is Language =>
-  value === 'en' || value === 'vi' || value === 'both';
+const isLanguage = (value: unknown): value is Language | StudyLanguage =>
+  value === 'both' || isStudyLanguage(value);
 
 import { KEY, notifyStorageChange } from '../core/storage.ts';
 import { readMemoryLedger, writeMemoryEvents } from '../memory/history.ts';
@@ -226,7 +227,7 @@ function backupSnapshot(storage: BackupStorage) {
   return {
     sessions,
     settings: {
-      ...(lang === null ? {} : { lang: normalizeLanguage(lang) }),
+      ...(lang === null ? {} : { lang: normalizeStudyLanguage(lang) }),
       ...(uiLang === null ? {} : { uiLang }),
       ...(explanationLang === null ? {} : { explanationLang }),
     },
@@ -278,7 +279,7 @@ function backupValidate(value: unknown) {
   return {
     sessions,
     settings: {
-      ...(isLanguage(lang) ? { lang: normalizeLanguage(lang) } : {}),
+      ...(isLanguage(lang) ? { lang: normalizeStudyLanguage(lang) } : {}),
       ...(isDisplayLanguage(value.settings.uiLang) ? { uiLang: value.settings.uiLang } : {}),
       ...(isExplanationPreference(value.settings.explanationLang)
         ? { explanationLang: value.settings.explanationLang }

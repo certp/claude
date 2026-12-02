@@ -1,11 +1,12 @@
 import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import type { DisplayLanguage } from '../catalog/types';
+import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
 import { i18n } from '../core/i18n';
 import {
   isDisplayLanguage,
   isExplanationPreference,
+  isStudyLanguage,
   type ExplanationPreference,
 } from '../core/language';
 import { Button } from './components/button';
@@ -19,6 +20,11 @@ type LanguageSelectProps = { id: string; disabled?: boolean } & (
       onChange: (language: DisplayLanguage) => void;
     }
   | {
+      kind: 'study';
+      language: StudyLanguage;
+      onChange: (language: StudyLanguage) => void;
+    }
+  | {
       kind: 'explanation';
       language: ExplanationPreference;
       onChange: (language: ExplanationPreference) => void;
@@ -28,11 +34,12 @@ type LanguageSelectProps = { id: string; disabled?: boolean } & (
 export function LanguageSelect(props: LanguageSelectProps) {
   const { id, kind, language, disabled = false } = props;
   const { t } = useTranslation('practice', { i18n });
-  const label = t(`language.${kind}`);
+  const label = t(kind === 'study' ? 'language.question' : `language.${kind}`);
   const languageOptions = [
     ...(kind === 'explanation' ? [{ value: 'auto', label: t('language.followUi') }] : []),
     { value: 'en', label: t('english') },
     { value: 'vi', label: t('vietnamese') },
+    ...(kind === 'study' ? [{ value: 'bilingual', label: t('language.bilingual') }] : []),
   ];
 
   return (
@@ -45,6 +52,8 @@ export function LanguageSelect(props: LanguageSelectProps) {
         onValueChange={(value) => {
           if (props.kind === 'explanation') {
             if (isExplanationPreference(value)) props.onChange(value);
+          } else if (props.kind === 'study') {
+            if (isStudyLanguage(value)) props.onChange(value);
           } else if (isDisplayLanguage(value)) props.onChange(value);
         }}
       >
@@ -73,12 +82,14 @@ export function LanguageToggle({
   className,
 }: {
   kind: 'question' | 'explanation';
-  target: DisplayLanguage;
+  target: StudyLanguage;
   onClick: () => void;
   className?: string;
 }) {
   const { t } = useTranslation('practice', { i18n });
-  const label = t(target === 'en' ? 'english' : 'vietnamese');
+  const label = t(
+    target === 'bilingual' ? 'language.bilingualShort' : target === 'en' ? 'english' : 'vietnamese',
+  );
   const action = t(kind === 'question' ? 'language.switchQuestion' : 'language.switchExplanation', {
     language: label,
   });

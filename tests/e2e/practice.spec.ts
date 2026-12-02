@@ -1055,7 +1055,7 @@ test('a missing language pack can retry without leaving learning', async ({ page
 
 // Base UI positions its popup asynchronously. Wait for real option focus rather
 // than clicking during popup placement or relying on browser-specific scrolling.
-async function chooseEnglish(page: Page, trigger: Locator, label: string) {
+async function chooseEnglish(page: Page, trigger: Locator, label: string, count = 2) {
   await expect(trigger).toContainText('Tiếng Việt');
   await trigger.focus();
   await trigger.press('ArrowDown');
@@ -1064,7 +1064,7 @@ async function chooseEnglish(page: Page, trigger: Locator, label: string) {
   const english = options.getByRole('option', { name: 'English', exact: true });
 
   await expect(options).toHaveCount(1);
-  await expect(options.getByRole('option')).toHaveCount(2);
+  await expect(options.getByRole('option')).toHaveCount(count);
   await expect(vietnamese).toBeFocused();
   await vietnamese.press('ArrowUp');
   await expect(english).toBeFocused();
@@ -1142,7 +1142,7 @@ test('question and interface languages change independently', async ({ page, bas
   const questionToggle = page.locator('#main-slot .qcard .qhead #question-language-toggle');
   await expect(questionToggle).toHaveCount(0);
   await page.locator('#settings-toggle').click();
-  await chooseEnglish(page, page.locator('#language-select'), 'Ngôn ngữ đề thi');
+  await chooseEnglish(page, page.locator('#language-select'), 'Ngôn ngữ đề thi', 3);
   await page.keyboard.press('Escape');
   await expect(questionToggle).toHaveText('Tiếng Việt');
   await expect(page.locator('.topbar #question-language-toggle')).toHaveCount(0);
@@ -1153,6 +1153,36 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(stem.locator(':scope > div')).toHaveCount(1);
   expect(await requestedPacks()).toEqual(['core', 'questions-en', 'questions-vi']);
   const english = await stem.innerText();
+  await page.locator('#settings-toggle').click();
+  await page.locator('#language-select').click();
+  await page.getByRole('option', { name: 'English + Tiếng Việt', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(stem.locator('[lang="en"]')).toHaveText(english);
+  await expect(stem.locator('.question-translation')).toHaveText(vietnamese);
+  await expect(stem.locator('.question-translation')).toHaveCSS('font-style', 'italic');
+  await expect(stem.locator('.question-translation')).toHaveCSS('font-size', '14px');
+  const bilingualChoices = page.locator('#main-slot [data-opt]');
+  await expect(bilingualChoices.first().locator('.choice-translation')).toBeVisible();
+  await expect(bilingualChoices.first().locator('.choice-translation')).toHaveCSS(
+    'font-style',
+    'italic',
+  );
+  const selectedChoice = bilingualChoices.first();
+  const selectedKey = await selectedChoice.getAttribute('data-opt');
+  await selectedChoice.click();
+  await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
+  await questionToggle.click();
+  await expect(questionToggle).toHaveText('Song ngữ');
+  await expect(stem).toHaveText(vietnamese);
+  await questionToggle.click();
+  await expect(stem.locator('.question-translation')).toBeVisible();
+  await expect(selectedChoice).toHaveAttribute('data-opt', selectedKey!);
+  await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#settings-toggle').click();
+  await page.locator('#language-select').click();
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(stem).toHaveText(english);
   await questionToggle.click();
   await expect(questionToggle).toHaveText('English');
   await expect(stem).toHaveText(vietnamese);
@@ -1163,9 +1193,11 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(stem).toHaveText(english);
   const choices = page.locator('#main-slot [data-opt]');
   const check = page.locator('#btn-check');
+  await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
   for (let i = 0; i < (await choices.count()); i++) {
-    await choices.nth(i).click();
     if (await check.isEnabled()) break;
+    const choice = choices.nth(i);
+    if ((await choice.getAttribute('aria-pressed')) !== 'true') await choice.click();
   }
   await check.click();
   const explanation = page.locator('#main-slot .why');

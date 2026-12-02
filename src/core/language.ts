@@ -1,4 +1,4 @@
-import type { DisplayLanguage } from '../catalog/types';
+import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
 
 // Preserve the existing question-language preference and old backup files.
 export const QUESTION_LANGUAGE_KEY = 'ccprac.v1.lang';
@@ -12,6 +12,18 @@ export function isDisplayLanguage(value: unknown): value is DisplayLanguage {
 export function normalizeLanguage(value: unknown): DisplayLanguage {
   // Legacy bilingual mode displayed Vietnamese first.
   return value === 'en' ? 'en' : 'vi';
+}
+
+export function isStudyLanguage(value: unknown): value is StudyLanguage {
+  return value === 'bilingual' || isDisplayLanguage(value);
+}
+
+export function normalizeStudyLanguage(value: unknown): StudyLanguage {
+  return isStudyLanguage(value) ? value : normalizeLanguage(value);
+}
+
+export function examLanguage(value: StudyLanguage): DisplayLanguage {
+  return value === 'bilingual' ? 'en' : value;
 }
 
 export const EXPLANATION_LANGUAGE_KEY = 'ccprac.v1.explanationLang';
