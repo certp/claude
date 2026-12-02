@@ -641,6 +641,11 @@ test('backup roundtrip, conflicts, invalid data and transactional rollback', () 
     restored: 0,
     kept: 0,
   });
+  srcStore.setItem('ccprac.v1.lang', JSON.stringify('bilingual'));
+  const bilingual = srcTransfer.memoryExportText();
+  assert.equal(JSON.parse(bilingual.text).settings.lang, 'bilingual');
+  dst.memoryImportText(bilingual.text, 'restore');
+  assert.equal(JSON.parse(dest.getItem('ccprac.v1.lang')), 'bilingual');
   const beforeImport = JSON.stringify([...dest.map]);
   for (const invalid of [
     { ...fullValue, version: 2 },

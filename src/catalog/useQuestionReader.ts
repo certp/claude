@@ -38,7 +38,14 @@ export function useQuestionReader(
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    void readQuestionDisplay(bank.reader, id, reveal, controller.signal, language, solutionLanguage).then(
+    void readQuestionDisplay(
+      bank.reader,
+      id,
+      reveal,
+      controller.signal,
+      language,
+      solutionLanguage,
+    ).then(
       (value) => {
         if (controller.signal.aborted) return;
         setState({ bank, key, scope, value });

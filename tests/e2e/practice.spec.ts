@@ -1167,11 +1167,19 @@ test('question and interface languages change independently', async ({ page, bas
     'font-style',
     'italic',
   );
+  const selectedChoice = bilingualChoices.first();
+  const selectedKey = await selectedChoice.getAttribute('data-opt');
+  await selectedChoice.click();
+  await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
   await questionToggle.click();
   await expect(questionToggle).toHaveText('Song ngữ');
   await expect(stem).toHaveText(vietnamese);
   await questionToggle.click();
   await expect(stem.locator('.question-translation')).toBeVisible();
+  await expect(selectedChoice).toHaveAttribute('data-opt', selectedKey!);
+  await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
+  await selectedChoice.click();
+  await expect(selectedChoice).toHaveAttribute('aria-pressed', 'false');
   await page.locator('#settings-toggle').click();
   await page.locator('#language-select').click();
   await page.getByRole('option', { name: 'English', exact: true }).click();
