@@ -136,3 +136,72 @@ test('explicit locale returns only one rendition and withholds solutions before 
   assert.equal(missing.e, undefined);
   assert.equal(missing.missingExplanation, true);
 });
+
+test('mixed question and explanation languages load the second pack only after reveal', async () => {
+  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
+  const requests: string[] = [];
+  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    requests.push(name);
+    return chunks.get(name)!;
+  });
+  const reader = memoryQuestionReader(source);
+  const hidden = await reader.get('1', false, undefined, 'en', 'vi');
+  assert.equal(hidden.q, questions[0].q);
+  assert.ok(!('a' in hidden) && !('e' in hidden) && !('tip' in hidden));
+  assert.deepEqual(requests.sort(), [bank.packs.core.name, bank.packs.en.name].sort());
+
+  const revealed = await reader.get('1', true, undefined, 'en', 'vi');
+  assert.equal(revealed.q, questions[0].q);
+  assert.deepEqual(revealed.o, questions[0].o);
+  assert.equal(revealed.e, questions[0].v?.e);
+  assert.equal(revealed.v, undefined);
+  assert.equal(requests.length, 3);
+
+  const reversed = await reader.get('1', true, undefined, 'vi', 'en');
+  assert.equal(reversed.q, questions[0].v?.q);
+  assert.equal(reversed.e, questions[0].e);
+  assert.equal(reversed.v, undefined);
+  assert.equal(requests.length, 3);
+});
+
+test('legacy Vietnamese explanations are never mislabeled as English', async () => {
+  const legacy = {
+    ...questions[0],
+    e: 'Giải thích tiếng Việt',
+    v: { q: 'Câu hỏi', o: ['A', 'B'] },
+    tip: { text: 'Mẹo tiếng Việt' },
+  };
+  const { bank, chunks } = protectQuestionBank([legacy], 'ccaf', origin, mask);
+  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    return chunks.get(name)!;
+  });
+  for (const reader of [
+    memoryQuestionReader(memoryQuestionSource([legacy]), true),
+    memoryQuestionReader(source, true),
+  ]) {
+    const vi = await reader.get('1', true, undefined, 'en', 'vi');
+    assert.equal(vi.q, legacy.q);
+    assert.equal(vi.e, legacy.e);
+    assert.deepEqual(vi.tip, legacy.tip);
+    const en = await reader.get('1', true, undefined, 'vi', 'en');
+    assert.equal(en.q, legacy.v.q);
+    assert.equal(en.e, undefined);
+    assert.equal(en.tip, undefined);
+    assert.equal(en.missingExplanation, true);
+  }
+});
+
+test('worker protocol carries a separate solution language only for revealed questions', () => {
+  const message = {
+    requestId: 1,
+    cert: 'ccap',
+    operation: 'question',
+    id: '1',
+    reveal: true,
+    language: 'en',
+    explanationLanguage: 'vi',
+  } as const;
+  assert.deepEqual(wire.decode(wire.encode(message)), message);
+  const hidden = wire.decode(wire.encode({ ...message, reveal: false }));
+  assert.ok(!('explanationLanguage' in hidden));
+});

@@ -87,3 +87,7 @@ Read this document before changing UI. Update it in the same PR when a design de
 Run npm run check, npm run build, npx tsc --noEmit and npm test. Verify critical journeys on Chromium, Firefox and WebKit; use the opt-in browser UI suite for detailed viewport checks. Test keyboard focus, nested overlays, touch, contrast, overflow and stable geometry. Keep private question content out of public diagnostics.
 
 Reference: [shadcn/ui](https://ui.shadcn.com/docs/installation/vite).
+
+### Language behavior
+
+The question-language selector controls stems and choices. The interface-language selector also controls answer explanations in learning and exam review. Show only the requested explanation; if it is unavailable, show a localized missing-translation notice. Do not load a second language pack before a solution is revealed.

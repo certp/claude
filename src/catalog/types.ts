@@ -53,6 +53,7 @@ export type QuestionReader = {
     reveal: boolean,
     signal?: AbortSignal,
     language?: DisplayLanguage,
+    explanationLanguage?: DisplayLanguage,
   ) => Promise<QuestionView>;
   prepare?: (language: DisplayLanguage, signal?: AbortSignal) => Promise<void>;
   grade: (answers: Answers, signal?: AbortSignal) => Promise<QuestionGrades>;

@@ -16,7 +16,7 @@ import type {
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { useUiTranslation } from '../core/i18n';
 import { displayedQuestion } from '../core/question-session.ts';
-import { useQuestionLanguage } from '../core/useLanguagePreference';
+import { useQuestionLanguage, useUiLanguage } from '../core/useLanguagePreference';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
@@ -51,12 +51,19 @@ export function ExamReview({
 }) {
   const { bank, session, grades } = props;
   const [language, setLanguage] = useQuestionLanguage();
+  const [uiLanguage] = useUiLanguage();
   const { filter, id: activeId } = selection ?? {};
   const sectionRef = useRef<HTMLElement>(null);
   const questionRef = useRef<HTMLElement>(null);
   const reviewedIds = filter ? examReviewIds(session.ids, session.ans, filter, grades) : [];
   const id = activeId && reviewedIds.includes(activeId) ? activeId : reviewedIds[0];
-  const { question: rawQuestion, error, retry } = useQuestionReader(bank, id, true, language);
+  const { question: rawQuestion, error, retry } = useQuestionReader(
+    bank,
+    id,
+    true,
+    language,
+    uiLanguage,
+  );
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
   const ready = !id || rawQuestion?.id === id;
