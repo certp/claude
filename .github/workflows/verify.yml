@@ -63,7 +63,7 @@ jobs:
         run: |
           npm run format
           git diff --exit-code
-      - name: Build static production application
+      - name: Build localhost E2E application
         env:
           APP_BASE: /claude/
           QUESTION_BANK_ORIGIN: http://127.0.0.1:4173
@@ -72,7 +72,7 @@ jobs:
         run: node scripts/run-private-check.ts npx tsc --noEmit
       - name: Run Vitest unit, integration and component suites
         run: node scripts/run-private-check.ts npm test
-      - name: Upload verified production build
+      - name: Upload verified E2E build
         uses: actions/upload-artifact@v4
         with:
           name: e2e-static-site
@@ -149,7 +149,7 @@ jobs:
         run: npm run questions:prepare
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
-      - name: Download verified production build
+      - name: Download verified E2E build
         uses: actions/download-artifact@v4
         with:
           name: e2e-static-site
