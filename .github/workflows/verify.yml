@@ -3,10 +3,12 @@ name: Verify Claude practice exams
 on:
   push:
     branches: [main]
+  workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -32,9 +34,14 @@ jobs:
         run: node scripts/check-version.ts "$BASE_SHA" "$HEAD_SHA"
 
   verify:
+    name: Verify
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: always() && (needs.version.result == 'success' || (github.event_name != 'pull_request' && needs.version.result == 'skipped')) && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    needs: version
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,9 +64,7 @@ jobs:
         run: |
           npm run format
           git diff --exit-code
-      - name: Build static application at root path
-        run: node scripts/run-private-check.ts npm run build
-      - name: Build static production application
+      - name: Build localhost E2E application
         env:
           APP_BASE: /claude/
           QUESTION_BANK_ORIGIN: http://127.0.0.1:4173
@@ -68,29 +73,69 @@ jobs:
         run: node scripts/run-private-check.ts npx tsc --noEmit
       - name: Run Vitest unit, integration and component suites
         run: node scripts/run-private-check.ts npm test
-      - name: Upload verified production build
+      - name: Upload verified E2E build
         uses: actions/upload-artifact@v4
         with:
-          name: production-static-site
+          name: e2e-static-site
           path: dist/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
 
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: pages
+      - name: Build deployment artifact
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+        env:
+          APP_BASE: ${{ github.event_name == 'pull_request' && '/' || format('{0}/', steps.pages.outputs.base_path) }}
+          QUESTION_BANK_ORIGIN: ${{ steps.pages.outputs.origin }}
+          VITE_PREVIEW_PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then test -n "$QUESTION_BANK_ORIGIN"; fi
+          node scripts/run-private-check.ts npm run build
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: pr-preview-static-site
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: node-version
+          path: .node-version
+          include-hidden-files: true
+          retention-days: 1
+
   e2e:
-    name: Playwright E2E (${{ matrix.browser }})
+    name: Playwright E2E (${{ matrix.browser }}, ${{ matrix.shard }})
     needs: verify
     # Keep this image in sync with the exact @playwright/test version in package.json.
     # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.57.0-noble
       options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        include:
+          - browser: chromium
+            shard: '1/1'
+          - browser: firefox
+            shard: '1/1'
+          - browser: webkit
+            shard: '1/2'
+          - browser: webkit
+            shard: '2/2'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,13 +150,125 @@ jobs:
         run: npm run questions:prepare
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
-      - name: Download verified production build
+      - name: Download verified E2E build
         uses: actions/download-artifact@v4
         with:
-          name: production-static-site
+          name: e2e-static-site
           path: dist/
 
       - name: Run production E2E tests
         env:
           APP_BASE: /claude/
-        run: node scripts/run-private-check.ts npm run test:e2e -- --project=${{ matrix.browser }}
+        run: >
+          node scripts/run-private-check.ts npm run test:e2e --
+          --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
+
+  preview-deploy:
+    name: Deploy Vercel preview
+    needs: verify
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    environment:
+      name: preview/pr-${{ github.event.pull_request.number }}
+      url: ${{ steps.publish.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Validate dedicated project
+        id: guard
+        run: |
+          if [[ -z "$VERCEL_TOKEN" || -z "$VERCEL_ORG_ID" || -z "$VERCEL_PROJECT_ID" ]]; then
+            echo "::error::Configure the three Vercel secrets to enable previews."
+            exit 1
+          fi
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha')
+          [[ "$state" == "open $EXPECTED_HEAD" ]] || exit 0
+          query=""
+          if [[ "$VERCEL_ORG_ID" == team_* ]]; then query="?teamId=$VERCEL_ORG_ID"; fi
+          project=$(curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID$query")
+          if ! jq -e --arg id "$VERCEL_PROJECT_ID" '.id == $id' <<< "$project" >/dev/null; then
+            echo "::error::Vercel project ID mismatch."
+            exit 1
+          fi
+          if ! jq -e '.link == null' <<< "$project" >/dev/null; then
+            echo "::error::Disconnect the Vercel Git integration; GitHub Actions owns deployment."
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          name: pr-preview-static-site
+          path: .vercel/output/static
+      - uses: actions/download-artifact@v4
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          name: node-version
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          node-version-file: .node-version
+      - name: Prepare static Build Output API
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          jq -n --arg orgId "$VERCEL_ORG_ID" --arg projectId "$VERCEL_PROJECT_ID" '{orgId:$orgId,projectId:$projectId}' > .vercel/project.json
+          cat > .vercel/output/config.json <<'JSON'
+          {"version":3,"routes":[{"src":"/(.*)","headers":{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"},"continue":true},{"handle":"filesystem"},{"src":"/([^/]+/[^/]+)/?","dest":"/$1/index.html"},{"src":"/","dest":"/index.html"}]}
+          JSON
+      - name: Bootstrap empty Vercel project with harmless content
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          query=""
+          if [[ "$VERCEL_ORG_ID" == team_* ]]; then query="&teamId=$VERCEL_ORG_ID"; fi
+          deployments=$(curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&target=production&state=READY&limit=1$query")
+          if jq -e '.deployments | length > 0' <<< "$deployments" >/dev/null; then exit 0; fi
+          probe=$(mktemp -d)
+          mkdir -p "$probe/.vercel/output/static"
+          cp .vercel/project.json "$probe/.vercel/project.json"
+          printf '{"version":3}' > "$probe/.vercel/output/config.json"
+          printf '<!doctype html><title>Preview project</title>Reserved for authenticated previews.' > "$probe/.vercel/output/static/index.html"
+          (cd "$probe" && npx --yes vercel@48.12.1 deploy --prod --prebuilt --yes --token "$VERCEL_TOKEN")
+          rm -rf "$probe"
+      - name: Publish preview (never production)
+        id: publish
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          # Explicit target prevents the CLI from choosing production for an empty project.
+          url=$(npx --yes vercel@48.12.1 deploy --target=preview --prebuilt --yes --token "$VERCEL_TOKEN" --meta "previewPr=$PR" --meta "previewHead=$EXPECTED_HEAD")
+          [[ "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
+          query=""
+          if [[ "$VERCEL_ORG_ID" == team_* ]]; then query="?teamId=$VERCEL_ORG_ID"; fi
+          deployment=$(curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v13/deployments/${url#https://}$query")
+          if ! jq -e '.target != "production" and .readyState == "READY"' <<< "$deployment" >/dev/null; then
+            echo "::error::Expected a ready preview deployment."
+            npx --yes vercel@48.12.1 remove "$url" --yes --token "$VERCEL_TOKEN"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          printf '### PR preview\n\n[Open preview](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-pages:
+    name: Deploy GitHub Pages
+    needs: [verify, e2e]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

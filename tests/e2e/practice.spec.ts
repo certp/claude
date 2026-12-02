@@ -358,15 +358,18 @@ test('production full backup restore, exam resume, submission and review', async
   full.settings = { lang: 'vi' };
   await page.locator('#memory-import').click();
   await page.locator('#memory-text').fill(JSON.stringify(full));
-  await page.locator('#backup-policy').click();
-  await page.getByRole('option', { name: 'Giữ dữ liệu thiết bị này (mặc định)' }).click();
+  const backupPolicy = page.locator('#backup-policy');
+  await expect(
+    backupPolicy.getByRole('button', { name: 'Giữ dữ liệu thiết bị này (mặc định)' }),
+  ).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#memory-transfer-action').click();
   await page.locator('#memory-message').filter({ hasText: 'giữ 1 mục' }).waitFor();
   assert.deepEqual(await stored(), snapshot);
   await page.locator('#memory-import').click();
   await page.locator('#memory-text').fill(JSON.stringify(full));
-  await page.locator('#backup-policy').click();
-  await page.getByRole('option', { name: 'Ưu tiên dữ liệu từ backup' }).click();
+  const restorePolicy = backupPolicy.getByRole('button', { name: 'Ưu tiên dữ liệu từ backup' });
+  await restorePolicy.click();
+  await expect(restorePolicy).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#memory-transfer-action').click();
   await page.locator('#memory-message').filter({ hasText: 'Khôi phục 1 mục' }).waitFor();
   assert.equal((await stored()).idx, 0);

@@ -19,6 +19,9 @@ for (const line of output.split('\n')) {
       summary,
     ) ||
     /^\d+ (?:passed|failed)(?: \([\d.]+[ms]+\))?$/.test(summary) ||
+    /^E2E_TIMING (?:chromium|firefox|webkit) [a-f0-9]{20} (?:passed|failed|timedOut|skipped|interrupted) \d+ms$/.test(
+      summary,
+    ) ||
     /^dist\/assets\/[\w.-]+\s+[\d.]+ kB(?:\s*│ gzip:\s*[\d.]+ kB)?$/.test(summary) ||
     /^PHASE3 worker bytes=\d+$/.test(summary) ||
     /^BANK7 (ccaf|ccao|ccap|ccdf) manifest=\d+(?: (?:core|(?:questions|explanations)-[a-z0-9-]+)=\d+)+$/.test(

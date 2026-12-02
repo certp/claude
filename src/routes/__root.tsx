@@ -6,10 +6,14 @@ import { buttonVariants } from '../ui/components/button';
 export const Route = createRootRoute({
   head: () => ({ meta: [{ title: 'Claude Cert Practice' }] }),
   component: () => (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <HeadContent />
       <Outlet />
-    </>
+      <footer className="mt-auto px-4 py-3 text-center text-xs text-muted-foreground">
+        v{import.meta.env.VITE_APP_BUILD_ID?.split('+')[0] ?? 'dev'}
+        {import.meta.env.VITE_PREVIEW_PR && ` · Preview #${import.meta.env.VITE_PREVIEW_PR}`}
+      </footer>
+    </div>
   ),
   notFoundComponent: NotFound,
 });

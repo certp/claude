@@ -6,14 +6,6 @@ import { KEY } from '../core/storage.ts';
 import { useStorageSnapshot } from '../core/useStorageSnapshot';
 import { Button, buttonVariants } from '../ui/components/button';
 import { Card } from '../ui/components/card';
-import { Field, FieldLabel } from '../ui/components/field';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../ui/components/select';
 import { memoryExportText, memoryImportText } from './backup-service.ts';
 
 type Mode = 'export' | 'import' | null;
@@ -224,30 +216,29 @@ export function BackupPanel() {
             id="backup-policy-wrap"
             className="max-w-lg"
           >
-            <Field>
-              <FieldLabel htmlFor="backup-policy">{t('backup.conflict')}</FieldLabel>
-              <Select
-                items={backupPolicyOptions}
-                value={policy}
-                onValueChange={(value) => {
-                  if (value === 'keep' || value === 'restore') setPolicy(value);
-                }}
-              >
-                <SelectTrigger id="backup-policy">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent aria-label={t('backup.conflict')}>
-                  {backupPolicyOptions.map((option) => (
-                    <SelectItem
-                      key={option.value}
-                      value={option.value}
-                    >
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
+            <div
+              id="backup-policy"
+              role="group"
+              aria-label={t('backup.conflict')}
+              className="flex flex-col gap-2"
+            >
+              <p className="text-sm font-medium">{t('backup.conflict')}</p>
+              {backupPolicyOptions.map((option) => (
+                <Button
+                  key={option.value}
+                  type="button"
+                  variant={policy === option.value ? 'default' : 'outline'}
+                  aria-pressed={policy === option.value}
+                  className="justify-start whitespace-normal"
+                  onClick={() => {
+                    if (option.value === 'keep' || option.value === 'restore')
+                      setPolicy(option.value);
+                  }}
+                >
+                  {option.label}
+                </Button>
+              ))}
+            </div>
           </div>
         )}
         <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
