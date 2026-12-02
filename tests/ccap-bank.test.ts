@@ -17,7 +17,6 @@ test('Professional practice bank preserves source IDs, choice keys and domain me
     BLUEPRINTS.ccap.domains.map((d) => bank.qs.filter((q) => q.topic === d.id).length),
     [9, 9, 15, 16, 25, 21, 18],
   );
-  assert.equal(bank.qs.filter((q) => q.v?.e?.includes('bị cắt ngắn')).length, 112);
   assert.equal(BLUEPRINTS.ccap.items, 63);
   assert.deepEqual(
     BLUEPRINTS.ccap.domains.map((d) => d.weight),
@@ -33,15 +32,22 @@ test('Professional practice bank preserves source IDs, choice keys and domain me
     assert.equal(new Set(q.o.map((o) => o.k)).size, q.o.length);
     assert.ok(q.a.every((key) => q.o.some((o) => o.k === key)));
     assert.equal(q.v?.o.length, q.o.length);
-    assert.ok(q.e?.includes('Source answer not independently verified'));
-    assert.ok(q.v?.e?.includes('chưa được kiểm chứng độc lập'));
+    assert.match(q.e ?? '', /not (?:been )?independently verified/);
+    assert.match(q.v?.e ?? '', /chưa được (?:kiểm chứng|xác minh) độc lập/);
+    assert.ok(q.e?.includes('Background:'));
+    assert.ok(q.v?.e?.includes('Kiến thức nền:'));
     assert.ok(q.e?.includes('Key takeaway:'));
     assert.ok(q.v?.e?.includes('Ghi nhớ:'));
     assert.ok(!q.e?.includes('Ghi nhớ:'));
     assert.ok(!q.v?.e?.includes('Key takeaway:'));
     if (q.qualityFlags?.includes('content')) {
-      assert.ok(q.e?.includes('The question is incomplete'));
-      assert.ok(q.v?.e?.includes('Đề thiếu dữ kiện'));
+      assert.ok(q.e?.includes('Why the answer cannot be verified:'));
+      assert.ok(q.v?.e?.includes('Vì sao chưa thể kết luận:'));
+    } else {
+      assert.ok(q.e?.includes('Why the answer fits:'));
+      assert.ok(q.v?.e?.includes('Vì sao đáp án phù hợp:'));
+      assert.ok(q.e?.includes('Why the other choices do not fit:'));
+      assert.ok(q.v?.e?.includes('Vì sao các lựa chọn khác không phù hợp:'));
     }
   }
   for (const id of ['ccarp-q105', 'ccarp-q108', 'ccarp-q109']) {
@@ -63,14 +69,22 @@ test('every normalized explanation resolves against every rotation of its option
           assert.ok(rendered !== null, 'Invalid authored choice reference');
           assert.doesNotMatch(rendered, /\[\[choices?:/);
           if (cert === 'ccap') {
-            const heading = rendered.match(
-              /<strong>(?:Practice answer|Đáp án tham khảo): ([A-Z, ]+)<\/strong>/,
+            const section = explanation.match(
+              /<p><strong>(?:Why the answer fits|Why the answer cannot be verified|Vì sao đáp án phù hợp|Vì sao chưa thể kết luận):<\/strong>(.*?)<\/p>/,
             );
+            assert.ok(section, 'Missing answer reasoning');
+            const references = [...section[1].matchAll(/\[\[choices?:([A-Za-z0-9_,-]+)\]\]/g)];
+            const keys = references.flatMap((reference) => reference[1].split(','));
+            assert.deepEqual([...new Set(keys)].sort(), [...question.a].sort());
             const expected = options.flatMap((option, j) =>
               question.a.includes(option.k) ? [String.fromCharCode(65 + j)] : [],
             );
-            assert.ok(heading, 'Missing answer heading');
-            assert.deepEqual(heading[1].split(', ').sort(), expected, 'Displayed answer mismatch');
+            const displayed = references
+              .flatMap((reference) =>
+                (resolveChoiceReferences(reference[0], options) ?? '').split(', '),
+              )
+              .sort();
+            assert.deepEqual([...new Set(displayed)], expected, 'Displayed answer mismatch');
           }
         }
       }
