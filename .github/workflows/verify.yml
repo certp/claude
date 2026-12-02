@@ -213,6 +213,41 @@ jobs:
           cat > .vercel/output/config.json <<'JSON'
           {"version":3,"routes":[{"src":"/(.*)","headers":{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"},"continue":true},{"handle":"filesystem"},{"src":"/([^/]+/[^/]+)/?","dest":"/$1/index.html"},{"src":"/","dest":"/index.html"}]}
           JSON
+      - name: Bootstrap empty Vercel project with harmless content
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          query=""
+          if [[ "$VERCEL_ORG_ID" == team_* ]]; then query="&teamId=$VERCEL_ORG_ID"; fi
+          deployments=$(curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&target=production&state=READY&limit=1$query")
+          if jq -e '.deployments | length > 0' <<< "$deployments" >/dev/null; then exit 0; fi
+          probe=$(mktemp -d)
+          mkdir -p "$probe/.vercel/output/static"
+          cp .vercel/project.json "$probe/.vercel/project.json"
+          printf '{"version":3}' > "$probe/.vercel/output/config.json"
+          printf '<!doctype html><title>Preview project</title>Reserved for authenticated previews.' > "$probe/.vercel/output/static/index.html"
+          (cd "$probe" && npx --yes vercel@48.12.1 deploy --prod --prebuilt --yes --token "$VERCEL_TOKEN")
+          rm -rf "$probe"
+      - name: Verify preview target with harmless deployment
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          probe=$(mktemp -d)
+          mkdir -p "$probe/.vercel/output/static"
+          cp .vercel/project.json "$probe/.vercel/project.json"
+          printf '{"version":3}' > "$probe/.vercel/output/config.json"
+          printf 'Authentication probe' > "$probe/.vercel/output/static/index.html"
+          url=$(cd "$probe" && npx --yes vercel@48.12.1 deploy --target=preview --prebuilt --yes --token "$VERCEL_TOKEN")
+          [[ "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
+          query=""
+          if [[ "$VERCEL_ORG_ID" == team_* ]]; then query="?teamId=$VERCEL_ORG_ID"; fi
+          deployment=$(curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v13/deployments/${url#https://}$query")
+          status=$(curl --silent --show-error --max-time 30 -o /dev/null -w '%{http_code}' "$url/")
+          if ! jq -e '.target != "production" and .readyState == "READY"' <<< "$deployment" >/dev/null || [[ "$status" != 401 && "$status" != 403 ]]; then
+            echo "::error::Harmless probe did not produce a protected preview (HTTP $status); refusing to upload question bank."
+            exit 1
+          fi
+          npx --yes vercel@48.12.1 remove "$url" --yes --token "$VERCEL_TOKEN"
+          rm -rf "$probe"
       - name: Publish preview (never production)
         id: publish
         if: steps.guard.outputs.ready == 'true'
