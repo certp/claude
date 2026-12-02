@@ -57,7 +57,11 @@ const server = createServer((req, res) => {
     }
     if (statSync(file).isDirectory()) file = resolve(file, 'index.html');
     res.setHeader('Content-Type', types[extname(file)] || 'application/octet-stream');
-    res.end(readFileSync(file));
+    const bytes = readFileSync(file);
+    const slowPack = testId && cookie.match(/(?:^|;\s*)e2e-slow-pack=([\w-]+)/)?.[1];
+    if (slowPack && path.endsWith('.bin') && path.includes('/' + slowPack + '-')) {
+      setTimeout(() => res.end(bytes), 1500);
+    } else res.end(bytes);
   } catch {
     res.writeHead(404).end();
   }
