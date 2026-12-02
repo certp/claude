@@ -1251,7 +1251,7 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   expect(packs).toEqual(['core', 'explanations-vi', 'questions-en']);
 
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await expect(explanation).toHaveCSS('font-size', '18px');
+  await expect(explanation).toHaveCSS('font-size', '16px');
   const toggle = page.locator('#explanation-language-toggle');
   await expect(toggle).toContainText('English');
   await toggle.click();

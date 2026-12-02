@@ -26,7 +26,7 @@ Certificate primary colors come from [certificates.ts](src/catalog/certificates.
 
 ## 3. Typography, spacing and surfaces
 
-Use the Inter / Segoe UI / system sans-serif stack and system monospace for code. Headings are semibold with tight leading. Use compact 12–14px control labels, readable question text, and at 1800px and above use 18px stems, 17px answers and 18px explanations and study tips. Prefer the Tailwind spacing scale, compact gaps (8–16px), and semantic radius tokens (base 10px). Cards use subtle borders and shadows, not heavy decoration. Keep control geometry stable across states; allow text wrapping rather than clipping essential content.
+Use the Inter / Segoe UI / system sans-serif stack and system monospace for code. Headings are semibold with tight leading. Use compact 12–14px control labels, readable question text, and at 1800px and above use 18px stems, 17px answers and 16px explanations and study tips. Prefer the Tailwind spacing scale, compact gaps (8–16px), and semantic radius tokens (base 10px). Cards use subtle borders and shadows, not heavy decoration. Keep control geometry stable across states; allow text wrapping rather than clipping essential content.
 
 ## 4. Components and interactions
 
