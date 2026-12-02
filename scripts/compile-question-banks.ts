@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
+import { PACKS } from '../src/catalog/protected-question-bank.ts';
 import type { CertId, Question } from '../src/catalog/types';
 import { protectQuestionBank } from './private/protection.ts';
 
@@ -26,16 +27,12 @@ export function compileQuestionBanks(masks: Record<CertId, string>) {
     const manifest = JSON.stringify(bank);
     writeFileSync(join(manifests, cert + '.json'), manifest);
     console.log(
-      'BANK5 ' +
+      'BANK6 ' +
         cert +
         ' manifest=' +
         Buffer.byteLength(manifest) +
-        ' core=' +
-        bank.packs.core.size +
-        ' en=' +
-        bank.packs.en.size +
-        ' vi=' +
-        bank.packs.vi.size,
+        ' ' +
+        PACKS.map((pack) => pack + '=' + bank.packs[pack].size).join(' '),
     );
   }
 }

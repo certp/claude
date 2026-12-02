@@ -64,9 +64,58 @@ export function hasSolution(question: QuestionView): question is Question {
 export type QuestionSource = {
   metadata: QuestionMetadata[];
   read: (id: string, language?: Language) => Promise<Question>;
+  readView?: (
+    id: string,
+    reveal: boolean,
+    language: DisplayLanguage,
+    explanationLanguage?: DisplayLanguage,
+  ) => Promise<QuestionView>;
   prepare?: (language: Language) => Promise<void>;
   readAnswers?: (id: string) => Promise<string[]>;
 };
+
+// Select the question and solution independently, without returning a second stem or option set.
+export async function readQuestionView(
+  source: QuestionSource,
+  id: string,
+  reveal: boolean,
+  signal?: AbortSignal,
+  language?: DisplayLanguage,
+  explanationLanguage?: DisplayLanguage,
+  legacyVietnamese = false,
+): Promise<QuestionView> {
+  signal?.throwIfAborted();
+  if (language && source.readView) {
+    const view = await source.readView(id, reveal, language, explanationLanguage);
+    signal?.throwIfAborted();
+    return view;
+  }
+
+  const raw = await source.read(id, language);
+  signal?.throwIfAborted();
+  if (!language) return questionView(raw, reveal);
+
+  const question = localizedQuestion(raw, language);
+  if (!reveal) return questionView(question, false);
+
+  const locale = explanationLanguage ?? language;
+  const solutionSource = locale === language ? raw : await source.read(id, locale);
+  signal?.throwIfAborted();
+  const solution = localizedQuestion(solutionSource, locale);
+  // The three legacy banks author their single explanation and tips in Vietnamese.
+  // Their primary explanation is also stored as the Vietnamese pack's fallback.
+  if (legacyVietnamese) {
+    question.e = locale === 'vi' ? (solutionSource.v?.e ?? solutionSource.e) : undefined;
+    question.missingExplanation = !question.e && !!(solutionSource.e || solutionSource.v?.e);
+    question.tip = locale === 'vi' ? solutionSource.tip : undefined;
+  } else {
+    question.e = solution.e;
+    question.missingExplanation = solution.missingExplanation;
+    question.tip = locale === 'en' ? solution.tip : undefined;
+  }
+
+  return question;
+}
 
 export function memoryQuestionSource(questions: Question[]): QuestionSource {
   const byId = new Map(questions.map((question) => [question.id, question]));
@@ -161,15 +210,13 @@ export function createQuestionReader(
   };
 }
 
-export function memoryQuestionReader(source: QuestionSource): QuestionReader {
+export function memoryQuestionReader(
+  source: QuestionSource,
+  legacyVietnamese = false,
+): QuestionReader {
   return createQuestionReader({
-    async get(id, reveal, signal, language) {
-      signal?.throwIfAborted();
-      const question = await source.read(id, language);
-      signal?.throwIfAborted();
-
-      return questionView(language ? localizedQuestion(question, language) : question, reveal);
-    },
+    get: (id, reveal, signal, language, explanationLanguage) =>
+      readQuestionView(source, id, reveal, signal, language, explanationLanguage, legacyVietnamese),
     grade: (answers, signal) => gradeQuestions(source, answers, signal),
   });
 }

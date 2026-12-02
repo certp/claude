@@ -55,8 +55,8 @@ async function contract(reader: QuestionReader) {
 
 test('plain development and encrypted production readers share the same contract', async () => {
   const source = memoryQuestionSource(questions);
-  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
-  const protectedSource = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+  const { bank, chunks } = protectQuestionBank(questions, 'ccap', origin, mask);
+  const protectedSource = await openProtectedBank(bank, 'ccap', origin, mask, async (name) => {
     return chunks.get(name)!;
   });
   assert.deepEqual(protectedSource.metadata, source.metadata);
@@ -109,9 +109,9 @@ test('worker transport times out, cancels pending requests and recreates failed 
 });
 
 test('explicit locale returns only one rendition and withholds solutions before reveal', async () => {
-  const { bank, chunks } = protectQuestionBank(questions, 'ccaf', origin, mask);
+  const { bank, chunks } = protectQuestionBank(questions, 'ccap', origin, mask);
   const requests: string[] = [];
-  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+  const source = await openProtectedBank(bank, 'ccap', origin, mask, async (name) => {
     requests.push(name);
     return chunks.get(name)!;
   });
@@ -120,12 +120,19 @@ test('explicit locale returns only one rendition and withholds solutions before 
   assert.equal(english.q, questions[0].q);
   assert.equal(english.e, questions[0].e);
   assert.equal(english.v, undefined);
-  assert.deepEqual(requests.sort(), [bank.packs.core.name, bank.packs.en.name].sort());
+  assert.deepEqual(
+    requests.sort(),
+    [
+      bank.packs.core.name,
+      bank.packs['questions-en'].name,
+      bank.packs['explanations-en'].name,
+    ].sort(),
+  );
   const vietnamese = await reader.get('1', true, undefined, 'vi');
   assert.equal(vietnamese.q, questions[0].v?.q);
   assert.equal(vietnamese.e, questions[0].v?.e);
   assert.equal(vietnamese.v, undefined);
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 5);
   const hidden = await reader.get('1', false, undefined, 'vi');
   assert.ok(!('a' in hidden) && !('e' in hidden) && !('tip' in hidden));
   assert.equal(hidden.v, undefined);
@@ -135,4 +142,82 @@ test('explicit locale returns only one rendition and withholds solutions before 
   );
   assert.equal(missing.e, undefined);
   assert.equal(missing.missingExplanation, true);
+});
+
+test('mixed locales download only the selected question and explanation packs', async () => {
+  const { bank, chunks } = protectQuestionBank(questions, 'ccap', origin, mask);
+  const requests: string[] = [];
+  const source = await openProtectedBank(bank, 'ccap', origin, mask, async (name) => {
+    requests.push(name);
+    return chunks.get(name)!;
+  });
+  const reader = memoryQuestionReader(source);
+  const hidden = await reader.get('1', false, undefined, 'en', 'vi');
+  assert.equal(hidden.q, questions[0].q);
+  assert.ok(!('a' in hidden) && !('e' in hidden) && !('tip' in hidden));
+  assert.deepEqual(requests.sort(), [bank.packs.core.name, bank.packs['questions-en'].name].sort());
+
+  const revealed = await reader.get('1', true, undefined, 'en', 'vi');
+  assert.equal(revealed.q, questions[0].q);
+  assert.deepEqual(revealed.o, questions[0].o);
+  assert.equal(revealed.e, questions[0].v?.e);
+  assert.equal(revealed.v, undefined);
+  assert.deepEqual(
+    requests.sort(),
+    [
+      bank.packs.core.name,
+      bank.packs['questions-en'].name,
+      bank.packs['explanations-vi'].name,
+    ].sort(),
+  );
+  await reader.get('1', true, undefined, 'en', 'vi');
+  assert.equal(requests.length, 3);
+
+  const reversed = await reader.get('1', true, undefined, 'vi', 'en');
+  assert.equal(reversed.q, questions[0].v?.q);
+  assert.equal(reversed.e, questions[0].e);
+  assert.equal(reversed.v, undefined);
+  assert.equal(requests.length, 5);
+});
+
+test('legacy Vietnamese explanations are never mislabeled as English', async () => {
+  const legacy = {
+    ...questions[0],
+    e: 'Giải thích tiếng Việt',
+    v: { q: 'Câu hỏi', o: ['A', 'B'] },
+    tip: { text: 'Mẹo tiếng Việt' },
+  };
+  const { bank, chunks } = protectQuestionBank([legacy], 'ccaf', origin, mask);
+  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    return chunks.get(name)!;
+  });
+  for (const reader of [
+    memoryQuestionReader(memoryQuestionSource([legacy]), true),
+    memoryQuestionReader(source, true),
+  ]) {
+    const vi = await reader.get('1', true, undefined, 'en', 'vi');
+    assert.equal(vi.q, legacy.q);
+    assert.equal(vi.e, legacy.e);
+    assert.deepEqual(vi.tip, legacy.tip);
+    const en = await reader.get('1', true, undefined, 'vi', 'en');
+    assert.equal(en.q, legacy.v.q);
+    assert.equal(en.e, undefined);
+    assert.equal(en.tip, undefined);
+    assert.equal(en.missingExplanation, true);
+  }
+});
+
+test('worker protocol carries a separate solution language only for revealed questions', () => {
+  const message = {
+    requestId: 1,
+    cert: 'ccap',
+    operation: 'question',
+    id: '1',
+    reveal: true,
+    language: 'en',
+    explanationLanguage: 'vi',
+  } as const;
+  assert.deepEqual(wire.decode(wire.encode(message)), message);
+  const hidden = wire.decode(wire.encode({ ...message, reveal: false }));
+  assert.ok(!('explanationLanguage' in hidden));
 });

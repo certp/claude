@@ -1,9 +1,8 @@
 import { openProtectedBank, type ProtectedQuestionBank } from './protected-question-bank';
 import {
   gradeQuestions,
-  localizedQuestion,
   memoryQuestionSource,
-  questionView,
+  readQuestionView,
   type QuestionSource,
 } from './question-reader';
 import { wire, type WireMessage } from './question-worker-protocol';
@@ -59,10 +58,15 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
     return bank.metadata;
   }
   if (request.operation === 'question') {
-    const language = request.language ?? 'en';
-    const question = await bank.read(request.id, language);
-
-    return questionView(localizedQuestion(question, language), request.reveal);
+    return readQuestionView(
+      bank,
+      request.id,
+      request.reveal,
+      signal,
+      request.language ?? 'en',
+      request.explanationLanguage,
+      request.cert !== 'ccap',
+    );
   }
 
   return gradeQuestions(bank, request.answers, signal);

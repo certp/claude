@@ -16,14 +16,16 @@ export function useQuestionReader(
   id: string | undefined,
   reveal: boolean,
   language: DisplayLanguage = 'en',
+  explanationLanguage?: DisplayLanguage,
 ) {
   const [attempt, setAttempt] = useState(0);
-  const key = JSON.stringify([id, reveal, language, attempt]);
+  const solutionLanguage = reveal ? explanationLanguage : undefined;
+  const key = JSON.stringify([id, reveal, language, solutionLanguage, attempt]);
   const [state, setState] = useState<ReadState<QuestionView>>();
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    void bank.reader.get(id, reveal, controller.signal, language).then(
+    void bank.reader.get(id, reveal, controller.signal, language, solutionLanguage).then(
       (value) => {
         if (controller.signal.aborted) return;
         if (value.id !== id || hasSolution(value) !== reveal) {
@@ -38,7 +40,7 @@ export function useQuestionReader(
     );
 
     return () => controller.abort();
-  }, [bank, id, reveal, language, key]);
+  }, [bank, id, reveal, language, solutionLanguage, key]);
   const current = id && state?.bank === bank && state.key === key ? state : undefined;
 
   return {

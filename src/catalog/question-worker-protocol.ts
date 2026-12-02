@@ -9,7 +9,14 @@ import type {
 
 export type WorkerRequest =
   | { cert: CertId; operation: 'metadata'; language?: DisplayLanguage }
-  | { cert: CertId; operation: 'question'; id: string; reveal: boolean; language?: DisplayLanguage }
+  | {
+      cert: CertId;
+      operation: 'question';
+      id: string;
+      reveal: boolean;
+      language?: DisplayLanguage;
+      explanationLanguage?: DisplayLanguage;
+    }
   | { cert: CertId; operation: 'grade'; answers: Answers };
 
 export type WorkerValue = QuestionMetadata[] | QuestionView | QuestionGrades;
@@ -26,7 +33,7 @@ export type WireMessage =
   | [number, number]
   | [number, number, CertId]
   | [number, number, CertId, DisplayLanguage]
-  | [number, number, CertId, string, boolean, DisplayLanguage?]
+  | [number, number, CertId, string, boolean, DisplayLanguage?, DisplayLanguage?]
   | [number, number, CertId, Answers];
 
 declare const __QUESTION_WORKER_CODES__: WorkerCodes;
@@ -46,14 +53,24 @@ export function workerCodec(codes: WorkerCodes) {
             : [metadata, requestId, cert];
         case 'question':
           return message.language
-            ? [question, requestId, cert, message.id, message.reveal, message.language]
+            ? message.reveal && message.explanationLanguage
+              ? [
+                  question,
+                  requestId,
+                  cert,
+                  message.id,
+                  message.reveal,
+                  message.language,
+                  message.explanationLanguage,
+                ]
+              : [question, requestId, cert, message.id, message.reveal, message.language]
             : [question, requestId, cert, message.id, message.reveal];
         case 'grade':
           return [grade, requestId, cert, message.answers];
       }
     },
     decode(message: WireMessage): WorkerMessage {
-      const [op, requestId, cert, data, reveal, language] = message;
+      const [op, requestId, cert, data, reveal, language, explanationLanguage] = message;
       if (!Number.isSafeInteger(requestId)) throw new Error('Invalid worker request ID');
       if (op === cancel && message.length === 2) return { cancel: requestId };
       if (!cert || !['ccaf', 'ccao', 'ccdf', 'ccap'].includes(cert))
@@ -66,7 +83,12 @@ export function workerCodec(codes: WorkerCodes) {
         op === question &&
         typeof data === 'string' &&
         typeof reveal === 'boolean' &&
-        (message.length === 5 || (message.length === 6 && (language === 'en' || language === 'vi')))
+        (message.length === 5 ||
+          (message.length === 6 && (language === 'en' || language === 'vi')) ||
+          (message.length === 7 &&
+            reveal &&
+            (language === 'en' || language === 'vi') &&
+            (explanationLanguage === 'en' || explanationLanguage === 'vi')))
       )
         return {
           requestId,
@@ -75,6 +97,7 @@ export function workerCodec(codes: WorkerCodes) {
           id: data,
           reveal,
           ...(language ? { language } : {}),
+          ...(explanationLanguage ? { explanationLanguage } : {}),
         };
       if (op === grade && data && typeof data === 'object' && message.length === 4)
         return { requestId, cert, operation: 'grade', answers: data };

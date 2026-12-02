@@ -688,7 +688,7 @@ test('question banks load only the selected language packs', async ({ page, base
   const examPacks = (await requestedPaths()).filter((path) => path.endsWith('.bin'));
   expect(examPacks).toHaveLength(2);
   expect(examPacks.some((path) => path.includes('/ccaf-core-'))).toBe(true);
-  expect(examPacks.some((path) => path.includes('/ccaf-vi-'))).toBe(true);
+  expect(examPacks.some((path) => path.includes('/ccaf-questions-vi-'))).toBe(true);
   // Reject every subsequent pack request at the server, including worker fetches.
   // This is independent of browser-specific offline emulation.
   await page.context().addCookies([{ name: 'e2e-missing-pack', value: 'ccaf', url: baseURL! }]);
@@ -1048,7 +1048,7 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
 test('a missing language pack can retry without leaving learning', async ({ page, baseURL }) => {
   await page.context().addCookies([
     { name: 'e2e-bank-test', value: randomUUID(), url: baseURL! },
-    { name: 'e2e-missing-pack', value: 'ccdf-vi', url: baseURL! },
+    { name: 'e2e-missing-pack', value: 'ccdf-questions-vi', url: baseURL! },
   ]);
   await page.goto(baseURL + 'ccdf/learn/');
   await expect(page.locator('#retry-question')).toBeVisible();
@@ -1090,7 +1090,12 @@ test('question and interface languages change independently', async ({ page, bas
     const paths = (await response.json()) as string[];
 
     return paths
-      .flatMap((path) => path.match(/\/ccap-(core|en|vi)-[0-9a-f]+\.bin$/)?.[1] ?? [])
+      .flatMap(
+        (path) =>
+          path.match(
+            /\/ccap-(core|questions-en|questions-vi|explanations-en|explanations-vi)-[0-9a-f]+\.bin$/,
+          )?.[1] ?? [],
+      )
       .sort();
   }
 
@@ -1098,7 +1103,7 @@ test('question and interface languages change independently', async ({ page, bas
   const stem = page.locator('#main-slot .qtext');
   await expect(stem).toBeVisible();
   const vietnamese = await stem.innerText();
-  expect(await requestedPacks()).toEqual(['core', 'vi']);
+  expect(await requestedPacks()).toEqual(['core', 'questions-vi']);
   await expect(page.locator('#btn-peek')).toHaveCount(0);
   await page.locator('#settings-toggle').click();
   const select = page.locator('#language-select');
@@ -1109,16 +1114,39 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.locator('#btn-check')).toContainText('Kiểm tra đáp án');
   await expect(stem.locator(':scope > div')).toHaveCount(1);
-  expect(await requestedPacks()).toEqual(['core', 'en', 'vi']);
+  expect(await requestedPacks()).toEqual(['core', 'questions-en', 'questions-vi']);
   const english = await stem.innerText();
+  const choices = page.locator('#main-slot [data-opt]');
+  const check = page.locator('#btn-check');
+  for (let i = 0; i < (await choices.count()); i++) {
+    await choices.nth(i).click();
+    if (await check.isEnabled()) break;
+  }
+  await check.click();
+  const explanation = page.locator('#main-slot .why');
+  await expect(explanation).toContainText('Kiến thức nền:');
+  await expect(explanation).not.toContainText('Background:');
+  expect(await requestedPacks()).toEqual([
+    'core',
+    'explanations-vi',
+    'questions-en',
+    'questions-vi',
+  ]);
   await page.locator('#settings-toggle').click();
   const ui = page.locator('#ui-language-select');
   await chooseEnglish(page, ui, 'Ngôn ngữ giao diện');
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('#btn-check')).toContainText('Check answer');
+  await expect(explanation).toContainText('Background:');
+  await expect(explanation).not.toContainText('Kiến thức nền:');
   await expect(stem).toHaveText(english);
-  expect(await requestedPacks()).toEqual(['core', 'en', 'vi']);
+  expect(await requestedPacks()).toEqual([
+    'core',
+    'explanations-en',
+    'explanations-vi',
+    'questions-en',
+    'questions-vi',
+  ]);
 });
 
 test('exam preparation pins question locale independently of interface changes', async ({
