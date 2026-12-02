@@ -250,11 +250,23 @@ type LearnModel = ReturnType<typeof useLearnSession>;
 
 function LearnQuickActions({ model }: { model: LearnModel }) {
   const { t } = useUiTranslation();
-  const { s, reveal, setReveal, reorder, setConfirmReset, reset } = model;
+  const { s, reveal, setReveal, reorder, setConfirmReset, reset, language, setLanguage } = model;
+  const targetLanguage = language === 'en' ? 'vi' : 'en';
+  const targetLabel = t(targetLanguage === 'en' ? 'english' : 'vietnamese');
   const priorityOrder = hasPriorityFilter(selectedMemoryFilters(s));
 
   return (
     <>
+      <Button
+        variant="outline"
+        className="min-h-11 min-w-11 px-2 sm:min-h-9"
+        id="question-language-toggle"
+        aria-label={t('language.switchQuestion', { language: targetLabel })}
+        title={t('language.switchQuestion', { language: targetLabel })}
+        onClick={() => setLanguage(targetLanguage)}
+      >
+        {targetLanguage.toUpperCase()}
+      </Button>
       <Button
         variant="outline"
         className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"

@@ -26,7 +26,7 @@ Certificate primary colors come from [certificates.ts](src/catalog/certificates.
 
 ## 3. Typography, spacing and surfaces
 
-Use the Inter / Segoe UI / system sans-serif stack and system monospace for code. Headings are semibold with tight leading. Use compact 12–14px control labels, readable question text, and at 1800px and above use 18px stems and 17px answers. Prefer the Tailwind spacing scale, compact gaps (8–16px), and semantic radius tokens (base 10px). Cards use subtle borders and shadows, not heavy decoration. Keep control geometry stable across states; allow text wrapping rather than clipping essential content.
+Use the Inter / Segoe UI / system sans-serif stack and system monospace for code. Headings are semibold with tight leading. Use compact 12–14px control labels, readable question text, and at 1800px and above use 18px stems, 17px answers and 16px explanations and study tips. Prefer the Tailwind spacing scale, compact gaps (8–16px), and semantic radius tokens (base 10px). Cards use subtle borders and shadows, not heavy decoration. Keep control geometry stable across states; allow text wrapping rather than clipping essential content.
 
 ## 4. Components and interactions
 
@@ -66,7 +66,7 @@ Use horizontal certificate cards with distinct learning/exam entry actions. Keep
 
 ### Learning
 
-Settings contain language and question order (Theo đề gốc / Ngẫu nhiên), applied immediately. Question and explanation languages are independent of the interface. Learning and post-submit exam review share a persisted explanation preference and a one-click language switch. Missing translations have an explicit notice, never an implicit fallback. Keep reshuffle, reveal/hide answers and new round one click away. Reshuffling preserves progress and priority order when applicable. New round clears current answers/results, disables reveal, regenerates the filtered list and preserves memory history; confirm if progress exists.
+Settings contain language and question order (Theo đề gốc / Ngẫu nhiên), applied immediately. Question and explanation languages are independent of the interface. The learning toolbar offers a compact one-click EN/VI question-language switch showing the target locale. Learning and post-submit exam review share a persisted explanation preference and a one-click EN/VI explanation switch available in either interface language. Missing translations have an explicit notice, never an implicit fallback. Keep reshuffle, reveal/hide answers and new round one click away. Reshuffling preserves progress and priority order when applicable. New round clears current answers/results, disables reveal, regenerates the filtered list and preserves memory history; confirm if progress exists.
 
 The navigator displays question numbers, bold current question, semantic states and accessible status names. No legend, count or multi-answer badge. The filter trigger stays available when the mobile navigator is collapsed. Filters use draft multi-select domain and memory tags with stable count badges, including zero. Empty means unrestricted; OR within each group, AND across groups. Apply atomically, preserve existing answer/check history; cancel discards drafts. No learning question-count preference.
 
