@@ -217,7 +217,8 @@ jobs:
         id: publish
         if: steps.guard.outputs.ready == 'true'
         run: |
-          url=$(npx --yes vercel@48.12.1 deploy --prebuilt --yes --token "$VERCEL_TOKEN" --meta "previewPr=$PR" --meta "previewHead=$EXPECTED_HEAD")
+          # Explicit target prevents the CLI from choosing production for an empty project.
+          url=$(npx --yes vercel@48.12.1 deploy --target=preview --prebuilt --yes --token "$VERCEL_TOKEN" --meta "previewPr=$PR" --meta "previewHead=$EXPECTED_HEAD")
           [[ "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
           status=$(curl --silent --show-error --max-time 30 -o /dev/null -w '%{http_code}' "$url/")
           if [[ "$status" != 401 && "$status" != 403 ]]; then
