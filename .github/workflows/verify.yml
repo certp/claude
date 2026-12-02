@@ -34,6 +34,7 @@ jobs:
         run: node scripts/check-version.ts "$BASE_SHA" "$HEAD_SHA"
 
   verify:
+    name: Verify
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
     if: always() && (needs.version.result == 'success' || (github.event_name != 'pull_request' && needs.version.result == 'skipped')) && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     needs: version
