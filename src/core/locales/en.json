@@ -336,6 +336,8 @@
   "language.question": "Question language",
   "question.invalidExplanation": "This explanation is unavailable because its answer references are invalid.",
   "language.explanation": "Explanation language",
+  "language.bilingual": "English + Tiếng Việt",
+  "language.bilingualShort": "Bilingual",
   "language.followUi": "Follow interface",
   "language.switchQuestion": "Switch questions to {{language}}",
   "language.switchExplanation": "Switch explanation to {{language}}",

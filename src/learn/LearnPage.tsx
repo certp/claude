@@ -344,7 +344,7 @@ function LearnSettings({ model }: { model: LearnModel }) {
         />
         <LanguageSelect
           id="language-select"
-          kind="question"
+          kind="study"
           language={language}
           onChange={setLanguage}
         />

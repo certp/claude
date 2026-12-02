@@ -11,18 +11,18 @@ import type {
   ReviewFilter,
   ReviewStatus,
   QuestionGrades,
-  DisplayLanguage,
+  StudyLanguage,
 } from '../catalog/types';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { useUiTranslation } from '../core/i18n';
 import type { ExplanationPreference } from '../core/language';
 import { displayedQuestion } from '../core/question-session.ts';
-import { useExplanationLanguage, useQuestionLanguage } from '../core/useLanguagePreference';
+import { useExplanationLanguage, useStudyQuestionLanguage } from '../core/useLanguagePreference';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
-import { LanguageSelect } from '../ui/LanguageSelect';
+import { LanguageSelect, LanguageToggle } from '../ui/LanguageSelect';
 import { QuestionCard, Explanation } from '../ui/QuestionCard';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { exSel } from './exam-session.ts';
@@ -51,7 +51,7 @@ export function ExamReview({
   selection: ReviewSelection | null;
 }) {
   const { bank, session, grades } = props;
-  const [language, setLanguage] = useQuestionLanguage();
+  const languageModel = useStudyQuestionLanguage();
   const [explanationLanguage, explanationPreference, setExplanationPreference] =
     useExplanationLanguage();
   const { filter, id: activeId } = selection ?? {};
@@ -65,7 +65,7 @@ export function ExamReview({
     error,
     solutionLoading,
     retry,
-  } = useQuestionReader(bank, id, true, language, explanationLanguage);
+  } = useQuestionReader(bank, id, true, languageModel.questionLanguage, explanationLanguage);
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
   const ready = !id || rawQuestion?.id === id;
@@ -87,8 +87,17 @@ export function ExamReview({
     <ExamReviewContent
       {...props}
       filter={filter}
-      language={language}
-      onLanguageChange={setLanguage}
+      language={languageModel.language}
+      onLanguageChange={languageModel.setLanguage}
+      headerAction={
+        languageModel.canSwitchQuestionLanguage && (
+          <LanguageToggle
+            kind="question"
+            target={languageModel.targetQuestionLanguage}
+            onClick={languageModel.switchQuestionLanguage}
+          />
+        )
+      }
       explanationPreference={explanationPreference}
       onExplanationChange={setExplanationPreference}
       sectionRef={sectionRef}
@@ -121,6 +130,7 @@ export function ExamReviewContent({
   grades,
   language = 'en',
   onLanguageChange,
+  headerAction,
   explanationPreference = 'auto',
   onExplanationChange,
 }: Omit<ReviewProps, 'bank' | 'activeId'> & {
@@ -130,8 +140,9 @@ export function ExamReviewContent({
   questionError?: Error;
   solutionLoading?: boolean;
   retryQuestion?: () => void;
-  language?: DisplayLanguage;
-  onLanguageChange?: (language: DisplayLanguage) => void;
+  language?: StudyLanguage;
+  onLanguageChange?: (language: StudyLanguage) => void;
+  headerAction?: ReactNode;
   explanationPreference?: ExplanationPreference;
   onExplanationChange?: (language: ExplanationPreference) => void;
 }) {
@@ -182,7 +193,7 @@ export function ExamReviewContent({
           {onLanguageChange && (
             <LanguageSelect
               id="review-language-select"
-              kind="question"
+              kind="study"
               language={language}
               onChange={onLanguageChange}
             />
@@ -218,6 +229,7 @@ export function ExamReviewContent({
               number={session.ids.indexOf(id) + 1}
               selected={selected}
               mode="review"
+              headerAction={headerAction}
               showResult
               status={status}
               memoryTag={

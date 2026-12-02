@@ -7,6 +7,7 @@ import type {
   QuestionMetadata,
   QuestionReader,
   QuestionView,
+  StudyLanguage,
 } from './types';
 
 export function hasSolution(question: QuestionView): question is Question {
@@ -43,6 +44,46 @@ export async function readQuestionView(
   signal?.throwIfAborted();
 
   return view;
+}
+
+// The worker still projects a single locale per request. Only bilingual study
+// requests a second, unrevealed view of the same question.
+export async function readQuestionDisplay(
+  reader: QuestionReader,
+  id: string,
+  reveal: boolean,
+  signal: AbortSignal,
+  language: StudyLanguage,
+  explanationLanguage?: DisplayLanguage,
+): Promise<QuestionView> {
+  const primary = await reader.get(
+    id,
+    reveal,
+    signal,
+    language === 'bilingual' ? 'en' : language,
+    explanationLanguage,
+  );
+  signal.throwIfAborted();
+  if (primary.id !== id || hasSolution(primary) !== reveal) {
+    throw new Error('Invalid question response');
+  }
+  if (language !== 'bilingual') return primary;
+
+  const secondary = await reader.get(id, false, signal, 'vi');
+  signal.throwIfAborted();
+  const choices = Object.fromEntries(secondary.o.map(({ k, h }) => [k, h]));
+  if (
+    secondary.id !== id ||
+    hasSolution(secondary) ||
+    secondary.m !== primary.m ||
+    secondary.o.length !== primary.o.length ||
+    Object.keys(choices).length !== primary.o.length ||
+    primary.o.some(({ k }) => !Object.hasOwn(choices, k))
+  ) {
+    throw new Error('Invalid question translation');
+  }
+
+  return { ...primary, translation: { q: secondary.q, choices } };
 }
 
 export async function gradeQuestions(

@@ -5,6 +5,9 @@ import { test } from 'vite-plus/test';
 import { i18n } from '../src/core/i18n';
 import {
   EXPLANATION_LANGUAGE_KEY,
+  examLanguage,
+  isStudyLanguage,
+  normalizeStudyLanguage,
   isDisplayLanguage,
   isExplanationPreference,
   resolveExplanationLanguage,
@@ -65,4 +68,13 @@ test('explanation language follows the interface by default or uses an independe
   assert.equal(resolveExplanationLanguage('en', 'vi'), 'en');
   assert.equal(isExplanationPreference('both'), false);
   assert.equal(isExplanationPreference('auto'), true);
+});
+
+test('explicit bilingual study mode is distinct from legacy both and active exam locales', () => {
+  assert.equal(normalizeStudyLanguage('both'), 'vi');
+  assert.equal(normalizeStudyLanguage('bilingual'), 'bilingual');
+  assert.equal(isStudyLanguage('bilingual'), true);
+  assert.equal(isDisplayLanguage('bilingual'), false);
+  assert.equal(isExplanationPreference('bilingual'), false);
+  assert.equal(examLanguage('bilingual'), 'en');
 });

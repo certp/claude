@@ -4,10 +4,12 @@ export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap';
 
 export type PracticeMode = 'learn' | 'exam';
 
-// Legacy backup preferences may contain 'both'; runtime selects one locale.
+// Legacy backup preferences may contain 'both'; the new study mode is explicit.
 export type Language = 'en' | 'vi' | 'both';
 
 export type DisplayLanguage = Exclude<Language, 'both'>;
+
+export type StudyLanguage = DisplayLanguage | 'bilingual';
 
 export type Choice = { k: string; h: string };
 
@@ -25,6 +27,7 @@ export type QuestionContent = {
   o: Choice[];
   m: number;
   qualityFlags?: string[];
+  translation?: { q: string; choices: Record<string, string> };
 };
 
 export type QuestionSolution = {

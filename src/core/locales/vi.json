@@ -336,6 +336,8 @@
   "language.question": "Ngôn ngữ đề thi",
   "question.invalidExplanation": "Không thể hiển thị lời giải vì tham chiếu đáp án không hợp lệ.",
   "language.explanation": "Ngôn ngữ giải thích",
+  "language.bilingual": "English + Tiếng Việt",
+  "language.bilingualShort": "Song ngữ",
   "language.followUi": "Theo giao diện",
   "language.switchQuestion": "Chuyển đề thi sang {{language}}",
   "language.switchExplanation": "Chuyển giải thích sang {{language}}",
