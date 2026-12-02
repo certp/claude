@@ -11,11 +11,19 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: certp/questions
+          ref: 71f2baec2abc244311e2ba60368f74122b5ab4f9
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
+          path: questions
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm run questions:prepare -- --engine-only
       - name: Format tracked application code
         run: |
           npm run format
