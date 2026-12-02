@@ -114,15 +114,27 @@ jobs:
           retention-days: 1
 
   e2e:
-    name: Playwright E2E
+    name: Playwright E2E (${{ matrix.browser }}, ${{ matrix.shard }})
     needs: verify
     # Keep this image in sync with the exact @playwright/test version in package.json.
     # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.57.0-noble
       options: --user 1001 --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            shard: '1/1'
+          - browser: firefox
+            shard: '1/1'
+          - browser: webkit
+            shard: '1/2'
+          - browser: webkit
+            shard: '2/2'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -140,13 +152,15 @@ jobs:
       - name: Download verified production build
         uses: actions/download-artifact@v4
         with:
-          name: production-static-site
+          name: e2e-static-site
           path: dist/
 
       - name: Run production E2E tests
         env:
           APP_BASE: /claude/
-        run: node scripts/run-private-check.ts npm run test:e2e
+        run: >
+          node scripts/run-private-check.ts npm run test:e2e --
+          --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
 
   preview-deploy:
     name: Deploy Vercel preview
