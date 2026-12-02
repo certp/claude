@@ -119,7 +119,7 @@ jobs:
 
   preview-build:
     name: Build Vercel preview
-    needs: [version, e2e]
+    needs: [version, verify]
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
