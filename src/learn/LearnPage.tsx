@@ -14,7 +14,7 @@ import { Card } from '../ui/components/card';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { LanguageSelect } from '../ui/LanguageSelect';
+import { LanguageSelect, LanguageToggle } from '../ui/LanguageSelect';
 import { Topbar, QuestionMap } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
@@ -250,23 +250,19 @@ type LearnModel = ReturnType<typeof useLearnSession>;
 
 function LearnQuickActions({ model }: { model: LearnModel }) {
   const { t } = useUiTranslation();
-  const { s, reveal, setReveal, reorder, setConfirmReset, reset, language, setLanguage } = model;
-  const targetLanguage = language === 'en' ? 'vi' : 'en';
-  const targetLabel = t(targetLanguage === 'en' ? 'english' : 'vietnamese');
+  const { s, reveal, setReveal, reorder, setConfirmReset, reset } = model;
   const priorityOrder = hasPriorityFilter(selectedMemoryFilters(s));
 
   return (
     <>
-      <Button
-        variant="outline"
-        className="min-h-11 min-w-11 px-2 sm:min-h-9"
-        id="question-language-toggle"
-        aria-label={t('language.switchQuestion', { language: targetLabel })}
-        title={t('language.switchQuestion', { language: targetLabel })}
-        onClick={() => setLanguage(targetLanguage)}
-      >
-        {targetLanguage.toUpperCase()}
-      </Button>
+      {model.canSwitchQuestionLanguage && (
+        <LanguageToggle
+          kind="question"
+          target={model.targetQuestionLanguage}
+          onClick={model.switchQuestionLanguage}
+          className="min-h-11 px-2 sm:min-h-9"
+        />
+      )}
       <Button
         variant="outline"
         className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"

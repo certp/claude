@@ -931,8 +931,8 @@ test('Full HD learning workspace uses its width without sacrificing reading or n
   await page.setViewportSize({ width: 1920, height: 1080 });
   await expect(page.locator('#learn-filter')).toBeVisible();
   await expect(page.locator('#settings-toggle')).toBeVisible();
-  await expect(question.locator('.qtext')).toHaveCSS('font-size', '18px');
-  await expect(question.locator('[data-opt]').first()).toHaveCSS('font-size', '17px');
+  await expect(question.locator('.qtext')).toHaveCSS('font-size', '16px');
+  await expect(question.locator('[data-opt]').first()).toHaveCSS('font-size', '16px');
   await expect(navigator).toHaveCSS('width', '320px');
   await expect(question).toHaveCSS('width', '1440px');
   await expect
@@ -978,6 +978,8 @@ test('Full HD exam setup and run use wider aligned columns', async ({ page, base
   const overview = page.locator('#exam-desktop-overview');
   await expect(question).toBeVisible();
   await expect(overview).toBeVisible();
+  await expect(question.locator('.qtext')).toHaveCSS('font-size', '16px');
+  await expect(question.locator('[data-opt]').first()).toHaveCSS('font-size', '16px');
   const [left, center, right] = await Promise.all([
     page.locator('.side').boundingBox(),
     question.boundingBox(),
@@ -1138,9 +1140,11 @@ test('question and interface languages change independently', async ({ page, bas
   expect(await requestedPacks()).toEqual(['core', 'questions-vi']);
   await expect(page.locator('#btn-peek')).toHaveCount(0);
   const questionToggle = page.locator('#question-language-toggle');
-  await expect(questionToggle).toHaveText('EN');
-  await questionToggle.click();
-  await expect(questionToggle).toHaveText('VI');
+  await expect(questionToggle).toHaveCount(0);
+  await page.locator('#settings-toggle').click();
+  await chooseEnglish(page, page.locator('#language-select'), 'Ngôn ngữ đề thi');
+  await page.keyboard.press('Escape');
+  await expect(questionToggle).toHaveText('Tiếng Việt');
   await expect(stem).not.toHaveText(vietnamese);
   await expect(stem).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
@@ -1148,6 +1152,14 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(stem.locator(':scope > div')).toHaveCount(1);
   expect(await requestedPacks()).toEqual(['core', 'questions-en', 'questions-vi']);
   const english = await stem.innerText();
+  await questionToggle.click();
+  await expect(questionToggle).toHaveText('English');
+  await expect(stem).toHaveText(vietnamese);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  expect(await page.evaluate(() => localStorage.getItem('ccprac.v1.lang'))).toBe('"en"');
+  await questionToggle.click();
+  await expect(questionToggle).toHaveText('Tiếng Việt');
+  await expect(stem).toHaveText(english);
   const choices = page.locator('#main-slot [data-opt]');
   const check = page.locator('#btn-check');
   for (let i = 0; i < (await choices.count()); i++) {
@@ -1251,6 +1263,8 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   expect(packs).toEqual(['core', 'explanations-vi', 'questions-en']);
 
   await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect(stem).toHaveCSS('font-size', '16px');
+  await expect(choices.first()).toHaveCSS('font-size', '16px');
   await expect(explanation).toHaveCSS('font-size', '16px');
   const toggle = page.locator('#explanation-language-toggle');
   await expect(toggle).toContainText('English');
