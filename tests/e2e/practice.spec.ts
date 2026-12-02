@@ -1111,12 +1111,23 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(stem.locator(':scope > div')).toHaveCount(1);
   expect(await requestedPacks()).toEqual(['core', 'en', 'vi']);
   const english = await stem.innerText();
+  const choices = page.locator('#main-slot [data-opt]');
+  const check = page.locator('#btn-check');
+  for (let i = 0; i < (await choices.count()); i++) {
+    await choices.nth(i).click();
+    if (await check.isEnabled()) break;
+  }
+  await check.click();
+  const explanation = page.locator('#main-slot .why');
+  await expect(explanation).toContainText('Kiến thức nền:');
+  await expect(explanation).not.toContainText('Background:');
   await page.locator('#settings-toggle').click();
   const ui = page.locator('#ui-language-select');
   await chooseEnglish(page, ui, 'Ngôn ngữ giao diện');
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('#btn-check')).toContainText('Check answer');
+  await expect(explanation).toContainText('Background:');
+  await expect(explanation).not.toContainText('Kiến thức nền:');
   await expect(stem).toHaveText(english);
   expect(await requestedPacks()).toEqual(['core', 'en', 'vi']);
 });

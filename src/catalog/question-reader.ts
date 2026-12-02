@@ -198,7 +198,10 @@ export function createQuestionReader(
   };
 }
 
-export function memoryQuestionReader(source: QuestionSource, legacyVietnamese = false): QuestionReader {
+export function memoryQuestionReader(
+  source: QuestionSource,
+  legacyVietnamese = false,
+): QuestionReader {
   return createQuestionReader({
     get: (id, reveal, signal, language, explanationLanguage) =>
       readQuestionView(source, id, reveal, signal, language, explanationLanguage, legacyVietnamese),
