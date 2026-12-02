@@ -277,7 +277,10 @@ export function Explanation({
       if (!element || !body) return;
       const viewport = document.scrollingElement;
       if (element.style.minHeight && viewport) {
-        const slack = Math.max(0, viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop);
+        const slack = Math.max(
+          0,
+          viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop,
+        );
         const needed = Math.ceil(element.getBoundingClientRect().height - slack);
         const natural = Math.ceil(body.getBoundingClientRect().height);
         element.style.minHeight = needed > natural ? needed + 'px' : '';
