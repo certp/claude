@@ -6,9 +6,14 @@ import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import { loadSourceQuestionBank } from '../src/catalog/question-bank.ts';
 import { MEMORY_CERTS } from '../src/memory/ledger.ts';
 import { resolveChoiceReferences } from '../src/ui/question-card.ts';
+import { auditQuestion, createAuditBank } from './source-bank.ts';
 
 test('Professional practice bank preserves source IDs, choice keys and domain membership', async () => {
-  const bank = await loadSourceQuestionBank('ccap');
+  const source = await loadSourceQuestionBank('ccap');
+  const bank = createAuditBank(
+    'ccap',
+    source.qs.map((record) => auditQuestion(record, 'en')),
+  );
   assert.equal(bank.qs.length, 113);
   assert.equal(Object.keys(bank.byId).length, 113);
   assert.equal(bank.qs.filter((q) => q.m === 2).length, 45);
@@ -60,12 +65,15 @@ test('every normalized explanation resolves against every rotation of its option
   for (const cert of ['ccaf', 'ccao', 'ccap', 'ccdf'] as const) {
     const bank = await loadSourceQuestionBank(cert);
     for (const question of bank.qs) {
-      for (const explanation of [question.e, question.v?.e]) {
+      for (const { html: explanation } of Object.values(question.explanations)) {
         if (!explanation?.includes('[[choice')) continue;
         normalized++;
-        for (let i = 0; i < question.o.length; i++) {
-          const options = [...question.o.slice(i), ...question.o.slice(0, i)];
-          const rendered = resolveChoiceReferences(explanation, options);
+        for (let i = 0; i < question.choiceIds.length; i++) {
+          const options = [...question.choiceIds.slice(i), ...question.choiceIds.slice(0, i)];
+          const rendered = resolveChoiceReferences(
+            explanation,
+            options.map((k) => ({ k })),
+          );
           assert.ok(rendered !== null, 'Invalid authored choice reference');
           assert.doesNotMatch(rendered, /\[\[choices?:/);
           if (cert === 'ccap') {
@@ -75,13 +83,18 @@ test('every normalized explanation resolves against every rotation of its option
             assert.ok(section, 'Missing answer reasoning');
             const references = [...section[1].matchAll(/\[\[choices?:([A-Za-z0-9_,-]+)\]\]/g)];
             const keys = references.flatMap((reference) => reference[1].split(','));
-            assert.deepEqual([...new Set(keys)].sort(), [...question.a].sort());
+            assert.deepEqual([...new Set(keys)].sort(), [...question.correctChoiceIds].sort());
             const expected = options.flatMap((option, j) =>
-              question.a.includes(option.k) ? [String.fromCharCode(65 + j)] : [],
+              question.correctChoiceIds.includes(option) ? [String.fromCharCode(65 + j)] : [],
             );
             const displayed = references
               .flatMap((reference) =>
-                (resolveChoiceReferences(reference[0], options) ?? '').split(', '),
+                (
+                  resolveChoiceReferences(
+                    reference[0],
+                    options.map((k) => ({ k })),
+                  ) ?? ''
+                ).split(', '),
               )
               .sort();
             assert.deepEqual([...new Set(displayed)], expected, 'Displayed answer mismatch');
@@ -90,5 +103,5 @@ test('every normalized explanation resolves against every rotation of its option
       }
     }
   }
-  assert.equal(normalized, 244);
+  assert.equal(normalized, 286);
 });

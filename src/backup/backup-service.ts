@@ -1,6 +1,8 @@
 import type { CertId, PracticeMode, Language } from '../catalog/types';
 import {
+  EXPLANATION_LANGUAGE_KEY,
   isDisplayLanguage,
+  isExplanationPreference,
   normalizeLanguage,
   QUESTION_LANGUAGE_KEY,
   UI_LANGUAGE_KEY,
@@ -218,12 +220,15 @@ function backupSnapshot(storage: BackupStorage) {
   if (lang !== null && !isLanguage(lang)) throw backupError();
   const uiLang = backupRead(storage, UI_LANGUAGE_KEY);
   if (uiLang !== null && !isDisplayLanguage(uiLang)) throw backupError();
+  const explanationLang = backupRead(storage, EXPLANATION_LANGUAGE_KEY);
+  if (explanationLang !== null && !isExplanationPreference(explanationLang)) throw backupError();
 
   return {
     sessions,
     settings: {
       ...(lang === null ? {} : { lang: normalizeLanguage(lang) }),
       ...(uiLang === null ? {} : { uiLang }),
+      ...(explanationLang === null ? {} : { explanationLang }),
     },
     pending,
   };
@@ -237,8 +242,12 @@ function backupValidate(value: unknown) {
     !backupObject(value.sessions) ||
     !backupObject(value.settings) ||
     Object.keys(value.sessions).some((cert) => !MEMORY_CERTS.includes(cert as CertId)) ||
-    Object.keys(value.settings).some((key) => !['lang', 'uiLang', 'theme'].includes(key)) ||
+    Object.keys(value.settings).some(
+      (key) => !['lang', 'uiLang', 'explanationLang', 'theme'].includes(key),
+    ) ||
     (backupOwn(value.settings, 'uiLang') && !isDisplayLanguage(value.settings.uiLang)) ||
+    (backupOwn(value.settings, 'explanationLang') &&
+      !isExplanationPreference(value.settings.explanationLang)) ||
     (backupOwn(value.settings, 'lang') && !isLanguage(value.settings.lang))
   )
     throw backupError();
@@ -271,6 +280,9 @@ function backupValidate(value: unknown) {
     settings: {
       ...(isLanguage(lang) ? { lang: normalizeLanguage(lang) } : {}),
       ...(isDisplayLanguage(value.settings.uiLang) ? { uiLang: value.settings.uiLang } : {}),
+      ...(isExplanationPreference(value.settings.explanationLang)
+        ? { explanationLang: value.settings.explanationLang }
+        : {}),
     },
     memory,
   };
@@ -356,6 +368,7 @@ function memoryImportText(text: string, policy = 'keep', storage: BackupStorage 
   for (const [setting, key] of [
     ['lang', BACKUP_LANG_KEY],
     ['uiLang', UI_LANGUAGE_KEY],
+    ['explanationLang', EXPLANATION_LANGUAGE_KEY],
   ] as const) {
     if (!backupOwn(incoming.settings, setting)) continue;
     if (!backupOwn(local.settings, setting) || policy === 'restore') {

@@ -1,9 +1,12 @@
+import { Languages } from 'lucide-react';
 import type { ReactNode } from 'react';
 import React from 'react';
 
-import type { Question, QuestionView, DisplayLanguage, ReviewStatus } from '../catalog/types';
+import type { Question, QuestionView, ReviewStatus } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
+import { useExplanationLanguage, useUiLanguage } from '../core/useLanguagePreference';
 import { L, same } from '../core/utils.ts';
+import { Button } from './components/button';
 import { Toggle } from './components/toggle-group';
 import { formatQuestionStem, resolveChoiceReferences } from './question-card.ts';
 
@@ -27,7 +30,6 @@ export function QuestionCard({
   showResult = false,
   status,
   memoryTag,
-  language = 'en',
   onSelect,
 }: {
   question: QuestionView;
@@ -38,12 +40,10 @@ export function QuestionCard({
   showResult?: boolean;
   status?: ReviewStatus;
   memoryTag?: ReactNode;
-  language?: DisplayLanguage;
   onSelect?: (key: string) => void;
 }) {
   const { t } = useUiTranslation();
   const multi = q.m > 1;
-  const lang = language;
   const locked = checked || mode === 'review';
   const labels = {
     correct: t('question.correct'),
@@ -97,7 +97,7 @@ export function QuestionCard({
         {mode !== 'exam' && memoryTag}
       </div>
       <div className="qtext rich mb-4 min-w-0 text-base leading-relaxed font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] max-[560px]:text-base min-[1536px]:text-[17px] min-[1800px]:text-lg [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-2 [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-1 [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-        <Rich html={formatQuestionStem(lang === 'vi' ? (q.v?.q ?? q.q) : q.q)} />
+        <Rich html={formatQuestionStem(q.q)} />
       </div>
       <div className={'opts grid gap-2 ' + (multi ? 'multi' : '')}>
         {q.o.map((op, i) => {
@@ -147,7 +147,7 @@ export function QuestionCard({
                 {L(i)}
               </span>
               <div className="t rich min-w-0 flex-1 pt-1 [overflow-wrap:anywhere] max-[760px]:pt-0 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-                <Rich html={lang === 'vi' ? (q.v?.o[i] ?? op.h) : op.h} />
+                <Rich html={op.h} />
                 {showResult && (chosen || correct) && (
                   <span className="choice-flags mt-2 flex flex-wrap gap-1.5">
                     {chosen && (
@@ -212,31 +212,79 @@ export function AnswerTip({ question: q }: { question: Question }) {
   );
 }
 
+type ExplanationOptions = {
+  switchLanguage?: boolean;
+  loading?: boolean;
+  error?: Error;
+  retry?: () => void;
+};
+
+function ExplanationLanguageToggle() {
+  const { t } = useUiTranslation();
+  const [uiLanguage] = useUiLanguage();
+  const [language, , setPreference] = useExplanationLanguage();
+  if (uiLanguage === 'en') return null;
+  const target = language === 'en' ? 'auto' : 'en';
+  const label = t(target === 'en' ? 'english' : 'vietnamese');
+
+  return (
+    <Button
+      id="explanation-language-toggle"
+      variant="outline"
+      size="sm"
+      aria-label={t('language.switchExplanation', { language: label })}
+      onClick={() => setPreference(target)}
+    >
+      <Languages
+        className="size-3.5"
+        aria-hidden="true"
+      />
+      {label}
+    </Button>
+  );
+}
+
 export function Explanation({
   question: q,
-  language = 'en',
-}: {
-  question: Question;
-  language?: DisplayLanguage;
-}) {
+  switchLanguage = false,
+  loading = false,
+  error,
+  retry,
+}: { question: Question } & ExplanationOptions) {
   const { t } = useUiTranslation();
-  const explanation = language === 'vi' && q.v ? q.v.e : q.e;
-  const missing = q.missingExplanation || (!explanation && (q.e || q.v?.e));
+  const explanation = q.e;
+  const missing = q.missingExplanation;
   const resolved = explanation ? resolveChoiceReferences(explanation, q.o) : null;
 
   return (
     <>
-      {(explanation || missing) && (
+      {(explanation || missing || loading || error || (switchLanguage && q.tip)) && (
         <div className="why rich min-w-0 text-sm [overflow-wrap:anywhere] text-ink opacity-92 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-          <b>{t('question.explanation')}</b>
-          {resolved !== null ? (
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <b>{t('question.explanation')}</b>
+            {switchLanguage && <ExplanationLanguageToggle />}
+          </div>
+          {loading ? (
+            <p role="status">{t('loading.explanation')}</p>
+          ) : error ? (
+            <div role="alert">
+              <p>{t('loading.explanationError')}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={retry}
+              >
+                {t('common.retry')}
+              </Button>
+            </div>
+          ) : resolved !== null ? (
             <Rich html={resolved} />
-          ) : (
+          ) : explanation || missing ? (
             <p>{t(explanation ? 'question.invalidExplanation' : 'missingExplanation')}</p>
-          )}
+          ) : null}
         </div>
       )}
-      <AnswerTip question={q} />
+      {!loading && !error && <AnswerTip question={q} />}
     </>
   );
 }
@@ -245,12 +293,12 @@ export function Feedback({
   question: q,
   selected,
   reveal = false,
-  language = 'en',
+  explanationOptions,
 }: {
   question: Question;
   selected: string[];
   reveal?: boolean;
-  language?: DisplayLanguage;
+  explanationOptions?: ExplanationOptions;
 }) {
   const { t } = useUiTranslation();
   const ok = same(selected, q.a),
@@ -279,7 +327,7 @@ export function Feedback({
       </div>
       <Explanation
         question={q}
-        language={language}
+        {...explanationOptions}
       />
     </div>
   );

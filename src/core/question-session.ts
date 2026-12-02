@@ -11,12 +11,10 @@ function displayedQuestion<T extends QuestionContent>(
 ): T {
   const order = state.optionOrders?.[q.id];
   if (!order) return q;
-  const translation = q.v;
 
   return {
     ...q,
     o: order.map((i) => q.o[i]),
-    v: translation && { ...translation, o: order.map((i) => translation.o[i]) },
   };
 }
 

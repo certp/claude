@@ -11,6 +11,17 @@ import type {
 
 type ReadState<T> = { bank: ReadableQuestionBank; key: string; value?: T; error?: Error };
 
+type QuestionReadState = ReadState<QuestionView> & { scope: string };
+
+function withoutExplanation(question: QuestionView): QuestionView {
+  const visible = { ...question };
+  delete visible.e;
+  delete visible.tip;
+  delete visible.missingExplanation;
+
+  return visible;
+}
+
 export function useQuestionReader(
   bank: ReadableQuestionBank,
   id: string | undefined,
@@ -20,8 +31,9 @@ export function useQuestionReader(
 ) {
   const [attempt, setAttempt] = useState(0);
   const solutionLanguage = reveal ? explanationLanguage : undefined;
-  const key = JSON.stringify([id, reveal, language, solutionLanguage, attempt]);
-  const [state, setState] = useState<ReadState<QuestionView>>();
+  const scope = JSON.stringify([id, reveal, language]);
+  const key = JSON.stringify([scope, solutionLanguage, attempt]);
+  const [state, setState] = useState<QuestionReadState>();
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
@@ -29,23 +41,40 @@ export function useQuestionReader(
       (value) => {
         if (controller.signal.aborted) return;
         if (value.id !== id || hasSolution(value) !== reveal) {
-          setState({ bank, key, error: new Error('Invalid question response') });
+          setState({ bank, key, scope, error: new Error('Invalid question response') });
           return;
         }
-        setState({ bank, key, value });
+        setState({ bank, key, scope, value });
       },
       (error: Error) => {
-        if (!controller.signal.aborted) setState({ bank, key, error });
+        if (controller.signal.aborted) return;
+        setState((previous) => ({
+          bank,
+          key,
+          scope,
+          error,
+          value:
+            reveal && previous?.bank === bank && previous.scope === scope && previous.value
+              ? withoutExplanation(previous.value)
+              : undefined,
+        }));
       },
     );
 
     return () => controller.abort();
-  }, [bank, id, reveal, language, solutionLanguage, key]);
+  }, [bank, id, reveal, language, solutionLanguage, key, scope]);
   const current = id && state?.bank === bank && state.key === key ? state : undefined;
+  // Keep the already revealed question and answer key on a solution-only change.
+  // Never render an old explanation or tip while the requested locale is loading.
+  const previous =
+    !current && reveal && id && state?.bank === bank && state.scope === scope && state.value
+      ? withoutExplanation(state.value)
+      : undefined;
 
   return {
-    question: current?.value ?? null,
+    question: current?.value ?? previous ?? null,
     error: current?.error,
+    solutionLoading: previous !== undefined,
     retry: () => setAttempt((value) => value + 1),
   };
 }

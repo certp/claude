@@ -6,7 +6,7 @@ import { useQuestionGrades, useQuestionReader } from '../catalog/useQuestionRead
 import { displayedQuestion } from '../core/question-session.ts';
 import type { SessionStore } from '../core/session-store';
 import { KEY } from '../core/storage';
-import { useQuestionLanguage, useUiLanguage } from '../core/useLanguagePreference';
+import { useExplanationLanguage, useQuestionLanguage } from '../core/useLanguagePreference';
 import { useSessionOperation } from '../core/useSessionOperation';
 import { useMemoryFilterOptions, useMemoryNow } from '../memory/useMemory';
 import { useStorageNotice } from '../ui/StorageNotice';
@@ -30,7 +30,7 @@ export function useLearnSession(
   const report = useStorageNotice();
   const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'learn'));
   const [language, setLanguage] = useQuestionLanguage();
-  const [uiLanguage] = useUiLanguage();
+  const [explanationLanguage] = useExplanationLanguage();
   const [reveal, setReveal] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update, reveal);
@@ -42,8 +42,9 @@ export function useLearnSession(
   const {
     question: rawQuestion,
     error: questionError,
+    solutionLoading,
     retry: retryQuestion,
-  } = useQuestionReader(bank, id, checked, language, uiLanguage);
+  } = useQuestionReader(bank, id, checked, language, explanationLanguage);
   const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
   const grades = useQuestionGrades(
     bank,
@@ -146,6 +147,7 @@ export function useLearnSession(
     s,
     q,
     questionError,
+    solutionLoading,
     retryQuestion,
     id,
     n,

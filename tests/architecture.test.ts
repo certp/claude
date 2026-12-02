@@ -181,10 +181,7 @@ test('private question bank inputs match the checked-out submodule', () => {
   for (const cert of ['ccaf', 'ccao', 'ccap', 'ccdf']) {
     const source = join(root, 'questions', 'data', cert);
     const ids: string[] = JSON.parse(readFileSync(join(source, 'index.json'), 'utf8'));
-    const qs = ids.map((id) => ({
-      ...JSON.parse(readFileSync(join(source, id, 'source.json'), 'utf8')),
-      v: JSON.parse(readFileSync(join(source, id, 'vi.json'), 'utf8')),
-    }));
+    const qs = ids.map((id) => JSON.parse(readFileSync(join(source, id + '.json'), 'utf8')));
     assert.ok(
       readFileSync(join(root, 'data', cert + '.json'), 'utf8') === JSON.stringify({ qs }) + '\n',
       'Local private input is stale: ' + cert,

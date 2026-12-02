@@ -1,7 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -9,8 +6,8 @@ import { test } from 'vite-plus/test';
 
 import { certById } from '../src/catalog/certificates.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import { createQuestionBank } from '../src/catalog/question-bank.ts';
-import { gradeQuestions, memoryQuestionSource } from '../src/catalog/question-reader';
+import { memoryMultilingualSource } from '../src/catalog/protected-question-bank.ts';
+import { gradeQuestions } from '../src/catalog/question-reader';
 import { validTopic, topicIds, topicOptions } from '../src/catalog/selectors.ts';
 import { KEY } from '../src/core/storage.ts';
 import { ExamResultContent } from '../src/exam/ExamResult.tsx';
@@ -21,27 +18,24 @@ import {
   displayScorePercent,
   passMark,
 } from '../src/exam/scoring.ts';
+import { createAuditBank, readAuditQuestions, readRecords } from './source-bank.ts';
 
 async function scoreExam(bank, ids, answers) {
   const grades = await gradeQuestions(
-    memoryQuestionSource(bank.qs),
+    memoryMultilingualSource(readRecords(bank.cert)),
     Object.fromEntries(ids.map((id) => [id, answers[id] || []])),
   );
 
   return reportForGrades(bank, ids, answers, grades);
 }
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const banks = Object.fromEntries(
-  Object.keys(BLUEPRINTS).map((cert) => [
-    cert,
-    JSON.parse(readFileSync(join(root, 'data', cert + '.json'), 'utf8')).qs,
-  ]),
+  Object.keys(BLUEPRINTS).map((cert) => [cert, readAuditQuestions(cert)]),
 );
 // Regression: an old persisted `review` filter must migrate to all domains now
 // that all 193 Associate questions have been assigned a primary domain.
 const DATA = Object.fromEntries(
-  Object.entries(banks).map(([cert, qs]) => [cert, createQuestionBank(cert, qs)]),
+  Object.entries(banks).map(([cert, qs]) => [cert, createAuditBank(cert, qs)]),
 );
 
 test('stale review filters migrate and preserve Associate eligibility', () => {

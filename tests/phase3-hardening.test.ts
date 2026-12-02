@@ -4,25 +4,30 @@ import { test } from 'vite-plus/test';
 
 import { deriveBuildMaterial } from '../scripts/private/build-material';
 import { protectQuestionBank } from '../scripts/protect-question-bank';
-import { openProtectedBank } from '../src/catalog/protected-question-bank';
-import { questionMetadata } from '../src/catalog/question-reader';
+import {
+  openProtectedBank,
+  recordMetadata,
+  type QuestionRecord,
+} from '../src/catalog/protected-question-bank';
 import { workerCodec, type WorkerMessage } from '../src/catalog/question-worker-protocol';
-import type { Question } from '../src/catalog/types';
 
 const origin = 'https://example.invalid';
 const first = deriveBuildMaterial('1'.repeat(64));
 const second = deriveBuildMaterial('2'.repeat(64));
-const questions: Question[] = Array.from({ length: 200 }, (_, i) => ({
+const questions: QuestionRecord[] = Array.from({ length: 200 }, (_, i) => ({
   id: 'synthetic-' + i,
-  topic: 'd1',
-  m: 1,
-  q: 'Synthetic fixture ' + i + ': compare two unrelated sample designs.',
-  o: [
-    { k: 'a', h: 'Design A' },
-    { k: 'b', h: 'Design B' },
-  ],
-  a: ['a'],
-  e: 'Synthetic explanation: a deliberately generic test fixture, not exam content.',
+  domain: 'd1',
+  choiceIds: ['a', 'b'],
+  correctChoiceIds: ['a'],
+  questions: {
+    en: {
+      stem: 'Synthetic fixture ' + i + ': compare two unrelated sample designs.',
+      choices: { a: 'Design A', b: 'Design B' },
+    },
+  },
+  explanations: {
+    en: { html: 'Synthetic explanation: a deliberately generic test fixture, not exam content.' },
+  },
 }));
 
 test('a captured Phase 2 request or another build opcode is not reusable', () => {
@@ -55,7 +60,7 @@ test('binary packs remove Base64 overhead and preserve split-key isolation', asy
   const load = async (name: string) => chunks.get(name)!;
 
   const correct = await openProtectedBank(bank, 'ccaf', origin, first.masks.ccaf, load);
-  assert.deepEqual(correct.metadata, questions.map(questionMetadata));
+  assert.deepEqual(correct.metadata, questions.map(recordMetadata));
   assert.deepEqual(await correct.read(questions[100].id), questions[100]);
   const incorrect = await openProtectedBank(bank, 'ccaf', origin, second.masks.ccaf, load);
   await assert.rejects(incorrect.read(questions[0].id));

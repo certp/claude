@@ -253,7 +253,6 @@ export function ExamRun({
                     number={s.idx + 1}
                     selected={selected}
                     mode="exam"
-                    language={language}
                     onSelect={select}
                   />
                   {q.m > 1 && (

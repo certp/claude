@@ -3,46 +3,53 @@ import assert from 'node:assert/strict';
 import { test, vi } from 'vite-plus/test';
 
 import { protectQuestionBank } from '../scripts/protect-question-bank';
-import { openProtectedBank } from '../src/catalog/protected-question-bank';
+import {
+  memoryMultilingualSource,
+  openProtectedBank,
+  type QuestionRecord,
+} from '../src/catalog/protected-question-bank';
 import {
   createQuestionReader,
   gradeQuestions,
-  localizedQuestion,
   memoryQuestionReader,
-  memoryQuestionSource,
 } from '../src/catalog/question-reader';
 import { createWorkerTransport } from '../src/catalog/question-worker-client';
 import { wire } from '../src/catalog/question-worker-protocol';
-import type { Question, QuestionReader } from '../src/catalog/types';
+import type { QuestionReader } from '../src/catalog/types';
 
 const origin = 'https://example.com';
 const mask = Buffer.alloc(32, 7).toString('base64');
-const questions: Question[] = [
+const questions: QuestionRecord[] = [
   {
     id: '1',
-    topic: 'd1',
-    m: 2,
-    q: 'Synthetic',
-    o: [
-      { k: 'a', h: 'A' },
-      { k: 'b', h: 'B' },
-    ],
-    a: ['a', 'b'],
-    e: 'Explanation',
-    v: { q: 'Câu hỏi', o: ['A', 'B'], e: 'Lời giải tiếng Việt' },
-    tip: { text: 'Tip' },
+    domain: 'd1',
+    choiceIds: ['a', 'b'],
+    correctChoiceIds: ['a', 'b'],
+    questions: {
+      en: { stem: 'Synthetic', choices: { a: 'A', b: 'B' } },
+      vi: { stem: 'Câu hỏi', choices: { a: 'A', b: 'B' } },
+    },
+    explanations: {
+      en: { html: 'Explanation', tip: { text: 'Tip' } },
+      vi: { html: 'Lời giải tiếng Việt' },
+    },
   },
-  { id: '2', topic: 'd2', m: 1, q: 'Another', o: [{ k: 'a', h: 'A' }], a: ['a'] },
+  {
+    id: '2',
+    domain: 'd2',
+    choiceIds: ['a'],
+    correctChoiceIds: ['a'],
+    questions: { en: { stem: 'Another', choices: { a: 'A' } } },
+    explanations: {},
+  },
 ];
 
 async function contract(reader: QuestionReader) {
   const visible = await reader.get('1', false);
-  assert.ok(!('a' in visible) && !('e' in visible) && !('tip' in visible));
-  assert.equal(visible.q, questions[0].q);
-  assert.deepEqual(visible.v, { q: 'Câu hỏi', o: ['A', 'B'] });
-  assert.ok(!Object.hasOwn(visible.v ?? {}, 'e'));
-  assert.equal((await reader.get('1', true)).v?.e, 'Lời giải tiếng Việt');
-  assert.deepEqual(await reader.get('1', true), questions[0]);
+  assert.ok(!('a' in visible) && !('e' in visible) && !('tip' in visible) && !('v' in visible));
+  assert.equal(visible.q, questions[0].questions.en.stem);
+  assert.equal((await reader.get('1', true, undefined, 'en', 'vi')).e, 'Lời giải tiếng Việt');
+  assert.deepEqual((await reader.get('1', true)).a, questions[0].correctChoiceIds);
   assert.equal((await reader.grade({ 1: ['a'] }))['1'], false);
   assert.equal((await reader.grade({ 1: ['b', 'a'] }))['1'], true);
   assert.equal((await reader.grade({ 1: ['a', 'a'] }))['1'], false);
@@ -54,7 +61,7 @@ async function contract(reader: QuestionReader) {
 }
 
 test('plain development and encrypted production readers share the same contract', async () => {
-  const source = memoryQuestionSource(questions);
+  const source = memoryMultilingualSource(questions);
   const { bank, chunks } = protectQuestionBank(questions, 'ccap', origin, mask);
   const protectedSource = await openProtectedBank(bank, 'ccap', origin, mask, async (name) => {
     return chunks.get(name)!;
@@ -65,7 +72,7 @@ test('plain development and encrypted production readers share the same contract
 });
 
 test('incremental grading reads only changed nonempty answers and caches no plaintext', async () => {
-  const source = memoryQuestionSource(questions);
+  const source = memoryMultilingualSource(questions);
   const grade = vi.fn((answers) => gradeQuestions(source, answers));
   const reader = createQuestionReader({ get: memoryQuestionReader(source).get, grade });
   await reader.grade({ 1: ['a', 'b'] });
@@ -108,60 +115,22 @@ test('worker transport times out, cancels pending requests and recreates failed 
   assert.deepEqual(await recovered, []);
 });
 
-test('explicit locale returns only one rendition and withholds solutions before reveal', async () => {
+test('mixed locales download only selected packs and preserve missing translations', async () => {
   const { bank, chunks } = protectQuestionBank(questions, 'ccap', origin, mask);
   const requests: string[] = [];
   const source = await openProtectedBank(bank, 'ccap', origin, mask, async (name) => {
     requests.push(name);
-    return chunks.get(name)!;
-  });
-  const reader = memoryQuestionReader(source);
-  const english = await reader.get('1', true, undefined, 'en');
-  assert.equal(english.q, questions[0].q);
-  assert.equal(english.e, questions[0].e);
-  assert.equal(english.v, undefined);
-  assert.deepEqual(
-    requests.sort(),
-    [
-      bank.packs.core.name,
-      bank.packs['questions-en'].name,
-      bank.packs['explanations-en'].name,
-    ].sort(),
-  );
-  const vietnamese = await reader.get('1', true, undefined, 'vi');
-  assert.equal(vietnamese.q, questions[0].v?.q);
-  assert.equal(vietnamese.e, questions[0].v?.e);
-  assert.equal(vietnamese.v, undefined);
-  assert.equal(requests.length, 5);
-  const hidden = await reader.get('1', false, undefined, 'vi');
-  assert.ok(!('a' in hidden) && !('e' in hidden) && !('tip' in hidden));
-  assert.equal(hidden.v, undefined);
-  const missing = localizedQuestion(
-    { ...questions[0], v: { q: 'Vietnamese stem', o: ['A', 'B'] } },
-    'vi',
-  );
-  assert.equal(missing.e, undefined);
-  assert.equal(missing.missingExplanation, true);
-});
 
-test('mixed locales download only the selected question and explanation packs', async () => {
-  const { bank, chunks } = protectQuestionBank(questions, 'ccap', origin, mask);
-  const requests: string[] = [];
-  const source = await openProtectedBank(bank, 'ccap', origin, mask, async (name) => {
-    requests.push(name);
     return chunks.get(name)!;
   });
   const reader = memoryQuestionReader(source);
   const hidden = await reader.get('1', false, undefined, 'en', 'vi');
-  assert.equal(hidden.q, questions[0].q);
+  assert.equal(hidden.q, questions[0].questions.en.stem);
   assert.ok(!('a' in hidden) && !('e' in hidden) && !('tip' in hidden));
   assert.deepEqual(requests.sort(), [bank.packs.core.name, bank.packs['questions-en'].name].sort());
-
   const revealed = await reader.get('1', true, undefined, 'en', 'vi');
-  assert.equal(revealed.q, questions[0].q);
-  assert.deepEqual(revealed.o, questions[0].o);
-  assert.equal(revealed.e, questions[0].v?.e);
-  assert.equal(revealed.v, undefined);
+  assert.equal(revealed.q, questions[0].questions.en.stem);
+  assert.equal(revealed.e, questions[0].explanations.vi.html);
   assert.deepEqual(
     requests.sort(),
     [
@@ -172,35 +141,32 @@ test('mixed locales download only the selected question and explanation packs', 
   );
   await reader.get('1', true, undefined, 'en', 'vi');
   assert.equal(requests.length, 3);
-
   const reversed = await reader.get('1', true, undefined, 'vi', 'en');
-  assert.equal(reversed.q, questions[0].v?.q);
-  assert.equal(reversed.e, questions[0].e);
-  assert.equal(reversed.v, undefined);
+  assert.equal(reversed.q, questions[0].questions.vi.stem);
+  assert.equal(reversed.e, questions[0].explanations.en.html);
   assert.equal(requests.length, 5);
+  await assert.rejects(reader.get('2', false, undefined, 'vi'), /unavailable/);
 });
 
-test('legacy Vietnamese explanations are never mislabeled as English', async () => {
-  const legacy = {
+test('explicit Vietnamese-only solutions never appear as English', async () => {
+  const legacy: QuestionRecord = {
     ...questions[0],
-    e: 'Giải thích tiếng Việt',
-    v: { q: 'Câu hỏi', o: ['A', 'B'] },
-    tip: { text: 'Mẹo tiếng Việt' },
+    explanations: { vi: { html: 'Giải thích tiếng Việt', tip: { text: 'Mẹo tiếng Việt' } } },
   };
   const { bank, chunks } = protectQuestionBank([legacy], 'ccaf', origin, mask);
-  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
-    return chunks.get(name)!;
-  });
+  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) =>
+    chunks.get(name)!,
+  );
   for (const reader of [
-    memoryQuestionReader(memoryQuestionSource([legacy]), true),
-    memoryQuestionReader(source, true),
+    memoryQuestionReader(memoryMultilingualSource([legacy])),
+    memoryQuestionReader(source),
   ]) {
     const vi = await reader.get('1', true, undefined, 'en', 'vi');
-    assert.equal(vi.q, legacy.q);
-    assert.equal(vi.e, legacy.e);
-    assert.deepEqual(vi.tip, legacy.tip);
+    assert.equal(vi.q, legacy.questions.en.stem);
+    assert.equal(vi.e, legacy.explanations.vi.html);
+    assert.deepEqual(vi.tip, legacy.explanations.vi.tip);
     const en = await reader.get('1', true, undefined, 'vi', 'en');
-    assert.equal(en.q, legacy.v.q);
+    assert.equal(en.q, legacy.questions.vi.stem);
     assert.equal(en.e, undefined);
     assert.equal(en.tip, undefined);
     assert.equal(en.missingExplanation, true);

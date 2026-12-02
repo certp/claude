@@ -7,6 +7,7 @@ import { test } from 'vite-plus/test';
 
 import { loadSourceQuestionBank } from '../src/catalog/question-bank.ts';
 import { formatQuestionStem } from '../src/ui/question-card.ts';
+import { readAuditQuestions } from './source-bank.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -325,7 +326,7 @@ test('bundled question banks preserve the full source inventory', async () => {
 
 for (const [cert, expected] of Object.entries(banks)) {
   test(`${cert}: preserves reviewed bank, answer keys, domain assignments and English fingerprints`, () => {
-    const bank = JSON.parse(readFileSync(join(root, 'data', `${cert}.json`), 'utf8'));
+    const bank = { qs: readAuditQuestions(cert) };
     assert.ok(Array.isArray(bank.qs), `${cert}: missing qs array`);
     assert.equal(bank.qs.length, expected.count, `${cert}: unexpected question count`);
     const ids = new Set();

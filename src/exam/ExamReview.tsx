@@ -15,8 +15,9 @@ import type {
 } from '../catalog/types';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { useUiTranslation } from '../core/i18n';
+import type { ExplanationPreference } from '../core/language';
 import { displayedQuestion } from '../core/question-session.ts';
-import { useQuestionLanguage, useUiLanguage } from '../core/useLanguagePreference';
+import { useExplanationLanguage, useQuestionLanguage } from '../core/useLanguagePreference';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
@@ -51,7 +52,8 @@ export function ExamReview({
 }) {
   const { bank, session, grades } = props;
   const [language, setLanguage] = useQuestionLanguage();
-  const [uiLanguage] = useUiLanguage();
+  const [explanationLanguage, explanationPreference, setExplanationPreference] =
+    useExplanationLanguage();
   const { filter, id: activeId } = selection ?? {};
   const sectionRef = useRef<HTMLElement>(null);
   const questionRef = useRef<HTMLElement>(null);
@@ -60,8 +62,9 @@ export function ExamReview({
   const {
     question: rawQuestion,
     error,
+    solutionLoading,
     retry,
-  } = useQuestionReader(bank, id, true, language, uiLanguage);
+  } = useQuestionReader(bank, id, true, language, explanationLanguage);
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
   const ready = !id || rawQuestion?.id === id;
@@ -80,12 +83,15 @@ export function ExamReview({
       filter={filter}
       language={language}
       onLanguageChange={setLanguage}
+      explanationPreference={explanationPreference}
+      onExplanationChange={setExplanationPreference}
       sectionRef={sectionRef}
       questionRef={questionRef}
       reviewedIds={reviewedIds}
       id={id}
       question={question}
       questionError={error}
+      solutionLoading={solutionLoading}
       retryQuestion={retry}
     />
   );
@@ -104,18 +110,24 @@ export function ExamReviewContent({
   id,
   question,
   questionError,
+  solutionLoading,
   retryQuestion,
   grades,
   language = 'en',
   onLanguageChange,
+  explanationPreference = 'auto',
+  onExplanationChange,
 }: Omit<ReviewProps, 'bank' | 'activeId'> & {
   reviewedIds: string[];
   id: string;
   question: Question | null;
   questionError?: Error;
+  solutionLoading?: boolean;
   retryQuestion?: () => void;
   language?: DisplayLanguage;
   onLanguageChange?: (language: DisplayLanguage) => void;
+  explanationPreference?: ExplanationPreference;
+  onExplanationChange?: (language: ExplanationPreference) => void;
 }) {
   const { t } = useUiTranslation();
   if (!filter) return null;
@@ -159,14 +171,24 @@ export function ExamReviewContent({
           </button>
         ))}
       </div>
-      {id && onLanguageChange && (
-        <div className="max-w-64">
-          <LanguageSelect
-            id="review-language-select"
-            kind="question"
-            language={language}
-            onChange={onLanguageChange}
-          />
+      {id && (onLanguageChange || onExplanationChange) && (
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+          {onLanguageChange && (
+            <LanguageSelect
+              id="review-language-select"
+              kind="question"
+              language={language}
+              onChange={onLanguageChange}
+            />
+          )}
+          {onExplanationChange && (
+            <LanguageSelect
+              id="review-explanation-language-select"
+              kind="explanation"
+              language={explanationPreference}
+              onChange={onExplanationChange}
+            />
+          )}
         </div>
       )}
       {id && !question ? (
@@ -190,7 +212,6 @@ export function ExamReviewContent({
               number={session.ids.indexOf(id) + 1}
               selected={selected}
               mode="review"
-              language={language}
               showResult
               status={status}
               memoryTag={
@@ -209,11 +230,18 @@ export function ExamReviewContent({
               <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
               {answerLetters(question, question.a)}
             </div>
-            {(question.e || question.v?.e || question.tip || question.missingExplanation) && (
+            {(question.e ||
+              question.tip ||
+              question.missingExplanation ||
+              solutionLoading ||
+              questionError) && (
               <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
                 <Explanation
                   question={question}
-                  language={language}
+                  switchLanguage={!!onExplanationChange}
+                  loading={solutionLoading}
+                  error={questionError}
+                  retry={retryQuestion}
                 />
               </div>
             )}
