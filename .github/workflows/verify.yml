@@ -3,6 +3,7 @@ name: Verify Claude practice exams
 on:
   push:
     branches: [main]
+  workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened]
 
@@ -34,8 +35,12 @@ jobs:
 
   verify:
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: always() && (needs.version.result == 'success' || (github.event_name != 'pull_request' && needs.version.result == 'skipped')) && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    needs: version
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,8 +63,6 @@ jobs:
         run: |
           npm run format
           git diff --exit-code
-      - name: Build static application at root path
-        run: node scripts/run-private-check.ts npm run build
       - name: Build static production application
         env:
           APP_BASE: /claude/
@@ -72,26 +75,54 @@ jobs:
       - name: Upload verified production build
         uses: actions/upload-artifact@v4
         with:
-          name: production-static-site
+          name: e2e-static-site
           path: dist/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
 
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        id: pages
+      - name: Build deployment artifact
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+        env:
+          APP_BASE: ${{ github.event_name == 'pull_request' && '/' || format('{0}/', steps.pages.outputs.base_path) }}
+          QUESTION_BANK_ORIGIN: ${{ steps.pages.outputs.origin }}
+          VITE_PREVIEW_PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then test -n "$QUESTION_BANK_ORIGIN"; fi
+          node scripts/run-private-check.ts npm run build
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: pr-preview-static-site
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: node-version
+          path: .node-version
+          include-hidden-files: true
+          retention-days: 1
+
   e2e:
-    name: Playwright E2E (${{ matrix.browser }})
+    name: Playwright E2E
     needs: verify
     # Keep this image in sync with the exact @playwright/test version in package.json.
     # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     container:
       image: mcr.microsoft.com/playwright:v1.57.0-noble
       options: --user 1001 --ipc=host
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -115,42 +146,12 @@ jobs:
       - name: Run production E2E tests
         env:
           APP_BASE: /claude/
-        run: node scripts/run-private-check.ts npm run test:e2e -- --project=${{ matrix.browser }}
-
-  preview-build:
-    name: Build Vercel preview
-    needs: [version, verify]
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: true
-          token: ${{ secrets.QUESTION_BANK_TOKEN }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      - name: Build preview distribution
-        env:
-          APP_BASE: /
-          QUESTION_BANK_ORIGIN: ''
-          VITE_PREVIEW_PR: ${{ github.event.pull_request.number }}
-        run: node scripts/run-private-check.ts npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pr-preview-static-site
-          path: dist/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
+        run: node scripts/run-private-check.ts npm run test:e2e
 
   preview-deploy:
     name: Deploy Vercel preview
-    needs: preview-build
+    needs: verify
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -194,10 +195,14 @@ jobs:
         with:
           name: pr-preview-static-site
           path: .vercel/output/static
+      - uses: actions/download-artifact@v4
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          name: node-version
       - uses: actions/setup-node@v4
         if: steps.guard.outputs.ready == 'true'
         with:
-          node-version: '26'
+          node-version-file: .node-version
       - name: Prepare static Build Output API
         if: steps.guard.outputs.ready == 'true'
         run: |
@@ -237,3 +242,18 @@ jobs:
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           printf '### PR preview\n\n[Open preview](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-pages:
+    name: Deploy GitHub Pages
+    needs: [verify, e2e]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
