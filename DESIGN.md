@@ -90,4 +90,4 @@ Reference: [shadcn/ui](https://ui.shadcn.com/docs/installation/vite).
 
 ### Language behavior
 
-The question-language selector controls stems and choices. The interface-language selector also controls answer explanations in learning and exam review. Show only the requested explanation; if it is unavailable, show a localized missing-translation notice. Do not load a second language pack before a solution is revealed.
+The question-language selector controls stems and choices. The interface-language selector also controls answer explanations in learning and exam review. Show only the requested explanation; if it is unavailable, show a localized missing-translation notice. Do not load an explanation pack before a solution is revealed, or load question text in the explanation language unless it is selected separately.

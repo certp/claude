@@ -64,6 +64,12 @@ export function hasSolution(question: QuestionView): question is Question {
 export type QuestionSource = {
   metadata: QuestionMetadata[];
   read: (id: string, language?: Language) => Promise<Question>;
+  readView?: (
+    id: string,
+    reveal: boolean,
+    language: DisplayLanguage,
+    explanationLanguage?: DisplayLanguage,
+  ) => Promise<QuestionView>;
   prepare?: (language: Language) => Promise<void>;
   readAnswers?: (id: string) => Promise<string[]>;
 };
@@ -79,6 +85,12 @@ export async function readQuestionView(
   legacyVietnamese = false,
 ): Promise<QuestionView> {
   signal?.throwIfAborted();
+  if (language && source.readView) {
+    const view = await source.readView(id, reveal, language, explanationLanguage);
+    signal?.throwIfAborted();
+    return view;
+  }
+
   const raw = await source.read(id, language);
   signal?.throwIfAborted();
   if (!language) return questionView(raw, reveal);
@@ -99,7 +111,7 @@ export async function readQuestionView(
   } else {
     question.e = solution.e;
     question.missingExplanation = solution.missingExplanation;
-    question.tip = solution.tip;
+    question.tip = locale === 'en' ? solution.tip : undefined;
   }
 
   return question;
