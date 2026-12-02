@@ -1,4 +1,5 @@
 import type { QuestionMetadata } from '../catalog/types';
+import { L } from '../core/utils.ts';
 
 // Present only existing stem layout markers; the question bank remains unchanged.
 function formatQuestionStem(stem: string) {
@@ -90,4 +91,32 @@ function toggleSel(q: Pick<QuestionMetadata, 'm'>, sel: string[], k: string) {
   return sel.concat(k);
 }
 
-export { formatQuestionStem, toggleSel };
+// Only authored markers are substituted. Literal technical labels and code
+// examples remain unchanged, regardless of the displayed option order.
+function resolveChoiceReferences(value: string, options: QuestionMetadata['o']): string | null {
+  const labels = new Map(options.map(({ k }, i) => [k, L(i)]));
+  let valid = true;
+  const resolved = value.replace(
+    /\[\[(choice|choices):([A-Za-z0-9_-]+(?:,[A-Za-z0-9_-]+)*)\]\]/g,
+    (_, kind: string, list: string) => {
+      const keys = list.split(',');
+      if (
+        (kind === 'choice' ? keys.length !== 1 : keys.length < 2) ||
+        new Set(keys).size !== keys.length ||
+        keys.some((key) => !labels.has(key))
+      ) {
+        valid = false;
+        return '';
+      }
+
+      return keys
+        .map((key) => labels.get(key)!)
+        .sort()
+        .join(', ');
+    },
+  );
+
+  return valid && !/\[\[choices?:/.test(resolved) ? resolved : null;
+}
+
+export { formatQuestionStem, resolveChoiceReferences, toggleSel };

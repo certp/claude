@@ -33,6 +33,12 @@ function fnv1a(source) {
 const originalStem = (s) =>
   s.replaceAll('</p><p class="stem-paragraph">', '').replaceAll('<br class="stem-line">', '');
 
+// Reverse only the approved v5 stable-choice markup before checking the v4 fingerprint.
+const originalExplanation = (s) =>
+  s
+    .replace(/\[\[choice:([A-F])\]\]/g, '$1')
+    .replace(/\[\[choices:([A-F](?:,[A-F])+)\]\]/g, (_, list) => list[0] + '–' + list.at(-1));
+
 const englishFingerprint = (qs) =>
   fnv1a(JSON.stringify(qs.map((q) => [q.id, originalStem(q.q), q.o, q.a, q.m])));
 
@@ -442,7 +448,11 @@ for (const [cert, expected] of Object.entries(banks)) {
       );
       // Pin the reviewed Vietnamese question, choices and explanations independently.
       assert.equal(
-        fnv1a(JSON.stringify(bank.qs.map((q) => [q.id, originalStem(q.v.q), q.v.o, q.e]))),
+        fnv1a(
+          JSON.stringify(
+            bank.qs.map((q) => [q.id, originalStem(q.v.q), q.v.o, originalExplanation(q.e)]),
+          ),
+        ),
         '74080020',
         'ccaf: Vietnamese wording changed',
       );
