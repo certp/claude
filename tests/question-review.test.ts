@@ -494,3 +494,28 @@ test('explanations render only the selected solution and never fall back', () =>
   assert.match(feedback, /Vietnamese explanation marker/);
   assert.doesNotMatch(feedback, /English explanation marker/);
 });
+
+test('revealed questions without explanations have a compact localized empty state', () => {
+  for (const e of [undefined, '', '   ']) {
+    const question = { ...questions[1], e };
+    const explanation = render(Explanation, { question });
+    assert.match(explanation, /data-explanation-empty="true"/);
+    assert.match(explanation, /Chưa có lời giải bằng ngôn ngữ này/);
+    assert.doesNotMatch(explanation, /answer-tip|Multi-answer explanation/);
+    const feedback = feedbackHTML(question, ['d']);
+    assert.match(feedback, /Đáp án đúng:/);
+    assert.match(feedback, /data-explanation-empty="true"/);
+  }
+  assert.match(correct, /data-explanation-empty="true"/);
+  assert.doesNotMatch(questionHTML(questions[1], 1, { mode: 'exam' }), /data-explanation-empty/);
+});
+
+test('explanation loading and errors do not appear as missing content', () => {
+  const question = { ...questions[1], missingExplanation: true };
+  const loading = render(Explanation, { question, loading: true });
+  assert.match(loading, /Đang tải giải thích/);
+  assert.doesNotMatch(loading, /data-explanation-empty/);
+  const failed = render(Explanation, { question, error: new Error('offline') });
+  assert.match(failed, /Không thể tải giải thích/);
+  assert.doesNotMatch(failed, /data-explanation-empty/);
+});

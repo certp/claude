@@ -28,9 +28,15 @@ test('only English and Vietnamese are display languages; legacy preferences norm
 
 test('i18next resolves localized resources using a single selected locale', async () => {
   await i18n.changeLanguage('vi');
-  assert.equal(i18n.t('missingExplanation'), 'Chưa có lời giải bằng ngôn ngữ này.');
+  assert.equal(
+    i18n.t('missingExplanation'),
+    'Chưa có lời giải bằng ngôn ngữ này. Bạn vẫn có thể xem đáp án ở trên.',
+  );
   await i18n.changeLanguage('en');
-  assert.equal(i18n.t('missingExplanation'), 'No explanation available in this language.');
+  assert.equal(
+    i18n.t('missingExplanation'),
+    'No explanation available in this language. The answer remains visible above.',
+  );
 });
 
 test('UI locale catalogs have exactly the same nonempty keys and interpolation parameters', () => {
