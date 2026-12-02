@@ -160,6 +160,15 @@ export function LearnPage({
                       mode="learn"
                       showResult={checked}
                       onSelect={select}
+                      headerAction={
+                        model.canSwitchQuestionLanguage && (
+                          <LanguageToggle
+                            kind="question"
+                            target={model.targetQuestionLanguage}
+                            onClick={model.switchQuestionLanguage}
+                          />
+                        )
+                      }
                       memoryTag={
                         <MemoryTag
                           cert={cert.id}
@@ -255,14 +264,6 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
 
   return (
     <>
-      {model.canSwitchQuestionLanguage && (
-        <LanguageToggle
-          kind="question"
-          target={model.targetQuestionLanguage}
-          onClick={model.switchQuestionLanguage}
-          className="min-h-11 px-2 sm:min-h-9"
-        />
-      )}
       <Button
         variant="outline"
         className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"

@@ -1139,12 +1139,13 @@ test('question and interface languages change independently', async ({ page, bas
   const vietnamese = await stem.innerText();
   expect(await requestedPacks()).toEqual(['core', 'questions-vi']);
   await expect(page.locator('#btn-peek')).toHaveCount(0);
-  const questionToggle = page.locator('#question-language-toggle');
+  const questionToggle = page.locator('#main-slot .qcard .qhead #question-language-toggle');
   await expect(questionToggle).toHaveCount(0);
   await page.locator('#settings-toggle').click();
   await chooseEnglish(page, page.locator('#language-select'), 'Ngôn ngữ đề thi');
   await page.keyboard.press('Escape');
   await expect(questionToggle).toHaveText('Tiếng Việt');
+  await expect(page.locator('.topbar #question-language-toggle')).toHaveCount(0);
   await expect(stem).not.toHaveText(vietnamese);
   await expect(stem).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');

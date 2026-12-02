@@ -30,6 +30,7 @@ export function QuestionCard({
   showResult = false,
   status,
   memoryTag,
+  headerAction,
   onSelect,
 }: {
   question: QuestionView;
@@ -40,6 +41,7 @@ export function QuestionCard({
   showResult?: boolean;
   status?: ReviewStatus;
   memoryTag?: ReactNode;
+  headerAction?: ReactNode;
   onSelect?: (key: string) => void;
 }) {
   const { t } = useUiTranslation();
@@ -53,48 +55,51 @@ export function QuestionCard({
 
   return (
     <>
-      <div className="qhead mb-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:mb-3 max-[760px]:gap-1.5 min-[1800px]:text-sm">
-        <span className="qnum rounded-md bg-primary px-3 py-1 text-[13px] font-semibold text-primary-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
-          {t('common.questionNumber', { count: number })}
-        </span>
-        {mode === 'review' && status && (
-          <span
-            className={
-              'tag review-result rounded-full px-2.5 py-1 font-bold ' +
-              (status === 'correct'
-                ? 'correct bg-ok-soft text-ok'
-                : status === 'incorrect'
-                  ? 'incorrect bg-bad-soft text-bad'
-                  : 'unanswered bg-surface-alt text-muted')
-            }
-          >
-            {labels[status]}
+      <div className="qhead mb-3 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:gap-1.5 min-[1800px]:text-sm">
+          <span className="qnum rounded-md bg-primary px-3 py-1 text-[13px] font-semibold text-primary-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
+            {t('common.questionNumber', { count: number })}
           </span>
-        )}
-        {multi ? (
-          <span className="tag rounded-full bg-warn-soft px-2.5 py-1 text-warn">
-            {t('question.selectCount', { count: q.m })}
-          </span>
-        ) : (
-          <span>{t('question.one')}</span>
-        )}
-        {mode !== 'exam' && q.qualityFlags?.includes('content') && (
-          <span
-            className="quality-tag content inline-flex max-w-full items-center rounded-full bg-warn-soft px-2.5 py-1 text-xs leading-normal font-bold text-warn"
-            title={t('question.contentWarning')}
-          >
-            {t('question.contentFlag')}
-          </span>
-        )}
-        {mode !== 'exam' && q.qualityFlags?.includes('answer') && (
-          <span
-            className="quality-tag answer inline-flex max-w-full items-center rounded-full bg-bad-soft px-2.5 py-1 text-xs leading-normal font-bold text-bad"
-            title={t('question.answerWarning')}
-          >
-            {t('question.answerFlag')}
-          </span>
-        )}
-        {mode !== 'exam' && memoryTag}
+          {mode === 'review' && status && (
+            <span
+              className={
+                'tag review-result rounded-full px-2.5 py-1 font-bold ' +
+                (status === 'correct'
+                  ? 'correct bg-ok-soft text-ok'
+                  : status === 'incorrect'
+                    ? 'incorrect bg-bad-soft text-bad'
+                    : 'unanswered bg-surface-alt text-muted')
+              }
+            >
+              {labels[status]}
+            </span>
+          )}
+          {multi ? (
+            <span className="tag rounded-full bg-warn-soft px-2.5 py-1 text-warn">
+              {t('question.selectCount', { count: q.m })}
+            </span>
+          ) : (
+            <span>{t('question.one')}</span>
+          )}
+          {mode !== 'exam' && q.qualityFlags?.includes('content') && (
+            <span
+              className="quality-tag content inline-flex max-w-full items-center rounded-full bg-warn-soft px-2.5 py-1 text-xs leading-normal font-bold text-warn"
+              title={t('question.contentWarning')}
+            >
+              {t('question.contentFlag')}
+            </span>
+          )}
+          {mode !== 'exam' && q.qualityFlags?.includes('answer') && (
+            <span
+              className="quality-tag answer inline-flex max-w-full items-center rounded-full bg-bad-soft px-2.5 py-1 text-xs leading-normal font-bold text-bad"
+              title={t('question.answerWarning')}
+            >
+              {t('question.answerFlag')}
+            </span>
+          )}
+          {mode !== 'exam' && memoryTag}
+        </div>
+        {headerAction}
       </div>
       <div className="qtext rich mb-4 min-w-0 text-base leading-relaxed font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-2 [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-1 [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
         <Rich html={formatQuestionStem(q.q)} />
