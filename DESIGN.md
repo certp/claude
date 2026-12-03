@@ -10,19 +10,19 @@ Use semantic Tailwind v4 utilities backed by [styles/app.css](styles/app.css). D
 
 | Role              | Token              | Value             |
 | ----------------- | ------------------ | ----------------- |
-| Background        | background         | #fafafa           |
+| Background        | background         | #f1f3f8           |
 | Card              | card               | #ffffff           |
 | Secondary surface | secondary          | #f4f4f5           |
 | Text              | foreground         | #18181b           |
 | Muted text        | muted-foreground   | #71717a           |
-| Border/input      | border             | #e4e4e7           |
+| Border/input      | border             | #e1e5ed           |
 | Default primary   | primary            | #4f46e5           |
 | Primary text      | primary-foreground | #fafafa           |
 | Correct           | ok / ok-soft       | #15803d / #f0fdf4 |
 | Incorrect         | bad / bad-soft     | #dc2626 / #fef2f2 |
 | Warning           | warn / warn-soft   | #a16207 / #fef3c7 |
 
-Certificate primary colors come from [certificates.ts](src/catalog/certificates.ts): CCAR-F violet #6d28d9, CCAO-F slate #334155, CCDV-F magenta #a21caf, CCAR-P indigo #4f46e5. Within a certificate, primary-soft is a 12% primary mix with white. Portaled overlays inherit the certificate theme. Green means verified correct/passing, red means incorrect/error, amber means warning/flag. Unchecked selections and answered exam questions use primary, not green.
+Certificate primary colors come from [certificates.ts](src/catalog/certificates.ts): CCAR-F violet #6d28d9, CCAO-F slate #334155, CCDV-F magenta #a21caf, CCAR-P indigo #4f46e5. Within a certificate, primary-soft is a 12% primary mix with white; workspace and workspace-tint mix the primary at 4% and 9% into the slate canvas (#f1f3f8). Portaled overlays inherit the certificate theme. Green means verified correct/passing, red means incorrect/error, amber means warning/flag. Unchecked selections and answered exam questions use primary, not green.
 
 ## 3. Typography, spacing and surfaces
 
@@ -30,7 +30,7 @@ Use the Inter / Segoe UI / system sans-serif stack and system monospace for code
 
 ## 4. Components and interactions
 
-Use locally owned shadcn/ui components in [src/ui/components](src/ui/components), Base UI (`base-nova`), React 19, Tailwind v4 and Lucide. Prefer an existing shared component over creating a new one. Add missing primitives using shadcn conventions; do not rebuild modal behavior or single-choice selection from scratch. Use CVA and cn for reusable variants. Compose Base UI triggers and close controls with `render`, not `asChild`. Keep styling in JSX utilities; global CSS is reserved for tokens, base styles and shared animations.
+Use locally owned shadcn/ui components in [src/ui/components](src/ui/components), Base UI (`base-nova`), React 19, Tailwind v4 and Lucide. Shadcn-first is mandatory: inspect existing local components first, then the official Base UI registry. Install missing official primitives rather than implementing equivalents. Compose them in features; custom primitives require a documented justification and reviewer approval. Use raw elements for semantic layout and native links, not as replacements for supported interactive primitives. Do not rebuild modal behavior or single-choice selection from scratch. Use CVA and cn for reusable variants. Compose Base UI triggers and close controls with `render`, not `asChild`. Keep styling in JSX utilities; global CSS is reserved for tokens, base styles and shared animations.
 
 | Pattern                                         | Component                          |
 | ----------------------------------------------- | ---------------------------------- |
@@ -56,13 +56,13 @@ Keep shared primitive APIs composable: Select root/trigger/value/content/item, P
 | 1536–1799px        | Wide desktop; dedicated exam overview where applicable                                               |
 | 1800px and above   | 1840px maximum workspace; 320px navigator, up to 1440px learning reading column, 280px exam overview |
 
-Keep questions in natural document flow; never impose a viewport-height scroll container on question content. Use compact sticky header and footer actions without obscuring content. At 761–1023px the learning toolbar may wrap to a second row. At 760px and below, keep a single header row and place learning quick actions inside the existing options dialog. Use a white reading canvas with 16px outer gutters. Place the filter beside progress and calendar/statistics icon triggers in a single strip. Open the learning navigator from the bottom action bar in a Sheet; at 761–900px retain the inline collapsible map. The footer contains accessible previous and navigator icon buttons plus a flexible primary action. Keep the question selector visible with compact locale codes; its options retain full names. On narrow phones icon-only actions retain accessible names; touch targets should be at least 44px. Check 320×568, 375×812, 390×844, 393×852, 430×932, 768×1024, 1280×720, 1366×768, 1440×900 and 1920×1080.
+Keep questions in natural document flow; never impose a viewport-height scroll container on question content. Use compact sticky header and footer actions without obscuring content. At 761–1023px the learning toolbar may wrap to a second row. At 760px and below, keep a single header row and place learning quick actions inside the existing options dialog. Use a subtly certificate-tinted workspace, a tinted header/progress card, a white question Card and a distinct white action bar. Keep 8px outer gutters and 12px question padding. Give unselected answers a light workspace surface and preserve the primary color for active navigation and selections. Do not flatten all surfaces into white. Place the filter beside progress and calendar/statistics icon triggers in a single strip. Open the learning navigator from the bottom action bar in a Sheet; at 761–900px retain the inline collapsible map. The footer contains accessible previous and navigator icon buttons plus a flexible primary action. Keep the question selector visible with compact locale codes; its options retain full names. On narrow phones icon-only actions retain accessible names; touch targets should be at least 44px. Check 320×568, 375×812, 390×844, 393×852, 430×932, 768×1024, 1280×720, 1366×768, 1440×900 and 1920×1080.
 
 ## 6. Screen patterns
 
 ### Home
 
-Use light certificate cards with a tinted icon, neutral typography, progress and a single entry action. Avoid full-bleed gradients and dense nested cards. Keep statistics compact and backup home-only. Do not add redundant buttons or dashboard widgets.
+Use light certificate cards on a slate workspace with a tinted icon, neutral typography, progress and a single entry action. Avoid full-bleed gradients and dense nested cards. Keep statistics compact and backup home-only. Do not add redundant buttons or dashboard widgets.
 
 ### Learning
 
