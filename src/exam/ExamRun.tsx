@@ -240,24 +240,27 @@ export function ExamRun({
               >
                 {q ? (
                   <>
-                  <QuestionCard
-                    question={q}
-                    number={s.idx + 1}
-                    selected={selected}
-                    mode="exam"
-                    onSelect={select}
-                  />
-                  {q.m > 1 && (
-                    <p
-                      className="mt-2 text-xs text-muted-foreground tabular-nums"
-                      role="status"
-                    >
-                      {t('exam.selectedCount', { selected: selected.length, total: q.m })}
-                    </p>
-                  )}
+                    <QuestionCard
+                      question={q}
+                      number={s.idx + 1}
+                      selected={selected}
+                      mode="exam"
+                      onSelect={select}
+                    />
+                    {q.m > 1 && (
+                      <p
+                        className="mt-2 text-xs text-muted-foreground tabular-nums"
+                        role="status"
+                      >
+                        {t('exam.selectedCount', { selected: selected.length, total: q.m })}
+                      </p>
+                    )}
                   </>
                 ) : (
-                  <QuestionLoadError retry={retry} loading={!error} />
+                  <QuestionLoadError
+                    retry={retry}
+                    loading={!error}
+                  />
                 )}
               </QuestionFrame>
               <nav

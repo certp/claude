@@ -162,62 +162,72 @@ export function LearnPage({
                     loading={(!q && !questionError) || questionLoading || solutionLoading}
                   >
                     {!q ? (
-                      <QuestionLoadError retry={retryQuestion} loading={!questionError} />
+                      <QuestionLoadError
+                        retry={retryQuestion}
+                        loading={!questionError}
+                      />
                     ) : (
                       <>
-                    <QuestionCard
-                      question={q}
-                      number={s.idx + 1}
-                      selected={selected}
-                      checked={checked}
-                      mode="learn"
-                      showResult={resultReady}
-                      onSelect={select}
-                      headerAction={
-                        <LanguageSelect
-                          id="question-language-select"
-                          kind="study"
-                          language={model.language}
-                          onChange={model.setLanguage}
-                          compact
+                        <QuestionCard
+                          question={q}
+                          number={s.idx + 1}
+                          selected={selected}
+                          checked={checked}
+                          mode="learn"
+                          showResult={resultReady}
+                          onSelect={select}
+                          headerAction={
+                            <LanguageSelect
+                              id="question-language-select"
+                              kind="study"
+                              language={model.language}
+                              onChange={model.setLanguage}
+                              compact
+                            />
+                          }
+                          memoryTag={
+                            <MemoryTag
+                              cert={cert.id}
+                              id={id}
+                              deadline={s.examDeadline}
+                            />
+                          }
                         />
-                      }
-                      memoryTag={
-                        <MemoryTag
-                          cert={cert.id}
-                          id={id}
-                          deadline={s.examDeadline}
-                        />
-                      }
-                    />
-                    {questionLoading && <span className="sr-only" role="status">{t('loading.question')}</span>}
-                    {translationError && <QuestionLoadError retry={retryQuestion} />}
-                    {checked && hasSolution(q) ? (
-                      <Feedback
-                        question={q}
-                        selected={selected}
-                        reveal={reveal}
-                        explanationOptions={{
-                          switchLanguage: true,
-                          loading: solutionLoading,
-                          error: questionError,
-                          retry: retryQuestion,
-                        }}
-                      />
-                    ) : checked ? (
-                      <div className="mt-3.5 text-sm text-muted">
-                        <QuestionLoadError
-                          loading={!questionError}
-                          retry={retryQuestion}
-                        />
-                      </div>
-                    ) : (
-                      q.m > 1 && (
-                        <div className="hint mt-3.5 text-[13px] text-muted">
-                          {t('learn.selectedCount', { selected: selected.length, total: q.m })}
-                        </div>
-                      )
-                    )}
+                        {questionLoading && (
+                          <span
+                            className="sr-only"
+                            role="status"
+                          >
+                            {t('loading.question')}
+                          </span>
+                        )}
+                        {translationError && <QuestionLoadError retry={retryQuestion} />}
+                        {checked && hasSolution(q) ? (
+                          <Feedback
+                            question={q}
+                            selected={selected}
+                            reveal={reveal}
+                            explanationOptions={{
+                              switchLanguage: true,
+                              loading: solutionLoading,
+                              error: questionError,
+                              retry: retryQuestion,
+                            }}
+                          />
+                        ) : checked ? (
+                          <div className="mt-3.5 text-sm text-muted">
+                            <QuestionLoadError
+                              loading={!questionError}
+                              retry={retryQuestion}
+                            />
+                          </div>
+                        ) : (
+                          q.m > 1 && (
+                            <div className="hint mt-3.5 text-[13px] text-muted">
+                              {t('learn.selectedCount', { selected: selected.length, total: q.m })}
+                            </div>
+                          )
+                        )}
                       </>
                     )}
                   </QuestionFrame>

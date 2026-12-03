@@ -24,7 +24,13 @@ export function ProtectedContent(props: Props) {
 
   return (
     <ProtectedCanvas
-      key={JSON.stringify([question.cert, question.id, section, choiceKey, solution && question.a !== undefined])}
+      key={JSON.stringify([
+        question.cert,
+        question.id,
+        section,
+        choiceKey,
+        solution && question.a !== undefined,
+      ])}
       {...props}
     />
   );

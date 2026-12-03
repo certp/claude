@@ -195,44 +195,54 @@ export function ExamReviewContent({
             loading={(!question && !questionError) || questionLoading || solutionLoading}
           >
             {!question ? (
-              <QuestionLoadError retry={retryQuestion} loading={!questionError} />
+              <QuestionLoadError
+                retry={retryQuestion}
+                loading={!questionError}
+              />
             ) : (
               <>
-            <QuestionCard
-              question={question}
-              number={session.ids.indexOf(id) + 1}
-              selected={selected}
-              mode="review"
-              headerAction={headerAction}
-              showResult
-              status={status}
-              memoryTag={
-                memoryTagFor ? (
-                  memoryTagFor(id)
-                ) : (
-                  <MemoryTag
-                    cert={cert.id}
-                    id={id}
+                <QuestionCard
+                  question={question}
+                  number={session.ids.indexOf(id) + 1}
+                  selected={selected}
+                  mode="review"
+                  headerAction={headerAction}
+                  showResult
+                  status={status}
+                  memoryTag={
+                    memoryTagFor ? (
+                      memoryTagFor(id)
+                    ) : (
+                      <MemoryTag
+                        cert={cert.id}
+                        id={id}
+                      />
+                    )
+                  }
+                />
+                {questionLoading && (
+                  <span
+                    className="sr-only"
+                    role="status"
+                  >
+                    {t('loading.question')}
+                  </span>
+                )}
+                {translationError && <QuestionLoadError retry={retryQuestion} />}
+                <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted">
+                  <b>{t('exam.selected')}</b> {answerLetters(question, selected)} ·{' '}
+                  <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
+                  {answerLetters(question, question.a)}
+                </div>
+                <div className="feedback review-explain mt-6 rounded-xl border border-line bg-surface-alt p-4 max-md:p-3 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
+                  <Explanation
+                    question={question}
+                    switchLanguage={switchLanguage}
+                    loading={solutionLoading}
+                    error={questionError}
+                    retry={retryQuestion}
                   />
-                )
-              }
-            />
-            {questionLoading && <span className="sr-only" role="status">{t('loading.question')}</span>}
-            {translationError && <QuestionLoadError retry={retryQuestion} />}
-            <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted">
-              <b>{t('exam.selected')}</b> {answerLetters(question, selected)} ·{' '}
-              <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
-              {answerLetters(question, question.a)}
-            </div>
-            <div className="feedback review-explain mt-6 rounded-xl border border-line bg-surface-alt p-4 max-md:p-3 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
-              <Explanation
-                question={question}
-                switchLanguage={switchLanguage}
-                loading={solutionLoading}
-                error={questionError}
-                retry={retryQuestion}
-              />
-            </div>
+                </div>
               </>
             )}
           </QuestionFrame>
