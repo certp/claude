@@ -1,3 +1,4 @@
+import { PREVIEW_BANK } from './bank-profile.ts';
 import type { CertId, Certificate, ExamBlueprint } from './types';
 const CERTS: Certificate[] = [
   {
@@ -32,10 +33,31 @@ const CERTS: Certificate[] = [
     accent: '#1d4ed8',
     desc: 'cert.ccap.description',
   },
+  ...(PREVIEW_BANK
+    ? [
+        {
+          id: 'synthetic' as const,
+          code: 'TEST',
+          name: 'Synthetic Test Bank',
+          sub: 'Preview only',
+          accent: '#0f766e',
+          desc: 'cert.synthetic.description',
+        },
+      ]
+    : []),
 ];
 
 // Exam Guide v1.1 (November 2026); only the blueprint effective BEFORE 2026-12-07.
 const BLUEPRINTS: Record<CertId, ExamBlueprint> = {
+  synthetic: {
+    items: 30,
+    source: '',
+    domains: Array.from({ length: 6 }, (_, i) => ({
+      id: 'd' + (i + 1),
+      labelKey: 'domain.synthetic.d' + (i + 1),
+      weight: i < 4 ? 17 : 16,
+    })),
+  },
   ccaf: {
     items: 60,
     source:

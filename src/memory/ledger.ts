@@ -1,3 +1,4 @@
+import { QUESTION_COUNTS } from '../catalog/question-counts';
 import type { CertId } from '../catalog/types';
 import type { MemoryEvent, MemoryLedger, PackedMemoryLedger } from './types';
 /* BEGIN MEMORY STATS */
@@ -35,7 +36,7 @@ const invalidMemoryEvent = () => Error('memory.invalidEvent');
 
 const validMemoryQuestion = (cert: unknown, id: unknown) =>
   typeof cert === 'string' &&
-  ['ccaf', 'ccao', 'ccdf', 'ccap'].includes(cert) &&
+  Object.hasOwn(QUESTION_COUNTS, cert) &&
   typeof id === 'string' &&
   id.length > 0 &&
   id.length <= 128;
@@ -47,7 +48,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
 /* BEGIN MEMORY CODEC */
-const MEMORY_CERTS: CertId[] = ['ccaf', 'ccao', 'ccdf', 'ccap'];
+const MEMORY_CERTS = Object.keys(QUESTION_COUNTS) as CertId[];
 const MEMORY_WRITER_ID = /^w([0-9a-f]{32})_([0-9a-z]{10})$/;
 const MEMORY_HEX_ID = /^[0-9a-f]{32}$/;
 const MEMORY_SEQUENCE_MAX = 36 ** 10 - 1;

@@ -1,0 +1,1 @@
+- Keep the four real certificates in authenticated PR previews and add a separate deterministic synthetic test bank; production and full synthetic CI retain their existing inventories.

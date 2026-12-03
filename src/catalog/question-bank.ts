@@ -1,3 +1,5 @@
+import questionBanks from 'virtual:question-bank-loaders';
+
 import type { QuestionRecord } from './protected-question-bank.ts';
 import { QUESTION_COUNTS } from './question-counts.ts';
 import { loadWorkerQuestionBank } from './question-worker-client.ts';
@@ -8,13 +10,6 @@ export { QUESTION_COUNTS } from './question-counts.ts';
 export function isCertId(value: string): value is CertId {
   return Object.hasOwn(QUESTION_COUNTS, value);
 }
-
-const questionBanks = {
-  ccaf: () => import('virtual:question-bank/ccaf'),
-  ccao: () => import('virtual:question-bank/ccao'),
-  ccdf: () => import('virtual:question-bank/ccdf'),
-  ccap: () => import('virtual:question-bank/ccap'),
-};
 
 export async function loadSourceQuestionBank(cert: CertId) {
   const { default: bank } = await questionBanks[cert]();

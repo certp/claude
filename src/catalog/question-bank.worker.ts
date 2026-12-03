@@ -1,3 +1,5 @@
+import questionBanks from 'virtual:question-bank-loaders';
+
 import {
   memoryMultilingualSource,
   openProtectedBank,
@@ -17,13 +19,6 @@ import type { CertId } from './types';
 
 declare const __QUESTION_BANK_MASKS__: Record<CertId, string>;
 
-const sources = {
-  ccaf: () => import('virtual:question-bank/ccaf'),
-  ccao: () => import('virtual:question-bank/ccao'),
-  ccdf: () => import('virtual:question-bank/ccdf'),
-  ccap: () => import('virtual:question-bank/ccap'),
-};
-
 const banks = new Map<CertId, Promise<QuestionSource>>();
 const operations = new Map<number, AbortController>();
 
@@ -38,7 +33,7 @@ async function loadChunk(name: string) {
 function bankFor(cert: CertId) {
   let bank = banks.get(cert);
   if (!bank) {
-    bank = sources[cert]().then(({ default: source }) =>
+    bank = questionBanks[cert]().then(({ default: source }) =>
       import.meta.env.DEV
         ? memoryMultilingualSource((source as { qs: QuestionRecord[] }).qs)
         : openProtectedBank(

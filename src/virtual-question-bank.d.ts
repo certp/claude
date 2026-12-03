@@ -5,3 +5,12 @@ declare module 'virtual:question-bank/*' {
 
   export default bank;
 }
+
+declare module 'virtual:question-bank-loaders' {
+  const loaders: Record<
+    import('./catalog/types').CertId,
+    () => Promise<typeof import('virtual:question-bank/ccaf')>
+  >;
+
+  export default loaders;
+}

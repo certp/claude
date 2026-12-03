@@ -1,3 +1,4 @@
+import { QUESTION_COUNTS } from './question-counts';
 import { isCopyRequest, isSurfaceRequest } from './question-surface';
 import type { PresentationRequest, QuestionPresentation, SurfaceFrame } from './question-surface';
 import type {
@@ -109,7 +110,7 @@ export function workerCodec(codes: WorkerCodes) {
         message;
       if (!Number.isSafeInteger(requestId)) throw new Error('Invalid worker request ID');
       if (op === cancel && message.length === 2) return { cancel: requestId };
-      if (!cert || !['ccaf', 'ccao', 'ccdf', 'ccap'].includes(cert))
+      if (!cert || !Object.hasOwn(QUESTION_COUNTS, cert))
         throw new Error('Invalid certificate');
       if (op === metadata && message.length === 3)
         return { requestId, cert, operation: 'metadata' };

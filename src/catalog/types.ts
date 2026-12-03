@@ -1,7 +1,7 @@
 import type { MemoryEvent } from '../memory/types';
 import type { QuestionPresentation } from './question-surface';
 
-export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap';
+export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap' | 'synthetic';
 
 export type PracticeMode = 'learn' | 'exam';
 
