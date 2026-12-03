@@ -26,8 +26,10 @@ function releaseChangelog(previous: string, version: string, notes: string[]) {
   assert.ok(notes.length > 0, 'A release requires pending changelog entries');
   assert.ok(previous.startsWith('# Changelog\n'), 'Invalid CHANGELOG.md header');
 
-  return '# Changelog\n\n## ' + version + '\n\n' + notes.join('\n') + '\n' +
-    previous.slice('# Changelog\n'.length);
+  return (
+    '# Changelog\n\n## ' + version + '\n\n' + notes.join('\n') + '\n' +
+    previous.slice('# Changelog\n'.length)
+  );
 }
 
 function check(base: string, head: string) {
@@ -38,10 +40,13 @@ function check(base: string, head: string) {
   assert.ok(isReleaseVersion(before) && isReleaseVersion(after), 'Invalid stable VERSION');
   const changed = git(['diff', '--name-only', '--no-renames', base, head]).trim().split('\n');
   const pending = fragments(base);
-  const previous = git(['show', base + ':CHANGELOG.md']);
+  const hasHistory = git(['ls-tree', '--name-only', base, '--', 'CHANGELOG.md']).trim() !== '';
 
   if (before === after) {
-    assert.ok(!changed.includes('CHANGELOG.md'), 'Only release PRs may edit CHANGELOG.md');
+    assert.ok(
+      !hasHistory || !changed.includes('CHANGELOG.md'),
+      'Only release PRs may edit CHANGELOG.md',
+    );
     const entries = changed.filter((path) => fragmentPattern.test(path));
     assert.ok(entries.length > 0, 'Add a changelog/<unique-name>.md entry');
     for (const path of entries) {
@@ -61,7 +66,7 @@ function check(base: string, head: string) {
   assert.equal(
     git(['show', head + ':CHANGELOG.md']),
     releaseChangelog(
-      previous,
+      git(['show', base + ':CHANGELOG.md']),
       after,
       pending.map((path) => note(git(['show', base + ':' + path]))),
     ),
