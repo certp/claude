@@ -28,7 +28,7 @@ The practice shell composes learn/exam pages; their leaf components can use shar
 
 ## Native imports and tooling
 
-Use native package.json subpath imports with explicit .ts or .tsx extensions across domains. Aliases express logical ownership, independent of the physical grouping: `#/exam/*` maps to `./src/features/exam/*`, `#/core/*` maps to `./src/shared/core/*`, `#/ui/*` maps to `./src/shared/ui/*`, and `#/routes/*` maps to `./src/app/routes/*`. Catalog stays at `#/catalog/*`. Use relative imports for colocated modules and worker URLs. Do not configure Vite aliases, TypeScript paths, or a duplicate catch-all alias. Architecture tests resolve the package mapping, enforce source root groups and check the acyclic pure-domain module graph.
+Use native package.json subpath imports with explicit .ts or .tsx extensions across domains. Aliases express logical ownership, independent of the physical grouping: `#/exam/*` maps to `./src/features/exam/*`, `#/core/*` maps to `./src/shared/core/*`, `#/ui/*` maps to `./src/shared/ui/*`, and `#/routes/*` maps to `./src/app/routes/*`. Catalog stays at `#/catalog/*`. Use relative imports for colocated modules, worker URLs and standalone release scripts copied into isolated fixtures. Do not configure Vite aliases, TypeScript paths, or a duplicate catch-all alias. Architecture tests resolve the package mapping, enforce source root groups and check the acyclic pure-domain module graph.
 
 Run `npm run typecheck` with native TypeScript 7.0.2. The AST architecture test uses the isolated TypeScript 6 compiler API because TS7.0 has no stable programmatic API. Remove that compatibility dependency when an alternative is available.
 

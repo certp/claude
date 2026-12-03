@@ -8,6 +8,8 @@ TanStack Router / React practice app with Tailwind CSS v4 and four client-side c
 
 ## Repository structure
 
+See [architecture](docs/architecture.md) and the [AI review skill](.agents/skills/code-review/SKILL.md).
+
 - `src/app/routes/`: Typed code-based routes and metadata.
 - `src/app/main.tsx`: React 19 browser entry point.
 - `src/app/router.tsx`: explicit typed TanStack Router route tree.
@@ -188,7 +190,7 @@ Run `npm test -- tests/memory.test.ts` for memory rules, merging, storage recove
 
 ## Architecture and development
 
-TanStack Router owns browser routing and route loaders; Vite owns the static HTML entry and bundling; React owns every screen including Home, Backup, Learn, Exam setup/run/results/review, and confirmation dialogs. State is scoped to page hooks; timers and keyboard listeners use effect cleanup. Domain transitions, scoring and storage are independent of React. No imperative HTML screen rendering remains; only curated question-bank rich text is rendered as HTML. The question banks, algorithms, persistence, and wire formats remain unchanged. Tailwind v4 uses CSS-first configuration, Preflight and Vite's official plugin. All component, state, rich-text and responsive styling lives in JSX utilities; the only stylesheet contains theme tokens, global base, animation tokens and the compact breakpoint variant. Shared utility variants for buttons and segmented controls live in `src/features/practice/classes.ts`. Semantic class markers retained by regression tests are not CSS rules. Tailwind v4 targets Safari 16.4+, Chrome 111+ and Firefox 128+; older Safari 15 is not supported.
+TanStack Router owns browser routing and route loaders; Vite owns the static HTML entry and bundling; React owns every screen including Home, Backup, Learn, Exam setup/run/results/review, and confirmation dialogs. State is scoped to page hooks; timers and keyboard listeners use effect cleanup. Domain transitions, scoring and storage are independent of React. No imperative HTML screen rendering remains; only curated question-bank rich text is rendered as HTML. The question banks, algorithms, persistence, and wire formats remain unchanged. Tailwind v4 uses CSS-first configuration, Preflight and Vite's official plugin. All component, state, rich-text and responsive styling lives in JSX utilities; the only stylesheet contains theme tokens, global base, animation tokens and the named responsive breakpoints. Shared utility variants for buttons and segmented controls live in `src/features/practice/classes.ts`. Semantic class markers retained by regression tests are not CSS rules. Tailwind v4 targets Safari 16.4+, Chrome 111+ and Firefox 128+; older Safari 15 is not supported.
 
 Run `npm test` for Vitest domain, architecture, and SSR component checks, or `npm run test:watch` during development. For full E2E and interactive debugging, follow the synthetic workspace instructions above, install browsers with `npx playwright install chromium firefox webkit`, and run `npm run test:e2e` (or `npm run test:e2e -- --project=webkit` for one engine). Use `npm run test:e2e:ui` only in a verified synthetic workspace. Real mode selects only smoke and corpus parity. CI builds with the project subpath and tests all three browser engines.
 
@@ -198,7 +200,7 @@ All React components are typed TSX. TanStack Router loaders dynamically import o
 
 ### Code quality
 
-Vite+ provides Oxlint and Oxfmt through the root `vite.config.ts`. Use `npm run check` before committing, `npm run lint:fix` for safe fixes, and `npm run format` to format code. `npm run lint` and `npm run format:check` check without writing files. Question banks, documentation, generated routes and dependency lockfiles are excluded from formatting to preserve their existing content and generation conventions. TypeScript checking and the existing production/regression tests remain separate CI gates.
+Vite+ provides Oxlint and Oxfmt through the root `vite.config.ts`. Use `npm run check` before committing, `npm run lint:fix` for safe fixes, and `npm run format` to format code. `npm run lint` and `npm run format:check` check without writing files. Question banks, documentation, generated routes and dependency lockfiles are excluded from formatting to preserve their existing content and generation conventions. Native TypeScript 7 checking (`npm run typecheck`) and the existing production/regression tests remain separate CI gates.
 
 ### Testing
 

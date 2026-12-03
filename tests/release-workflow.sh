@@ -57,7 +57,7 @@ cd "$root/work"
 git config user.name 'Release test'
 git config user.email 'release@example.invalid'
 git remote add origin "$root/remote.git"
-mkdir -p scripts src/core changelog
+mkdir -p scripts src/shared/core changelog
 cp "$repo_root"/scripts/{check-version.ts,release-bump.ts,prepare-release-pr.sh} scripts/
 cp "$repo_root/src/shared/core/semver.ts" src/shared/core/
 printf '{"type":"module"}\n' > package.json

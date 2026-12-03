@@ -91,7 +91,11 @@ test('React UI does not use legacy DOM controllers', () => {
       'Imperative application UI: ' + relative(root, path),
     );
   }
-  for (const path of ['src/app.js', 'src/features/learn/learn-controller.js', 'src/features/exam/exam-controller.js'])
+  for (const path of [
+    'src/app.js',
+    'src/features/learn/learn-controller.js',
+    'src/features/exam/exam-controller.js',
+  ])
     assert.ok(
       !walk(join(root, 'src')).includes(join(root, path)),
       'Legacy DOM adapter must be removed: ' + path,
@@ -237,6 +241,15 @@ test('source groups and native package imports match the architecture', () => {
   assert.deepEqual(readdirSync(join(root, 'src')).sort(), ['app', 'catalog', 'features', 'shared']);
   const config = JSON.parse(readFileSync(join(root, 'tsconfig.json'), 'utf8'));
   assert.equal(config.compilerOptions.paths, undefined);
+  assert.deepEqual(readdirSync(join(root, 'src/features')).sort(), [
+    'backup',
+    'exam',
+    'home',
+    'learn',
+    'memory',
+    'practice',
+  ]);
+  assert.deepEqual(readdirSync(join(root, 'src/shared')).sort(), ['core', 'ui']);
   for (const path of walk(join(root, 'src')).filter((file) => /\.tsx?$/.test(file))) {
     if (path.includes('/private/')) continue;
     const ast = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);

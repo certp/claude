@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 
-import { isReleaseVersion } from '#/core/semver.ts';
-
+import { isReleaseVersion } from '../src/shared/core/semver.ts';
 import { bumpFromTitle, fragmentBump, nextReleaseVersion } from './release-bump.ts';
 
 const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' });
