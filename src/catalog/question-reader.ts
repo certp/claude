@@ -57,13 +57,7 @@ export async function readQuestionDisplay(
   language: StudyLanguage,
   explanationLanguage?: DisplayLanguage,
 ): Promise<QuestionView> {
-  const primary = await reader.get(
-    id,
-    reveal,
-    signal,
-    examLanguage(language),
-    explanationLanguage,
-  );
+  const primary = await reader.get(id, reveal, signal, examLanguage(language), explanationLanguage);
   signal.throwIfAborted();
   if (primary.id !== id || hasSolution(primary) !== reveal) {
     throw new Error('Invalid question response');
