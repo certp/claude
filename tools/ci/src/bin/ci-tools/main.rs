@@ -51,7 +51,8 @@ fn materialize(root: &Path, engine_only: bool) -> Result<()> {
 
 fn temporary_workspace() -> Result<PathBuf> {
     for counter in 0..1000 {
-        let target = env::temp_dir().join(format!("certp-synthetic-{}-{counter}", std::process::id()));
+        let target =
+            env::temp_dir().join(format!("certp-synthetic-{}-{counter}", std::process::id()));
         let mut builder = fs::DirBuilder::new();
         #[cfg(unix)]
         {
@@ -68,7 +69,10 @@ fn temporary_workspace() -> Result<PathBuf> {
 }
 
 fn synthetic_workspace(root: &Path) -> Result<()> {
-    let files = Command::new("git").args(["ls-files", "-z"]).current_dir(root).output()?;
+    let files = Command::new("git")
+        .args(["ls-files", "-z"])
+        .current_dir(root)
+        .output()?;
     require(files.status.success(), "Cannot enumerate tracked files")?;
     let files = String::from_utf8(files.stdout)?;
     let target = temporary_workspace()?;
@@ -85,7 +89,10 @@ fn synthetic_workspace(root: &Path) -> Result<()> {
     let result = (|| -> Result<()> {
         for path in paths {
             let source = root.join(&path);
-            require(fs::symlink_metadata(&source)?.is_file(), "Only regular source files may be copied")?;
+            require(
+                fs::symlink_metadata(&source)?.is_file(),
+                "Only regular source files may be copied",
+            )?;
             let destination = target.join(path);
             fs::create_dir_all(destination.parent().expect("workspace parent"))?;
             fs::copy(source, destination)?;
@@ -97,7 +104,9 @@ fn synthetic_workspace(root: &Path) -> Result<()> {
         return result;
     }
     println!("Synthetic workspace: {}", target.display());
-    println!("Enter this directory, build tools/ci with Cargo and set QUESTION_BANK_SOURCE=synthetic before running npm ci.");
+    println!(
+        "Enter this directory, build tools/ci with Cargo and set QUESTION_BANK_SOURCE=synthetic before running npm ci."
+    );
     Ok(())
 }
 

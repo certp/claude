@@ -27,20 +27,20 @@ static SAFE: LazyLock<RegexSet> = LazyLock::new(|| {
     ])
     .expect("valid diagnostic allowlist")
 });
-static ANSI: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\x1b\[[0-?]*[ -/]*[@-~]").expect("valid ANSI CSI pattern")
-});
+static ANSI: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\x1b\[[0-?]*[ -/]*[@-~]").expect("valid ANSI CSI pattern"));
 static FAILED: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^[0-9]+\) \[[A-Za-z0-9_-]+\] › (tests/e2e/[A-Za-z0-9_.-]+\.spec\.ts:[0-9]+:[0-9]+)")
-        .expect("valid E2E location pattern")
+    Regex::new(
+        r"^[0-9]+\) \[[A-Za-z0-9_-]+\] › (tests/e2e/[A-Za-z0-9_.-]+\.spec\.ts:[0-9]+:[0-9]+)",
+    )
+    .expect("valid E2E location pattern")
 });
 static LOCATION: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?:^|[\s(/])((?:src|tests|scripts)/[A-Za-z0-9_./$-]+\.tsx?)(?::([0-9]+)(?::([0-9]+))?|\(([0-9]+),([0-9]+)\))")
         .expect("valid source location pattern")
 });
-static CODE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\berror (TS[0-9]{4}):").expect("valid diagnostic code pattern")
-});
+static CODE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\berror (TS[0-9]{4}):").expect("valid diagnostic code pattern"));
 
 // Drain both child streams concurrently. Retain at most the existing 16 MiB per stream.
 // Never inherit a private child's stdout or stderr, even on failure.
@@ -81,7 +81,9 @@ fn summarize(output: &str, failed: bool) -> Vec<String> {
             let column = location.get(3).or_else(|| location.get(5));
             let number = number.map_or("1", |m| m.as_str());
             let column = column.map_or("1", |m| m.as_str());
-            let suffix = code.as_ref().map_or_else(String::new, |c| format!(" {}", &c[1]));
+            let suffix = code
+                .as_ref()
+                .map_or_else(String::new, |c| format!(" {}", &c[1]));
             locations.insert(format!("{}:{number}:{column}{suffix}", &location[1]));
         }
     }

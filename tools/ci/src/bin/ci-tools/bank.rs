@@ -42,15 +42,27 @@ fn rendition(locale: &str, index: usize, id: &str, choices: &[&str], correct: &[
     let stem = match index % 6 {
         0 => format!("{lead} {ask}"),
         1 => format!("<p>{lead}</p><p><strong>{ask}</strong></p>"),
-        2 => format!("<p>{lead}</p><ul><li>Input: A &amp; B</li><li>Status: <em>ready</em></li></ul><pre><code>count &lt; 4</code></pre><p>{ask}</p>"),
-        3 => format!("<p>{lead}</p><ol><li><code>validate(input)</code></li><li><code>record(status)</code></li></ol><p>{ask}</p>"),
-        4 => format!("<p>{lead}</p><blockquote><p>café · Việt · 日本語 · ＡＢＣ · ①</p></blockquote><p>{ask}</p>"),
-        _ => format!("<p>{lead}</p><p><code>{{\"status\":\"ready\",\"count\":3}}</code></p><p>{ask}</p>"),
+        2 => format!(
+            "<p>{lead}</p><ul><li>Input: A &amp; B</li><li>Status: <em>ready</em></li></ul><pre><code>count &lt; 4</code></pre><p>{ask}</p>"
+        ),
+        3 => format!(
+            "<p>{lead}</p><ol><li><code>validate(input)</code></li><li><code>record(status)</code></li></ol><p>{ask}</p>"
+        ),
+        4 => format!(
+            "<p>{lead}</p><blockquote><p>café · Việt · 日本語 · ＡＢＣ · ①</p></blockquote><p>{ask}</p>"
+        ),
+        _ => format!(
+            "<p>{lead}</p><p><code>{{\"status\":\"ready\",\"count\":3}}</code></p><p>{ask}</p>"
+        ),
     };
     let choices: Map<String, Value> = choices
         .iter()
         .map(|key| {
-            let label = if correct.contains(key) { valid } else { invalid };
+            let label = if correct.contains(key) {
+                valid
+            } else {
+                invalid
+            };
             let mut value = format!("{label} ({key})");
             if long {
                 value.push_str(&format!(" — {}", get("detail")).repeat(5));
@@ -67,9 +79,16 @@ fn rendition(locale: &str, index: usize, id: &str, choices: &[&str], correct: &[
 fn explanation(locale: &str, index: usize, id: &str, marker: &str) -> Value {
     let copy = &FIXTURES["copy"][locale];
     let get = |key: &str| copy[key].as_str().expect("fixture text");
-    let mut html = format!("<p>{} {marker} ({id}).</p><p>{}</p>", get("answer"), get("reason"));
+    let mut html = format!(
+        "<p>{} {marker} ({id}).</p><p>{}</p>",
+        get("answer"),
+        get("reason")
+    );
     if index % 9 == 6 {
-        html.push_str(&format!("<ul><li><code>validate(input)</code></li><li>{}</li></ul>", get("tip")));
+        html.push_str(&format!(
+            "<ul><li><code>validate(input)</code></li><li>{}</li></ul>",
+            get("tip")
+        ));
     }
     let mut value = json!({"html": html});
     if locale == "en" || index.is_multiple_of(4) {
@@ -81,7 +100,11 @@ fn explanation(locale: &str, index: usize, id: &str, marker: &str) -> Value {
 fn record(cert: &str, domains: usize, index: usize) -> Value {
     let id = format!("synthetic-{cert}-{:04}", index + 1);
     let value = u64::from((index as u32 + 1).wrapping_mul(2_654_435_761) ^ 109);
-    let length = if index == 0 { 4 } else { 3 + (value % 4) as usize };
+    let length = if index == 0 {
+        4
+    } else {
+        3 + (value % 4) as usize
+    };
     let choices = &["A", "B", "C", "D", "E", "F"][..length];
     let mut correct = vec![choices[value as usize % length]];
     if index % 5 == 4 {
@@ -94,11 +117,18 @@ fn record(cert: &str, domains: usize, index: usize) -> Value {
     };
     let questions: Map<String, Value> = LOCALES
         .into_iter()
-        .map(|locale| (locale.to_owned(), rendition(locale, index, &id, choices, &correct)))
+        .map(|locale| {
+            (
+                locale.to_owned(),
+                rendition(locale, index, &id, choices, &correct),
+            )
+        })
         .collect();
     let explanations: Map<String, Value> = LOCALES
         .into_iter()
-        .filter(|locale| !(*locale == "vi" && index % 17 == 16 || *locale == "ja" && index % 19 == 18))
+        .filter(|locale| {
+            !(*locale == "vi" && index % 17 == 16 || *locale == "ja" && index % 19 == 18)
+        })
         .map(|locale| (locale.to_owned(), explanation(locale, index, &id, &marker)))
         .collect();
     json!({
@@ -112,7 +142,9 @@ fn record(cert: &str, domains: usize, index: usize) -> Value {
 }
 
 fn records(cert: &str, count: usize, domains: usize) -> Vec<Value> {
-    (0..count).map(|index| record(cert, domains, index)).collect()
+    (0..count)
+        .map(|index| record(cert, domains, index))
+        .collect()
 }
 
 fn bytes(value: &Value) -> Result<Vec<u8>> {
@@ -129,7 +161,9 @@ fn assert_bytes(path: &Path, expected: &[u8]) -> Result<()> {
 }
 
 fn aggregate_paths(root: &Path) -> impl Iterator<Item = PathBuf> + '_ {
-    BANKS.into_iter().map(|(cert, _, _)| root.join(format!("data/{cert}.json")))
+    BANKS
+        .into_iter()
+        .map(|(cert, _, _)| root.join(format!("data/{cert}.json")))
 }
 
 pub fn assert_aggregates(root: &Path, required: bool) -> Result<()> {
@@ -144,30 +178,52 @@ pub fn assert_aggregates(root: &Path, required: bool) -> Result<()> {
 }
 
 pub fn source(root: &Path, mode: &str) -> Result<()> {
-    require(matches!(mode, "real" | "synthetic"), "Unknown question bank source")?;
+    require(
+        matches!(mode, "real" | "synthetic"),
+        "Unknown question bank source",
+    )?;
     let synthetic = mode == "synthetic";
     let marker = root.join(MARKER);
-    require(marker.exists() == synthetic, "Question bank source marker mismatch")?;
+    require(
+        marker.exists() == synthetic,
+        "Question bank source marker mismatch",
+    )?;
     if synthetic {
         assert_bytes(&marker, b"synthetic-v1\n")?;
-        require(!root.join("questions/.git").exists(), "Private checkout in synthetic workspace")?;
+        require(
+            !root.join("questions/.git").exists(),
+            "Private checkout in synthetic workspace",
+        )?;
     }
     for (cert, count, domains) in BANKS {
         let directory = root.join(format!("questions/data/{cert}"));
         if synthetic {
             let records = records(cert, count, domains);
-            let ids = records.iter().map(|record| &record["id"]).collect::<Vec<_>>();
+            let ids = records
+                .iter()
+                .map(|record| &record["id"])
+                .collect::<Vec<_>>();
             assert_bytes(&directory.join("index.json"), &bytes(&json!(ids))?)?;
-            require(fs::read_dir(&directory)?.count() == count + 1, "Unexpected synthetic source files")?;
+            require(
+                fs::read_dir(&directory)?.count() == count + 1,
+                "Unexpected synthetic source files",
+            )?;
             for record in records {
                 let id = record["id"].as_str().expect("synthetic ID");
                 assert_bytes(&directory.join(format!("{id}.json")), &bytes(&record)?)?;
             }
         } else {
-            let ids: Vec<String> = serde_json::from_slice(&fs::read(directory.join("index.json"))?)?;
+            let ids: Vec<String> =
+                serde_json::from_slice(&fs::read(directory.join("index.json"))?)?;
             require(ids.len() == count, "Invalid question inventory")?;
-            require(ids.iter().collect::<HashSet<_>>().len() == count, "Duplicate question IDs")?;
-            require(ids.iter().all(|id| !id.starts_with("synthetic-")), "Mixed or unexpected question bank provenance")?;
+            require(
+                ids.iter().collect::<HashSet<_>>().len() == count,
+                "Duplicate question IDs",
+            )?;
+            require(
+                ids.iter().all(|id| !id.starts_with("synthetic-")),
+                "Mixed or unexpected question bank provenance",
+            )?;
         }
     }
     if synthetic {
@@ -180,31 +236,60 @@ pub fn generate(root: &Path) -> Result<()> {
     if root.join(MARKER).exists() {
         return source(root, "synthetic");
     }
-    for path in ["questions/.git", "questions/data", "data", "dist", "public/banks"] {
-        require(!root.join(path).exists(), "Synthetic generation requires a clean workspace")?;
+    for path in [
+        "questions/.git",
+        "questions/data",
+        "data",
+        "dist",
+        "public/banks",
+    ] {
+        require(
+            !root.join(path).exists(),
+            "Synthetic generation requires a clean workspace",
+        )?;
     }
     for (cert, count, domains) in BANKS {
         let directory = root.join(format!("questions/data/{cert}"));
         fs::create_dir_all(&directory)?;
         let records = records(cert, count, domains);
-        let ids = records.iter().map(|record| &record["id"]).collect::<Vec<_>>();
+        let ids = records
+            .iter()
+            .map(|record| &record["id"])
+            .collect::<Vec<_>>();
         fs::write(directory.join("index.json"), bytes(&json!(ids))?)?;
         for record in records {
             let id = record["id"].as_str().expect("synthetic ID");
             fs::write(directory.join(format!("{id}.json")), bytes(&record)?)?;
         }
     }
-    OpenOptions::new().write(true).create_new(true).open(root.join(MARKER))?.write_all(b"synthetic-v1\n")?;
+    OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(root.join(MARKER))?
+        .write_all(b"synthetic-v1\n")?;
     source(root, "synthetic")
 }
 
 fn visit(directory: &Path, relative: &str, hash: &mut Sha256) -> Result<()> {
-    let mut entries = fs::read_dir(directory.join(relative))?.collect::<std::io::Result<Vec<_>>>()?;
+    let mut entries =
+        fs::read_dir(directory.join(relative))?.collect::<std::io::Result<Vec<_>>>()?;
     // JavaScript's default sort compares UTF-16 code units, not Unicode scalar values.
-    entries.sort_by(|a, b| a.file_name().to_string_lossy().encode_utf16().cmp(b.file_name().to_string_lossy().encode_utf16()));
+    entries.sort_by(|a, b| {
+        a.file_name()
+            .to_string_lossy()
+            .encode_utf16()
+            .cmp(b.file_name().to_string_lossy().encode_utf16())
+    });
     for entry in entries {
-        let name = entry.file_name().into_string().map_err(|_| "Invalid artifact filename")?;
-        let path = if relative.is_empty() { name } else { format!("{relative}/{name}") };
+        let name = entry
+            .file_name()
+            .into_string()
+            .map_err(|_| "Invalid artifact filename")?;
+        let path = if relative.is_empty() {
+            name
+        } else {
+            format!("{relative}/{name}")
+        };
         if path == SEAL {
             continue;
         }
@@ -244,7 +329,10 @@ fn build_digest(directory: &Path) -> Result<String> {
 }
 
 pub fn assert_build(directory: &Path, mode: &str) -> Result<()> {
-    require(matches!(mode, "real" | "synthetic"), "Unknown deployment source")?;
+    require(
+        matches!(mode, "real" | "synthetic"),
+        "Unknown deployment source",
+    )?;
     assert_bytes(&directory.join(SOURCE), format!("{mode}\n").as_bytes())?;
     assert_bytes(&directory.join(SEAL), build_digest(directory)?.as_bytes())
 }
