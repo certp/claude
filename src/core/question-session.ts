@@ -1,4 +1,4 @@
-import type { QuestionBank, QuestionMetadata, OptionOrders } from '../catalog/types';
+import type { QuestionBank, QuestionMetadata, OptionOrders } from '#/catalog/types.ts';
 import { shuffle } from './utils.ts';
 
 function optionOrders(ids: string[], bank: QuestionBank): Record<string, number[]> {

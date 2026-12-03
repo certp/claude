@@ -1,4 +1,4 @@
-import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
+import type { DisplayLanguage, StudyLanguage } from '#/catalog/types.ts';
 
 // Preserve the existing question-language preference and old backup files.
 export const QUESTION_LANGUAGE_KEY = 'ccprac.v1.lang';

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { bilingualLocale, examLanguage } from '../core/language';
+import { bilingualLocale, examLanguage } from '#/core/language.ts';
 import { hasSolution } from './question-reader';
 import type { QuestionPresentation } from './question-surface';
 import { describeWorkerQuestion } from './question-worker-client';

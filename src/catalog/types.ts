@@ -1,4 +1,4 @@
-import type { MemoryEvent } from '../memory/types';
+import type { MemoryEvent } from '#/memory/types.ts';
 import type { QuestionPresentation } from './question-surface';
 
 export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap';

@@ -1,4 +1,4 @@
-import type { CertId, QuestionBank } from '../catalog/types';
+import type { CertId, QuestionBank } from './types';
 import { BLUEPRINTS, domainLabel } from './certificates.ts';
 
 const sizes = ['10', '20', '30', 'ALL'];

@@ -1,5 +1,5 @@
-import { certById } from '../catalog/certificates.ts';
-import type { CertId, PracticeMode } from '../catalog/types';
+import { certById } from '#/catalog/certificates.ts';
+import type { CertId, PracticeMode } from '#/catalog/types.ts';
 
 // Parse legacy bookmarks; TanStack Router owns navigation and browser history.
 function parseHash(hash = ''): { cert: CertId; mode: PracticeMode } | { cert: null; mode: null } {
