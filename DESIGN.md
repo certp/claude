@@ -36,7 +36,7 @@ Use locally owned shadcn/ui components in [src/ui/components](src/ui/components)
 | ----------------------------------------------- | ---------------------------------- |
 | Settings, filters, memory charts, exam deadline | Dialog                             |
 | Destructive or consequential confirmation       | AlertDialog                        |
-| Mobile learning and exam navigation                          | Bottom Sheet                       |
+| Mobile learning and exam navigation             | Bottom Sheet                       |
 | Single-choice language and backup policy        | Select                             |
 | Date/time selection                             | Calendar and shared DateTimePicker |
 | Progress, surfaces, actions, status             | Progress, Card, Button, Badge      |
@@ -51,7 +51,7 @@ Keep shared primitive APIs composable: Select root/trigger/value/content/item, P
 
 | CSS viewport width | Layout                                                                                               |
 | ------------------ | ---------------------------------------------------------------------------------------------------- |
-| Up to 900px        | Single column; phone learning/exam navigation Sheet, inline review navigator                                 |
+| Up to 900px        | Single column; phone learning/exam navigation Sheet, inline review navigator                         |
 | 901–1535px         | Reading-first workspace with narrow sticky navigator                                                 |
 | 1536–1799px        | Wide desktop; dedicated exam overview where applicable                                               |
 | 1800px and above   | 1840px maximum workspace; 320px navigator, up to 1440px learning reading column, 280px exam overview |
