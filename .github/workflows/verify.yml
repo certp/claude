@@ -182,7 +182,7 @@ jobs:
       group: vercel-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: false
     environment:
-      name: preview/pr-${{ github.event.pull_request.number }}
+      name: preview
       url: ${{ steps.publish.outputs.url }}
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -214,15 +214,15 @@ jobs:
             exit 1
           fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         if: steps.guard.outputs.ready == 'true'
         with:
           name: pr-preview-static-site
           path: .vercel/output/static
-      - uses: actions/checkout@v4
-        if: steps.guard.outputs.ready == 'true'
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@v4
         if: steps.guard.outputs.ready == 'true'
         with:
