@@ -187,7 +187,18 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
         .toBeLessThanOrEqual(72);
       await expect
         .poll(async () => (await question.locator('.qtext').boundingBox())?.y ?? Infinity)
-        .toBeLessThanOrEqual(220);
+        .toBeLessThanOrEqual(220)
+        .catch(async (error) => {
+          const measurements = await page.evaluate(() =>
+            ['.topbar', '.stats', '.qhead', '.qtext'].map((selector) => {
+              const rect = document.querySelector(selector)?.getBoundingClientRect();
+
+              return Math.round(rect ? (selector === '.qtext' ? rect.y : rect.height) : -1);
+            }),
+          );
+          console.log('E2E_LAYOUT ' + [width, ...measurements].join(' '));
+          throw error;
+        });
     }
   }
 });
