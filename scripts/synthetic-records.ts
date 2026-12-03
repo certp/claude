@@ -69,7 +69,13 @@ const copy = {
   },
 } as const;
 
-function rendition(locale: Locale, index: number, id: string, choiceIds: string[], correct: string[]) {
+function rendition(
+  locale: Locale,
+  index: number,
+  id: string,
+  choiceIds: string[],
+  correct: string[],
+) {
   const [scenario, valid, invalid] = scenarios[index % scenarios.length][locale];
   const text = copy[locale];
   const long = index % 11 === 3;
@@ -101,7 +107,10 @@ function explanation(locale: Locale, index: number, id: string, marker: string) 
   const html = '<p>' + text.answer + ' ' + marker + ' (' + id + ').</p><p>' + text.reason + '</p>';
 
   return {
-    html: index % 9 === 6 ? html + '<ul><li><code>validate(input)</code></li><li>' + text.tip + '</li></ul>' : html,
+    html:
+      index % 9 === 6
+        ? html + '<ul><li><code>validate(input)</code></li><li>' + text.tip + '</li></ul>'
+        : html,
     ...(locale === 'en' || index % 4 === 0 ? { tip: { text: text.tip } } : {}),
   };
 }
