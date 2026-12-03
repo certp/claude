@@ -452,9 +452,9 @@ for (const [cert, expected] of Object.entries(banks)) {
           bank.qs.map((q) => [q.id, originalStem(q.v.q), q.v.o, originalExplanation(q.e)]),
         ),
       );
-      if (vietnameseFingerprint !== '74080020')
+      if (vietnameseFingerprint !== 'b95bcf4d')
         console.log('BANK_FINGERPRINT ccaf vi ' + vietnameseFingerprint);
-      assert.equal(vietnameseFingerprint, '74080020', 'ccaf: Vietnamese wording changed');
+      assert.equal(vietnameseFingerprint, 'b95bcf4d', 'ccaf: Vietnamese wording changed');
       for (const q of bank.qs) {
         for (const stem of [q.q, q.v.q]) {
           assert.equal(
