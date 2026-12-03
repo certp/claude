@@ -13,13 +13,14 @@ import { useUiTranslation } from '#/core/i18n.ts';
 import { displayedQuestion } from '#/core/question-session.ts';
 import type { SessionAction } from '#/core/session-store.ts';
 import { useQuestionLanguage } from '#/core/useLanguagePreference.ts';
+import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
+import { QuestionLoadError } from '#/practice/question/QuestionLoadError.tsx';
+import { QuestionMap } from '#/practice/QuestionMap.tsx';
+import { useKeyboard, useQuestionNavigation } from '#/practice/usePractice.ts';
 import { Card } from '#/ui/components/card.tsx';
 import { Sheet } from '#/ui/components/sheet.tsx';
 import { ConfirmDialog } from '#/ui/ConfirmDialog.tsx';
-import { QuestionMap } from '#/practice/QuestionMap.tsx';
-import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
-import { QuestionLoadError } from '#/practice/question/QuestionLoadError.tsx';
-import { useKeyboard, useQuestionNavigation } from '#/practice/usePractice.ts';
+
 import { examProgress, exSel } from './exam-session.ts';
 import { ExamDesktopOverview } from './ExamDesktopOverview.tsx';
 import { ExamNavigation } from './ExamNavigation.tsx';

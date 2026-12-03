@@ -4,9 +4,10 @@ import type { Certificate, ReadableQuestionBank, LearnSession } from '#/catalog/
 import { useUiTranslation } from '#/core/i18n.ts';
 import type { SessionStore } from '#/core/session-store.ts';
 import { learnLayoutClass, practiceMainClass } from '#/practice/classes.ts';
-import { ConfirmDialog } from '#/ui/ConfirmDialog.tsx';
 import { QuestionMap } from '#/practice/QuestionMap.tsx';
 import { Topbar } from '#/practice/Topbar.tsx';
+import { ConfirmDialog } from '#/ui/ConfirmDialog.tsx';
+
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
 import { LearnFilterDialog } from './LearnFilterDialog';
 import { LearnQuestionPanel } from './LearnQuestionPanel';

@@ -14,10 +14,11 @@ import { useQuestionGrades } from '#/catalog/useQuestionReader.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
 import { fmtTime } from '#/core/utils.ts';
 import { practiceLayoutClass, practiceMainClass } from '#/practice/classes.ts';
+import { QuestionMap } from '#/practice/QuestionMap.tsx';
 import { Button } from '#/ui/components/button.tsx';
 import { Card } from '#/ui/components/card.tsx';
 import { Icon } from '#/ui/Icon.tsx';
-import { QuestionMap } from '#/practice/QuestionMap.tsx';
+
 import { exSel } from './exam-session.ts';
 import { ExamReview, type ReviewSelection } from './ExamReview';
 import { examReviewStatus, examReviewIds } from './review.ts';

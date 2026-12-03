@@ -17,13 +17,14 @@ import { useUiTranslation } from '#/core/i18n.ts';
 import { displayedQuestion } from '#/core/question-session.ts';
 import { useExplanationLanguage, useStudyQuestionLanguage } from '#/core/useLanguagePreference.ts';
 import { MemoryTag } from '#/memory/MemoryTag.tsx';
+import { Explanation } from '#/practice/question/Explanation.tsx';
+import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
+import { QuestionLoadError } from '#/practice/question/QuestionLoadError.tsx';
 import { Button } from '#/ui/components/button.tsx';
 import { Card } from '#/ui/components/card.tsx';
 import { Icon } from '#/ui/Icon.tsx';
 import { LanguageSelect } from '#/ui/LanguageSelect.tsx';
-import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
-import { Explanation } from '#/practice/question/Explanation.tsx';
-import { QuestionLoadError } from '#/practice/question/QuestionLoadError.tsx';
+
 import { exSel } from './exam-session.ts';
 import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
 

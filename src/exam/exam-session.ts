@@ -9,6 +9,7 @@ import { isDisplayLanguage, normalizeLanguage, QUESTION_LANGUAGE_KEY } from '#/c
 import { optionOrders } from '#/core/question-session.ts';
 import { KEY, LS } from '#/core/storage.ts';
 import { recoverMemorySession } from '#/memory/session-journal.ts';
+
 import { normalizeExamDomains } from './sampling.ts';
 
 function loadExam(bank: QuestionBank): ExamSession {

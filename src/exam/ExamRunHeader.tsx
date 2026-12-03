@@ -4,9 +4,9 @@ import { Bookmark, Eraser } from 'lucide-react';
 import type { Certificate } from '#/catalog/types.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
 import { segmentClass } from '#/practice/classes.ts';
+import { Progress } from '#/practice/Progress.tsx';
 import { Button } from '#/ui/components/button.tsx';
 import { Icon } from '#/ui/Icon.tsx';
-import { Progress } from '#/practice/Progress.tsx';
 
 import { ExamTimer } from './ExamTimer.tsx';
 

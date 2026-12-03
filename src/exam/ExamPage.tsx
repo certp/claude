@@ -3,6 +3,7 @@ import React from 'react';
 import type { Certificate, ReadableQuestionBank, ExamSession } from '#/catalog/types.ts';
 import type { SessionStore } from '#/core/session-store.ts';
 import { Topbar } from '#/practice/Topbar.tsx';
+
 import { ExamIntro } from './ExamIntro';
 import { ExamResult } from './ExamResult';
 import { ExamRun } from './ExamRun';
