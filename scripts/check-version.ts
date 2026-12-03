@@ -62,6 +62,8 @@ function check(base: string, head: string) {
       (path) => path.startsWith('changelog/') && path !== 'changelog/README.md',
     );
     assert.ok(entries.length > 0, 'Add a changelog/<unique-name>.md entry');
+    const prNumber = process.env.PR_NUMBER;
+    assert.ok(prNumber && /^[1-9][0-9]*$/.test(prNumber), 'PR_NUMBER must be the actual PR number');
     const title = process.env.PR_TITLE;
     const expected = title === undefined ? undefined : bumpFromTitle(title);
     for (const path of entries) {
@@ -69,7 +71,14 @@ function check(base: string, head: string) {
       if (expected !== undefined) {
         assert.equal(bump, expected, 'Changelog bump must match PR title: ' + path);
       }
-      note(git(['show', head + ':' + path]));
+      const value = note(git(['show', head + ':' + path]));
+      const prefix = `- [#${prNumber}] `;
+      assert.ok(
+        value.startsWith(prefix) &&
+          /\S/.test(value.slice(prefix.length)) &&
+          !/^\s*\[#/.test(value.slice(prefix.length)),
+        'Changelog entry must begin with ' + prefix + 'and a summary: ' + path,
+      );
     }
 
     return;

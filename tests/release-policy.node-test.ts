@@ -63,7 +63,7 @@ test('release CLI rejects mismatched PR bumps and manual version jumps', () => {
       cwd: root,
       encoding: 'utf8',
       stdio: 'pipe',
-      env: { ...process.env, PR_TITLE: 'feat: add navigation' },
+      env: { ...process.env, PR_TITLE: 'feat: add navigation', PR_NUMBER: '123' },
     });
 
   try {
@@ -78,21 +78,47 @@ test('release CLI rejects mismatched PR bumps and manual version jumps', () => {
     const base = git('rev-parse', 'HEAD').trim();
     const patch = join(root, 'changelog/patch-navigation.md');
     const minor = join(root, 'changelog/minor-navigation.md');
-    writeFileSync(patch, '- Add navigation.\n');
+    writeFileSync(patch, '- [#123] Add navigation.\n');
     git('add', '.');
     git('commit', '-qm', 'wrong bump');
     assert.throws(() => cli('check', base, git('rev-parse', 'HEAD').trim()));
     rmSync(patch);
-    writeFileSync(minor, '- Add navigation.\n');
+    for (const invalid of [
+      '- Add navigation.',
+      '- [#124] Add navigation.',
+      '- [#0123] Add navigation.',
+      '- [#<PR number>] Add navigation.',
+      '- [#123] ',
+      '- [#123] [#123] Add navigation.',
+      '- [#123] Add navigation.\n- Extra bullet.',
+    ]) {
+      writeFileSync(minor, invalid + '\n');
+      git('add', '-A');
+      git('commit', '-qm', 'invalid PR reference');
+      assert.throws(
+        () => cli('check', base, git('rev-parse', 'HEAD').trim()),
+        /Changelog fragment must contain one nonempty bullet|Changelog entry must begin with/,
+      );
+    }
+    writeFileSync(minor, '- [#123] Add navigation.\n');
     git('add', '-A');
     git('commit', '-qm', 'correct bump');
     const pending = git('rev-parse', 'HEAD').trim();
     cli('check', base, pending);
+    assert.throws(() =>
+      execFileSync(process.execPath, [script, 'check', base, pending], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: 'pipe',
+        env: { ...process.env, PR_TITLE: 'feat: add navigation', PR_NUMBER: '' },
+      }),
+    );
     assert.equal(cli('next').trim(), '0.10.0');
     assert.throws(() => cli('prepare', '0.9.2'));
     assert.equal(readFileSync(join(root, 'VERSION'), 'utf8'), '0.9.1\n');
     cli('prepare', 'auto');
     assert.equal(readFileSync(join(root, 'VERSION'), 'utf8'), '0.10.0\n');
+    assert.match(readFileSync(join(root, 'CHANGELOG.md'), 'utf8'), /- \[#123\] Add navigation\./);
     git('add', '-A');
     git('commit', '-qm', 'release');
     cli('check', pending, git('rev-parse', 'HEAD').trim());
