@@ -150,7 +150,7 @@ export function QuestionCard({
               ? 'sel'
               : 'default';
           const cls =
-            'opt group flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-base leading-relaxed transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:min-h-11 max-[760px]:gap-3 max-[760px]:px-3 max-[760px]:py-3 ' +
+            'opt group flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-base leading-relaxed transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:min-h-11 ' +
             {
               right: 'right border-ok/60 bg-ok-soft',
               wrong: 'wrong border-bad/60 bg-bad-soft',
@@ -184,7 +184,7 @@ export function QuestionCard({
               >
                 {L(i)}
               </span>
-              <div className="t rich min-w-0 flex-1 pt-0.5 [overflow-wrap:anywhere] max-[760px]:pt-0 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+              <div className="t rich min-w-0 flex-1 pt-0.5 [overflow-wrap:anywhere] [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
                 {'kind' in q ? (
                   <>
                     <ProtectedContent
