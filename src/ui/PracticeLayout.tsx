@@ -57,7 +57,7 @@ export function Topbar({
       onOpenChange={setSettingsOpen}
     >
       <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-card/95 backdrop-blur-[10px] max-lg:border-transparent max-lg:bg-workspace max-lg:pt-2">
-        <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 max-lg:mx-2 max-lg:flex-nowrap max-lg:rounded-xl max-lg:bg-workspace-tint max-lg:py-1 max-md:gap-1 max-md:px-2 3xl:max-w-[1840px] 3xl:px-6 sm:gap-3 sm:px-4">
+        <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 max-lg:mx-2 max-lg:flex-nowrap max-lg:rounded-xl max-lg:bg-workspace-tint max-lg:py-1 max-md:gap-1 max-md:px-2 sm:gap-3 sm:px-4 3xl:max-w-[1840px] 3xl:px-6">
           <Link
             className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary max-lg:border-transparent max-lg:bg-transparent lg:size-9"
             id="btn-home"
@@ -109,7 +109,7 @@ export function Topbar({
               render={
                 <Button
                   variant="ghost"
-                  className="mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground max-lg:min-h-11 lg:min-h-9 sm:size-auto sm:px-3"
+                  className="mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground max-lg:min-h-11 sm:size-auto sm:px-3 lg:min-h-9"
                   ref={settingsTriggerRef}
                   id="settings-toggle"
                   aria-controls="header-actions"

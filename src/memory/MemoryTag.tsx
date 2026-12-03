@@ -29,9 +29,7 @@ export function MemoryTag({ cert, id, deadline }: { cert: string; id: string; de
       title={t('memory.tagHelp')}
     >
       {tag.label}
-      <span
-        className={cn('inline-flex flex-wrap items-center gap-1', empty && 'max-md:sr-only')}
-      >
+      <span className={cn('inline-flex flex-wrap items-center gap-1', empty && 'max-md:sr-only')}>
         ·{' '}
         <span className="memory-wrong text-bad">
           {t('learn.incorrectCount', { count: tag.wrong })}

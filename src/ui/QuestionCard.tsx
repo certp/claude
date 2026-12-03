@@ -98,9 +98,7 @@ export function QuestionCard({
               {t('question.selectShort', { count: q.m })}
             </span>
           </span>
-          {mode !== 'exam' && memoryTag && (
-            <div className="max-md:basis-full">{memoryTag}</div>
-          )}
+          {mode !== 'exam' && memoryTag && <div className="max-md:basis-full">{memoryTag}</div>}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {headerAction}

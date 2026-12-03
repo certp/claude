@@ -77,7 +77,7 @@ function HomeDashboard() {
           </Badge>
         </div>
       </header>
-      <main className="home mx-auto max-w-[1600px] space-y-4 px-3 py-4 max-md:space-y-3 max-md:py-3 desktop:space-y-7 desktop:py-8 sm:space-y-5 sm:px-5 sm:py-5">
+      <main className="home mx-auto max-w-[1600px] space-y-4 px-3 py-4 max-md:space-y-3 max-md:py-3 sm:space-y-5 sm:px-5 sm:py-5 desktop:space-y-7 desktop:py-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="mb-1 hidden text-xs font-semibold tracking-widest text-primary uppercase sm:block">
@@ -92,7 +92,7 @@ function HomeDashboard() {
           </div>
           <Badge variant="outline">{t('home.tracks', { count: CERTS.length })}</Badge>
         </div>
-        <div className="cards grid grid-cols-1 gap-3 max-md:gap-3 md:grid-cols-2 laptop:grid-cols-2 desktop:gap-5 lg:gap-4">
+        <div className="cards grid grid-cols-1 gap-3 max-md:gap-3 md:grid-cols-2 lg:gap-4 laptop:grid-cols-2 desktop:gap-5">
           {CERTS.map((cert, i) => {
             const { total, learned, deadline, percent } = memorySummary(
               index,
@@ -136,7 +136,7 @@ function HomeDashboard() {
                     </p>
                   </div>
                 </div>
-                <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-4 pt-0 pb-4 laptop:pt-4 desktop:p-6 lg:p-4">
+                <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-4 pt-0 pb-4 lg:p-4 laptop:pt-4 desktop:p-6">
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="text-muted-foreground">{label}</span>
                     <span className="ml-auto text-sm font-semibold text-foreground tabular-nums">

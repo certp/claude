@@ -143,7 +143,7 @@ export function ExamRun({
           style={{ '--accent': cert.accent } as CSSProperties}
         >
           <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card/95 backdrop-blur-[10px] max-md:bg-workspace-tint">
-            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 3xl:max-w-[1840px] sm:gap-3 sm:px-6">
+            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 sm:gap-3 sm:px-6 3xl:max-w-[1840px]">
               <Link
                 id="btn-home"
                 to="/"
@@ -185,7 +185,7 @@ export function ExamRun({
                 {pending ? t('exam.grading') : t('exam.submit')}
               </Button>
             </div>
-            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs 3xl:max-w-[1840px] sm:gap-3 sm:px-6">
+            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs sm:gap-3 sm:px-6 3xl:max-w-[1840px]">
               <div className="grid min-w-0 flex-1 gap-1">
                 <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums">
                   <span className="font-semibold">
@@ -227,7 +227,7 @@ export function ExamRun({
               </Button>
             </div>
           </header>
-          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-md:gap-2 max-md:px-4 max-md:py-3 lg:max-2xl:grid-cols-[200px_minmax(0,1fr)] lg:max-2xl:gap-4 lg:max-2xl:p-4 2xl:max-3xl:grid-cols-[240px_minmax(0,1fr)_260px] 2xl:gap-6 2xl:p-6 3xl:max-w-[1840px] 3xl:grid-cols-[320px_minmax(0,1fr)_280px] lg:[&>.side]:top-[108px] lg:[&>.side]:max-h-[calc(100dvh_-_128px)]">
+          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-md:gap-2 max-md:px-4 max-md:py-3 lg:max-2xl:grid-cols-[200px_minmax(0,1fr)] lg:max-2xl:gap-4 lg:max-2xl:p-4 2xl:gap-6 2xl:p-6 2xl:max-3xl:grid-cols-[240px_minmax(0,1fr)_260px] 3xl:max-w-[1840px] 3xl:grid-cols-[320px_minmax(0,1fr)_280px] lg:[&>.side]:top-[108px] lg:[&>.side]:max-h-[calc(100dvh_-_128px)]">
             {!mobile && navigator}
             <main
               className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-lg:max-w-[900px] lg:pb-0 3xl:max-w-[1240px]"

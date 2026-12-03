@@ -257,9 +257,7 @@ export function LearnPage({
                                 className="size-5"
                                 aria-hidden="true"
                               />
-                              <span className="max-md:sr-only">
-                                {t('common.questionList')}
-                              </span>
+                              <span className="max-md:sr-only">{t('common.questionList')}</span>
                             </Button>
                           }
                         />
@@ -291,7 +289,7 @@ export function LearnPage({
                     ) : (
                       <Button
                         variant="default"
-                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal md:flex-none md:max-lg:ml-auto sm:px-3"
+                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:px-3 md:flex-none md:max-lg:ml-auto"
                         id="btn-check"
                         disabled={pending || checked || selected.length !== q.m}
                         onClick={check}
@@ -338,7 +336,7 @@ function LearnQuickActions({ model, onAction }: { model: LearnModel; onAction?: 
     <>
       <Button
         variant="outline"
-        className="min-h-11 flex-1 px-2 max-lg:justify-start lg:min-h-9 sm:flex-none"
+        className="min-h-11 flex-1 px-2 max-lg:justify-start sm:flex-none lg:min-h-9"
         id="btn-reshuffle"
         aria-label={priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         title={priorityOrder ? t('learn.shuffleAnswersHelp') : t('learn.shuffleHelp')}
