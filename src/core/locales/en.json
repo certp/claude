@@ -113,6 +113,7 @@
   "question.correct": "✓ Correct",
   "question.incorrect": "✗ Incorrect",
   "question.unanswered": "Unanswered",
+  "question.selectShort": "Select {{count}}",
   "question.one": "Select 1 answer",
   "question.contentWarning": "The question or choices may contain errors or missing content.",
   "question.contentFlag": "Content may contain errors",
