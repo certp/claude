@@ -76,7 +76,10 @@ export function LearnPage({
   );
 
   return (
-    <div aria-busy={pending} className="max-[760px]:bg-card">
+    <div
+      aria-busy={pending}
+      className="max-[760px]:min-h-screen max-[760px]:bg-card"
+    >
       {pending && (
         <p
           role="status"
@@ -224,7 +227,7 @@ export function LearnPage({
                       )
                     )}
                   </Card>
-                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[760px]:flex-nowrap max-[760px]:rounded-none max-[760px]:border-x-0 max-[760px]:px-0 max-[760px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
+                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[760px]:flex-nowrap max-[760px]:rounded-none max-[760px]:border-x-0 max-[760px]:px-0 max-[760px]:shadow-none max-[760px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
                     <Button
                       variant="outline"
                       className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary max-[760px]:size-11 max-[760px]:px-0"
@@ -249,7 +252,10 @@ export function LearnPage({
                               className="size-11 border-muted bg-card px-0"
                               aria-label={t('common.questionList')}
                             >
-                              <LayoutGrid className="size-5" aria-hidden="true" />
+                              <LayoutGrid
+                                className="size-5"
+                                aria-hidden="true"
+                              />
                             </Button>
                           }
                         />
@@ -271,7 +277,7 @@ export function LearnPage({
                     {resultReady ? (
                       <Button
                         variant="default"
-                        className="btn primary min-h-11 flex-1 font-semibold sm:flex-none"
+                        className="btn primary min-h-11 flex-1 font-semibold min-[761px]:flex-none"
                         id="btn-next"
                         disabled={s.idx === n - 1}
                         onClick={() => go(s.idx + 1)}
@@ -281,7 +287,7 @@ export function LearnPage({
                     ) : (
                       <Button
                         variant="default"
-                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:flex-none sm:px-3"
+                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal min-[761px]:flex-none sm:px-3"
                         id="btn-check"
                         disabled={pending || checked || selected.length !== q.m}
                         onClick={check}
