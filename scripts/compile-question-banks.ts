@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { packNames } from '../src/catalog/protected-question-bank.ts';
 import type { CertId } from '../src/catalog/types';
+import { readBuildQuestions } from './build-questions.ts';
 import { protectQuestionBank } from './private/protection.ts';
 
 const manifests = fileURLToPath(new URL('../data/compiled/', import.meta.url));
