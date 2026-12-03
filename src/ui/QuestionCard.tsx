@@ -5,6 +5,7 @@ import type { DisplayQuestion, RevealedQuestion, ReviewStatus } from '../catalog
 import { useUiTranslation } from '../core/i18n';
 import { useExplanationLanguage } from '../core/useLanguagePreference';
 import { L, same } from '../core/utils.ts';
+import { Badge } from './components/badge';
 import { Button } from './components/button';
 import { Toggle } from './components/toggle-group';
 import { LanguageSelect } from './LanguageSelect';
@@ -59,9 +60,12 @@ export function QuestionCard({
     <>
       <div className="qhead mb-4 flex items-start justify-between gap-3 max-[760px]:mb-3 max-[760px]:gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:gap-1 min-[1800px]:text-sm">
-          <span className="qnum rounded-md text-sm font-bold text-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
+          <Badge
+            variant="secondary"
+            className="qnum rounded-md text-sm font-semibold text-foreground max-[760px]:bg-primary-soft max-[760px]:text-primary group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink"
+          >
             {t('common.questionNumber', { count: number })}
-          </span>
+          </Badge>
           {mode === 'review' && status && (
             <span
               className={
@@ -116,7 +120,7 @@ export function QuestionCard({
               <ProtectedContent
                 question={{ ...q, language: q.translationLocale }}
                 section="stem"
-                className="question-translation mt-3 border-l-2 border-border pl-3 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
+                className="question-translation mt-3 border-l-2 border-primary/30 pl-3 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
               />
             )}
           </>
@@ -156,7 +160,7 @@ export function QuestionCard({
               wrong: 'wrong border-bad/60 bg-bad-soft',
               sel: 'sel border-primary bg-primary-soft ring-1 ring-primary',
               default:
-                'border-line bg-surface enabled:hover:border-primary/70 enabled:hover:bg-primary-soft/40',
+                'border-line bg-surface enabled:hover:border-primary/70 enabled:hover:bg-primary-soft/40 max-[760px]:bg-workspace/60',
             }[state];
 
           return (
@@ -178,7 +182,7 @@ export function QuestionCard({
                     right: 'border-ok bg-ok text-ok-foreground',
                     wrong: 'border-bad bg-bad text-bad-foreground',
                     sel: 'border-primary bg-primary text-primary-foreground',
-                    default: 'border-transparent bg-secondary text-muted',
+                    default: 'border-transparent bg-secondary text-muted max-[760px]:bg-card max-[760px]:text-primary',
                   }[state]
                 }
               >
