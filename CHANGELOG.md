@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1
+
+- [#122] Enforce actual pull request numbers in changelog entries and automate compliant question syncs.
+- [#120] Enforce Conventional Commit PR titles and compute the next release version from validated changelog bump types.
+- [#121] Sync the question bank to revision 62bc0426fd0321817194530bec895b63eaa25d14.
+- [#125] Automate release PR preparation with a manually dispatched workflow, SemVer calculation, changelog aggregation and safe branch refreshes.
+
 ## 0.10.0
 
 - Add direct mouse and touch selection, highlighting and selective clipboard copy to protected Canvas questions, choices and explanations without adding a mode switch or changing answer activation.
