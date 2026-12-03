@@ -98,31 +98,34 @@ next_version() {
 }
 
 plan() {
-  local base prs count mode target ref number url previous_revision previous next pr
+  local mode=$1 base target ref number url previous_revision previous next pr prs
   base=$(git rev-parse HEAD)
   check_base "$base"
   resolve_release
-  prs=$(open_prs)
-  count=$(jq 'length' <<< "$prs")
-  if ((count > 1)); then
-    summary 'Multiple open PRs target the default branch. No PR was selected or modified.'
-    jq -r '.[] | "- PR #\(.number): \(.html_url)"' <<< "$prs" >> "$GITHUB_STEP_SUMMARY"
-    fail 'Multiple open PRs: close or merge the other PRs and dispatch again.'
-  fi
-  mode=create
   target=$base
   ref=$SYNC_BRANCH
   number=''
   url=''
-  if ((count == 1)); then
-    pr=$(jq -c '.[0]' <<< "$prs")
+  if [[ "$mode" == update ]]; then
+    number=$(jq -r '.number' "$GITHUB_EVENT_PATH")
+    [[ "$number" =~ ^[1-9][0-9]*$ ]] || fail 'Expected a pull request event.'
+    pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number")
     validate_pr "$pr" "$base"
-    mode=update
     target=$(jq -r '.head.sha' <<< "$pr")
+    [[ "$target" == "$(jq -r '.pull_request.head.sha' "$GITHUB_EVENT_PATH")" ]] ||
+      fail 'PR head changed; use its latest pipeline.'
     ref=$(jq -r '.head.ref' <<< "$pr")
-    number=$(jq -r '.number' <<< "$pr")
     url=$(jq -r '.html_url' <<< "$pr")
     fetch_head "$ref" "$target"
+  else
+    prs=$(open_prs)
+    pr=$(jq -c --arg repo "$GITHUB_REPOSITORY" --arg ref "$SYNC_BRANCH" \
+      '[.[] | select(.head.repo.full_name == $repo and .head.ref == $ref)] | first // empty' <<< "$prs")
+    if [[ -n "$pr" ]]; then
+      summary "Standalone sync PR already exists: $(jq -r '.html_url' <<< "$pr"). Use its PR pipeline to approve an update."
+      output mode noop
+      return
+    fi
   fi
 
   previous_revision=$(question_revision "$target")
@@ -142,7 +145,7 @@ plan() {
     summary "Exact PR head: $target"
     check_approval_rule
   else
-    summary 'No open PR; create a standalone sync PR.'
+    summary 'Create a standalone question sync PR.'
   fi
 
   output mode "$mode"
@@ -156,7 +159,7 @@ plan() {
 }
 
 apply() {
-  local mode=$1 base target ref number tag revision previous_revision previous next prs count pr
+  local mode=$1 base target ref number tag revision previous_revision previous next prs pr
   local version_blob commit remote_ref remote_sha url body
   [[ "$(jq -r '.mode' <<< "$PLAN")" == "$mode" ]] || fail 'Invalid sync plan.'
   base=$(jq -r '.base' <<< "$PLAN")
@@ -173,20 +176,23 @@ apply() {
   git check-ref-format "refs/tags/$tag"
   git check-ref-format "refs/heads/$ref"
   [[ "$revision" =~ ^[0-9a-f]{40}$ && "$ref" != "$BASE_BRANCH" ]] || fail 'Invalid planned target.'
-  prs=$(open_prs)
-  count=$(jq 'length' <<< "$prs")
   if [[ "$mode" == update ]]; then
-    [[ "$count" == 1 ]] || fail 'Open PR set changed; dispatch again.'
-    pr=$(jq -c '.[0]' <<< "$prs")
+    [[ "$number" == "$(jq -r '.number' "$GITHUB_EVENT_PATH")" &&
+       "$target" == "$(jq -r '.pull_request.head.sha' "$GITHUB_EVENT_PATH")" ]] ||
+      fail 'Plan does not match the triggering PR.'
+    pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number")
     validate_pr "$pr" "$base"
     jq -e --arg number "$number" --arg ref "$ref" --arg sha "$target" \
       '(.number | tostring) == $number and .head.ref == $ref and .head.sha == $sha' \
-      <<< "$pr" >/dev/null || fail 'Approved PR or head changed; dispatch again.'
+      <<< "$pr" >/dev/null || fail 'Approved PR or head changed; use its latest pipeline.'
     fetch_head "$ref" "$target"
     remote_sha=$target
   else
-    [[ "$count" == 0 && "$target" == "$base" && "$ref" == "$SYNC_BRANCH" ]] ||
-      fail 'An open PR appeared or the plan is invalid; dispatch again.'
+    [[ "$target" == "$base" && "$ref" == "$SYNC_BRANCH" ]] || fail 'Invalid standalone plan.'
+    prs=$(open_prs)
+    jq -e --arg repo "$GITHUB_REPOSITORY" --arg ref "$SYNC_BRANCH" \
+      'all(.[]; .head.repo.full_name != $repo or .head.ref != $ref)' <<< "$prs" >/dev/null ||
+      fail 'A standalone sync PR already exists; use its PR pipeline.'
     gh auth setup-git
     remote_sha=$(git ls-remote --heads origin "refs/heads/$ref" | cut -f1)
   fi
@@ -222,7 +228,7 @@ apply() {
 
 if [[ "$BASH_SOURCE" == "$0" ]]; then
   case "$1" in
-    plan) plan ;;
+    plan) plan "$2" ;;
     verify-approval) verify_approval ;;
     apply) apply "$2" ;;
     *) fail 'Unknown question sync command.' ;;
