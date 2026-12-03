@@ -4,8 +4,9 @@ import { test } from 'vite-plus/test';
 
 import { BLUEPRINTS } from '#/catalog/certificates.ts';
 import { loadSourceQuestionBank } from '#/catalog/question-bank.ts';
-import { MEMORY_CERTS } from '#/memory/ledger.ts';
 import { resolveChoiceReferences } from '#/catalog/question-format.ts';
+import { MEMORY_CERTS } from '#/memory/ledger.ts';
+
 import { auditQuestion, createAuditBank } from './source-bank.ts';
 
 test('Professional practice bank preserves source IDs, choice keys and domain membership', async () => {

@@ -3,6 +3,7 @@ import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { cn } from '#/ui/utils.ts';
+
 import { overlayContainer } from './overlay-container';
 
 const Select = SelectPrimitive.Root;

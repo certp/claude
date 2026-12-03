@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
 import { resolveChoiceReferences } from '#/catalog/question-format.ts';
+
 import { readAuditQuestions } from '../source-bank.ts';
 const T = 1700000000000;
 const events = [

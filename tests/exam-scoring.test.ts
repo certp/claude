@@ -18,6 +18,7 @@ import {
   displayScorePercent,
   passMark,
 } from '#/exam/scoring.ts';
+
 import { createAuditBank, readAuditQuestions, readRecords } from './source-bank.ts';
 
 async function scoreExam(bank, ids, answers) {

@@ -238,7 +238,10 @@ test('native package imports and TypeScript 7 are the only alias/compiler config
         assert.equal(dependency, 'ui', source + ': design-system primitive imports a feature');
       }
       if (owner === 'catalog') {
-        assert.ok(['catalog', 'core'].includes(dependency), source + ': catalog imports UI/workflow');
+        assert.ok(
+          ['catalog', 'core'].includes(dependency),
+          source + ': catalog imports UI/workflow',
+        );
       }
       if (owner === 'core') {
         assert.ok(
