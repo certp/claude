@@ -37,7 +37,23 @@ export type SurfaceFrame = {
   height: number;
 };
 
-export type PresentationRequest = 'presentation' | SurfaceRequest;
+export type CopyRequest = {
+  copy: 'question' | 'explanation';
+  order: string[];
+};
+
+export type PresentationRequest = 'presentation' | SurfaceRequest | CopyRequest;
+
+export function isCopyRequest(value: unknown): value is CopyRequest {
+  if (!value || typeof value !== 'object') return false;
+  const request = value as Partial<CopyRequest>;
+
+  return (
+    (request.copy === 'question' || request.copy === 'explanation') &&
+    Array.isArray(request.order) &&
+    request.order.every((key) => typeof key === 'string')
+  );
+}
 
 export function isSurfaceFrame(value: unknown): value is SurfaceFrame {
   return (

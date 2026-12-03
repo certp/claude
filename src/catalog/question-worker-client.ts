@@ -2,6 +2,7 @@ import { createQuestionReader } from './question-reader';
 import {
   isSurfaceFrame,
   releaseSurfaceFrame,
+  type CopyRequest,
   type QuestionPresentation,
   type SurfaceRequest,
   type SurfaceFrame,
@@ -197,4 +198,40 @@ export function renderWorkerSurface(
     },
     signal,
   );
+}
+
+export async function copyWorkerQuestion(
+  question: QuestionPresentation,
+  copy: CopyRequest['copy'],
+  signal: AbortSignal,
+): Promise<string> {
+  const order = question.o.map(({ k }) => k);
+  const reveal = copy === 'explanation';
+  if (reveal && (!question.a || !question.hasExplanation))
+    throw new Error('Explanation unavailable');
+
+  const read = (language: QuestionPresentation['language']) =>
+    transport.request<string>(
+      {
+        cert: question.cert,
+        operation: 'question',
+        id: question.id,
+        reveal,
+        language,
+        explanationLanguage: reveal ? question.explanationLanguage : undefined,
+        presentation: { copy, order },
+      },
+      signal,
+    );
+
+  const primary = await read(question.language);
+  signal.throwIfAborted();
+  if (typeof primary !== 'string' || !primary.trim()) throw new Error('Copy unavailable');
+  if (reveal || !question.translationLocale) return primary;
+
+  const secondary = await read(question.translationLocale);
+  signal.throwIfAborted();
+  if (typeof secondary !== 'string' || !secondary.trim()) throw new Error('Copy unavailable');
+
+  return primary + '\n\n---\n\n' + secondary;
 }

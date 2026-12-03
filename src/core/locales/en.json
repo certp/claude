@@ -346,5 +346,9 @@
   "question.surfaceLoading": "Rendering question…",
   "question.surfaceError": "Unable to display protected content.",
   "question.surfaceRetry": "Retry",
+  "question.copyQuestion": "Copy question and choices",
+  "question.copyExplanation": "Copy explanation",
+  "question.copied": "Copied",
+  "question.copyError": "Copy failed. Try again.",
   "question.surfaceLabel": "Protected visual content"
 }

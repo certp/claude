@@ -1,4 +1,4 @@
-import { isSurfaceRequest } from './question-surface';
+import { isCopyRequest, isSurfaceRequest } from './question-surface';
 import type { PresentationRequest, QuestionPresentation, SurfaceFrame } from './question-surface';
 import type {
   Answers,
@@ -27,7 +27,8 @@ export type WorkerValue =
   | QuestionView
   | QuestionGrades
   | QuestionPresentation
-  | SurfaceFrame;
+  | SurfaceFrame
+  | string;
 
 export type WorkerMessage = (WorkerRequest & { requestId: number }) | { cancel: number };
 
@@ -122,7 +123,10 @@ export function workerCodec(codes: WorkerCodes) {
               explanationLanguage === 'en' ||
               explanationLanguage === 'vi') &&
             (reveal || explanationLanguage === undefined) &&
-            (presentation === 'presentation' || isSurfaceRequest(presentation))) ||
+            (presentation === 'presentation' ||
+              isSurfaceRequest(presentation) ||
+              (isCopyRequest(presentation) &&
+                (presentation.copy === 'question' ? !reveal : reveal)))) ||
           (message.length === 7 &&
             reveal &&
             (language === 'en' || language === 'vi') &&

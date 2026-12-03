@@ -346,5 +346,9 @@
   "question.surfaceLoading": "Đang hiển thị nội dung…",
   "question.surfaceError": "Không thể hiển thị nội dung được bảo vệ.",
   "question.surfaceRetry": "Thử lại",
+  "question.copyQuestion": "Sao chép câu hỏi và lựa chọn",
+  "question.copyExplanation": "Sao chép giải thích",
+  "question.copied": "Đã sao chép",
+  "question.copyError": "Sao chép thất bại. Hãy thử lại.",
   "question.surfaceLabel": "Nội dung hiển thị được bảo vệ"
 }

@@ -1,5 +1,11 @@
+import { L } from '../core/utils';
 import { formatQuestionStem, resolveChoiceReferences } from '../ui/question-card';
-import type { QuestionPresentation, SurfaceFrame, SurfaceRequest } from './question-surface';
+import type {
+  CopyRequest,
+  QuestionPresentation,
+  SurfaceFrame,
+  SurfaceRequest,
+} from './question-surface';
 import type { CertId, DisplayLanguage, QuestionView } from './types';
 
 export function describeQuestion(
@@ -158,7 +164,10 @@ export function richTextRuns(html: string): TextRun[] {
   return runs;
 }
 
-export function contentRuns(view: QuestionView, request: SurfaceRequest): TextRun[] {
+export function contentRuns(
+  view: QuestionView,
+  request: Pick<SurfaceRequest, 'section' | 'order' | 'choiceKey'>,
+): TextRun[] {
   if (request.section === 'stem') return richTextRuns(formatQuestionStem(view.q));
   if (request.section === 'choice') {
     const choice = view.o.find(({ k }) => k === request.choiceKey);
@@ -180,6 +189,36 @@ export function contentRuns(view: QuestionView, request: SurfaceRequest): TextRu
     ];
 
   throw new Error('Invalid surface section');
+}
+
+// Copy is an explicit, single-question text projection; never return raw HTML or a full view.
+export function copyQuestionContent(view: QuestionView, request: CopyRequest): string {
+  const { order } = request;
+  if (
+    order.length !== view.o.length ||
+    new Set(order).size !== order.length ||
+    order.some((key) => !view.o.some(({ k }) => k === key))
+  )
+    throw new Error('Invalid choice order');
+
+  const text = (runs: TextRun[]) =>
+    runs
+      .map((run) => run.text)
+      .join('')
+      .trim();
+
+  if (request.copy === 'explanation') {
+    if (!view.a || !view.e?.trim()) throw new Error('Explanation unavailable');
+    return text(contentRuns(view, { section: 'explanation', order }));
+  }
+
+  return [
+    text(contentRuns(view, { section: 'stem', order })),
+    ...order.map(
+      (choiceKey, index) =>
+        L(index) + '. ' + text(contentRuns(view, { section: 'choice', choiceKey, order })),
+    ),
+  ].join('\n\n');
 }
 
 type Fragment = { text: string; font: string; x: number; y: number };

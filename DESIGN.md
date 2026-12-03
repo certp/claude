@@ -72,6 +72,10 @@ The navigator displays question numbers, bold current question, semantic states 
 
 Before grading, use primary border/ring/letter marker and aria-pressed without inserting a selected label. Multi-answer count may be shown separately. After grading, show explicit correct/incorrect feedback. When an explanation references source choice letters (CCAR-P), show the original choice identifiers only after grading, alongside the normal shuffled-choice feedback. Keep progress and exam-deadline controls compact; detailed memory charts open on demand.
 
+### Copying protected content
+
+Use one shared icon Button beside the question-language control and one beside the explanation-language control. The question action copies the current stem and all displayed choices in shuffled order, including both displayed languages in bilingual mode. It never includes correctness or explanation. The explanation action is available only for a revealed, nonempty explanation and copies that locale with resolved answer references. Keep accessible labels, 44px touch targets on phones and localized success/error feedback. Copy on demand only; do not create hidden DOM text, persist copied content, or expose a bank export.
+
 ### Exam
 
 Separate scope and configuration during setup. Active exams use primary for answered questions and amber for flags; do not reveal correctness before submission. Confirm submission and show read-only review with semantic grading states. Preserve the dedicated desktop overview and mobile navigation Sheet.
