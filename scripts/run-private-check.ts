@@ -12,8 +12,11 @@ const result = spawnSync(command, args, {
 });
 const output = stripVTControlCharacters((result.stdout ?? '') + '\n' + (result.stderr ?? ''));
 const locations = new Set<string>();
+const failedTests = new Set<string>();
 for (const line of output.split('\n')) {
   const summary = line.trim();
+  const failed = summary.match(/^\d+\) \[[\w-]+\] › (tests\/e2e\/[\w.-]+\.spec\.ts:\d+:\d+)/);
+  if (failed) failedTests.add(failed[1]);
   if (
     /^(?:Test Files|Tests)\s+\d+ (?:passed|failed)(?:\s*\|\s*\d+ (?:passed|failed))*\s*\(\d+\)$/.test(
       summary,
@@ -55,6 +58,7 @@ for (const line of output.split('\n')) {
 }
 if (result.status !== 0) {
   console.error('Private-data check failed; raw diagnostics intentionally withheld.');
+  for (const test of failedTests) console.error('Failed E2E: ' + test);
   for (const location of locations) console.error(location);
   process.exitCode = result.status ?? 1;
 } else {
