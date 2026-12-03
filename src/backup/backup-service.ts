@@ -1,4 +1,4 @@
-import type { CertId, PracticeMode, Language, StudyLanguage } from '../catalog/types';
+import type { CertId, PracticeMode, Language, StudyLanguage } from '#/catalog/types.ts';
 import {
   EXPLANATION_LANGUAGE_KEY,
   isDisplayLanguage,
@@ -7,8 +7,8 @@ import {
   normalizeStudyLanguage,
   QUESTION_LANGUAGE_KEY,
   UI_LANGUAGE_KEY,
-} from '../core/language';
-import type { BackupStorage, MemoryEvent } from '../memory/types';
+} from '#/core/language.ts';
+import type { BackupStorage, MemoryEvent } from '#/memory/types.ts';
 type JsonRecord = Record<string, unknown>;
 type BackupSessions = Partial<Record<CertId, Partial<Record<PracticeMode, JsonRecord>>>>;
 const modesList: PracticeMode[] = ['learn', 'exam'];
@@ -16,8 +16,8 @@ const modesList: PracticeMode[] = ['learn', 'exam'];
 const isLanguage = (value: unknown): value is Language | StudyLanguage =>
   value === 'both' || isStudyLanguage(value);
 
-import { KEY, notifyStorageChange } from '../core/storage.ts';
-import { readMemoryLedger, writeMemoryEvents } from '../memory/history.ts';
+import { KEY, notifyStorageChange } from '#/core/storage.ts';
+import { readMemoryLedger, writeMemoryEvents } from '#/memory/history.ts';
 import {
   MEMORY_KEY,
   MEMORY_CERTS,
@@ -27,7 +27,7 @@ import {
   compactMemoryLedger,
   validateMemoryLedger,
   mergeMemoryLedgers,
-} from '../memory/ledger.ts';
+} from '#/memory/ledger.ts';
 
 /* BEGIN FULL BACKUP */
 // Explicit allowlist: never import arbitrary localStorage keys or question banks.

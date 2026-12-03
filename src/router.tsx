@@ -1,8 +1,8 @@
 import { createRouter } from '@tanstack/react-router';
 
-import { Route as practiceRoute } from './routes/$cert.$mode';
-import { Route as rootRoute } from './routes/__root';
-import { Route as homeRoute } from './routes/index';
+import { Route as practiceRoute } from '#/routes/$cert.$mode.tsx';
+import { Route as rootRoute } from '#/routes/__root.tsx';
+import { Route as homeRoute } from '#/routes/index.tsx';
 
 export const router = createRouter({
   routeTree: rootRoute.addChildren([homeRoute, practiceRoute]),

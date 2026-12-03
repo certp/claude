@@ -1,17 +1,17 @@
 import { produce } from 'immer';
 import { useEffect, useMemo, useState } from 'react';
 
-import { hasSolution, requireGrade } from '../catalog/question-reader';
-import type { ReadableQuestionBank, LearnSession } from '../catalog/types';
-import { useQuestionGrades, useQuestionReader } from '../catalog/useQuestionReader';
-import { displayedQuestion } from '../core/question-session.ts';
-import type { SessionStore } from '../core/session-store';
-import { KEY } from '../core/storage';
-import { useExplanationLanguage, useStudyQuestionLanguage } from '../core/useLanguagePreference';
-import { useSessionOperation } from '../core/useSessionOperation';
-import { useMemoryFilterOptions, useMemoryNow } from '../memory/useMemory';
-import { useStorageNotice } from '../ui/StorageNotice';
-import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
+import { hasSolution, requireGrade } from '#/catalog/question-reader.ts';
+import type { ReadableQuestionBank, LearnSession } from '#/catalog/types.ts';
+import { useQuestionGrades, useQuestionReader } from '#/catalog/useQuestionReader.ts';
+import { displayedQuestion } from '#/core/question-session.ts';
+import type { SessionStore } from '#/core/session-store.ts';
+import { KEY } from '#/core/storage.ts';
+import { useExplanationLanguage, useStudyQuestionLanguage } from '#/core/useLanguagePreference.ts';
+import { useSessionOperation } from '#/core/useSessionOperation.ts';
+import { useMemoryFilterOptions, useMemoryNow } from '#/memory/useMemory.ts';
+import { useStorageNotice } from '#/ui/StorageNotice.tsx';
+import { useKeyboard, useQuestionNavigation } from '#/practice/usePractice.ts';
 import {
   changeExamDeadline,
   checkAnswer,

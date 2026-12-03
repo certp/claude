@@ -1,7 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Link } from '@tanstack/react-router';
 
-import { useUiTranslation } from '../core/i18n';
-import { buttonVariants } from '../ui/components/button';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { buttonVariants } from '#/ui/components/button.tsx';
 
 export const Route = createRootRoute({
   head: () => ({ meta: [{ title: 'Claude Cert Practice' }] }),

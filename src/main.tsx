@@ -3,7 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { router } from './router';
-import { VersionNotice } from './ui/VersionNotice';
+import { VersionNotice } from '#/ui/VersionNotice.tsx';
 
 import '../styles/app.css';
 
