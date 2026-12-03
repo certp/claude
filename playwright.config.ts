@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { availableParallelism } from 'node:os';
 
 import { defineConfig, devices } from '@playwright/test';
 
@@ -19,6 +20,8 @@ const url = 'http://127.0.0.1:' + port + base;
 assertQuestionBuild('dist', source);
 if (synthetic) assertSyntheticAggregates(undefined, true);
 const diagnostics = synthetic;
+const ciWorkers = Number(process.env.PLAYWRIGHT_CI_WORKERS || Math.min(2, availableParallelism()));
+assert.ok(Number.isSafeInteger(ciWorkers) && ciWorkers > 0, 'Invalid PLAYWRIGHT_CI_WORKERS');
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -38,7 +41,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  workers: process.env.CI ? 2 : undefined,
+  workers: process.env.CI ? ciWorkers : undefined,
   reporter: process.env.CI ? [['list'], ['./tests/e2e/timing-reporter.ts']] : [['list']],
   use: {
     baseURL: url,
