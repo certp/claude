@@ -1,9 +1,9 @@
 import { CalendarClock } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
-import { useUiTranslation } from '../core/i18n';
-import { Button } from '../ui/components/button';
-import { DateTimePicker, type DateTimeValue } from '../ui/components/date-time-picker';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { Button } from '#/ui/components/button.tsx';
+import { DateTimePicker, type DateTimeValue } from '#/ui/components/date-time-picker.tsx';
 import {
   Dialog,
   DialogClose,
@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '../ui/components/dialog';
+} from '#/ui/components/dialog.tsx';
 import { useMemoryNow } from './useMemory';
 
 function timezoneLabel(at: number) {

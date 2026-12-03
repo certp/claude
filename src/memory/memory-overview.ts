@@ -1,5 +1,5 @@
-import { domainLabel } from '../catalog/certificates';
-import type { QuestionBank } from '../catalog/types';
+import { domainLabel } from '#/catalog/certificates.ts';
+import type { QuestionBank } from '#/catalog/types.ts';
 import {
   blankMemoryStats,
   examReadiness,

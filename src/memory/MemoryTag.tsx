@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useUiTranslation } from '../core/i18n';
+import { useUiTranslation } from '#/core/i18n.ts';
 import { useMemoryStats } from './useMemory';
 
 export function MemoryTag({ cert, id, deadline }: { cert: string; id: string; deadline?: number }) {

@@ -1,16 +1,16 @@
 import { ChartNoAxesCombined, X } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 
-import type { QuestionBank } from '../catalog/types';
-import { useUiTranslation } from '../core/i18n';
-import { Button } from '../ui/components/button';
+import type { QuestionBank } from '#/catalog/types.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { Button } from '#/ui/components/button.tsx';
 import {
   Dialog,
   DialogTrigger,
   DialogClose,
   DialogContent,
   DialogTitle,
-} from '../ui/components/dialog';
+} from '#/ui/components/dialog.tsx';
 
 const Overview = lazy(() => import('./MemoryOverviewCharts'));
 
