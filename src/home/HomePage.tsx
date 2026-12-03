@@ -117,12 +117,10 @@ function HomeDashboard() {
                 params={{ cert: cert.id, mode: 'learn' }}
                 data-cert={cert.id}
                 data-cert-theme={cert.id}
-                className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground no-underline transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transform-none min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] hover:border-primary/40 hover:shadow-sm"
+                className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground no-underline transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transform-none min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"
                 style={{ '--primary': cert.accent } as CSSProperties}
               >
-                <div
-                  className="relative isolate flex items-center gap-3 p-4 text-foreground min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-4 min-[1440px]:p-6"
-                >
+                <div className="relative isolate flex items-center gap-3 p-4 text-foreground min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-4 min-[1440px]:p-6">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
                     <CertIcon
                       className="size-6"
