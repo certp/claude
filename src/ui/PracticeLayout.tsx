@@ -57,7 +57,7 @@ export function Topbar({
       open={settingsOpen}
       onOpenChange={setSettingsOpen}
     >
-      <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-card/95 backdrop-blur-[10px]">
+      <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-card/95 backdrop-blur-[10px] max-[760px]:bg-workspace-tint">
         <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 max-[760px]:flex-nowrap max-[760px]:gap-1 max-[760px]:px-3 min-[1800px]:max-w-[1840px] min-[1800px]:px-6 sm:gap-3 sm:px-4">
           <Link
             className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary max-[760px]:border-transparent max-[760px]:bg-transparent sm:size-9"
@@ -73,7 +73,7 @@ export function Topbar({
             style={{ '--accent': cert.accent } as CSSProperties}
           >
             <div
-              className="badge grid h-9 min-w-0 shrink-0 place-items-center rounded-lg bg-accent px-2 text-[11px] font-bold whitespace-nowrap text-white max-[760px]:h-auto max-[760px]:max-w-full max-[760px]:shrink max-[760px]:justify-items-start max-[760px]:gap-0 max-[760px]:bg-transparent! max-[760px]:px-0 max-[760px]:text-sm max-[760px]:text-foreground"
+              className="badge grid h-9 min-w-0 shrink-0 place-items-center rounded-lg bg-accent px-2 text-[11px] font-bold whitespace-nowrap text-white max-[760px]:h-auto max-[760px]:max-w-full max-[760px]:shrink max-[760px]:justify-items-start max-[760px]:gap-0 max-[760px]:bg-transparent! max-[760px]:px-0 max-[760px]:text-sm max-[760px]:text-primary"
               style={{ background: cert.accent }}
             >
               {cert.code}
@@ -89,7 +89,7 @@ export function Topbar({
             </div>
           </div>
           <div
-            className="seg inline-flex shrink-0 gap-1 rounded-lg bg-secondary p-1"
+            className="seg inline-flex shrink-0 gap-1 rounded-lg bg-card p-1"
             style={{ '--accent': cert.accent } as CSSProperties}
           >
             {['learn', 'exam'].map((m) => (
@@ -223,7 +223,9 @@ export function QuestionMap({
         <div className="min-w-0 flex-1">
           {header ?? <h3 className="text-sm">{title ?? t('common.questionList')}</h3>}
         </div>
-        <button
+        <Button
+          variant="secondary"
+          size="icon"
           className="map-toggle ml-auto hidden size-11 shrink-0 cursor-pointer place-items-center rounded-lg bg-surface-alt text-ink aria-expanded:bg-primary aria-expanded:text-primary-foreground max-[900px]:grid"
           aria-label={open ? t('common.collapseList') : t('common.expandList')}
           title={open ? t('common.collapseList') : t('common.expandList')}
@@ -242,7 +244,7 @@ export function QuestionMap({
               className="size-5"
             />
           )}
-        </button>
+        </Button>
       </div>
       <div
         id="map-slot"
@@ -250,11 +252,11 @@ export function QuestionMap({
       >
         <div className="map grid grid-cols-5 gap-2 max-[900px]:grid-cols-[repeat(auto-fill,minmax(36px,1fr))] max-[760px]:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] min-[901px]:max-[1535px]:grid-cols-4 min-[1536px]:max-[1799px]:grid-cols-6 min-[1800px]:grid-cols-7">
           {items.map((it, i) => (
-            <button
+            <Button
               key={it.id ?? i}
-              type="button"
+              variant="outline"
               className={
-                'node relative grid aspect-square cursor-pointer place-items-center rounded-md border border-transparent p-0 text-[12.5px] font-normal transition-[transform,background-color] duration-150 hover:brightness-95 aria-[current=step]:font-bold max-[760px]:min-h-11 min-[1800px]:text-sm ' +
+                'node relative grid aspect-square min-h-0 cursor-pointer place-items-center rounded-md border border-transparent p-0 text-[12.5px] font-normal shadow-none transition-[transform,background-color] duration-150 hover:brightness-95 aria-[current=step]:font-bold max-[760px]:min-h-11 min-[1800px]:text-sm ' +
                 (it.cls === 'done'
                   ? mode === 'run'
                     ? 'done border-primary/40 bg-primary-soft text-primary'
@@ -297,7 +299,7 @@ export function QuestionMap({
                   className="absolute -bottom-0.5 -left-0.5 size-2.5 rounded-full border border-card bg-warn"
                 />
               )}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
