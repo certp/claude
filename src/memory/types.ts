@@ -1,4 +1,4 @@
-import type { CertId, PracticeMode } from '../catalog/types';
+import type { CertId, PracticeMode } from '#/catalog/types.ts';
 
 export type MemoryStatus = 'new' | 'learning' | 'wrong' | 'forgotten' | 'good' | 'stale';
 
