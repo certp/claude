@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
-import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
 import {
   BANK_FORMAT,
   packNames,
@@ -16,6 +15,8 @@ import {
 import { QUESTION_COUNTS } from '#/catalog/question-counts.ts';
 import type { CertId } from '#/catalog/types.ts';
 import { isBuildVersion } from '#/core/build-version.ts';
+
+import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
 import { deriveBuildMaterial } from './private/build-material.ts';
 
 const seed = process.env.QUESTION_BUILD_SEED ?? '';

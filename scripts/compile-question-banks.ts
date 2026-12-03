@@ -2,9 +2,10 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
 import { packNames, type QuestionRecord } from '#/catalog/protected-question-bank.ts';
 import type { CertId } from '#/catalog/types.ts';
+
+import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
 import { protectQuestionBank } from './private/protection.ts';
 
 const source = fileURLToPath(new URL('../questions/data/', import.meta.url));

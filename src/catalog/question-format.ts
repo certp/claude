@@ -1,5 +1,6 @@
-import type { QuestionMetadata } from './types';
 import { L } from '#/core/utils.ts';
+
+import type { QuestionMetadata } from './types';
 
 // Present only existing stem layout markers; the question bank remains unchanged.
 function formatQuestionStem(stem: string) {
