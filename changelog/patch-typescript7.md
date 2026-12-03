@@ -1,0 +1,1 @@
+- [#105] Adopt native TypeScript 7 for application type checking while retaining the isolated AST test compiler.

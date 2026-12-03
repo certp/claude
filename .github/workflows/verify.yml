@@ -217,7 +217,7 @@ jobs:
           QUESTION_BANK_ORIGIN: http://127.0.0.1:4173
         run: node scripts/run-private-check.ts npm run build
       - name: Type-check React application
-        run: node scripts/run-private-check.ts npx tsc --noEmit
+        run: node scripts/run-private-check.ts npm run typecheck
       - name: Run Vitest unit, integration and component suites
         run: node scripts/run-private-check.ts npm test
       - name: Upload verified E2E build
