@@ -80,7 +80,10 @@ export function LearnPage({
           count={bank.qs.length}
           mode="learn"
           actions={(onAction) => (
-            <LearnQuickActions model={model} onAction={onAction} />
+            <LearnQuickActions
+              model={model}
+              onAction={onAction}
+            />
           )}
         >
           <LearnSettings model={model} />
