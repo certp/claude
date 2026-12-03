@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 
-import { isReleaseVersion, isVersionIncrease } from '../src/core/semver.ts';
+import { isReleaseVersion, isVersionIncrease } from '#/core/semver.ts';
 
 const [base, head] = process.argv.slice(2);
 assert.ok(base && head, 'Usage: node scripts/check-version.ts <base SHA> <head SHA>');

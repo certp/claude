@@ -7,6 +7,24 @@ import ts from '@typescript/typescript6';
 import { test } from 'vite-plus/test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const packageImports: Record<string, string> = JSON.parse(
+  readFileSync(join(root, 'package.json'), 'utf8'),
+).imports;
+
+function resolveSourceImport(specifier: string) {
+  for (const [pattern, target] of Object.entries(packageImports)) {
+    const prefix = pattern.slice(0, -1);
+    if (pattern.endsWith('*') && specifier.startsWith(prefix)) {
+      return resolve(root, target.replace('*', specifier.slice(prefix.length)));
+    }
+  }
+  throw new Error('Unmapped source import: ' + specifier);
+}
+
+function sourceDomain(path: string) {
+  const parts = path.replaceAll('\\', '/').split('/');
+  return parts[1] === 'features' || parts[1] === 'shared' ? parts[2] : parts[1];
+}
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -45,7 +63,7 @@ test('domain modules parse, import and form an acyclic dependency graph', async 
       )
         return [];
       const name = statement.moduleSpecifier.text;
-      if (name.startsWith('#/')) return [resolve(root, 'src', name.slice(2))];
+      if (name.startsWith('#/')) return [resolveSourceImport(name)];
       if (!name.startsWith('.')) return [];
       return [resolve(dirname(path), name.endsWith('.ts') ? name : name + '.ts')];
     });
@@ -77,7 +95,7 @@ test('React UI does not use legacy DOM controllers', () => {
       'Imperative application UI: ' + relative(root, path),
     );
   }
-  for (const path of ['src/app.js', 'src/learn/learn-controller.js', 'src/exam/exam-controller.js'])
+  for (const path of ['src/app.js', 'src/features/learn/learn-controller.js', 'src/features/exam/exam-controller.js'])
     assert.ok(
       !walk(join(root, 'src')).includes(join(root, path)),
       'Legacy DOM adapter must be removed: ' + path,
@@ -86,7 +104,7 @@ test('React UI does not use legacy DOM controllers', () => {
 
 test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   const config = readFileSync(join(root, 'vite.config.ts'), 'utf8');
-  const rootRoute = readFileSync(join(root, 'src/routes/__root.tsx'), 'utf8');
+  const rootRoute = readFileSync(join(root, 'src/app/routes/__root.tsx'), 'utf8');
   const styles = readFileSync(join(root, 'styles/app.css'), 'utf8');
   const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   assert.ok(packageJson.dependencies['@tanstack/react-router']);
@@ -106,7 +124,7 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   assert.doesNotMatch(bankSource, /\b(?:BANK_LOADING|BY_ID|DATA)\b/, 'No global bank registry');
   assert.doesNotMatch(rootRoute, /QueryClientProvider/);
   assert.doesNotMatch(bankSource, /\bfetch\(/);
-  const practiceRoute = readFileSync(join(root, 'src/routes/$cert.$mode.tsx'), 'utf8');
+  const practiceRoute = readFileSync(join(root, 'src/app/routes/$cert.$mode.tsx'), 'utf8');
   assert.doesNotMatch(practiceRoute, /ssr:/);
   assert.match(practiceRoute, /createRoute\(/);
   assert.match(practiceRoute, /loadQuestionBank\(cert\)/);
@@ -114,7 +132,7 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   assert.doesNotMatch(config, /tanstackStart/);
   assert.match(config, /tailwindcss\(\)/);
   const html = readFileSync(join(root, 'index.html'), 'utf8');
-  const entry = readFileSync(join(root, 'src/main.tsx'), 'utf8');
+  const entry = readFileSync(join(root, 'src/app/main.tsx'), 'utf8');
   assert.match(html, /<meta[^>]+name="robots"[^>]+content="noindex"/i);
   assert.match(entry, /RouterProvider/);
   assert.match(entry, /createRoot/);
@@ -145,9 +163,9 @@ test('session and memory rendering use reactive snapshots rather than mirrored s
     assert.doesNotMatch(source, /\b(?:LS\.(?:get|set)|localStorage\.)/, relative(root, path));
     assert.doesNotMatch(source, /\bcurrent\.current\b/, relative(root, path));
   }
-  const practice = readFileSync(join(root, 'src/practice/PracticePage.tsx'), 'utf8');
+  const practice = readFileSync(join(root, 'src/features/practice/PracticePage.tsx'), 'utf8');
   assert.doesNotMatch(practice, /react\/set-state-in-effect/);
-  const tag = readFileSync(join(root, 'src/memory/MemoryTag.tsx'), 'utf8');
+  const tag = readFileSync(join(root, 'src/features/memory/MemoryTag.tsx'), 'utf8');
   assert.match(tag, /useMemoryStats\(/);
 });
 
@@ -160,7 +178,7 @@ test('modal interactions use shared shadcn primitives instead of native dialog c
 });
 
 test('shared UI primitives remain composable and feature code uses their public API', () => {
-  const components = join(root, 'src/ui/components');
+  const components = join(root, 'src/shared/ui/components');
   const select = readFileSync(join(components, 'select.tsx'), 'utf8');
   for (const part of ['SelectTrigger', 'SelectValue', 'SelectContent', 'SelectItem']) {
     assert.ok(select.includes(part), 'Missing Select composition part: ' + part);
@@ -172,7 +190,7 @@ test('shared UI primitives remain composable and feature code uses their public 
   for (const path of walk(join(root, 'src')).filter((path) => /\.tsx?$/.test(path))) {
     const source = readFileSync(path, 'utf8');
     assert.doesNotMatch(source, /\bbuttonClass\(/, relative(root, path));
-    if (!path.includes('/ui/components/')) {
+    if (!path.includes('/shared/ui/components/')) {
       assert.doesNotMatch(source, /from ['"]@base-ui\/react\//, relative(root, path));
     }
   }
@@ -204,7 +222,18 @@ test('native package imports and TypeScript 7 are the only alias/compiler config
   const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const tsconfig = JSON.parse(readFileSync(join(root, 'tsconfig.json'), 'utf8'));
   const config = readFileSync(join(root, 'vite.config.ts'), 'utf8');
-  assert.equal(packageJson.imports['#/*'], './src/*');
+  assert.deepEqual(packageJson.imports, {
+    '#/backup/*': './src/features/backup/*',
+    '#/catalog/*': './src/catalog/*',
+    '#/core/*': './src/shared/core/*',
+    '#/exam/*': './src/features/exam/*',
+    '#/home/*': './src/features/home/*',
+    '#/learn/*': './src/features/learn/*',
+    '#/memory/*': './src/features/memory/*',
+    '#/practice/*': './src/features/practice/*',
+    '#/routes/*': './src/app/routes/*',
+    '#/ui/*': './src/shared/ui/*'
+  });
   assert.equal(tsconfig.compilerOptions.paths, undefined);
   assert.doesNotMatch(config, /resolve:\s*\{\s*alias:/);
   assert.match(packageJson.devDependencies.typescript, /^7\./);
@@ -224,17 +253,17 @@ test('native package imports and TypeScript 7 are the only alias/compiler config
       if (specifier.startsWith('.')) {
         const target = relative(root, resolve(dirname(path), specifier)).replaceAll('\\', '/');
         if (target.startsWith('src/') && dirname(target) !== dirname(source)) {
-          assert.equal(target.split('/')[1], source.split('/')[1], source + ': ' + specifier);
+          assert.equal(sourceDomain(target), sourceDomain(source), source + ': ' + specifier);
         }
       }
       if (!specifier.startsWith('#/')) continue;
       assert.match(specifier, /\.tsx?$/, source);
-      assert.ok(existsSync(resolve(root, 'src', specifier.slice(2))), source + ': ' + specifier);
-      const owner = source.split('/')[1];
+      assert.ok(existsSync(resolveSourceImport(specifier)), source + ': ' + specifier);
+      const owner = sourceDomain(source);
       const dependency = specifier.split('/')[1];
       if (ts.isImportDeclaration(statement) && statement.importClause?.isTypeOnly) continue;
       if (ts.isExportDeclaration(statement) && statement.isTypeOnly) continue;
-      if (source.startsWith('src/ui/components/')) {
+      if (source.startsWith('src/shared/ui/components/')) {
         assert.ok(
           dependency === 'ui' || specifier === '#/core/i18n.ts',
           source + ': design-system primitive imports a feature',
@@ -269,9 +298,22 @@ test('practice components and session composition have a single domain owner', (
     'practice',
     'question',
   ]) {
-    assert.ok(!existsSync(join(root, 'src/ui', name)), 'Legacy practice entrypoint: ' + name);
+    assert.ok(!existsSync(join(root, 'src/shared/ui', name)), 'Legacy practice entrypoint: ' + name);
   }
-  assert.ok(!existsSync(join(root, 'src/core/practice-session.ts')));
-  assert.ok(existsSync(join(root, 'src/practice/PracticePage.tsx')));
+  assert.ok(!existsSync(join(root, 'src/shared/core/practice-session.ts')));
+  assert.ok(existsSync(join(root, 'src/features/practice/PracticePage.tsx')));
   assert.ok(existsSync(join(root, 'src/catalog/question-format.ts')));
+});
+
+test('source root contains only the approved architecture groups', () => {
+  assert.deepEqual(readdirSync(join(root, 'src')).sort(), ['app', 'catalog', 'features', 'shared']);
+  assert.deepEqual(readdirSync(join(root, 'src/features')).sort(), [
+    'backup',
+    'exam',
+    'home',
+    'learn',
+    'memory',
+    'practice',
+  ]);
+  assert.deepEqual(readdirSync(join(root, 'src/shared')).sort(), ['core', 'ui']);
 });

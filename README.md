@@ -8,19 +8,19 @@ TanStack Router / React practice app with Tailwind CSS v4 and four client-side c
 
 ## Repository structure
 
-- `src/routes/`: Typed code-based routes and metadata.
-- `src/main.tsx`: React 19 browser entry point.
-- `src/router.tsx`: explicit typed TanStack Router route tree.
-- `src/practice/PracticePage.tsx`: React page composition and persisted session lifecycle.
-- `src/home/HomePage.tsx`, `src/backup/BackupPanel.tsx`: React home and full backup components.
-- `src/learn/LearnPage.tsx`, `src/exam/ExamPage.tsx`: React practice pages, domain transitions, and session hooks.
+- `src/app/routes/`: Typed code-based routes and metadata.
+- `src/app/main.tsx`: React 19 browser entry point.
+- `src/app/router.tsx`: explicit typed TanStack Router route tree.
+- `src/features/practice/PracticePage.tsx`: React page composition and persisted session lifecycle.
+- `src/features/home/HomePage.tsx`, `src/features/backup/BackupPanel.tsx`: React home and full backup components.
+- `src/features/learn/LearnPage.tsx`, `src/features/exam/ExamPage.tsx`: React practice pages, domain transitions, and session hooks.
 - `vite.config.ts`: Vite+, Tailwind v4, Vitest, Oxlint and Oxfmt configuration.
-- `src/core/`: legacy hash routing, storage and question-session helpers.
+- `src/shared/core/`: legacy hash routing, storage and question-session helpers.
 - `src/catalog/`: certificate blueprints, question-bank loading and selection controls.
-- `src/learn/`, `src/exam/`: session persistence and React pages; exam sampling, scoring and review.
-- `src/memory/`, `src/backup/`: learning ledger, statistics, journal recovery and full backup.
-- `src/home/`, `src/ui/`: home and generic UI components.
-- `src/practice/`: shared practice shell, question composition and navigation.
+- `src/features/learn/`, `src/features/exam/`: session persistence and React pages; exam sampling, scoring and review.
+- `src/features/memory/`, `src/features/backup/`: learning ledger, statistics, journal recovery and full backup.
+- `src/features/home/`, `src/shared/ui/`: home and generic UI components.
+- `src/features/practice/`: shared practice shell, question composition and navigation.
 - See [architecture](docs/architecture.md) and [AI review skill](.agents/skills/code-review/SKILL.md).
 - `styles/app.css`: Tailwind v4 theme tokens, custom responsive variant, animations and minimal global base. Component styles live in JSX utility classes.
 - `tests/architecture.test.ts`: module syntax, dependency graph and HTML shell checks.
@@ -130,7 +130,7 @@ Run `npm test -- tests/memory.test.ts` for memory rules, merging, storage recove
 
 ## Architecture and development
 
-TanStack Router owns browser routing and route loaders; Vite owns the static HTML entry and bundling; React owns every screen including Home, Backup, Learn, Exam setup/run/results/review, and confirmation dialogs. State is scoped to page hooks; timers and keyboard listeners use effect cleanup. Domain transitions, scoring and storage are independent of React. No imperative HTML screen rendering remains; only curated question-bank rich text is rendered as HTML. The question banks, algorithms, persistence, and wire formats remain unchanged. Tailwind v4 uses CSS-first configuration, Preflight and Vite's official plugin. All component, state, rich-text and responsive styling lives in JSX utilities; the only stylesheet contains theme tokens, global base, animation tokens and the compact breakpoint variant. Shared utility variants for buttons and segmented controls live in `src/practice/classes.ts`. Semantic class markers retained by regression tests are not CSS rules. Tailwind v4 targets Safari 16.4+, Chrome 111+ and Firefox 128+; older Safari 15 is not supported.
+TanStack Router owns browser routing and route loaders; Vite owns the static HTML entry and bundling; React owns every screen including Home, Backup, Learn, Exam setup/run/results/review, and confirmation dialogs. State is scoped to page hooks; timers and keyboard listeners use effect cleanup. Domain transitions, scoring and storage are independent of React. No imperative HTML screen rendering remains; only curated question-bank rich text is rendered as HTML. The question banks, algorithms, persistence, and wire formats remain unchanged. Tailwind v4 uses CSS-first configuration, Preflight and Vite's official plugin. All component, state, rich-text and responsive styling lives in JSX utilities; the only stylesheet contains theme tokens, global base, animation tokens and the compact breakpoint variant. Shared utility variants for buttons and segmented controls live in `src/features/practice/classes.ts`. Semantic class markers retained by regression tests are not CSS rules. Tailwind v4 targets Safari 16.4+, Chrome 111+ and Firefox 128+; older Safari 15 is not supported.
 
 Run `npm test` for Vitest domain, architecture, and SSR component checks, or `npm run test:watch` during development. To run E2E against the production build, run `npm run build`, then `npx playwright install chromium firefox webkit` and `npm run test:e2e`. Use `npm run test:e2e -- --project=webkit` for a single engine, or `npm run test:e2e:ui` for interactive debugging. CI builds with the project subpath and tests all three browser engines.
 

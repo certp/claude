@@ -1,30 +1,34 @@
 # Architecture
 
-## Domain ownership
+## Source layout
 
 ```
 src/
-  routes/        # Routing and loading
-  home/          # Certificate dashboard
-  practice/      # Practice shell, session composition, navigation and question UI
-    question/    # Header, stem, choices, feedback, explanation and protected surfaces
-  learn/         # Learning workflow, controls and question panel
-  exam/          # Exam setup, run, navigation, result, review and scoring
-  memory/        # Retention model, statistics and individual charts
-  catalog/       # Certificate data, question formatting, readers and worker protocols
-  backup/        # Backup panel, transfer controller, form and portable data format
-  core/          # Storage, i18n, runtime utilities and session operations
-  ui/            # Generic app UI and reusable shadcn/Base UI primitives
-    components/  # Design-system primitives
+  app/                 # Application entry, router, route composition
+    routes/
+  features/            # Business capabilities and their local UI/state
+    home/
+    practice/
+      question/
+    learn/
+    exam/
+    memory/
+    backup/
+  shared/              # Reusable runtime and design system
+    core/
+    ui/
+      components/
+  catalog/             # Question data, formatting, workers and engine boundary
+    private/           # Generated from the private submodule, never committed
 ```
 
-Routes and the practice shell compose features. Learn and exam own their workflow state; shared practice components render the question, controls and navigation. Catalog owns pure question formatting used by both the worker and the UI. Memory owns forecasts and individual visualization components; backup owns its stateful transfer controller and its presentation. Do not put business components into generic UI or make new compatibility barrels.
+Only these four groups are allowed at the source root. New features belong in features; generic reusable infrastructure belongs in shared. Application composition lives in app. Catalog is a separate boundary because the generated private codec is materialized at src/catalog/private/codec.ts and the existing engine contract must remain intact. Do not create a top-level folder for every feature.
 
-The practice shell is an orchestration boundary that can import learn/exam pages; their leaf components can import shared practice UI, but must not import the shell or session factory. Core runtime services must not import features. Catalog must not import UI/workflow modules. Design-system primitives may only depend on generic UI, the shared i18n service for localized accessible labels, and external libraries.
+The practice shell composes learn/exam pages; their leaf components can use shared practice UI, but must not import the shell or session factory. Shared core runtime services must not import features. Catalog must not import UI/workflow modules. Design-system primitives may only depend on generic UI, the shared i18n service for localized accessible labels, and external libraries.
 
 ## Native imports and tooling
 
-Use package.json native imports mapping `#/*` to `./src/*` with explicit .ts or .tsx extensions for cross-domain source imports. Relative imports are suitable for colocated code, worker URLs and non-source build inputs. No separate Vite aliases or TypeScript paths. Architecture tests resolve native subpaths and check domain ownership, design-system boundaries and the acyclic pure-domain module graph.
+Use native package.json subpath imports with explicit .ts or .tsx extensions across domains. Aliases express logical ownership, independent of the physical grouping: `#/exam/*` maps to `./src/features/exam/*`, `#/core/*` maps to `./src/shared/core/*`, `#/ui/*` maps to `./src/shared/ui/*`, and `#/routes/*` maps to `./src/app/routes/*`. Catalog stays at `#/catalog/*`. Use relative imports for colocated modules and worker URLs. Do not configure Vite aliases, TypeScript paths, or a duplicate catch-all alias. Architecture tests resolve the package mapping, enforce source root groups and check dependency direction and the acyclic pure-domain module graph.
 
 Run `npm run typecheck` with native TypeScript 7.0.2. The AST architecture test uses the isolated TypeScript 6 compiler API because TS7.0 has no stable programmatic API. Remove that compatibility dependency when an alternative is available.
 

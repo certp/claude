@@ -30,7 +30,7 @@ Use the Inter / Segoe UI / system sans-serif stack and system monospace for code
 
 ## 4. Components and interactions
 
-Use locally owned shadcn/ui components in [src/ui/components](src/ui/components), Base UI (`base-nova`), React 19, Tailwind v4 and Lucide. Prefer an existing shared component over creating a new one. Add missing primitives using shadcn conventions; do not rebuild modal behavior or single-choice selection from scratch. Use CVA and cn for reusable variants. Compose Base UI triggers and close controls with `render`, not `asChild`. Keep styling in JSX utilities; global CSS is reserved for tokens, base styles and shared animations.
+Use locally owned shadcn/ui components in [src/shared/ui/components](src/shared/ui/components), Base UI (`base-nova`), React 19, Tailwind v4 and Lucide. Prefer an existing shared component over creating a new one. Add missing primitives using shadcn conventions; do not rebuild modal behavior or single-choice selection from scratch. Use CVA and cn for reusable variants. Compose Base UI triggers and close controls with `render`, not `asChild`. Keep styling in JSX utilities; global CSS is reserved for tokens, base styles and shared animations.
 
 | Pattern                                         | Component                          |
 | ----------------------------------------------- | ---------------------------------- |

@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import { isReleaseVersion } from '../src/core/semver.ts';
+import { isReleaseVersion } from '#/core/semver.ts';
 import { compileQuestionBanks } from './compile-question-banks.ts';
 import { deriveBuildMaterial } from './private/build-material.ts';
 

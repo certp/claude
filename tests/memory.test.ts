@@ -419,7 +419,7 @@ test('idempotent storage journal and quota recovery', () => {
   assert.equal(readMemoryLedger(storage).events.length, 2);
   assert.throws(() => writeMemoryEvents([event('learn1', false)], storage));
   assert.equal(readMemoryLedger(storage).events.length, 2, 'conflict must not alter local ledger');
-  const homePage = readFileSync(new URL('../src/home/HomePage.tsx', import.meta.url), 'utf8');
+  const homePage = readFileSync(new URL('../src/features/home/HomePage.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(homePage, /ans:\{\}|checked:\{\}|LS\.set/);
 });
 
