@@ -24,8 +24,6 @@ export default class TimingReporter implements Reporter {
   onBegin(config: FullConfig) {
     this.workers = config.workers;
     if (config.shard) this.shard = config.shard.current + '/' + config.shard.total;
-    const shard = process.env.E2E_SHARD;
-    if (shard && /^\d+\/\d+$/.test(shard)) this.shard = shard;
   }
 
   onTestEnd(test: TestCase, result: TestResult) {

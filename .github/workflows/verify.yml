@@ -113,44 +113,12 @@ jobs:
           for path in /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max; do
             if test -r "$path"; then printf '%s: ' "$path"; cat "$path"; fi
           done
-      - name: Run browser regressions with full diagnostics
-        env:
-          E2E_BROWSER: ${{ matrix.browser }}
-          E2E_SHARD: ${{ matrix.shard }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "$E2E_BROWSER" == webkit ]]; then
-            # Match exact title suffixes and verify coverage for the weighted partitions.
-            pattern=$(node --input-type=module -e '
-              import { readFileSync } from "node:fs";
-              const titles = readFileSync("tests/e2e/webkit-shard-1.txt", "utf8")
-                .split("\n").filter(line => line && !line.startsWith("#"))
-                .map(line => line.split(" > ").at(-1));
-              if (!titles.length || new Set(titles).size !== titles.length) process.exit(1);
-              console.log("(?:" + titles.map(title => RegExp.escape(title)).join("|") + ")$");
-            ')
-            selected=$(grep -c '^[^#[:space:]]' tests/e2e/webkit-shard-1.txt)
-            inventory=$(npm run test:e2e -- --project=webkit --list --reporter=list)
-            total=$(printf '%s\n' "$inventory" | sed -nE 's/^Total: ([0-9]+) tests? in .*$/\1/p')
-            test -n "$total"
-            test "$total" -gt "$selected"
-            if [[ "$E2E_SHARD" == 1/2 ]]; then
-              filter=--grep
-              expected=$selected
-            else
-              filter=--grep-invert
-              expected=$((total - selected))
-            fi
-            npm run test:e2e -- --project=webkit "$filter" "$pattern" | tee "$RUNNER_TEMP/webkit-timing.log"
-            actual=$(awk '/^E2E_TIMING webkit / { print $3 }' "$RUNNER_TEMP/webkit-timing.log" | sort -u | wc -l)
-            if [[ "$actual" -ne "$expected" ]]; then
-              echo "::error::WebKit partition expected $expected tests but observed $actual"
-              exit 1
-            fi
-          else
-            npm run test:e2e -- --project=chromium --project=firefox
-          fi
+      - name: Run Chromium and Firefox regressions with full diagnostics
+        if: matrix.browser == 'chromium-firefox'
+        run: npm run test:e2e -- --project=chromium --project=firefox
+      - name: Run WebKit shard with full diagnostics
+        if: matrix.browser == 'webkit'
+        run: npm run test:e2e -- --project=webkit --shard=${{ matrix.shard }}
       - name: Exercise controlled synthetic diagnostic failure
         if: matrix.browser == 'chromium-firefox'
         env:
