@@ -2,7 +2,7 @@
 
 Prefer capability ownership over generic folders. Routes orchestrate, learn and exam own their workflow, memory owns retention and statistics, catalog owns protected data access, and backup owns portability. Shared shadcn primitives remain in UI. Move shared practice and question rendering to a dedicated practice domain, compose large screens from purpose-specific components, and avoid barrel exports that hide cycles.
 
-Native package imports use `#/*` mapped to `./src/*` with explicit .ts or .tsx extensions. Prefer these for cross-folder imports and relative paths for colocated code and worker URLs. Existing @ aliases are transitional; remove after migrating consumers.
+Native package imports use `#/*` mapped to `./src/*` with explicit .ts or .tsx extensions. Prefer these for cross-folder imports and relative paths for colocated code and worker URLs. Do not configure separate Vite aliases or TypeScript paths.
 
 Run `npm run typecheck` with native TypeScript 7.0.2. The AST architecture test uses the isolated TypeScript 6 compiler API because TS7.0 has no stable programmatic API. Remove that compatibility dependency when an alternative is available.
 
@@ -12,7 +12,6 @@ Keep the generated private engine paths intact. Preserve worker-only protected r
 
 ## Remaining refactor
 
-- Extract question header, stem, choices, explanation, feedback and tips.
-- Separate practice shell, map and navigation from generic UI.
+- Question header, stem, choices, explanation, feedback and tips are extracted under ui/question; shared top bar and map are extracted under ui/practice. Move the shared practice modules into their domain and remove transitional entrypoints.
 - Decompose ExamRun, LearnPage, MemoryOverviewCharts and BackupPanel.
-- Migrate all callers and remove legacy aliases; extend architecture tests to resolve native aliases and enforce dependency direction.
+- Convert remaining cross-folder relative imports and extend architecture tests to resolve native aliases and enforce dependency direction.

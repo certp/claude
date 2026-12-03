@@ -198,3 +198,24 @@ test('private question bank inputs match the checked-out submodule', () => {
     );
   }
 });
+
+test('native package imports and TypeScript 7 are the only alias/compiler configuration', () => {
+  const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const tsconfig = JSON.parse(readFileSync(join(root, 'tsconfig.json'), 'utf8'));
+  const config = readFileSync(join(root, 'vite.config.ts'), 'utf8');
+  assert.equal(packageJson.imports['#/*'], './src/*');
+  assert.equal(tsconfig.compilerOptions.paths, undefined);
+  assert.doesNotMatch(config, /resolve:\s*\{\s*alias:/);
+  assert.match(packageJson.devDependencies.typescript, /^7\./);
+  for (const path of walk(join(root, 'src')).filter((file) => /\.tsx?$/.test(file))) {
+    if (path.includes('/private/')) continue;
+    const ast = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
+    for (const statement of ast.statements) {
+      if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier))
+        continue;
+      const specifier = statement.moduleSpecifier.text;
+      assert.ok(!specifier.startsWith('@/'), relative(root, path));
+      if (specifier.startsWith('#/')) assert.match(specifier, /\.tsx?$/, relative(root, path));
+    }
+  }
+});

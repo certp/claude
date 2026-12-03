@@ -9,7 +9,7 @@ Read AGENTS.md, docs/architecture.md and DESIGN.md for UI. Inspect the diff and 
 
 - [ ] Correctness: learning, exam setup/run/result/review, scoring, memory, backup, locale switching, loading, errors, retry and stale responses.
 - [ ] Architecture: thin routes, clear domain ownership, pure shared primitives, purposeful component composition, no cycles, duplicated logic or speculative abstractions.
-- [ ] Imports: new cross-folder imports use native #/ with explicit TS extensions; no new legacy aliases; preserve worker URL resolution.
+- [ ] Imports: new cross-folder imports use native #/ with explicit TS extensions; no legacy aliases or duplicate path mappings; preserve worker URL resolution.
 - [ ] TypeScript: strict native TS7 typecheck; no unjustified any, assertions, ignore or suppression. Legacy compiler API confined to AST tests.
 - [ ] React 19: pure rendering, stable identity and keys, no mirrored derived state, correct effect dependencies, cleanup and cancellation. Use context shorthand and useEffectEvent only where appropriate.
 - [ ] UX: shadcn composition, DESIGN.md spacing, translated labels, accessibility, focus and responsive layout. Answer checking, locale changes and review navigation must not flicker or jump.
