@@ -1,7 +1,8 @@
 import { flushSync } from 'react-dom';
 
 const FRAME_SELECTOR = '[data-reading-frame]';
-const PENDING_SELECTOR = '[aria-busy="true"][data-reading-content], [data-surface-status="loading"]';
+const PENDING_SELECTOR =
+  '[aria-busy="true"][data-reading-content], [data-surface-status="loading"]';
 const MAX_HOLD_MS = 1500;
 let sequence = 0;
 
