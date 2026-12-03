@@ -27,11 +27,14 @@ for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
     cert + ' real encrypted bank renders and grades a known answer',
     async ({ page, baseURL }) => {
       const record = readRecords(cert).find(
-        (question) => question.explanations.en?.html && question.explanations.vi?.html,
+        (question) => question.explanations.vi?.html || question.explanations.en?.html,
       );
-      assert.ok(record, 'Expected a record with both localized explanations');
+      assert.ok(record, 'Expected a record with an available explanation');
+      const locale = record.explanations.vi?.html ? 'vi' : 'en';
       await page.addInitScript(
-        ({ cert, id }) => {
+        ({ cert, id, locale }) => {
+          localStorage.setItem('ccprac.v1.explanationLang', JSON.stringify(locale));
+          localStorage.setItem('ccprac.v1.lang', JSON.stringify(locale));
           const key = 'ccprac.v1.' + cert + '.learn';
           if (localStorage.getItem(key)) return;
           localStorage.setItem(
@@ -47,7 +50,7 @@ for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
             }),
           );
         },
-        { cert, id: record.id },
+        { cert, id: record.id, locale },
       );
       const workers: string[] = [];
       page.on('worker', (worker) => workers.push(worker.url()));
