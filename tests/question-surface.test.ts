@@ -13,6 +13,7 @@ import {
 import { createWorkerTransport } from '../src/catalog/question-worker-client';
 import { workerCodec } from '../src/catalog/question-worker-protocol';
 import type { QuestionView } from '../src/catalog/types';
+import './fixtures/init-surface-parser.ts';
 
 const fixture: QuestionView = {
   id: 'fixture',

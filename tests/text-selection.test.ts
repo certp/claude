@@ -17,6 +17,7 @@ import {
   selectionBoundary,
 } from '../src/catalog/text-selection';
 import type { QuestionView } from '../src/catalog/types';
+import './fixtures/init-surface-parser.ts';
 
 const request: SurfaceRequest = {
   section: 'stem',

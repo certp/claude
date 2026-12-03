@@ -249,7 +249,7 @@ pub extern "C" fn input(length: usize) -> usize {
     clear();
     INPUT.with_borrow_mut(|input| {
         input.resize(length, 0);
-        input.as_ptr() as usize
+        input.as_mut_ptr() as usize
     })
 }
 
