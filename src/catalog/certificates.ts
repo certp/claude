@@ -13,7 +13,7 @@ const CERTS: Certificate[] = [
     code: 'CCAO-F',
     name: 'Claude Certified Associate',
     sub: 'Foundations',
-    accent: '#334155',
+    accent: '#0e7490',
     desc: 'cert.ccao.description',
   },
   {
