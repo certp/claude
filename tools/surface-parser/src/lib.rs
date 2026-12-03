@@ -150,12 +150,12 @@ fn text(output: &mut Vec<u16>, style: u16, token: &[u16]) {
 }
 
 fn parse(input: &[u16], output: &mut Vec<u16>) {
-    let mut stack: Vec<&[u16]> = Vec::new();
+    let mut stack: Vec<(&[u16], u16)> = Vec::new();
+    let mut style = 0;
     let mut lists: Vec<(bool, u32)> = Vec::new();
     let mut cursor = 0;
     while cursor < input.len() {
         let rest = &input[cursor..];
-        let style = flags(&stack);
         if starts(rest, "<!--")
             && let Some(end) = find(&rest[4..], "-->")
         {
@@ -206,11 +206,12 @@ fn parse(input: &[u16], output: &mut Vec<u16>) {
             if one_of(tag, &["ul", "ol"]) {
                 lists.pop();
             }
-            if let Some(index) = stack.iter().rposition(|open| {
+            if let Some(index) = stack.iter().rposition(|(open, _)| {
                 open.len() == tag.len() && open.iter().zip(tag).all(|(&a, &b)| {
                     (a as u8).eq_ignore_ascii_case(&(b as u8))
                 })
             }) {
+                style = stack[index].1;
                 stack.truncate(index);
             }
             continue;
@@ -229,7 +230,8 @@ fn parse(input: &[u16], output: &mut Vec<u16>) {
         if !one_of(tag, &["hr", "img", "input", "wbr", "meta", "link"])
             && !token.ends_with(&[47, 62])
         {
-            stack.push(tag);
+            stack.push((tag, style));
+            style |= flags(&[tag]);
         }
         if eq_ascii(tag, "hr") {
             newline(output, style);
