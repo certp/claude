@@ -9,7 +9,10 @@ export type Language = 'en' | 'vi' | 'both';
 
 export type DisplayLanguage = Exclude<Language, 'both'>;
 
-export type StudyLanguage = DisplayLanguage | 'bilingual';
+export type StudyLanguage =
+  | DisplayLanguage
+  | 'bilingual'
+  | `bilingual:${Exclude<DisplayLanguage, 'en'>}`;
 
 export type Choice = { k: string; h: string };
 
@@ -27,7 +30,7 @@ export type QuestionContent = {
   o: Choice[];
   m: number;
   qualityFlags?: string[];
-  translation?: { q: string; choices: Record<string, string> };
+  translation?: { q: string; choices: Record<string, string>; locale?: DisplayLanguage };
 };
 
 export type QuestionSolution = {

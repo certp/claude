@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
@@ -33,7 +32,7 @@ export function useUiLanguage() {
   return [language, setLanguage] as const;
 }
 
-function useQuestionPreference() {
+export function useStudyQuestionLanguage() {
   const [stored] = useStorageSnapshot(questionLanguageKeys);
   const report = useStorageNotice();
   const language = normalizeStudyLanguage(stored);
@@ -46,27 +45,9 @@ function useQuestionPreference() {
 }
 
 export function useQuestionLanguage() {
-  const [language, setLanguage] = useQuestionPreference();
+  const [language, setLanguage] = useStudyQuestionLanguage();
 
   return [examLanguage(language), setLanguage] as const;
-}
-
-export function useStudyQuestionLanguage() {
-  const [language, setPreferredLanguage] = useQuestionPreference();
-  const [uiLanguage] = useUiLanguage();
-  const [useUi, setUseUi] = useState(false);
-
-  return {
-    language,
-    questionLanguage: useUi ? uiLanguage : language,
-    targetQuestionLanguage: useUi ? language : uiLanguage,
-    canSwitchQuestionLanguage: language !== uiLanguage,
-    switchQuestionLanguage: () => setUseUi((value) => !value),
-    setLanguage: (next: StudyLanguage) => {
-      setPreferredLanguage(next);
-      setUseUi(false);
-    },
-  };
 }
 
 export function useExplanationLanguage() {

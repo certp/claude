@@ -11,18 +11,16 @@ import type {
   ReviewFilter,
   ReviewStatus,
   QuestionGrades,
-  StudyLanguage,
 } from '../catalog/types';
 import { useQuestionReader } from '../catalog/useQuestionReader';
 import { useUiTranslation } from '../core/i18n';
-import type { ExplanationPreference } from '../core/language';
 import { displayedQuestion } from '../core/question-session.ts';
 import { useExplanationLanguage, useStudyQuestionLanguage } from '../core/useLanguagePreference';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
-import { LanguageSelect, LanguageToggle } from '../ui/LanguageSelect';
+import { LanguageSelect } from '../ui/LanguageSelect';
 import { QuestionCard, Explanation } from '../ui/QuestionCard';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { exSel } from './exam-session.ts';
@@ -51,9 +49,8 @@ export function ExamReview({
   selection: ReviewSelection | null;
 }) {
   const { bank, session, grades } = props;
-  const languageModel = useStudyQuestionLanguage();
-  const [explanationLanguage, explanationPreference, setExplanationPreference] =
-    useExplanationLanguage();
+  const [language, setLanguage] = useStudyQuestionLanguage();
+  const [explanationLanguage] = useExplanationLanguage();
   const { filter, id: activeId } = selection ?? {};
   const sectionRef = useRef<HTMLElement>(null);
   const questionRef = useRef<HTMLElement>(null);
@@ -64,8 +61,10 @@ export function ExamReview({
     question: rawQuestion,
     error,
     solutionLoading,
+    questionLoading,
+    translationError,
     retry,
-  } = useQuestionReader(bank, id, true, languageModel.questionLanguage, explanationLanguage);
+  } = useQuestionReader(bank, id, true, language, explanationLanguage);
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
   const ready = !id || rawQuestion?.id === id;
@@ -87,19 +86,18 @@ export function ExamReview({
     <ExamReviewContent
       {...props}
       filter={filter}
-      language={languageModel.language}
-      onLanguageChange={languageModel.setLanguage}
       headerAction={
-        languageModel.canSwitchQuestionLanguage && (
-          <LanguageToggle
-            kind="question"
-            target={languageModel.targetQuestionLanguage}
-            onClick={languageModel.switchQuestionLanguage}
-          />
-        )
+        <LanguageSelect
+          id="question-language-select"
+          kind="study"
+          language={language}
+          onChange={setLanguage}
+          compact
+        />
       }
-      explanationPreference={explanationPreference}
-      onExplanationChange={setExplanationPreference}
+      questionLoading={questionLoading}
+      translationError={translationError}
+      switchLanguage
       sectionRef={sectionRef}
       questionRef={questionRef}
       reviewedIds={reviewedIds}
@@ -125,26 +123,24 @@ export function ExamReviewContent({
   id,
   question,
   questionError,
+  questionLoading,
+  translationError,
   solutionLoading,
   retryQuestion,
   grades,
-  language = 'en',
-  onLanguageChange,
   headerAction,
-  explanationPreference = 'auto',
-  onExplanationChange,
+  switchLanguage,
 }: Omit<ReviewProps, 'bank' | 'activeId'> & {
   reviewedIds: string[];
   id: string;
   question: Question | null;
   questionError?: Error;
+  questionLoading?: boolean;
+  translationError?: Error;
   solutionLoading?: boolean;
   retryQuestion?: () => void;
-  language?: StudyLanguage;
-  onLanguageChange?: (language: StudyLanguage) => void;
   headerAction?: ReactNode;
-  explanationPreference?: ExplanationPreference;
-  onExplanationChange?: (language: ExplanationPreference) => void;
+  switchLanguage?: boolean;
 }) {
   const { t } = useUiTranslation();
   if (!filter) return null;
@@ -188,26 +184,6 @@ export function ExamReviewContent({
           </button>
         ))}
       </div>
-      {id && (onLanguageChange || onExplanationChange) && (
-        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-          {onLanguageChange && (
-            <LanguageSelect
-              id="review-language-select"
-              kind="study"
-              language={language}
-              onChange={onLanguageChange}
-            />
-          )}
-          {onExplanationChange && (
-            <LanguageSelect
-              id="review-explanation-language-select"
-              kind="explanation"
-              language={explanationPreference}
-              onChange={onExplanationChange}
-            />
-          )}
-        </div>
-      )}
       {id && !question ? (
         <div className="min-h-[calc(100dvh-6rem)] text-sm text-muted">
           <QuestionLoadError
@@ -243,6 +219,12 @@ export function ExamReviewContent({
                 )
               }
             />
+            {(questionLoading || translationError) && (
+              <QuestionLoadError
+                loading={questionLoading}
+                retry={retryQuestion}
+              />
+            )}
             <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted">
               <b>{t('exam.selected')}</b> {answerLetters(question, selected)} ·{' '}
               <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
@@ -251,7 +233,7 @@ export function ExamReviewContent({
             <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
               <Explanation
                 question={question}
-                switchLanguage={!!onExplanationChange}
+                switchLanguage={switchLanguage}
                 loading={solutionLoading}
                 error={questionError}
                 retry={retryQuestion}
