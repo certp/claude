@@ -153,7 +153,7 @@ export function LearnPage({
                 <>
                   <Card
                     ref={card}
-                    className={questionPanelClass + ' scroll-mt-32 sm:scroll-mt-20'}
+                    className={questionPanelClass + ' scroll-mt-20'}
                   >
                     <QuestionCard
                       question={q}
@@ -213,16 +213,17 @@ export function LearnPage({
                       )
                     )}
                   </Card>
-                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
+                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[760px]:rounded-none max-[760px]:border-x-0 max-[760px]:px-1 max-[760px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
                     <Button
                       variant="outline"
-                      className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary"
+                      className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary max-[760px]:size-11 max-[760px]:px-0"
                       id="btn-prev"
+                      aria-label={t('exam.previous')}
                       disabled={s.idx === 0}
                       onClick={() => go(s.idx - 1)}
                     >
                       <Icon name="arrowL" />
-                      {t('exam.previous')}
+                      <span className="max-[760px]:sr-only">{t('exam.previous')}</span>
                     </Button>
                     {resultReady ? (
                       <Button
@@ -294,7 +295,7 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
           className="size-4"
           aria-hidden="true"
         />
-        <span className="max-[399px]:sr-only">
+        <span className="min-[761px]:max-[900px]:sr-only">
           {priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         </span>
       </Button>
@@ -320,7 +321,7 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
             aria-hidden="true"
           />
         )}
-        <span className="max-[399px]:sr-only">
+        <span className="">
           {reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
         </span>
       </Button>
@@ -339,7 +340,7 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
           className="size-4"
           aria-hidden="true"
         />
-        <span className="max-[1023px]:sr-only">{t('learn.round')}</span>
+        <span className="min-[761px]:max-[1023px]:sr-only">{t('learn.round')}</span>
       </Button>
     </>
   );
