@@ -57,8 +57,8 @@ export function Topbar({
       open={settingsOpen}
       onOpenChange={setSettingsOpen}
     >
-      <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-card/95 backdrop-blur-[10px] max-[760px]:bg-workspace-tint">
-        <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 max-[760px]:flex-nowrap max-[760px]:gap-1 max-[760px]:px-3 min-[1800px]:max-w-[1840px] min-[1800px]:px-6 sm:gap-3 sm:px-4">
+      <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-card/95 backdrop-blur-[10px] max-[760px]:border-transparent max-[760px]:bg-workspace max-[760px]:pt-2">
+        <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 max-[760px]:mx-2 max-[760px]:flex-nowrap max-[760px]:gap-1 max-[760px]:rounded-xl max-[760px]:bg-workspace-tint max-[760px]:px-2 max-[760px]:py-1 min-[1800px]:max-w-[1840px] min-[1800px]:px-6 sm:gap-3 sm:px-4">
           <Link
             className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary max-[760px]:border-transparent max-[760px]:bg-transparent sm:size-9"
             id="btn-home"
@@ -89,7 +89,7 @@ export function Topbar({
             </div>
           </div>
           <div
-            className="seg inline-flex shrink-0 gap-1 rounded-lg bg-card p-1"
+            className="seg inline-flex shrink-0 gap-1 rounded-lg bg-card p-1 max-[760px]:p-0.5"
             style={{ '--accent': cert.accent } as CSSProperties}
           >
             {['learn', 'exam'].map((m) => (
