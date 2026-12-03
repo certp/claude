@@ -65,11 +65,11 @@ export function Topbar({
             <Icon name="back" />
           </Link>
           <div
-            className="brand flex min-w-0 flex-1 items-center gap-2 [&_b]:block [&_b]:truncate [&_b]:text-sm [&_b]:leading-tight [&_small]:text-xs [&_small]:text-muted max-[760px]:[&>div:last-child]:hidden"
+            className="brand flex min-w-0 flex-1 items-center gap-2 max-[760px]:overflow-hidden [&_b]:block [&_b]:truncate [&_b]:text-sm [&_b]:leading-tight [&_small]:text-xs [&_small]:text-muted max-[760px]:[&>div:last-child]:hidden"
             style={{ '--accent': cert.accent } as CSSProperties}
           >
             <div
-              className="badge grid h-9 shrink-0 place-items-center rounded-lg bg-accent px-2 text-[11px] font-bold whitespace-nowrap text-white"
+              className="badge grid h-9 min-w-0 shrink-0 place-items-center rounded-lg bg-accent px-2 text-[11px] font-bold whitespace-nowrap text-white max-[760px]:max-w-full max-[760px]:shrink max-[760px]:px-1.5"
               style={{ background: cert.accent }}
             >
               {cert.code}
@@ -120,7 +120,7 @@ export function Topbar({
             />
           )}
           {actions && !compact && (
-            <div className="order-last flex w-full items-center justify-end gap-1 min-[1024px]:order-none min-[1024px]:w-auto min-[1024px]:shrink-0">
+            <div className="order-last flex w-full items-center justify-end gap-1 max-[760px]:hidden min-[1024px]:order-none min-[1024px]:w-auto min-[1024px]:shrink-0">
               {actions()}
             </div>
           )}
