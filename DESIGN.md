@@ -101,4 +101,4 @@ The question-language selector controls stems and choices. Learning and post-sub
 
 ### Preview environments
 
-A preview build adds a compact, non-sticky warning-token status strip above the application with its PR number. Production and local development omit the strip. Do not alter the production origin or storage keys.
+The application footer shows the version. Preview builds append the PR number and its seven-character head commit SHA. The revision label tooltip includes the full PR head and actual checked-out build commit (which may be a synthetic merge commit). Production and local development omit preview metadata. Do not alter the production origin or storage keys.

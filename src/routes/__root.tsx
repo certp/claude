@@ -11,7 +11,11 @@ export const Route = createRootRoute({
       <Outlet />
       <footer className="mt-auto px-4 py-3 text-center text-xs text-muted-foreground">
         v{import.meta.env.VITE_APP_BUILD_ID?.split('+')[0] ?? 'dev'}
-        {import.meta.env.VITE_PREVIEW_PR && ` · Preview #${import.meta.env.VITE_PREVIEW_PR}`}
+        {import.meta.env.VITE_PREVIEW_PR && (
+          <span title={`PR head: ${import.meta.env.VITE_PREVIEW_HEAD} · Built commit: ${import.meta.env.VITE_PREVIEW_COMMIT}`}>
+            {` · Preview #${import.meta.env.VITE_PREVIEW_PR} · ${import.meta.env.VITE_PREVIEW_HEAD?.slice(0, 7)}`}
+          </span>
+        )}
       </footer>
     </div>
   ),
