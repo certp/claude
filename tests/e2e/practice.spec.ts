@@ -304,9 +304,7 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   const drawer = page.locator('[data-slot="drawer-popup"]');
   await expect(drawer.locator('#map-slot')).toBeVisible();
   await expect(drawer.locator('[data-slot="drawer-swipe-handle"]')).toBeVisible();
-  await expect
-    .poll(async () => (await drawer.boundingBox())?.y ?? 0)
-    .toBeGreaterThan(200);
+  await expect.poll(async () => (await drawer.boundingBox())?.y ?? 0).toBeGreaterThan(200);
   await page.keyboard.press('Escape');
   await expect(page.locator('#map-slot')).toBeHidden();
   await expect(page.locator('#learn-map-open')).toBeFocused();

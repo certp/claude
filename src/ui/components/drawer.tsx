@@ -27,7 +27,7 @@ function DrawerContent({
     <DrawerPrimitive.Portal container={overlayContainer()}>
       <DrawerPrimitive.Backdrop
         data-slot="drawer-overlay"
-        className="fixed inset-0 z-50 min-h-dvh bg-black/50 opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0 motion-reduce:transition-none supports-[-webkit-touch-callout:none]:absolute"
+        className="fixed inset-0 z-50 min-h-dvh bg-black/50 opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute motion-reduce:transition-none"
       />
       <DrawerPrimitive.Viewport className="fixed inset-0 z-50">
         <DrawerPrimitive.Popup
@@ -47,7 +47,7 @@ function DrawerContent({
           </div>
           <DrawerPrimitive.Content
             data-slot="drawer-content"
-            className="relative min-h-0 max-h-[calc(100%_-_var(--drawer-snap-point-offset,0px)_-_1.5rem)] flex-1 overflow-y-auto overscroll-contain px-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
+            className="relative max-h-[calc(100%_-_var(--drawer-snap-point-offset,0px)_-_1.5rem)] min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
           >
             {children}
             {showCloseButton && (
