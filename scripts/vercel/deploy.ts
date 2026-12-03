@@ -23,11 +23,18 @@ function cli(args: string[], cwd = process.cwd()) {
 }
 
 function currentPr() {
-  return execFileSync(
-    'gh',
-    ['api', `repos/${process.env.GITHUB_REPOSITORY}/pulls/${PR}`, '--jq', '.state + " " + .head.sha'],
-    { encoding: 'utf8' },
-  ).trim() === `open ${EXPECTED_HEAD}`;
+  return (
+    execFileSync(
+      'gh',
+      [
+        'api',
+        `repos/${process.env.GITHUB_REPOSITORY}/pulls/${PR}`,
+        '--jq',
+        '.state + " " + .head.sha',
+      ],
+      { encoding: 'utf8' },
+    ).trim() === `open ${EXPECTED_HEAD}`
+  );
 }
 
 if (!currentPr()) process.exit(0);
@@ -48,7 +55,12 @@ writeFileSync(
     ],
   }),
 );
-const query = new URLSearchParams({ projectId: project, target: 'production', state: 'READY', limit: '1' });
+const query = new URLSearchParams({
+  projectId: project,
+  target: 'production',
+  state: 'READY',
+  limit: '1',
+});
 const production = await client.request(`/v6/deployments?${query}`);
 assert.ok(Array.isArray(production.deployments));
 if (!production.deployments.length) {
