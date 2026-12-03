@@ -56,7 +56,9 @@ async function surfacePixels(surface: Locator) {
     const pixels = new TextEncoder().encode(canvas.toDataURL());
     const digest = await crypto.subtle.digest('SHA-256', pixels);
 
-    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join(
+      '',
+    );
   });
 }
 
@@ -1159,7 +1161,9 @@ function stemPixels(stem: Locator, language: 'en' | 'vi') {
 
 function explanationPixels(explanation: Locator, language: 'en' | 'vi') {
   return surfacePixels(
-    explanation.locator(`[data-surface-section="explanation"][data-surface-language="${language}"]`),
+    explanation.locator(
+      `[data-surface-section="explanation"][data-surface-language="${language}"]`,
+    ),
   );
 }
 

@@ -80,14 +80,7 @@ export function useQuestionReader(
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    void readProtectedDisplay(
-      bank,
-      id,
-      reveal,
-      language,
-      solutionLanguage,
-      controller.signal,
-    ).then(
+    void readProtectedDisplay(bank, id, reveal, language, solutionLanguage, controller.signal).then(
       (value) => {
         if (controller.signal.aborted) return;
         setState({ bank, key, scope, value });

@@ -163,8 +163,8 @@ export function ProtectedContent({ question, section, choiceKey, className }: Pr
     <span
       ref={container}
       className={'block w-full min-w-0 ' + (className ?? '')}
-      lang={solution ? explanationLanguage ?? language : language}
-      data-surface-language={solution ? explanationLanguage ?? language : language}
+      lang={solution ? (explanationLanguage ?? language) : language}
+      data-surface-language={solution ? (explanationLanguage ?? language) : language}
       data-surface-section={section}
       data-surface-status={status}
       aria-busy={status === 'loading'}

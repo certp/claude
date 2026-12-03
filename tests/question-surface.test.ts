@@ -88,7 +88,9 @@ test('narrow width reflows without changing grapheme content', () => {
 
 test('protected bilingual secondary surfaces apply italic font to canvas text', () => {
   const runs = richTextRuns('<p>Tiếng Việt</p>');
+
   const measure = (text: string) => Array.from(text).length * 8;
+
   const normal = layoutTextRuns(runs, request, measure);
   const italic = layoutTextRuns(runs, { ...request, fontStyle: 'italic' }, measure);
   assert.ok(italic.fragments.length > 0);
