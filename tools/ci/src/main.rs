@@ -6,11 +6,7 @@ use std::{
 type Result<T> = std::result::Result<T, String>;
 
 fn require(ok: bool, message: impl Into<String>) -> Result<()> {
-    if ok {
-        Ok(())
-    } else {
-        Err(message.into())
-    }
+    if ok { Ok(()) } else { Err(message.into()) }
 }
 
 fn git(args: &[&str]) -> Result<String> {
@@ -156,7 +152,9 @@ fn fragment_bump(path: &str, legacy: bool) -> Result<Bump> {
             _ => {}
         }
     }
-    Err(format!("Use changelog/<patch|minor|major>-<name>.md: {path}"))
+    Err(format!(
+        "Use changelog/<patch|minor|major>-<name>.md: {path}"
+    ))
 }
 
 fn next_version(previous: &str, pending: &[String]) -> Result<String> {
@@ -176,11 +174,13 @@ fn next_version(previous: &str, pending: &[String]) -> Result<String> {
 }
 
 fn fragments(reference: &str) -> Result<Vec<String>> {
-    Ok(git(&["ls-tree", "-r", "--name-only", reference, "--", "changelog"])?
-        .lines()
-        .filter(|s| fragment(s))
-        .map(str::to_owned)
-        .collect())
+    Ok(
+        git(&["ls-tree", "-r", "--name-only", reference, "--", "changelog"])?
+            .lines()
+            .filter(|s| fragment(s))
+            .map(str::to_owned)
+            .collect(),
+    )
 }
 
 fn pending_files() -> Result<Vec<String>> {
@@ -264,7 +264,10 @@ fn check(base: &str, head: &str) -> Result<()> {
             .into_iter()
             .filter(|p| p.starts_with("changelog/") && *p != "changelog/README.md")
             .collect();
-        require(!entries.is_empty(), "Add a changelog/<unique-name>.md entry")?;
+        require(
+            !entries.is_empty(),
+            "Add a changelog/<unique-name>.md entry",
+        )?;
         let number = env::var("PR_NUMBER").unwrap_or_default();
         require(
             decimal(&number) && number != "0",
