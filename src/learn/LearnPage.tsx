@@ -119,7 +119,7 @@ export function LearnPage({
           <main
             className={
               practiceMainClass +
-              ' mx-auto w-full max-w-[1240px] min-[901px]:gap-2 min-[1800px]:max-w-[1440px]'
+              ' mx-auto w-full max-w-[1240px] min-[901px]:col-start-2 min-[901px]:row-start-1 min-[901px]:gap-2 min-[1800px]:max-w-[1440px]'
             }
           >
             <div
