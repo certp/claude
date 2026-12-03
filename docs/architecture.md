@@ -20,7 +20,7 @@ src/
 
 Routes and the practice shell compose features. Learn and exam own their workflow state; shared practice components render the question, controls and navigation. Catalog owns pure question formatting used by both the worker and the UI. Memory owns forecasts and individual visualization components; backup owns its stateful transfer controller and its presentation. Do not put business components into generic UI or make new compatibility barrels.
 
-The practice shell is an orchestration boundary that can import learn/exam pages; their leaf components can import shared practice UI, but must not import the shell or session factory. Core runtime services must not import features. Catalog must not import UI/workflow modules. Design-system primitives may only depend on generic UI and external libraries.
+The practice shell is an orchestration boundary that can import learn/exam pages; their leaf components can import shared practice UI, but must not import the shell or session factory. Core runtime services must not import features. Catalog must not import UI/workflow modules. Design-system primitives may only depend on generic UI, the shared i18n service for localized accessible labels, and external libraries.
 
 ## Native imports and tooling
 

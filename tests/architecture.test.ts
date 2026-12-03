@@ -235,7 +235,10 @@ test('native package imports and TypeScript 7 are the only alias/compiler config
       if (ts.isImportDeclaration(statement) && statement.importClause?.isTypeOnly) continue;
       if (ts.isExportDeclaration(statement) && statement.isTypeOnly) continue;
       if (source.startsWith('src/ui/components/')) {
-        assert.equal(dependency, 'ui', source + ': design-system primitive imports a feature');
+        assert.ok(
+          dependency === 'ui' || specifier === '#/core/i18n.ts',
+          source + ': design-system primitive imports a feature',
+        );
       }
       if (owner === 'catalog') {
         assert.ok(
