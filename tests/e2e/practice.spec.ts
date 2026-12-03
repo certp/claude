@@ -1160,19 +1160,27 @@ async function seedBilingualProfessionalRound(page: Page) {
 async function selectLanguage(page: Page, trigger: Locator, name: string) {
   await trigger.focus();
   await trigger.press('ArrowDown');
-  const options = page.getByRole('listbox').getByRole('option');
-  const option = page.getByRole('option', { name, exact: true });
-  await expect(option).toBeVisible();
-  const index = await options.evaluateAll(
-    (items, label) => items.findIndex((item) => item.textContent?.trim() === label),
-    name,
-  );
+  const list = page.getByRole('listbox');
+  const options = list.getByRole('option');
+  const selected = list.getByRole('option', { selected: true });
+  const option = list.getByRole('option', { name, exact: true });
+  await expect(selected).toBeFocused();
+  const labels = await options.allTextContents();
+  const index = labels.findIndex((label) => label.trim() === name);
+  const selectedLabel = (await selected.innerText()).trim();
+  const current = labels.findIndex((label) => label.trim() === selectedLabel);
   expect(index).toBeGreaterThanOrEqual(0);
-  await page.keyboard.press('Home');
-  for (let i = 0; i < index; i++) await page.keyboard.press('ArrowDown');
+  expect(current).toBeGreaterThanOrEqual(0);
+  for (let i = current; i !== index; ) {
+    const next = i + Math.sign(index - i);
+    await options.nth(i).press(next > i ? 'ArrowDown' : 'ArrowUp');
+    await expect(options.nth(next)).toBeFocused();
+    i = next;
+  }
   await expect(option).toBeFocused();
   await option.press('Enter');
-  await expect(option).toBeHidden();
+  await expect(list).toBeHidden();
+  await expect(trigger).toContainText(name);
 }
 
 function stemPixels(stem: Locator, language: 'en' | 'vi') {
