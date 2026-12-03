@@ -43,7 +43,7 @@ export function LearnProgressPanel({
       </div>
       <div className="col-span-full row-start-1 flex min-w-0 items-center gap-3 px-1 min-[761px]:contents">
         <div className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs min-[1200px]:col-span-1 min-[1200px]:col-start-2 min-[1200px]:row-start-1 min-[1200px]:min-h-8 min-[1200px]:gap-3">
-          <span className="font-semibold tabular-nums max-[760px]:text-sm">
+          <span className="font-semibold tabular-nums max-[760px]:text-sm max-[760px]:leading-4">
             {t('learn.completed', { completed, total: n })}
           </span>
           <div className="flex flex-wrap items-center gap-2 tabular-nums max-[760px]:sr-only">
