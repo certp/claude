@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
 import { i18n } from '../core/i18n';
 import {
+  bilingualLocale,
   bilingualStudyLanguage,
   DISPLAY_LOCALES,
   isDisplayLanguage,
@@ -48,6 +49,11 @@ export function LanguageSelect(props: LanguageSelectProps) {
         }))
       : []),
   ];
+  const translatedLocale = bilingualLocale(language);
+  const shortLabel = translatedLocale
+    ? `${ORIGINAL_LOCALE.toUpperCase()} + ${translatedLocale.toUpperCase()}`
+    : language.toUpperCase();
+  const shortStudy = compact && kind === 'study';
   const control = (
     <Select
       disabled={disabled}
@@ -66,7 +72,14 @@ export function LanguageSelect(props: LanguageSelectProps) {
         aria-label={compact ? label : undefined}
         className={compact ? 'w-auto max-w-[50vw] shrink-0 px-2' : undefined}
       >
-        <SelectValue />
+        {shortStudy ? (
+          <>
+            <SelectValue className="max-[760px]:hidden" />
+            <span className="min-[761px]:hidden">{shortLabel}</span>
+          </>
+        ) : (
+          <SelectValue />
+        )}
       </SelectTrigger>
       <SelectContent
         align={compact ? 'end' : 'start'}
