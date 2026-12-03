@@ -28,7 +28,10 @@ export function protectedQuestionBankPlugin(): Plugin {
         return (
           'export default {' +
           Object.keys(QUESTION_COUNTS)
-            .map((cert) => JSON.stringify(cert) + ': () => import(' + JSON.stringify(prefix + cert) + ')')
+            .map(
+              (cert) =>
+                JSON.stringify(cert) + ': () => import(' + JSON.stringify(prefix + cert) + ')',
+            )
             .join(',') +
           '}'
         );

@@ -110,8 +110,7 @@ export function workerCodec(codes: WorkerCodes) {
         message;
       if (!Number.isSafeInteger(requestId)) throw new Error('Invalid worker request ID');
       if (op === cancel && message.length === 2) return { cancel: requestId };
-      if (!cert || !Object.hasOwn(QUESTION_COUNTS, cert))
-        throw new Error('Invalid certificate');
+      if (!cert || !Object.hasOwn(QUESTION_COUNTS, cert)) throw new Error('Invalid certificate');
       if (op === metadata && message.length === 3)
         return { requestId, cert, operation: 'metadata' };
       if (op === metadata && message.length === 4 && isWireLanguage(data))

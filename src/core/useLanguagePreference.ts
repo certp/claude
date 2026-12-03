@@ -40,7 +40,9 @@ export function useUiLanguage() {
 export function useStudyQuestionLanguage() {
   const cert = useContentCert();
   const key = contentLanguageKey(QUESTION_LANGUAGE_KEY, cert);
-  const [stored] = useStorageSnapshot(key === QUESTION_LANGUAGE_KEY ? questionLanguageKeys : syntheticQuestionLanguageKeys);
+  const [stored] = useStorageSnapshot(
+    key === QUESTION_LANGUAGE_KEY ? questionLanguageKeys : syntheticQuestionLanguageKeys,
+  );
   const report = useStorageNotice();
   const language = scopedStudyLanguage(stored, cert);
 
@@ -60,11 +62,15 @@ export function useQuestionLanguage() {
 export function useExplanationLanguage() {
   const cert = useContentCert();
   const key = contentLanguageKey(EXPLANATION_LANGUAGE_KEY, cert);
-  const [stored] = useStorageSnapshot(key === EXPLANATION_LANGUAGE_KEY ? explanationLanguageKeys : syntheticExplanationLanguageKeys);
+  const [stored] = useStorageSnapshot(
+    key === EXPLANATION_LANGUAGE_KEY ? explanationLanguageKeys : syntheticExplanationLanguageKeys,
+  );
   const [uiLanguage] = useUiLanguage();
   const report = useStorageNotice();
-  const preference = isExplanationPreference(stored) &&
-    (stored === 'auto' || contentLocales(cert).includes(stored)) ? stored : 'auto';
+  const preference =
+    isExplanationPreference(stored) && (stored === 'auto' || contentLocales(cert).includes(stored))
+      ? stored
+      : 'auto';
   const language = resolveExplanationLanguage(preference, uiLanguage);
 
   function setPreference(next: ExplanationPreference) {

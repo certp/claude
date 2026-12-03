@@ -3,8 +3,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync, rmSync } from 'node:fs';
 
 import { isReleaseVersion } from '../src/core/semver.ts';
-import { compileQuestionBanks } from './compile-question-banks.ts';
 import { deriveBuildMaterial } from './build-material.ts';
+import { compileQuestionBanks } from './compile-question-banks.ts';
 import { questionSource } from './question-source.ts';
 
 const version = readFileSync(new URL('../VERSION', import.meta.url), 'utf8').trim();

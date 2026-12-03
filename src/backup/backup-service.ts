@@ -17,7 +17,8 @@ type BackupSessions = Partial<Record<CertId, Partial<Record<PracticeMode, JsonRe
 const modesList: PracticeMode[] = ['learn', 'exam'];
 
 const isLanguage = (value: unknown): value is Language | StudyLanguage =>
-  value === 'both' || (isStudyLanguage(value) && scopedStudyLanguage(value) === normalizeStudyLanguage(value));
+  value === 'both' ||
+  (isStudyLanguage(value) && scopedStudyLanguage(value) === normalizeStudyLanguage(value));
 
 import { KEY, notifyStorageChange } from '../core/storage.ts';
 import { readMemoryLedger, writeMemoryEvents } from '../memory/history.ts';
@@ -158,7 +159,12 @@ function backupSession(value: unknown, cert: string, mode: string) {
       throw backupError();
     if (has('domains') && !backupIds(value.domains)) throw backupError();
     if (has('practice') && typeof value.practice !== 'boolean') throw backupError();
-    if (has('language') && (value.phase === 'intro' || (!isDisplayLanguage(value.language) || !contentLocales(cert as CertId).includes(value.language))))
+    if (
+      has('language') &&
+      (value.phase === 'intro' ||
+        !isDisplayLanguage(value.language) ||
+        !contentLocales(cert as CertId).includes(value.language))
+    )
       throw backupError();
     if (has('flagged') && (value.phase === 'intro' || !backupIds(value.flagged)))
       throw backupError();

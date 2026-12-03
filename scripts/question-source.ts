@@ -42,9 +42,15 @@ export function assertSyntheticAggregates(root = PROJECT_ROOT, required = false)
 
 export function questionSource(root = PROJECT_ROOT, mode = process.env.QUESTION_BANK_SOURCE) {
   const source = mode ?? 'real';
-  assert.ok(source === 'real' || source === 'synthetic' || source === 'preview', 'Unknown question bank source');
+  assert.ok(
+    source === 'real' || source === 'synthetic' || source === 'preview',
+    'Unknown question bank source',
+  );
   const synthetic = source === 'synthetic';
-  assert.ok(!existsSync(join(root, 'questions', 'data', 'synthetic')), 'Unexpected private source directory');
+  assert.ok(
+    !existsSync(join(root, 'questions', 'data', 'synthetic')),
+    'Unexpected private source directory',
+  );
   const marker = join(root, SYNTHETIC_MARKER);
   assert.equal(existsSync(marker), synthetic, 'Question bank source marker mismatch');
   if (synthetic) {
