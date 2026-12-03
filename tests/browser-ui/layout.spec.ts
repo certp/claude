@@ -403,7 +403,7 @@ test('phone learning controls leave room for the question and remain reachable',
   }
 });
 
-test('learning navigation uses the bottom sheet on iPhone and the sidebar on desktop', async ({
+test('learning navigation uses the snap drawer on iPhone and the sidebar on desktop', async ({
   page,
   baseURL,
 }) => {
@@ -413,9 +413,9 @@ test('learning navigation uses the bottom sheet on iPhone and the sidebar on des
   await expect(page.locator('#main-slot .stats #learn-filter')).toBeVisible();
   await expect(page.locator('.side')).toHaveCount(0);
   await page.locator('#learn-map-open').click();
-  await expect(page.locator('[data-slot="sheet-content"]')).toBeVisible();
+  await expect(page.locator('[data-slot="drawer-popup"]')).toBeVisible();
   await page.locator('#map-slot [data-go="1"]').click();
-  await expect(page.locator('[data-slot="sheet-content"]')).toBeHidden();
+  await expect(page.locator('[data-slot="drawer-popup"]')).toBeHidden();
   await expect(page.locator('.qnum')).toHaveText('Câu 2');
   await page.setViewportSize({ width: 1920, height: 1080 });
   await expect(page.locator('.side #learn-filter')).toBeVisible();

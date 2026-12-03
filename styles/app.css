@@ -102,6 +102,10 @@
   html {
     scrollbar-gutter: stable;
   }
+  /* The Base UI drawer backdrop is absolute on iOS Safari. */
+  body {
+    position: relative;
+  }
   [data-cert-theme] {
     --accent: var(--primary);
     --bg: color-mix(in srgb, var(--primary) 6%, #fdfcfb);

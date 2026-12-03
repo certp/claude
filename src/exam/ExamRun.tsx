@@ -19,11 +19,12 @@ import { fmtTime } from '../core/utils.ts';
 import { segmentClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
-import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetTitle } from '../ui/components/sheet';
+import { DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '../ui/components/drawer';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { QuestionMap, Progress } from '../ui/PracticeLayout';
 import { QuestionCard } from '../ui/QuestionCard';
+import { QuestionDrawer } from '../ui/QuestionDrawer';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import { examProgress, exSel } from './exam-session.ts';
@@ -130,12 +131,12 @@ export function ExamRun({
       mode="run"
       open={mapOpen}
       setOpen={setMapOpen}
-      sheet={mobile}
+      drawer={mobile}
     />
   );
 
   return (
-    <Sheet
+    <QuestionDrawer
       open={mobile && mapOpen}
       onOpenChange={setMapOpen}
     >
@@ -285,7 +286,7 @@ export function ExamRun({
                   <Icon name="arrowL" />
                   {t('exam.previousShort')}
                 </Button>
-                <SheetTrigger
+                <DrawerTrigger
                   render={
                     <Button
                       variant="outline"
@@ -362,17 +363,18 @@ export function ExamRun({
             </aside>
           </div>
           {mobile && (
-            <SheetContent
+            <DrawerContent
               aria-describedby={undefined}
               showCloseButton={false}
             >
               <div className="mb-2 flex items-center justify-between gap-2 px-2">
-                <SheetTitle className="font-semibold">{t('exam.navigation')}</SheetTitle>
-                <SheetClose
+                <DrawerTitle className="font-semibold">{t('exam.navigation')}</DrawerTitle>
+                <DrawerClose
                   render={
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="size-11"
                       aria-label={t('exam.closeQuestions')}
                     >
                       <X className="size-5" />
@@ -403,7 +405,7 @@ export function ExamRun({
                 </Button>
               </div>
               {mapOpen && navigator}
-            </SheetContent>
+            </DrawerContent>
           )}
           {confirm && (
             <ConfirmDialog
@@ -427,6 +429,6 @@ export function ExamRun({
           )}
         </div>
       </div>
-    </Sheet>
+    </QuestionDrawer>
   );
 }

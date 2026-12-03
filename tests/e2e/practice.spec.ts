@@ -301,7 +301,12 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await page.getByRole('button', { name: 'Đóng cài đặt' }).click();
   await page.locator('#header-actions').waitFor({ state: 'hidden' });
   await page.locator('#learn-map-open').click();
-  await expect(page.getByRole('dialog').locator('#map-slot')).toBeVisible();
+  const drawer = page.locator('[data-slot="drawer-popup"]');
+  await expect(drawer.locator('#map-slot')).toBeVisible();
+  await expect(drawer.locator('[data-slot="drawer-swipe-handle"]')).toBeVisible();
+  await expect
+    .poll(async () => (await drawer.boundingBox())?.y ?? 0)
+    .toBeGreaterThan(200);
   await page.keyboard.press('Escape');
   await expect(page.locator('#map-slot')).toBeHidden();
   await expect(page.locator('#learn-map-open')).toBeFocused();
@@ -890,6 +895,8 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
   await page.locator('#exam-map-open').click();
   const dialog = page.getByRole('dialog', { name: 'Điều hướng bài thi' });
   await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('data-slot', 'drawer-popup');
+  await expect(dialog.locator('[data-slot="drawer-swipe-handle"]')).toBeVisible();
   await expect(dialog.locator('[data-go="0"]')).toHaveAttribute('data-flagged', 'true');
   await expect(dialog.getByRole('button', { name: /^Chưa xong/ })).toBeEnabled();
   await expect(dialog.getByRole('button', { name: /^Đánh dấu \(/ })).toBeDisabled();

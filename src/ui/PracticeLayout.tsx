@@ -194,7 +194,7 @@ export function QuestionMap({
   mode = 'learn',
   open,
   setOpen,
-  sheet = false,
+  drawer = false,
 }: {
   items: { id?: string; cls?: string; flagged?: boolean }[];
   current?: number;
@@ -204,7 +204,7 @@ export function QuestionMap({
   mode?: 'learn' | 'run' | 'result';
   open: boolean;
   setOpen: (open: boolean) => void;
-  sheet?: boolean;
+  drawer?: boolean;
 }) {
   const { t } = useUiTranslation();
 
@@ -212,14 +212,14 @@ export function QuestionMap({
     <aside
       className={
         'panel side sticky top-[76px] flex max-h-[calc(100dvh_-_96px)] min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-1 max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:p-0 max-[760px]:shadow-none min-[901px]:max-[1023px]:top-[116px] min-[901px]:max-[1023px]:max-h-[calc(100dvh_-_136px)] lg:p-4 ' +
-        (sheet
+        (drawer
           ? 'static! max-h-none! border-0 p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
           : open
             ? 'map-open max-[900px]:pb-2'
             : 'max-[900px]:[&_[id=map-slot]]:hidden')
       }
     >
-      <div className="flex shrink-0 items-center gap-2">
+      <div className={drawer && !header ? 'hidden' : 'flex shrink-0 items-center gap-2'}>
         <div className="min-w-0 flex-1">
           {header ?? <h3 className="text-sm">{title ?? t('common.questionList')}</h3>}
         </div>

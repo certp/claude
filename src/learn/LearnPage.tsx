@@ -11,13 +11,14 @@ import { MemoryTag } from '../memory/MemoryTag';
 import { learnLayoutClass, practiceMainClass, questionPanelClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '../ui/components/sheet';
+import { DrawerContent, DrawerTitle, DrawerTrigger } from '../ui/components/drawer';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { LanguageSelect } from '../ui/LanguageSelect';
 import { Topbar, QuestionMap, useCompactWorkspace } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
+import { QuestionDrawer } from '../ui/QuestionDrawer';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
 import { LearnFilterDialog } from './LearnFilterDialog';
@@ -240,11 +241,11 @@ export function LearnPage({
                       <span className="max-[760px]:sr-only">{t('exam.previous')}</span>
                     </Button>
                     {compact && (
-                      <Sheet
+                      <QuestionDrawer
                         open={mapOpen}
                         onOpenChange={setMapOpen}
                       >
-                        <SheetTrigger
+                        <DrawerTrigger
                           render={
                             <Button
                               variant="outline"
@@ -259,20 +260,20 @@ export function LearnPage({
                             </Button>
                           }
                         />
-                        <SheetContent aria-describedby={undefined}>
-                          <SheetTitle className="px-2 py-3 pr-12 text-base font-semibold">
+                        <DrawerContent aria-describedby={undefined}>
+                          <DrawerTitle className="px-2 py-3 pr-12 text-base font-semibold">
                             {t('common.questionList')}
-                          </SheetTitle>
+                          </DrawerTitle>
                           <QuestionMap
                             items={items}
                             current={s.idx}
                             onGo={go}
                             open={mapOpen}
                             setOpen={setMapOpen}
-                            sheet
+                            drawer
                           />
-                        </SheetContent>
-                      </Sheet>
+                        </DrawerContent>
+                      </QuestionDrawer>
                     )}
                     {resultReady ? (
                       <Button
