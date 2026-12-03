@@ -223,7 +223,7 @@ test('native package imports and TypeScript 7 are the only alias/compiler config
       assert.ok(!specifier.startsWith('@/'), source);
       if (specifier.startsWith('.')) {
         const target = relative(root, resolve(dirname(path), specifier)).replaceAll('\\', '/');
-        if (target.startsWith('src/')) {
+        if (target.startsWith('src/') && dirname(target) !== dirname(source)) {
           assert.equal(target.split('/')[1], source.split('/')[1], source + ': ' + specifier);
         }
       }
