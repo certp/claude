@@ -1,9 +1,8 @@
-import { useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
 
-import { useStorageNotice } from '../ui/StorageNotice';
-import { useSessionActions } from '../ui/usePractice';
+import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 import { createSessionOperation } from './session-operation';
-import type { SessionStore } from './session-store';
+import type { SessionAction, SessionStore } from './session-store';
 
 function persistedValue(key: string) {
   try {
@@ -15,7 +14,11 @@ function persistedValue(key: string) {
 
 export function useSessionOperation<T>(store: SessionStore<T>, storageKey: string) {
   const report = useStorageNotice();
-  const commit = useSessionActions(store);
+  const commit = useCallback(
+    (action: SessionAction<T>, persist = true) =>
+      store.update(action, persist, () => report('storage.progressFailed')),
+    [store, report],
+  );
   const operation = useMemo(
     () => createSessionOperation(store, commit, () => persistedValue(storageKey), report),
     [store, commit, storageKey, report],

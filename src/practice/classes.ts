@@ -1,6 +1,6 @@
-import { cn } from './utils';
+import { cn } from '#/ui/utils.ts';
 
-export { cn } from './utils';
+export { cn } from '#/ui/utils.ts';
 
 export function segmentClass(active = false, extra = '') {
   return cn(

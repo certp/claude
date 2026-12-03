@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 
 import type { Certificate, PracticeMode } from '#/catalog/types.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
-import { segmentClass } from '#/ui/classes.ts';
+import { segmentClass } from '#/practice/classes.ts';
 import { Button } from '#/ui/components/button.tsx';
 import {
   Dialog,

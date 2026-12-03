@@ -1,4 +1,4 @@
-import { formatQuestionStem, resolveChoiceReferences } from '../ui/question-card';
+import { formatQuestionStem, resolveChoiceReferences } from './question-format';
 import type { QuestionPresentation, SurfaceFrame, SurfaceRequest } from './question-surface';
 import type { CertId, DisplayLanguage, QuestionView } from './types';
 

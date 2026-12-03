@@ -1,8 +1,8 @@
-import type { PracticeMode, QuestionBank, LearnSession, ExamSession } from '../catalog/types';
-import { loadExam } from '../exam/exam-session';
-import { loadLearn } from '../learn/learn-session';
-import { createSessionStore, type SessionStore } from './session-store';
-import { KEY, LS } from './storage';
+import type { PracticeMode, QuestionBank, LearnSession, ExamSession } from '#/catalog/types.ts';
+import { loadExam } from '#/exam/exam-session.ts';
+import { loadLearn } from '#/learn/learn-session.ts';
+import { createSessionStore, type SessionStore } from '#/core/session-store.ts';
+import { KEY, LS } from '#/core/storage.ts';
 
 type PracticeSession =
   | { mode: 'learn'; store: SessionStore<LearnSession> }
