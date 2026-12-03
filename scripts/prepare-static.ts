@@ -14,9 +14,9 @@ import {
 } from '../src/catalog/protected-question-bank.ts';
 import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId } from '../src/catalog/types';
-import { readBuildQuestions } from './build-questions.ts';
 import { isBuildVersion } from '../src/core/build-version.ts';
 import { deriveBuildMaterial } from './build-material.ts';
+import { readBuildQuestions } from './build-questions.ts';
 import { questionSource, sealQuestionBuild } from './question-source.ts';
 
 const seed = process.env.QUESTION_BUILD_SEED ?? '';
