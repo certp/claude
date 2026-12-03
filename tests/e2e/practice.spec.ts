@@ -167,11 +167,23 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
       await expect(panel.locator('#learn-filter')).toBeVisible();
       await expect(page.locator('#learn-map-open')).toBeVisible();
       await expect(page.locator('#btn-reshuffle')).toBeHidden();
-      await expect.poll(async () => (await panel.boundingBox())?.height ?? Infinity).toBeLessThanOrEqual(56);
-      await expect.poll(async () => (await page.locator('.topbar').boundingBox())?.height ?? Infinity).toBeLessThanOrEqual(72);
-      await expect.poll(async () => (await page.locator('.qtext').boundingBox())?.y ?? Infinity).toBeLessThanOrEqual(220);
-      for (const action of [panel.locator('#learn-filter'), panel.locator('#exam-deadline-trigger'), panel.locator('#memory-overview')]) {
-        await expect.poll(async () => (await action.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      await expect
+        .poll(async () => (await panel.boundingBox())?.height ?? Infinity)
+        .toBeLessThanOrEqual(56);
+      await expect
+        .poll(async () => (await page.locator('.topbar').boundingBox())?.height ?? Infinity)
+        .toBeLessThanOrEqual(72);
+      await expect
+        .poll(async () => (await page.locator('.qtext').boundingBox())?.y ?? Infinity)
+        .toBeLessThanOrEqual(220);
+      for (const action of [
+        panel.locator('#learn-filter'),
+        panel.locator('#exam-deadline-trigger'),
+        panel.locator('#memory-overview'),
+      ]) {
+        await expect
+          .poll(async () => (await action.boundingBox())?.height ?? 0)
+          .toBeGreaterThanOrEqual(44);
       }
     } else if (width >= 1024) {
       await expect(page.locator('.side #learn-filter')).toBeVisible();

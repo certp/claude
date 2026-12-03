@@ -57,7 +57,7 @@ export function Topbar({
       onOpenChange={setSettingsOpen}
     >
       <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-card/95 backdrop-blur-[10px] max-lg:border-transparent max-lg:bg-workspace max-lg:pt-2">
-        <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 max-lg:mx-2 max-lg:flex-nowrap max-lg:rounded-xl max-lg:bg-workspace-tint max-lg:py-1 max-[760px]:gap-1 max-[760px]:px-2 min-[1800px]:max-w-[1840px] min-[1800px]:px-6 sm:gap-3 sm:px-4">
+        <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 max-[760px]:gap-1 max-[760px]:px-2 max-lg:mx-2 max-lg:flex-nowrap max-lg:rounded-xl max-lg:bg-workspace-tint max-lg:py-1 min-[1800px]:max-w-[1840px] min-[1800px]:px-6 sm:gap-3 sm:px-4">
           <Link
             className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary max-lg:border-transparent max-lg:bg-transparent lg:size-9"
             id="btn-home"
@@ -109,7 +109,7 @@ export function Topbar({
               render={
                 <Button
                   variant="ghost"
-                  className="mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:px-3 lg:min-h-9"
+                  className="mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground max-lg:min-h-11 sm:size-auto sm:px-3 lg:min-h-9"
                   ref={settingsTriggerRef}
                   id="settings-toggle"
                   aria-controls="header-actions"
@@ -210,7 +210,7 @@ export function QuestionMap({
   return (
     <aside
       className={
-        'panel side sticky top-[76px] flex max-h-[calc(100dvh_-_96px)] min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm max-lg:static max-lg:max-h-none max-[760px]:gap-1 max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:p-0 max-[760px]:shadow-none lg:p-4 ' +
+        'panel side sticky top-[76px] flex max-h-[calc(100dvh_-_96px)] min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm max-[760px]:gap-1 max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:p-0 max-[760px]:shadow-none max-lg:static max-lg:max-h-none lg:p-4 ' +
         (drawer
           ? 'static! max-h-none! border-0 bg-transparent p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
           : open
@@ -249,7 +249,7 @@ export function QuestionMap({
         id="map-slot"
         className="-mx-2 min-h-0 flex-auto overflow-x-hidden overflow-y-auto px-2 py-1 [scrollbar-width:thin] max-lg:max-h-40 max-lg:flex-none"
       >
-        <div className="map grid grid-cols-5 gap-2 max-lg:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] lg:max-[1535px]:grid-cols-4 min-[1536px]:max-[1799px]:grid-cols-6 min-[1800px]:grid-cols-7">
+        <div className="map grid grid-cols-5 gap-2 max-lg:grid-cols-[repeat(auto-fill,minmax(44px,1fr))] min-[1536px]:max-[1799px]:grid-cols-6 min-[1800px]:grid-cols-7 lg:max-[1535px]:grid-cols-4">
           {items.map((it, i) => (
             <Button
               key={it.id ?? i}

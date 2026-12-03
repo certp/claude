@@ -78,7 +78,11 @@ export function LearnProgressPanel({
           </ProgressTrack>
         </Progress>
       </div>
-      {filter && <div className="col-start-1 row-start-2 min-w-0 min-[761px]:max-lg:col-start-2 min-[761px]:max-lg:row-start-1 lg:hidden">{filter}</div>}
+      {filter && (
+        <div className="col-start-1 row-start-2 min-w-0 min-[761px]:max-lg:col-start-2 min-[761px]:max-lg:row-start-1 lg:hidden">
+          {filter}
+        </div>
+      )}
       {s.retry && (
         <Button
           variant="outline"

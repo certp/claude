@@ -227,10 +227,10 @@ export function ExamRun({
               </Button>
             </div>
           </header>
-          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-4 lg:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] lg:[&>.side]:top-[108px] lg:[&>.side]:max-h-[calc(100dvh_-_128px)]">
+          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-4 lg:p-4 lg:[&>.side]:top-[108px] lg:[&>.side]:max-h-[calc(100dvh_-_128px)]">
             {!mobile && navigator}
             <main
-              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-lg:max-w-[900px] lg:pb-0 min-[1800px]:max-w-[1240px]"
+              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-lg:max-w-[900px] min-[1800px]:max-w-[1240px] lg:pb-0"
               id="main-slot"
             >
               {q ? (

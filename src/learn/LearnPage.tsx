@@ -120,7 +120,7 @@ export function LearnPage({
           <main
             className={
               practiceMainClass +
-              ' mx-auto w-full max-w-[1240px] max-lg:max-w-[900px] lg:col-start-2 lg:row-start-1 lg:gap-2 min-[1800px]:max-w-[1440px]'
+              ' mx-auto w-full max-w-[1240px] max-lg:max-w-[900px] min-[1800px]:max-w-[1440px] lg:col-start-2 lg:row-start-1 lg:gap-2'
             }
           >
             <div
@@ -228,7 +228,7 @@ export function LearnPage({
                       )
                     )}
                   </Card>
-                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-lg:flex-nowrap max-lg:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-lg:shadow-none max-[760px]:px-2 max-[760px]:[&>#btn-check:disabled]:bg-primary-soft max-[760px]:[&>#btn-check:disabled]:text-primary [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100 max-[760px]:[&>button:disabled]:border-transparent">
+                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[760px]:px-2 max-lg:flex-nowrap max-lg:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-lg:shadow-none max-[760px]:[&>#btn-check:disabled]:bg-primary-soft max-[760px]:[&>#btn-check:disabled]:text-primary [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100 max-[760px]:[&>button:disabled]:border-transparent">
                     <Button
                       variant="outline"
                       className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary max-[760px]:size-11 max-[760px]:border-transparent max-[760px]:bg-secondary max-[760px]:px-0"
@@ -257,7 +257,9 @@ export function LearnPage({
                                 className="size-5"
                                 aria-hidden="true"
                               />
-                              <span className="max-[760px]:sr-only">{t('common.questionList')}</span>
+                              <span className="max-[760px]:sr-only">
+                                {t('common.questionList')}
+                              </span>
                             </Button>
                           }
                         />
@@ -376,7 +378,7 @@ function LearnQuickActions({ model, onAction }: { model: LearnModel; onAction?: 
             aria-hidden="true"
           />
         )}
-        <span className="min-[761px]:max-lg:sr-only">
+        <span className="lg:max-[1199px]:sr-only">
           {reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
         </span>
       </Button>

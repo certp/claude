@@ -51,8 +51,8 @@ Keep shared primitive APIs composable: Select root/trigger/value/content/item, P
 
 | CSS viewport width | Layout                                                                                               |
 | ------------------ | ---------------------------------------------------------------------------------------------------- |
-| Up to 760px        | Compact phone workspace; two-row progress, snap Drawer, inline review navigator                              |
-| 761–1023px         | Tablet reading workspace; single-row toolbar and progress, snap Drawer, inline review navigator     |
+| Up to 760px        | Compact phone workspace; two-row progress, snap Drawer, inline review navigator                      |
+| 761–1023px         | Tablet reading workspace; single-row toolbar and progress, snap Drawer, inline review navigator      |
 | 1024–1535px        | Reading-first workspace with narrow sticky navigator                                                 |
 | 1536–1799px        | Wide desktop; dedicated exam overview where applicable                                               |
 | 1800px and above   | 1840px maximum workspace; 320px navigator, up to 1440px learning reading column, 280px exam overview |
