@@ -62,7 +62,7 @@ export function QuestionCard({
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:gap-1 min-[1800px]:text-sm">
           <Badge
             variant="secondary"
-            className="qnum rounded-md text-sm font-semibold text-foreground max-[760px]:bg-primary-soft max-[760px]:text-primary group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink"
+            className="qnum rounded-md text-sm font-semibold text-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink max-[760px]:bg-primary-soft max-[760px]:text-primary"
           >
             {t('common.questionNumber', { count: number })}
           </Badge>
@@ -182,7 +182,8 @@ export function QuestionCard({
                     right: 'border-ok bg-ok text-ok-foreground',
                     wrong: 'border-bad bg-bad text-bad-foreground',
                     sel: 'border-primary bg-primary text-primary-foreground',
-                    default: 'border-transparent bg-secondary text-muted max-[760px]:bg-card max-[760px]:text-primary',
+                    default:
+                      'border-transparent bg-secondary text-muted max-[760px]:bg-card max-[760px]:text-primary',
                   }[state]
                 }
               >
