@@ -36,14 +36,14 @@ export function MemoryOverviewDialog({
             aria-controls="memory-overview-dialog"
             variant="outline"
             size="sm"
-            className="gap-1 px-2"
+            className="gap-1 px-2 max-[760px]:size-11 max-[760px]:border-transparent max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:shadow-none"
             aria-label={t('memory.statistics')}
           >
             <ChartNoAxesCombined
               className="size-4"
               aria-hidden="true"
             />
-            <span className="max-[359px]:sr-only">{t('memory.statsShort')}</span>
+            <span className="max-[760px]:sr-only">{t('memory.statsShort')}</span>
           </Button>
         }
       />
