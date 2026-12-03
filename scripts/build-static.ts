@@ -3,6 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { isReleaseVersion } from '#/core/semver.ts';
+
 import { compileQuestionBanks } from './compile-question-banks.ts';
 import { deriveBuildMaterial } from './private/build-material.ts';
 

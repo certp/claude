@@ -23,6 +23,7 @@ function resolveSourceImport(specifier: string) {
 
 function sourceDomain(path: string) {
   const parts = path.replaceAll('\\', '/').split('/');
+
   return parts[1] === 'features' || parts[1] === 'shared' ? parts[2] : parts[1];
 }
 
@@ -95,7 +96,11 @@ test('React UI does not use legacy DOM controllers', () => {
       'Imperative application UI: ' + relative(root, path),
     );
   }
-  for (const path of ['src/app.js', 'src/features/learn/learn-controller.js', 'src/features/exam/exam-controller.js'])
+  for (const path of [
+    'src/app.js',
+    'src/features/learn/learn-controller.js',
+    'src/features/exam/exam-controller.js',
+  ])
     assert.ok(
       !walk(join(root, 'src')).includes(join(root, path)),
       'Legacy DOM adapter must be removed: ' + path,
@@ -232,7 +237,7 @@ test('native package imports and TypeScript 7 are the only alias/compiler config
     '#/memory/*': './src/features/memory/*',
     '#/practice/*': './src/features/practice/*',
     '#/routes/*': './src/app/routes/*',
-    '#/ui/*': './src/shared/ui/*'
+    '#/ui/*': './src/shared/ui/*',
   });
   assert.equal(tsconfig.compilerOptions.paths, undefined);
   assert.doesNotMatch(config, /resolve:\s*\{\s*alias:/);
@@ -298,7 +303,10 @@ test('practice components and session composition have a single domain owner', (
     'practice',
     'question',
   ]) {
-    assert.ok(!existsSync(join(root, 'src/shared/ui', name)), 'Legacy practice entrypoint: ' + name);
+    assert.ok(
+      !existsSync(join(root, 'src/shared/ui', name)),
+      'Legacy practice entrypoint: ' + name,
+    );
   }
   assert.ok(!existsSync(join(root, 'src/shared/core/practice-session.ts')));
   assert.ok(existsSync(join(root, 'src/features/practice/PracticePage.tsx')));
