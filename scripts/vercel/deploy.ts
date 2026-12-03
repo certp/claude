@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -106,15 +114,26 @@ if (!deployment || deployment.target === 'production' || deployment.readyState !
   throw new Error('Expected a ready preview deployment');
 }
 try {
-  const realPack = readdirSync('.vercel/output/static/banks').find((name) => name.startsWith('ccaf-'));
+  const realPack = readdirSync('.vercel/output/static/banks').find((name) =>
+    name.startsWith('ccaf-'),
+  );
   assert.ok(realPack, 'Expected real encrypted preview pack');
   for (const path of ['/', '/banks/' + realPack]) {
-    const response = await fetch(url + path, { redirect: 'manual', signal: AbortSignal.timeout(30_000) });
+    const response = await fetch(url + path, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30_000),
+    });
     const location = response.headers.get('location');
-    const authRedirect = response.status >= 300 && response.status < 400 && location &&
+    const authRedirect =
+      response.status >= 300 &&
+      response.status < 400 &&
+      location &&
       new URL(location, url).hostname === 'vercel.com';
     await response.body?.cancel();
-    assert.ok(response.status === 401 || response.status === 403 || authRedirect, 'Preview access protection could not be verified');
+    assert.ok(
+      response.status === 401 || response.status === 403 || authRedirect,
+      'Preview access protection could not be verified',
+    );
   }
 } catch {
   cli(['remove', url, '--yes']);

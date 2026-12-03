@@ -237,10 +237,15 @@ function backupSnapshot(storage: BackupStorage) {
   if (uiLang !== null && !isUiLanguage(uiLang)) throw backupError();
   const explanationLang = backupRead(storage, EXPLANATION_LANGUAGE_KEY);
   if (explanationLang !== null && !isScopedExplanation(explanationLang)) throw backupError();
-  const syntheticLang = PREVIEW_BANK ? backupRead(storage, contentLanguageKey(BACKUP_LANG_KEY, SYNTHETIC_CERT)) : null;
-  const syntheticExplanationLang = PREVIEW_BANK ? backupRead(storage, contentLanguageKey(EXPLANATION_LANGUAGE_KEY, SYNTHETIC_CERT)) : null;
+  const syntheticLang = PREVIEW_BANK
+    ? backupRead(storage, contentLanguageKey(BACKUP_LANG_KEY, SYNTHETIC_CERT))
+    : null;
+  const syntheticExplanationLang = PREVIEW_BANK
+    ? backupRead(storage, contentLanguageKey(EXPLANATION_LANGUAGE_KEY, SYNTHETIC_CERT))
+    : null;
   if (syntheticLang !== null && !isStudyLanguage(syntheticLang)) throw backupError();
-  if (syntheticExplanationLang !== null && !isExplanationPreference(syntheticExplanationLang)) throw backupError();
+  if (syntheticExplanationLang !== null && !isExplanationPreference(syntheticExplanationLang))
+    throw backupError();
 
   return {
     sessions,
@@ -264,13 +269,22 @@ function backupValidate(value: unknown) {
     !backupObject(value.settings) ||
     Object.keys(value.sessions).some((cert) => !MEMORY_CERTS.includes(cert as CertId)) ||
     Object.keys(value.settings).some(
-      (key) => !['lang', 'uiLang', 'explanationLang', 'theme', ...(PREVIEW_BANK ? ['syntheticLang', 'syntheticExplanationLang'] : [])].includes(key),
+      (key) =>
+        ![
+          'lang',
+          'uiLang',
+          'explanationLang',
+          'theme',
+          ...(PREVIEW_BANK ? ['syntheticLang', 'syntheticExplanationLang'] : []),
+        ].includes(key),
     ) ||
     (backupOwn(value.settings, 'uiLang') && !isUiLanguage(value.settings.uiLang)) ||
     (backupOwn(value.settings, 'explanationLang') &&
       !isScopedExplanation(value.settings.explanationLang)) ||
-    (backupOwn(value.settings, 'syntheticLang') && !isStudyLanguage(value.settings.syntheticLang)) ||
-    (backupOwn(value.settings, 'syntheticExplanationLang') && !isExplanationPreference(value.settings.syntheticExplanationLang)) ||
+    (backupOwn(value.settings, 'syntheticLang') &&
+      !isStudyLanguage(value.settings.syntheticLang)) ||
+    (backupOwn(value.settings, 'syntheticExplanationLang') &&
+      !isExplanationPreference(value.settings.syntheticExplanationLang)) ||
     (backupOwn(value.settings, 'lang') && !isLanguage(value.settings.lang))
   )
     throw backupError();
@@ -306,8 +320,12 @@ function backupValidate(value: unknown) {
       ...(isScopedExplanation(value.settings.explanationLang)
         ? { explanationLang: value.settings.explanationLang }
         : {}),
-      ...(PREVIEW_BANK && isStudyLanguage(value.settings.syntheticLang) ? { syntheticLang: normalizeStudyLanguage(value.settings.syntheticLang) } : {}),
-      ...(PREVIEW_BANK && isExplanationPreference(value.settings.syntheticExplanationLang) ? { syntheticExplanationLang: value.settings.syntheticExplanationLang } : {}),
+      ...(PREVIEW_BANK && isStudyLanguage(value.settings.syntheticLang)
+        ? { syntheticLang: normalizeStudyLanguage(value.settings.syntheticLang) }
+        : {}),
+      ...(PREVIEW_BANK && isExplanationPreference(value.settings.syntheticExplanationLang)
+        ? { syntheticExplanationLang: value.settings.syntheticExplanationLang }
+        : {}),
     },
     memory,
   };

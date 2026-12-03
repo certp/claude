@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { memoryExportText, memoryImportText } from '../../src/backup/backup-service.ts';
 import { syntheticQuestion } from '../../scripts/synthetic-records.ts';
+import { memoryExportText, memoryImportText } from '../../src/backup/backup-service.ts';
 import { validateMemoryLedger } from '../../src/memory/ledger.ts';
 
 async function ready(surface: Locator) {
@@ -89,16 +89,28 @@ test('preview backup round-trips fake sessions and separate language settings', 
   const values = new Map<string, string>();
   const storage = {
     getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => { values.set(key, value); },
-    removeItem: (key: string) => { values.delete(key); },
+    setItem: (key: string, value: string) => {
+      values.set(key, value);
+    },
+    removeItem: (key: string) => {
+      values.delete(key);
+    },
   };
   const id = syntheticQuestion('synthetic', 0).id;
   storage.setItem('ccprac.v1.lang', '"en"');
   storage.setItem('ccprac.v1.lang.synthetic', '"bilingual:ja"');
   storage.setItem('ccprac.v1.explanationLang.synthetic', '"ja"');
-  storage.setItem('ccprac.v1.synthetic.learn', JSON.stringify({
-    order: [id], idx: 0, ans: {}, checked: {}, shuffle: false, optionOrders: null,
-  }));
+  storage.setItem(
+    'ccprac.v1.synthetic.learn',
+    JSON.stringify({
+      order: [id],
+      idx: 0,
+      ans: {},
+      checked: {},
+      shuffle: false,
+      optionOrders: null,
+    }),
+  );
   const { text } = memoryExportText(storage);
   values.clear();
   memoryImportText(text, 'restore', storage);

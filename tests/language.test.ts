@@ -86,7 +86,9 @@ test('explicit bilingual study mode is distinct from legacy both and active exam
 });
 
 test('available study choices encode the selected translation without changing legacy preferences', () => {
-  const synthetic = process.env.QUESTION_BANK_SOURCE === 'synthetic' || process.env.QUESTION_BANK_SOURCE === 'preview';
+  const synthetic =
+    process.env.QUESTION_BANK_SOURCE === 'synthetic' ||
+    process.env.QUESTION_BANK_SOURCE === 'preview';
   assert.deepEqual(UI_LOCALES, ['en', 'vi']);
   assert.equal(normalizeUiLanguage('ja'), 'vi');
   assert.deepEqual(DISPLAY_LOCALES, synthetic ? ['en', 'vi', 'ja'] : ['en', 'vi']);
