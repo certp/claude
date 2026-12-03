@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
-import { i18n } from '../core/i18n';
+import type { DisplayLanguage, StudyLanguage } from '#/catalog/types.ts';
+import { i18n } from '#/core/i18n.ts';
 import {
   bilingualStudyLanguage,
   DISPLAY_LOCALES,
@@ -12,9 +12,9 @@ import {
   ORIGINAL_LOCALE,
   TRANSLATION_LOCALES,
   type ExplanationPreference,
-} from '../core/language';
-import { Field, FieldLabel } from './components/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/select';
+} from '#/core/language.ts';
+import { Field, FieldLabel } from '#/ui/components/field.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '#/ui/components/select.tsx';
 
 type LanguageSelectProps = { id: string; disabled?: boolean; compact?: boolean } & (
   | {

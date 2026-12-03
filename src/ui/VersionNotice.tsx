@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
-import { buildReloadUrl, fetchLatestBuild } from '../core/build-version';
-import { useUiTranslation } from '../core/i18n';
-import { Button } from './components/button';
+import { buildReloadUrl, fetchLatestBuild } from '#/core/build-version.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { Button } from '#/ui/components/button.tsx';
 
 const currentBuild = import.meta.env.VITE_APP_BUILD_ID;
 const checkInterval = 60_000;

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
-import { useStorageNotice } from '../ui/StorageNotice';
+import type { DisplayLanguage, StudyLanguage } from '#/catalog/types.ts';
+import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 import { i18n } from './i18n';
 import {
   EXPLANATION_LANGUAGE_KEY,

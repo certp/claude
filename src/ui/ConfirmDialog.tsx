@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { useUiTranslation } from '../core/i18n';
+import { useUiTranslation } from '#/core/i18n.ts';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,8 +10,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from './components/alert-dialog';
-import { Button } from './components/button';
+} from '#/ui/components/alert-dialog.tsx';
+import { Button } from '#/ui/components/button.tsx';
 
 export function ConfirmDialog({
   title,

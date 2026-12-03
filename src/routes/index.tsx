@@ -1,8 +1,8 @@
 import { createRoute, useNavigate, useLocation } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
-import { parseHash } from '../core/router.ts';
-import { HomePage } from '../home/HomePage';
+import { parseHash } from '#/core/router.ts';
+import { HomePage } from '#/home/HomePage.tsx';
 import { Route as rootRoute } from './__root';
 
 export const Route = createRoute({
