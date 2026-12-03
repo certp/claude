@@ -209,10 +209,10 @@ jobs:
           path: dist
 
   e2e:
-    name: Playwright E2E (${{ matrix.browser }}, ${{ matrix.shard }})
+    name: Private smoke (${{ matrix.browser }})
     needs: verify
     concurrency:
-      group: e2e-${{ github.event.pull_request.number || github.ref }}-${{ matrix.browser }}-${{ matrix.shard }}
+      group: private-smoke-${{ github.event.pull_request.number || github.ref }}-${{ matrix.browser }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     # Keep this image in sync with the exact @playwright/test version in package.json.
     # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
@@ -224,15 +224,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - browser: chromium
-            shard: '1/1'
-          - browser: firefox
-            shard: '1/1'
-          - browser: webkit
-            shard: '1/2'
-          - browser: webkit
-            shard: '2/2'
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -253,12 +245,19 @@ jobs:
           name: e2e-static-site
           path: dist/
 
-      - name: Run production E2E tests
+      - name: Run protected real-bank smoke tests
         env:
           APP_BASE: /claude/
         run: >
           node scripts/run-private-check.ts npm run test:e2e --
-          --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
+          --project=${{ matrix.browser }} private-bank-smoke
+      - name: Verify real-corpus HTML parity against native DOM
+        if: matrix.browser == 'chromium'
+        env:
+          APP_BASE: /claude/
+        run: >-
+          node scripts/run-private-check.ts npm run test:e2e --
+          --project=chromium protected-content-parity
 
   preview-deploy:
     name: Deploy Vercel preview

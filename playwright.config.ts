@@ -13,11 +13,14 @@ if (synthetic) {
   questionSource();
   assert.equal(readFileSync('dist/' + SOURCE_FILE, 'utf8'), 'synthetic\n');
 }
-const diagnostics = synthetic || !process.env.CI;
+const diagnostics = synthetic;
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: '**/*.spec.ts',
+  testMatch: synthetic
+    ? '**/*.spec.ts'
+    : ['**/private-bank-smoke.spec.ts', '**/protected-content-parity.spec.ts'],
+  testIgnore: synthetic ? '**/private-bank-smoke.spec.ts' : [],
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

@@ -66,7 +66,7 @@ git add VERSION CHANGELOG.md changelog
 git commit -m "chore: release v0.10.0"
 ```
 
-Choose major for breaking changes, minor for features, patch for fixes. Open a release PR containing only these generated changes; regenerate against updated main if new entries merge first. The example version is illustrative. CI verifies that all pending entries are consumed, release history is preserved and VERSION strictly increases. Require the Verify and E2E checks and up-to-date branches on main; remove any obsolete standalone version-bump requirement.
+Choose major for breaking changes, minor for features, patch for fixes. Open a release PR containing only these generated changes; regenerate against updated main if new entries merge first. The example version is illustrative. CI verifies that all pending entries are consumed, release history is preserved and VERSION strictly increases. Require Verify, Synthetic E2E and Private smoke checks and up-to-date branches on main; remove any obsolete standalone version-bump requirement.
 
 Only a main push with a verified VERSION increase builds production, creates the matching `vMAJOR.MINOR.PATCH` tag and GitHub Release after CI passes, then deploys Pages from that same commit. Normal main pushes and manual verification never deploy production. Re-run the original release workflow on failure; do not bump again or move a published tag. Finish one release before merging the next. If a newer VERSION has already merged, an older run skips Pages deployment. Vercel PR previews are unchanged.
 
@@ -110,7 +110,9 @@ npm test
 npm run test:e2e
 ```
 
-The same Playwright configuration enables failure screenshots and traces for verified synthetic builds. In CI, the synthetic lane fetches only the pinned assembler and three engine inputs from the private repository, not its corpus. The fixture-only tests run without private credentials (`npm run test:synthetic-fixtures`). Full engine-backed tests still need the private engine, and production remains restricted. The normal Vitest and critical browser regression suites also run against synthetic data. The private lane retains all existing tests, including editorial fingerprints, original text checks and real-corpus verification; those editorial checks are excluded from synthetic runs. The protected build continues to restrict build diagnostics because the engine itself is private.
+The same Playwright configuration enables failure screenshots and traces for verified synthetic builds. In CI, the synthetic lane fetches only the pinned assembler and three engine inputs from the private repository, not its corpus. The fixture-only tests run without private credentials (`npm run test:synthetic-fixtures`). Full engine-backed tests still need the private engine, and production remains restricted. Synthetic CI runs the full critical Playwright regression suite on Chromium, Firefox and WebKit. Real-bank CI instead runs a focused encrypted-bank smoke suite on all three browsers, plus exhaustive HTML-renderer parity against native DOM on Chromium only. Private Vitest continues to verify editorial fingerprints, original text, all record renditions and other invariants. Those editorial checks are excluded from synthetic runs. The protected build continues to restrict build diagnostics because the engine itself is private.
+
+In a real-bank checkout, use `node scripts/run-private-check.ts npm run test:e2e -- private-bank-smoke` for the smoke suite; the Playwright configuration only selects private smoke and HTML parity in real mode, and disables screenshots, traces and video even locally. The synthetic workspace is the default for full UI debugging.
 
 The build verifies source provenance and writes `dist/question-source.txt`; Pages and Vercel deployment reject anything other than a verified real-bank build. Synthetic diagnostics never enter deployment artifacts. Do not commit generated source banks or private engine files.
 
