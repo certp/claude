@@ -92,7 +92,7 @@ function HomeDashboard() {
           </div>
           <Badge variant="outline">{t('home.tracks', { count: CERTS.length })}</Badge>
         </div>
-        <div className="cards grid grid-cols-1 gap-3 max-[760px]:gap-2 min-[761px]:grid-cols-2 min-[1200px]:grid-cols-2 min-[1440px]:gap-5 lg:gap-4">
+        <div className="cards grid grid-cols-1 gap-3 max-[760px]:gap-3 min-[761px]:grid-cols-2 min-[1200px]:grid-cols-2 min-[1440px]:gap-5 lg:gap-4">
           {CERTS.map((cert, i) => {
             const { total, learned, deadline, percent } = memorySummary(
               index,
@@ -109,7 +109,6 @@ function HomeDashboard() {
                   ? Award
                   : Code2;
             const track = cert.name.replace('Claude Certified ', '');
-            const cover = `linear-gradient(135deg, color-mix(in srgb, ${cert.accent} 45%, #111827), ${cert.accent})`;
 
             return (
               <Link
@@ -118,32 +117,31 @@ function HomeDashboard() {
                 params={{ cert: cert.id, mode: 'learn' }}
                 data-cert={cert.id}
                 data-cert-theme={cert.id}
-                className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground no-underline shadow-sm transition-[transform,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transform-none min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:hover:-translate-y-1 lg:hover:shadow-lg"
+                className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground no-underline transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transform-none min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] hover:border-primary/40 hover:shadow-sm"
                 style={{ '--primary': cert.accent } as CSSProperties}
               >
                 <div
-                  className="relative isolate flex items-center gap-3 overflow-hidden p-3 text-white max-[760px]:gap-2 max-[760px]:p-2 min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-4 min-[1440px]:p-6"
-                  style={{ background: cover }}
+                  className="relative isolate flex items-center gap-3 p-4 text-foreground min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-4 min-[1440px]:p-6"
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/15">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
                     <CertIcon
                       className="size-6"
                       aria-hidden="true"
                     />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-lg font-bold tracking-tight min-[1200px]:text-2xl">
+                    <h3 className="text-base font-semibold tracking-tight min-[1200px]:text-xl">
                       {track}
                     </h3>
-                    <p className="text-xs font-medium text-white/80">
+                    <p className="text-xs font-medium text-muted-foreground">
                       {t('home.bankCount', { code: cert.code, count: total })}
                     </p>
                   </div>
                 </div>
-                <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-3 max-[760px]:p-2 min-[1440px]:p-6 lg:p-4">
+                <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-4 pt-0 pb-4 min-[1200px]:pt-4 min-[1440px]:p-6 lg:p-4">
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="text-muted-foreground">{label}</span>
-                    <span className="ml-auto text-xl font-semibold tabular-nums">
+                    <span className="ml-auto text-sm font-semibold text-foreground tabular-nums">
                       {error ? '—' : percent + '%'}
                     </span>
                     <ChevronRight
