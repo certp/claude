@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test, vi } from 'vite-plus/test';
 
 import { protectQuestionBank } from '../scripts/protect-question-bank';
-import { syntheticQuestion } from '../scripts/synthetic-records.ts';
+import { syntheticQuestion } from './fixtures/synthetic-records.ts';
 import {
   memoryMultilingualSource,
   openProtectedBank,

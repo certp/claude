@@ -119,6 +119,19 @@ fn run(args: &[String]) -> Result<()> {
             println!("Synthetic question banks prepared.");
             Ok(())
         }
+        [command, directory, source] if command == "assert-source" => {
+            bank::source(Path::new(directory), source)
+        }
+        [command, directory, required] if command == "assert-aggregates" => {
+            require(
+                matches!(required.as_str(), "required" | "optional"),
+                "Invalid aggregate mode",
+            )?;
+            bank::assert_aggregates(Path::new(directory), required == "required")
+        }
+        [command, directory, source] if command == "seal-build" => {
+            bank::seal_build(Path::new(directory), source)
+        }
         [command, directory] if command == "synthetic-generate" => bank::generate(Path::new(directory)),
         [command] if command == "vercel-cleanup" => vercel::cleanup(),
         [command] if command == "vercel-deploy" => vercel::deploy(&root),
