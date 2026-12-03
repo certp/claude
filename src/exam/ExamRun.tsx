@@ -25,6 +25,7 @@ import { Icon } from '../ui/Icon';
 import { QuestionMap, Progress, useCompactWorkspace } from '../ui/PracticeLayout';
 import { QuestionCard } from '../ui/QuestionCard';
 import { QuestionDrawer } from '../ui/QuestionDrawer';
+import { QuestionFrame } from '../ui/QuestionFrame';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import { examProgress, exSel } from './exam-session.ts';
@@ -233,11 +234,13 @@ export function ExamRun({
               className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-lg:max-w-[900px] lg:pb-0 3xl:max-w-[1240px]"
               id="main-slot"
             >
-              {q ? (
-                <Card
-                  ref={card}
-                  className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 max-md:rounded-xl max-md:p-3 max-md:shadow-none 2xl:p-6"
-                >
+              <QuestionFrame
+                ref={card}
+                className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 max-md:rounded-xl max-md:p-3 max-md:shadow-none 2xl:p-6"
+                loading={!q && !error}
+              >
+                {q ? (
+                  <>
                   <QuestionCard
                     question={q}
                     number={s.idx + 1}
@@ -253,13 +256,11 @@ export function ExamRun({
                       {t('exam.selectedCount', { selected: selected.length, total: q.m })}
                     </p>
                   )}
-                </Card>
-              ) : (
-                <QuestionLoadError
-                  retry={retry}
-                  loading={!error}
-                />
-              )}
+                  </>
+                ) : (
+                  <QuestionLoadError retry={retry} loading={!error} />
+                )}
+              </QuestionFrame>
               <nav
                 aria-label={t('exam.navigate')}
                 className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:mt-2 lg:grid-cols-2 lg:rounded-xl lg:border lg:p-2"

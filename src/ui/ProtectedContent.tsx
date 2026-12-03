@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { releaseSurfaceFrame } from '../catalog/question-surface';
 import type {
@@ -18,7 +18,19 @@ type Props = {
 
 // React owns layout and the canvas element; only the worker receives text during rendering.
 // A transferred pixel buffer is drawn and cleared immediately, never retained in React state.
-export function ProtectedContent({ question, section, choiceKey, className }: Props) {
+export function ProtectedContent(props: Props) {
+  const { question, section, choiceKey } = props;
+  const solution = section !== 'stem' && section !== 'choice';
+
+  return (
+    <ProtectedCanvas
+      key={JSON.stringify([question.cert, question.id, section, choiceKey, solution && question.a !== undefined])}
+      {...props}
+    />
+  );
+}
+
+function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
   const { t } = useUiTranslation();
   const container = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -42,6 +54,16 @@ export function ProtectedContent({ question, section, choiceKey, className }: Pr
   ]);
 
   const status = state?.key === key ? state.status : 'loading';
+  const hasPainted = state?.status === 'ready';
+  useLayoutEffect(() => {
+    const target = canvas.current;
+
+    return () => {
+      if (!target) return;
+      target.width = 0;
+      target.height = 0;
+    };
+  }, []);
   useEffect(() => {
     const host = container.current;
     const target = canvas.current;
@@ -78,11 +100,8 @@ export function ProtectedContent({ question, section, choiceKey, className }: Pr
       pending?.abort();
       const controller = new AbortController();
       pending = controller;
-      setState((previous) =>
-        previous?.key === key && previous.status === 'ready'
-          ? previous
-          : { key, status: 'loading' },
-      );
+      // The existing canvas remains visible during a same-question locale change.
+      // Its old pixels are replaced synchronously when the new frame arrives.
       void renderWorkerSurface(reference, request, controller.signal).then(
         (frame) => {
           try {
@@ -153,8 +172,6 @@ export function ProtectedContent({ question, section, choiceKey, className }: Pr
       dark.removeEventListener('change', schedule);
       window.removeEventListener('resize', schedule);
       cancelAnimationFrame(scheduled);
-      target.width = 0;
-      target.height = 0;
     };
     // The key contains the stable question identity, section, language, and option order.
   }, [key, order, section, choiceKey, id, cert, language, explanationLanguage, reveal]);
@@ -170,16 +187,15 @@ export function ProtectedContent({ question, section, choiceKey, className }: Pr
       aria-busy={status === 'loading'}
     >
       <canvas
-        key={key}
         ref={canvas}
         width={1}
         height={1}
         role="img"
         aria-label={t('question.surfaceLabel')}
         className="block w-full"
-        style={{ visibility: status === 'ready' ? 'visible' : 'hidden' }}
+        style={{ visibility: hasPainted && status !== 'error' ? 'visible' : 'hidden' }}
       />
-      {status === 'loading' && (
+      {status === 'loading' && !hasPainted && (
         <span className="block text-xs text-muted">{t('question.surfaceLoading')}</span>
       )}
       {status === 'error' && (

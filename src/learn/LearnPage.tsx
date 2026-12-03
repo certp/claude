@@ -19,6 +19,7 @@ import { LanguageSelect } from '../ui/LanguageSelect';
 import { Topbar, QuestionMap, useCompactWorkspace } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { QuestionDrawer } from '../ui/QuestionDrawer';
+import { QuestionFrame } from '../ui/QuestionFrame';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
 import { LearnFilterDialog } from './LearnFilterDialog';
@@ -141,18 +142,7 @@ export function LearnPage({
                   filter={compact ? filter : undefined}
                 />
               )}
-              {id && !q ? (
-                <Card
-                  className={questionPanelClass}
-                  role={questionError ? 'alert' : 'status'}
-                >
-                  {questionError ? (
-                    <QuestionLoadError retry={retryQuestion} />
-                  ) : (
-                    t('loading.question')
-                  )}
-                </Card>
-              ) : !q ? (
+              {!id ? (
                 <Card className={questionPanelClass}>
                   <h3>{t('learn.noQuestions')}</h3>
                   <p className="sub text-sm text-muted">{t('learn.changeFilter')}</p>
@@ -166,10 +156,15 @@ export function LearnPage({
                 </Card>
               ) : (
                 <>
-                  <Card
+                  <QuestionFrame
                     ref={card}
                     className={questionPanelClass + ' scroll-mt-20'}
+                    loading={!q && !questionError || questionLoading || solutionLoading}
                   >
+                    {!q ? (
+                      <QuestionLoadError retry={retryQuestion} loading={!questionError} />
+                    ) : (
+                      <>
                     <QuestionCard
                       question={q}
                       number={s.idx + 1}
@@ -195,12 +190,8 @@ export function LearnPage({
                         />
                       }
                     />
-                    {(questionLoading || translationError) && (
-                      <QuestionLoadError
-                        loading={questionLoading}
-                        retry={retryQuestion}
-                      />
-                    )}
+                    {questionLoading && <span className="sr-only" role="status">{t('loading.question')}</span>}
+                    {translationError && <QuestionLoadError retry={retryQuestion} />}
                     {checked && hasSolution(q) ? (
                       <Feedback
                         question={q}
@@ -227,7 +218,9 @@ export function LearnPage({
                         </div>
                       )
                     )}
-                  </Card>
+                      </>
+                    )}
+                  </QuestionFrame>
                   <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-lg:flex-nowrap max-lg:justify-start max-lg:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-lg:shadow-none max-md:px-2">
                     <Button
                       variant="secondary"
@@ -291,7 +284,7 @@ export function LearnPage({
                         variant="default"
                         className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:px-3 md:flex-none md:max-lg:ml-auto"
                         id="btn-check"
-                        disabled={pending || checked || selected.length !== q.m}
+                        disabled={pending || !q || checked || selected.length !== q.m}
                         onClick={check}
                       >
                         <Icon name="check" />

@@ -18,10 +18,10 @@ import { displayedQuestion } from '../core/question-session.ts';
 import { useExplanationLanguage, useStudyQuestionLanguage } from '../core/useLanguagePreference';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Button } from '../ui/components/button';
-import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
 import { LanguageSelect } from '../ui/LanguageSelect';
 import { QuestionCard, Explanation } from '../ui/QuestionCard';
+import { QuestionFrame } from '../ui/QuestionFrame';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { exSel } from './exam-session.ts';
 import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
@@ -184,22 +184,20 @@ export function ExamReviewContent({
           </Button>
         ))}
       </div>
-      {id && !question ? (
-        <div className="min-h-[calc(100dvh-6rem)] text-sm text-muted">
-          <QuestionLoadError
-            retry={retryQuestion}
-            loading={!questionError}
-          />
-        </div>
-      ) : question ? (
+      {id ? (
         <div
           className="rv group/review"
           data-status={status}
         >
-          <Card
+          <QuestionFrame
             ref={questionRef}
             className="panel qcard scroll-mt-24 rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-md:rounded-xl max-md:p-3 max-md:shadow-none"
+            loading={!question && !questionError || questionLoading || solutionLoading}
           >
+            {!question ? (
+              <QuestionLoadError retry={retryQuestion} loading={!questionError} />
+            ) : (
+              <>
             <QuestionCard
               question={question}
               number={session.ids.indexOf(id) + 1}
@@ -219,12 +217,8 @@ export function ExamReviewContent({
                 )
               }
             />
-            {(questionLoading || translationError) && (
-              <QuestionLoadError
-                loading={questionLoading}
-                retry={retryQuestion}
-              />
-            )}
+            {questionLoading && <span className="sr-only" role="status">{t('loading.question')}</span>}
+            {translationError && <QuestionLoadError retry={retryQuestion} />}
             <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted">
               <b>{t('exam.selected')}</b> {answerLetters(question, selected)} ·{' '}
               <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
@@ -239,7 +233,9 @@ export function ExamReviewContent({
                 retry={retryQuestion}
               />
             </div>
-          </Card>
+              </>
+            )}
+          </QuestionFrame>
           <div className="review-pager flex flex-wrap items-center justify-between gap-3 [&_span]:text-center [&_span]:text-[13px] [&_span]:font-bold [&_span]:text-muted max-md:[&>button]:flex-1">
             <Button
               variant="outline"
