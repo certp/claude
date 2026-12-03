@@ -1,1 +1,0 @@
-- [#125] Automate release PR preparation with a manually dispatched workflow, SemVer calculation, changelog aggregation and safe branch refreshes.
