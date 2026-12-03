@@ -28,7 +28,7 @@ export function LearnProgressPanel({
   const completed = st.ok + st.ko;
 
   return (
-    <Card className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 max-[760px]:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto_auto] max-[760px]:items-center max-[760px]:gap-x-1 max-[760px]:border-primary/15 max-[760px]:bg-workspace-tint max-[760px]:px-2 max-[760px]:py-1 max-[760px]:shadow-none min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
+    <Card className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 max-[760px]:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto_auto] max-[760px]:items-center max-[760px]:gap-x-1 max-[760px]:gap-y-0.5 max-[760px]:border-primary/15 max-[760px]:bg-workspace-tint max-[760px]:px-2 max-[760px]:py-0.5 max-[760px]:shadow-none min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
       <div className="col-start-1 row-start-1 min-w-0 max-[760px]:col-start-3">
         <ExamDeadline
           deadline={s.examDeadline}
