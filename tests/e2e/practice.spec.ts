@@ -1171,7 +1171,7 @@ async function selectLanguage(page: Page, trigger: Locator, name: string) {
   const current = labels.findIndex((label) => label.trim() === selectedLabel);
   expect(index).toBeGreaterThanOrEqual(0);
   expect(current).toBeGreaterThanOrEqual(0);
-  for (let i = current; i !== index; ) {
+  for (let i = current; i !== index;) {
     const next = i + Math.sign(index - i);
     await options.nth(i).press(next > i ? 'ArrowDown' : 'ArrowUp');
     await expect(options.nth(next)).toBeFocused();
