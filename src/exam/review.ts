@@ -1,12 +1,12 @@
-import { requireGrade } from '../catalog/question-reader.ts';
+import { requireGrade } from '#/catalog/question-reader.ts';
 import type {
   QuestionMetadata,
   Answers,
   ReviewFilter,
   ReviewStatus,
   QuestionGrades,
-} from '../catalog/types';
-import { L } from '../core/utils.ts';
+} from '#/catalog/types.ts';
+import { L } from '#/core/utils.ts';
 
 function examReviewStatus(selected: string[], correct: boolean): ReviewStatus {
   return !selected.length ? 'unanswered' : correct ? 'correct' : 'incorrect';

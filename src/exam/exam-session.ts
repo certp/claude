@@ -4,11 +4,11 @@ import type {
   ExamRunSession,
   ExamResultSession,
   Answers,
-} from '../catalog/types';
-import { isDisplayLanguage, normalizeLanguage, QUESTION_LANGUAGE_KEY } from '../core/language';
-import { optionOrders } from '../core/question-session.ts';
-import { KEY, LS } from '../core/storage.ts';
-import { recoverMemorySession } from '../memory/session-journal.ts';
+} from '#/catalog/types.ts';
+import { isDisplayLanguage, normalizeLanguage, QUESTION_LANGUAGE_KEY } from '#/core/language.ts';
+import { optionOrders } from '#/core/question-session.ts';
+import { KEY, LS } from '#/core/storage.ts';
+import { recoverMemorySession } from '#/memory/session-journal.ts';
 import { normalizeExamDomains } from './sampling.ts';
 
 function loadExam(bank: QuestionBank): ExamSession {

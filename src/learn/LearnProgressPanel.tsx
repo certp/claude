@@ -1,9 +1,9 @@
-import type { QuestionBank } from '../catalog/types';
-import { useUiTranslation } from '../core/i18n';
-import { ExamDeadline } from '../memory/ExamDeadline';
-import { MemoryOverviewDialog } from '../memory/MemoryOverviewDialog';
-import { Button } from '../ui/components/button';
-import { Progress, ProgressTrack } from '../ui/components/progress';
+import type { QuestionBank } from '#/catalog/types.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { ExamDeadline } from '#/memory/ExamDeadline.tsx';
+import { MemoryOverviewDialog } from '#/memory/MemoryOverviewDialog.tsx';
+import { Button } from '#/ui/components/button.tsx';
+import { Progress, ProgressTrack } from '#/ui/components/progress.tsx';
 import type { useLearnSession } from './useLearnSession';
 
 type ProgressModel = Pick<

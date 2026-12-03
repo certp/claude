@@ -1,8 +1,8 @@
-import type { CertId, QuestionBank } from '../catalog/types';
+import type { CertId, QuestionBank } from '#/catalog/types.ts';
 type Pools = Record<string, string[]>;
 type Scope = { domains: string[]; pools: Pools; total: number; all: boolean };
-import { BLUEPRINTS } from '../catalog/certificates.ts';
-import { shuffle } from '../core/utils.ts';
+import { BLUEPRINTS } from '#/catalog/certificates.ts';
+import { shuffle } from '#/core/utils.ts';
 
 /* BEGIN WEIGHTED EXAM */
 function examPools(bank: QuestionBank): Pools {

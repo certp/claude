@@ -1,20 +1,20 @@
 import { ListFilter, X } from 'lucide-react';
 import { useState } from 'react';
 
-import { topicOptions } from '../catalog/selectors';
-import type { QuestionBank } from '../catalog/types';
-import { useUiTranslation } from '../core/i18n';
-import { MEMORY_LABELS, memoryFilterValue } from '../memory/ledger';
-import { useMemoryFilterOptions } from '../memory/useMemory';
-import { Button } from '../ui/components/button';
+import { topicOptions } from '#/catalog/selectors.ts';
+import type { QuestionBank } from '#/catalog/types.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { MEMORY_LABELS, memoryFilterValue } from '#/memory/ledger.ts';
+import { useMemoryFilterOptions } from '#/memory/useMemory.ts';
+import { Button } from '#/ui/components/button.tsx';
 import {
   Dialog,
   DialogTrigger,
   DialogClose,
   DialogContent,
   DialogTitle,
-} from '../ui/components/dialog';
-import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
+} from '#/ui/components/dialog.tsx';
+import { ToggleGroup, ToggleGroupItem } from '#/ui/components/toggle-group.tsx';
 
 function toggle(values: string[], value: string) {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];

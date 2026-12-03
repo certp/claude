@@ -1,11 +1,11 @@
 import { produce } from 'immer';
 
-import type { ExamSession, ReadableQuestionBank } from '../catalog/types';
-import type { SessionAction, SessionStore } from '../core/session-store';
-import { KEY } from '../core/storage';
-import { useQuestionLanguage } from '../core/useLanguagePreference';
-import { useSessionOperation } from '../core/useSessionOperation';
-import { useStorageNotice } from '../ui/StorageNotice';
+import type { ExamSession, ReadableQuestionBank } from '#/catalog/types.ts';
+import type { SessionAction, SessionStore } from '#/core/session-store.ts';
+import { KEY } from '#/core/storage.ts';
+import { useQuestionLanguage } from '#/core/useLanguagePreference.ts';
+import { useSessionOperation } from '#/core/useSessionOperation.ts';
+import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts';
 
 export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<ExamSession>) {
