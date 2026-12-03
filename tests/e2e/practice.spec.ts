@@ -830,19 +830,29 @@ test('combined multi-select filters preserve progress and apply union within eac
   const { snapshot, first } = await seedBackupRound(page, baseURL);
   await page.goto(baseURL + 'ccaf/learn/');
   const navigator = page.locator('.side');
-  const trigger = navigator.getByRole('button', { name: 'Lọc câu hỏi' });
+  const trigger = page.getByRole('button', { name: 'Lọc câu hỏi' });
   const popup = page.getByRole('dialog', { name: 'Lọc câu hỏi' });
   const nodes = navigator.locator('[data-go]');
   const questions = readAuditQuestions('ccaf');
   const { stored } = productionPractice(page);
   const selectedTopics = ['d1', 'd2'];
 
-  await expect(nodes).toHaveCount(snapshot.order.length);
+  async function expectNavigatorCount(count: number, mobile: boolean) {
+    if (mobile) await page.locator('#learn-map-open').click();
+    await expect(nodes).toHaveCount(count);
+    if (mobile) {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#map-slot')).toBeHidden();
+    }
+  }
+
   for (const viewport of [
     { width: 1366, height: 768 },
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
+    const mobile = viewport.width <= 760;
+    await expectNavigatorCount(snapshot.order.length, mobile);
     await trigger.click();
     await expect(popup).toBeVisible();
     await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
@@ -863,13 +873,12 @@ test('combined multi-select filters preserve progress and apply union within eac
       'aria-pressed',
       'true',
     );
-    await expect(nodes).toHaveCount((await stored()).order.length);
+    assert.deepEqual((await stored()).order, snapshot.order);
     await popup.getByRole('button', { name: 'Áp dụng' }).click();
     const expectedIds = questions
       .filter((question) => selectedTopics.includes(question.topic) && question.id !== first.id)
       .map((question) => question.id);
 
-    await expect(nodes).toHaveCount(expectedIds.length);
     const filtered = await stored();
 
     assert.deepEqual(filtered.domains, selectedTopics);
@@ -879,6 +888,7 @@ test('combined multi-select filters preserve progress and apply union within eac
     assert.deepEqual(filtered.checked, snapshot.checked);
     await expect(trigger).toBeFocused();
     await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
+    await expectNavigatorCount(expectedIds.length, mobile);
     await trigger.click();
     await expect(popup.getByRole('button', { name: /^D1 ·/ })).toHaveAttribute(
       'aria-pressed',
@@ -886,11 +896,11 @@ test('combined multi-select filters preserve progress and apply union within eac
     );
     await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
     await page.keyboard.press('Escape');
-    await expect(nodes).toHaveCount(expectedIds.length);
+    await expectNavigatorCount(expectedIds.length, mobile);
     await trigger.click();
     await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
     await popup.getByRole('button', { name: 'Áp dụng' }).click();
-    await expect(nodes).toHaveCount(questions.length);
+    await expectNavigatorCount(questions.length, mobile);
   }
 });
 
