@@ -1,16 +1,16 @@
 import type { CSSProperties } from 'react';
 import React from 'react';
 
-import { BLUEPRINTS } from '../catalog/certificates.ts';
-import { examCount } from '../catalog/selectors.ts';
-import type { Certificate, QuestionBank, ExamIntroSession } from '../catalog/types';
-import { useUiTranslation } from '../core/i18n';
-import { useQuestionLanguage } from '../core/useLanguagePreference';
-import { Button } from '../ui/components/button';
-import { Card } from '../ui/components/card';
-import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
-import { Icon } from '../ui/Icon';
-import { LanguageSelect } from '../ui/LanguageSelect';
+import { BLUEPRINTS } from '#/catalog/certificates.ts';
+import { examCount } from '#/catalog/selectors.ts';
+import type { Certificate, QuestionBank, ExamIntroSession } from '#/catalog/types.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { useQuestionLanguage } from '#/core/useLanguagePreference.ts';
+import { Button } from '#/ui/components/button.tsx';
+import { Card } from '#/ui/components/card.tsx';
+import { ToggleGroup, ToggleGroupItem } from '#/ui/components/toggle-group.tsx';
+import { Icon } from '#/ui/Icon.tsx';
+import { LanguageSelect } from '#/ui/LanguageSelect.tsx';
 import { ExamDomainPicker } from './ExamDomainPicker';
 import { examSelection, examDomainQuotas } from './sampling.ts';
 import { passMark } from './scoring.ts';

@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import React, { useLayoutEffect, useRef } from 'react';
 
-import { hasSolution, requireGrade } from '../catalog/question-reader';
+import { hasSolution, requireGrade } from '#/catalog/question-reader.ts';
 import type {
   Certificate,
   ReadableQuestionBank,
@@ -11,18 +11,19 @@ import type {
   ReviewFilter,
   ReviewStatus,
   QuestionGrades,
-} from '../catalog/types';
-import { useQuestionReader } from '../catalog/useQuestionReader';
-import { useUiTranslation } from '../core/i18n';
-import { displayedQuestion } from '../core/question-session.ts';
-import { useExplanationLanguage, useStudyQuestionLanguage } from '../core/useLanguagePreference';
-import { MemoryTag } from '../memory/MemoryTag';
-import { Button } from '../ui/components/button';
-import { Card } from '../ui/components/card';
-import { Icon } from '../ui/Icon';
-import { LanguageSelect } from '../ui/LanguageSelect';
-import { QuestionCard, Explanation } from '../ui/QuestionCard';
-import { QuestionLoadError } from '../ui/QuestionLoadError';
+} from '#/catalog/types.ts';
+import { useQuestionReader } from '#/catalog/useQuestionReader.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { displayedQuestion } from '#/core/question-session.ts';
+import { useExplanationLanguage, useStudyQuestionLanguage } from '#/core/useLanguagePreference.ts';
+import { MemoryTag } from '#/memory/MemoryTag.tsx';
+import { Button } from '#/ui/components/button.tsx';
+import { Card } from '#/ui/components/card.tsx';
+import { Icon } from '#/ui/Icon.tsx';
+import { LanguageSelect } from '#/ui/LanguageSelect.tsx';
+import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
+import { Explanation } from '#/practice/question/Explanation.tsx';
+import { QuestionLoadError } from '#/practice/question/QuestionLoadError.tsx';
 import { exSel } from './exam-session.ts';
 import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
 

@@ -7,19 +7,19 @@ import type {
   ReadableQuestionBank,
   ExamRunSession,
   ExamSession,
-} from '../catalog/types';
-import { useQuestionReader } from '../catalog/useQuestionReader';
-import { useUiTranslation } from '../core/i18n';
-import { displayedQuestion } from '../core/question-session.ts';
-import type { SessionAction } from '../core/session-store';
-import { useQuestionLanguage } from '../core/useLanguagePreference';
-import { Card } from '../ui/components/card';
-import { Sheet } from '../ui/components/sheet';
-import { ConfirmDialog } from '../ui/ConfirmDialog';
-import { QuestionMap } from '../ui/practice/QuestionMap';
-import { QuestionCard } from '../ui/QuestionCard';
-import { QuestionLoadError } from '../ui/QuestionLoadError';
-import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
+} from '#/catalog/types.ts';
+import { useQuestionReader } from '#/catalog/useQuestionReader.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { displayedQuestion } from '#/core/question-session.ts';
+import type { SessionAction } from '#/core/session-store.ts';
+import { useQuestionLanguage } from '#/core/useLanguagePreference.ts';
+import { Card } from '#/ui/components/card.tsx';
+import { Sheet } from '#/ui/components/sheet.tsx';
+import { ConfirmDialog } from '#/ui/ConfirmDialog.tsx';
+import { QuestionMap } from '#/practice/QuestionMap.tsx';
+import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
+import { QuestionLoadError } from '#/practice/question/QuestionLoadError.tsx';
+import { useKeyboard, useQuestionNavigation } from '#/practice/usePractice.ts';
 import { examProgress, exSel } from './exam-session.ts';
 import { ExamDesktopOverview } from './ExamDesktopOverview.tsx';
 import { ExamNavigation } from './ExamNavigation.tsx';

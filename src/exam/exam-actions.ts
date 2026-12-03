@@ -1,5 +1,5 @@
-import { requireGrade } from '../catalog/question-reader.ts';
-import { examCount } from '../catalog/selectors.ts';
+import { requireGrade } from '#/catalog/question-reader.ts';
+import { examCount } from '#/catalog/selectors.ts';
 import type {
   CertId,
   DisplayLanguage,
@@ -9,12 +9,12 @@ import type {
   ExamRunSession,
   ExamIntroSession,
   ExamResultSession,
-} from '../catalog/types';
-import { optionOrders } from '../core/question-session.ts';
-import { KEY } from '../core/storage.ts';
-import { memoryEvent } from '../memory/history.ts';
-import type { ReportStorageError } from '../memory/session-journal';
-import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
+} from '#/catalog/types.ts';
+import { optionOrders } from '#/core/question-session.ts';
+import { KEY } from '#/core/storage.ts';
+import { memoryEvent } from '#/memory/history.ts';
+import type { ReportStorageError } from '#/memory/session-journal.ts';
+import { ensureMemorySession, saveMemoryTransition } from '#/memory/session-journal.ts';
 import { exSel } from './exam-session.ts';
 import { examSelection, scopedExamIds, retryExamIds } from './sampling.ts';
 

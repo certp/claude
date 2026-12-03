@@ -1,10 +1,10 @@
 import { Check } from 'lucide-react';
 
-import { BLUEPRINTS } from '../catalog/certificates';
-import type { QuestionBank } from '../catalog/types';
-import { useUiTranslation } from '../core/i18n';
-import { Button } from '../ui/components/button';
-import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
+import { BLUEPRINTS } from '#/catalog/certificates.ts';
+import type { QuestionBank } from '#/catalog/types.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { Button } from '#/ui/components/button.tsx';
+import { ToggleGroup, ToggleGroupItem } from '#/ui/components/toggle-group.tsx';
 import { examPools } from './sampling';
 
 const colors = ['#6d28d9', '#2563eb', '#0f766e', '#a16207', '#be185d', '#475569', '#b45309'];

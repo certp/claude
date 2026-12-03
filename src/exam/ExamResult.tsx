@@ -9,15 +9,15 @@ import type {
   ReviewFilter,
   DomainScore,
   QuestionGrades,
-} from '../catalog/types';
-import { useQuestionGrades } from '../catalog/useQuestionReader';
-import { useUiTranslation } from '../core/i18n';
-import { fmtTime } from '../core/utils.ts';
-import { practiceLayoutClass, practiceMainClass } from '../ui/classes';
-import { Button } from '../ui/components/button';
-import { Card } from '../ui/components/card';
-import { Icon } from '../ui/Icon';
-import { QuestionMap } from '../ui/PracticeLayout';
+} from '#/catalog/types.ts';
+import { useQuestionGrades } from '#/catalog/useQuestionReader.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { fmtTime } from '#/core/utils.ts';
+import { practiceLayoutClass, practiceMainClass } from '#/practice/classes.ts';
+import { Button } from '#/ui/components/button.tsx';
+import { Card } from '#/ui/components/card.tsx';
+import { Icon } from '#/ui/Icon.tsx';
+import { QuestionMap } from '#/practice/QuestionMap.tsx';
 import { exSel } from './exam-session.ts';
 import { ExamReview, type ReviewSelection } from './ExamReview';
 import { examReviewStatus, examReviewIds } from './review.ts';

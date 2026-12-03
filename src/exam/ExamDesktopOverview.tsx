@@ -1,6 +1,6 @@
 import { useUiTranslation } from '#/core/i18n.ts';
 import { Button } from '#/ui/components/button.tsx';
-import { Progress } from '#/ui/practice/Progress.tsx';
+import { Progress } from '#/practice/Progress.tsx';
 
 export function ExamDesktopOverview({
   answered,
