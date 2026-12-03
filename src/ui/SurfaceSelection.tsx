@@ -41,6 +41,7 @@ export function SurfaceSelection({
   const { t } = useUiTranslation();
   const host = useRef<HTMLSpanElement>(null);
   const toolbar = useRef<HTMLSpanElement>(null);
+  const toolbarTouch = useRef<{ button: HTMLButtonElement; id: number; x: number; y: number }>(null);
   const gesture = useRef<Gesture | null>(null);
   const suppressClick = useRef(false);
   const copying = useRef<AbortController>(null);
@@ -333,10 +334,43 @@ export function SurfaceSelection({
             role="group"
             aria-label={label}
             data-selection-toolbar
-            className="fixed z-50 inline-flex items-center rounded-lg border border-line bg-surface p-1 shadow-lg"
+            className="fixed z-50 inline-flex touch-manipulation items-center rounded-lg border border-line bg-surface p-1 shadow-lg"
             style={{ left: position?.left ?? 8, top: position?.top ?? 8 }}
             onPointerDown={(event) => event.stopPropagation()}
             onPointerUp={(event) => event.stopPropagation()}
+            onTouchStart={(event) => {
+              const button =
+                event.target instanceof Element ? event.target.closest('button') : null;
+              const touch = event.changedTouches[0];
+              toolbarTouch.current =
+                button && touch && event.touches.length === 1
+                  ? { button, id: touch.identifier, x: touch.clientX, y: touch.clientY }
+                  : null;
+            }}
+            onTouchCancel={() => {
+              toolbarTouch.current = null;
+            }}
+            onTouchEnd={(event) => {
+              const start = toolbarTouch.current;
+              toolbarTouch.current = null;
+              const touch = Array.from(event.changedTouches).find(
+                (item) => item.identifier === start?.id,
+              );
+              if (!start || !touch || !event.cancelable || event.touches.length) return;
+              if (
+                Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 10 ||
+                !start.button.contains(document.elementFromPoint(touch.clientX, touch.clientY)) ||
+                start.button.disabled
+              )
+                return;
+              // After a long press or handle drag, mobile browsers can suppress
+              // the compatibility click. Activate on the trusted touch release,
+              // cancel the synthesized click, and retain ordinary mouse/keyboard
+              // activation through the shared Button.
+              event.preventDefault();
+              event.stopPropagation();
+              start.button.click();
+            }}
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => {
               event.stopPropagation();
@@ -346,6 +380,7 @@ export function SurfaceSelection({
             <Button
               variant="ghost"
               size="icon"
+              className="max-md:size-11"
               aria-label={t('question.copySelection')}
               title={t('question.copySelection')}
               data-selection-copy
@@ -357,6 +392,7 @@ export function SurfaceSelection({
             <Button
               variant={marked ? 'secondary' : 'ghost'}
               size="icon"
+              className="max-md:size-11"
               aria-label={t(marked ? 'question.removeHighlight' : 'question.highlightSelection')}
               data-selection-highlight
               onClick={() => {
@@ -373,6 +409,7 @@ export function SurfaceSelection({
             <Button
               variant="ghost"
               size="icon"
+              className="max-md:size-11"
               aria-label={t('question.clearSelection')}
               onClick={() => setSelection(undefined)}
             >
