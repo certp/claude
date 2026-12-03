@@ -24,7 +24,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:browser-ui": "playwright test --config playwright.ui.config.ts",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -50,14 +51,18 @@
     "@types/node": "26.6.11",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@typescript/typescript6": "6.0.2",
     "@vitejs/plugin-react": "6.0.1",
     "javascript-obfuscator": "5.10.1",
     "tailwindcss": "4.2.2",
-    "typescript": "~5.9.3",
+    "typescript": "7.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
     "vite-plus": "1.8.0"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+  },
+  "imports": {
+    "#/*": "./src/*"
   }
 }

@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
+import { createContext, use, useMemo, useSyncExternalStore } from 'react';
 
 import type { QuestionBank } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
@@ -45,7 +45,7 @@ type MemorySnapshot = ReturnType<typeof useMemorySnapshot> & { now: number };
 export const MemoryContext = createContext<MemorySnapshot | null>(null);
 
 export function useMemoryIndex() {
-  const snapshot = useContext(MemoryContext);
+  const snapshot = use(MemoryContext);
   if (!snapshot) throw new Error('MemoryProvider is required');
   return snapshot;
 }
