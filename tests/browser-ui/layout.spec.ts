@@ -45,7 +45,7 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
   for (const width of [320, 390, 1024, 1100]) {
     await page.setViewportSize({ width, height: 844 });
     const header = await page.locator('.topbar').boundingBox();
-    assert.ok(header && header.height <= (width < 1024 ? 120 : 72), 'Compact responsive toolbar');
+    assert.ok(header && header.height <= (width > 760 && width < 1024 ? 120 : 72), 'Compact responsive toolbar');
     await page.locator('#settings-toggle').click();
     const language = page.locator('#ui-language-select');
     await language.focus();
@@ -364,6 +364,36 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
     await expect(page.getByRole('button', { name: 'Trộn lại thứ tự' })).toBeEnabled();
     await expect(page.locator('#btn-reset')).toBeVisible();
     await expect(page.locator('#btn-retry')).toHaveCount(0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+});
+
+test('phone learning controls leave room for the question and remain reachable', async ({
+  page,
+  baseURL,
+}) => {
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 375, height: 812 },
+    { width: 390, height: 844 },
+    { width: 393, height: 852 },
+    { width: 430, height: 932 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto(baseURL + 'ccap/learn/');
+    const stem = page.locator('.qtext');
+    await expect(stem).toBeVisible();
+    const bounds = await stem.boundingBox();
+    assert.ok(bounds && bounds.y <= 260, 'Question starts near the top of the phone viewport');
+    await expect(page.locator('#question-language-select')).toBeVisible();
+    await expect(page.locator('#exam-deadline-trigger')).toBeVisible();
+    await expect(page.locator('#memory-overview')).toBeVisible();
+    await page.locator('#settings-toggle').click();
+    for (const id of ['btn-reshuffle', 'btn-reveal', 'btn-reset']) {
+      await expect(page.locator('#header-actions #' + id)).toBeVisible();
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#header-actions')).toBeHidden();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
 });
