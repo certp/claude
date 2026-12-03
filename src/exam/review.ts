@@ -1,6 +1,6 @@
 import { requireGrade } from '../catalog/question-reader.ts';
 import type {
-  QuestionContent,
+  QuestionMetadata,
   Answers,
   ReviewFilter,
   ReviewStatus,
@@ -26,7 +26,7 @@ function examReviewIds(
   });
 }
 
-function answerLetters(q: QuestionContent, selected: string[]) {
+function answerLetters(q: QuestionMetadata, selected: string[]) {
   return (
     q.o
       .map((option, i) => (selected.includes(option.k) ? L(i) : null))

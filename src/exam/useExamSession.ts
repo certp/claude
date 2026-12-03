@@ -1,3 +1,5 @@
+import { produce } from 'immer';
+
 import type { ExamSession, ReadableQuestionBank } from '../catalog/types';
 import type { SessionAction, SessionStore } from '../core/session-store';
 import { KEY } from '../core/storage';
@@ -18,9 +20,10 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
   function setDomains(domains: string[]) {
     update((state) => {
       if (state.phase !== 'intro') return null;
-      const next = { ...state, domains };
-      delete next.topic;
-      return next;
+      return produce(state, (draft) => {
+        draft.domains = domains;
+        delete draft.topic;
+      });
     });
   }
 

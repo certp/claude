@@ -1,30 +1,81 @@
 import { useEffect, useState } from 'react';
 
-import { readQuestionDisplay } from './question-reader';
+import { bilingualLocale, examLanguage } from '../core/language';
+import { hasSolution } from './question-reader';
+import type { QuestionPresentation } from './question-surface';
+import { describeWorkerQuestion } from './question-worker-client';
 import type {
   DisplayLanguage,
   Answers,
   QuestionGrades,
-  QuestionView,
   ReadableQuestionBank,
   StudyLanguage,
 } from './types';
 
 type ReadState<T> = { bank: ReadableQuestionBank; key: string; value?: T; error?: Error };
 
-type QuestionReadState = ReadState<QuestionView> & {
+type QuestionReadState = ReadState<QuestionPresentation> & {
   scope: string;
-  display: string;
+  display: StudyLanguage;
   solutionLanguage?: DisplayLanguage;
 };
 
-function withoutExplanation(question: QuestionView): QuestionView {
-  const visible = { ...question };
-  delete visible.e;
-  delete visible.tip;
-  delete visible.missingExplanation;
+function withoutExplanation(question: QuestionPresentation): QuestionPresentation {
+  return { ...question, hasExplanation: false, tipInfo: undefined, missingExplanation: undefined };
+}
 
-  return visible;
+async function readProtectedDisplay(
+  bank: ReadableQuestionBank,
+  id: string,
+  reveal: boolean,
+  language: StudyLanguage,
+  explanationLanguage: DisplayLanguage | undefined,
+  signal: AbortSignal,
+): Promise<QuestionPresentation> {
+  const primaryLanguage = examLanguage(language);
+  const primary = await describeWorkerQuestion(
+    bank.cert,
+    id,
+    reveal,
+    primaryLanguage,
+    explanationLanguage,
+    signal,
+  );
+  signal.throwIfAborted();
+  if (
+    primary.kind !== 'protected' ||
+    primary.id !== id ||
+    primary.language !== primaryLanguage ||
+    hasSolution(primary) !== reveal
+  ) {
+    throw new Error('Invalid question response');
+  }
+  const translationLocale = bilingualLocale(language);
+  if (!translationLocale) return primary;
+  const secondary = await describeWorkerQuestion(
+    bank.cert,
+    id,
+    false,
+    translationLocale,
+    undefined,
+    signal,
+  );
+  signal.throwIfAborted();
+  const keys = new Set(secondary.o.map(({ k }) => k));
+  if (
+    secondary.kind !== 'protected' ||
+    secondary.id !== id ||
+    secondary.language !== translationLocale ||
+    hasSolution(secondary) ||
+    secondary.m !== primary.m ||
+    secondary.o.length !== primary.o.length ||
+    keys.size !== primary.o.length ||
+    primary.o.some(({ k }) => !keys.has(k))
+  ) {
+    throw new Error('Invalid question translation');
+  }
+
+  return { ...primary, translationLocale };
 }
 
 export function useQuestionReader(
@@ -36,52 +87,53 @@ export function useQuestionReader(
 ) {
   const [attempt, setAttempt] = useState(0);
   const solutionLanguage = reveal ? explanationLanguage : undefined;
-  const scope = JSON.stringify([id, reveal]);
-  const display = language;
-  const key = JSON.stringify([scope, display, solutionLanguage, attempt]);
+  const scope = JSON.stringify(id);
+  const key = JSON.stringify([scope, reveal, language, solutionLanguage, attempt]);
   const [state, setState] = useState<QuestionReadState>();
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    void readQuestionDisplay(
-      bank.reader,
-      id,
-      reveal,
-      controller.signal,
-      language,
-      solutionLanguage,
-    ).then(
+    void readProtectedDisplay(bank, id, reveal, language, solutionLanguage, controller.signal).then(
       (value) => {
         if (controller.signal.aborted) return;
-        setState({ bank, key, scope, display, solutionLanguage, value });
+        setState({ bank, key, scope, display: language, solutionLanguage, value });
       },
       (error: Error) => {
         if (controller.signal.aborted) return;
         setState((previous) =>
-          previous?.bank === bank && previous.scope === scope && previous.value
+          previous?.bank === bank &&
+          previous.scope === scope &&
+          previous.value &&
+          (reveal || !hasSolution(previous.value))
             ? { ...previous, key, error }
-            : { bank, key, scope, display, solutionLanguage, error },
+            : { bank, key, scope, display: language, solutionLanguage, error },
         );
       },
     );
 
     return () => controller.abort();
-  }, [bank, id, reveal, language, solutionLanguage, key, scope, display]);
+  }, [bank, id, reveal, language, solutionLanguage, key, scope]);
 
-  // Retain only the same question and reveal scope; never leak a revealed answer
-  // into an unrevealed view or retain content from a different question/bank.
-  const previous = id && state?.bank === bank && state.scope === scope ? state : undefined;
+  // Keep mounted surfaces for the same question during reveal and language changes.
+  // Never reuse revealed answer keys for a hidden request.
+  const previous =
+    id &&
+    state?.bank === bank &&
+    state.scope === scope &&
+    (!state.value || reveal || !hasSolution(state.value))
+      ? state
+      : undefined;
   const current = previous?.key === key ? previous : undefined;
   const value = previous?.value;
-  const changingQuestion = !!value && previous?.display !== display;
-  const changingSolution = !!value && reveal && previous?.solutionLanguage !== solutionLanguage;
-  const translationError = changingQuestion ? current?.error : undefined;
+  const changingQuestion = !!value && previous?.display !== language;
+  const changingSolution =
+    !!value && reveal && (!hasSolution(value) || previous?.solutionLanguage !== solutionLanguage);
 
   return {
     question: value && changingSolution ? withoutExplanation(value) : (value ?? null),
     error: !value || changingSolution ? current?.error : undefined,
     questionLoading: changingQuestion && !current,
-    translationError,
+    translationError: changingQuestion ? current?.error : undefined,
     solutionLoading: changingSolution && !current,
     retry: () => setAttempt((value) => value + 1),
   };

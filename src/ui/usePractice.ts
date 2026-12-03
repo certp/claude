@@ -1,3 +1,4 @@
+import { produce } from 'immer';
 import { useEffect, useEffectEvent, useRef, useState, useCallback } from 'react';
 
 import type { ExamSession, LearnSession, QuestionBank } from '../catalog/types';
@@ -72,10 +73,9 @@ export function useQuestionNavigation<T extends LearnSession | ExamSession>(
       const ids = 'order' in state ? state.order : state.ids;
       const id = ids[state.idx];
       if (!id || reveal || ('checked' in state && state.checked[id])) return null;
-      return {
-        ...state,
-        ans: { ...state.ans, [id]: toggleSel(bank.byId[id], state.ans[id] || [], key) },
-      };
+      return produce(state, (draft: LearnSession | ExamSession) => {
+        if ('ans' in draft) draft.ans[id] = toggleSel(bank.byId[id], draft.ans[id] || [], key);
+      });
     });
   }
 

@@ -342,5 +342,9 @@
   "language.switchQuestion": "Switch questions to {{language}}",
   "language.switchExplanation": "Switch explanation to {{language}}",
   "loading.explanation": "Loading explanation…",
-  "loading.explanationError": "Unable to load explanation. Check your connection and try again."
+  "loading.explanationError": "Unable to load explanation. Check your connection and try again.",
+  "question.surfaceLoading": "Rendering question…",
+  "question.surfaceError": "Unable to display protected content.",
+  "question.surfaceRetry": "Retry",
+  "question.surfaceLabel": "Protected visual content"
 }

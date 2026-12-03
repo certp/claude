@@ -1,4 +1,5 @@
 import type { MemoryEvent } from '../memory/types';
+import type { QuestionPresentation } from './question-surface';
 
 export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap';
 
@@ -43,6 +44,10 @@ export type QuestionSolution = {
 export type Question = QuestionContent & QuestionSolution;
 
 export type QuestionView = QuestionContent & Partial<QuestionSolution>;
+
+export type DisplayQuestion = QuestionView | QuestionPresentation;
+
+export type RevealedQuestion = DisplayQuestion & { a: string[] };
 
 export type QuestionMetadata = Pick<QuestionContent, 'id' | 'topic' | 'm'> & {
   o: Pick<Choice, 'k'>[];

@@ -1,3 +1,5 @@
+import { isSurfaceRequest } from './question-surface';
+import type { PresentationRequest, QuestionPresentation, SurfaceFrame } from './question-surface';
 import type {
   Answers,
   CertId,
@@ -16,10 +18,16 @@ export type WorkerRequest =
       reveal: boolean;
       language?: DisplayLanguage;
       explanationLanguage?: DisplayLanguage;
+      presentation?: PresentationRequest;
     }
   | { cert: CertId; operation: 'grade'; answers: Answers };
 
-export type WorkerValue = QuestionMetadata[] | QuestionView | QuestionGrades;
+export type WorkerValue =
+  | QuestionMetadata[]
+  | QuestionView
+  | QuestionGrades
+  | QuestionPresentation
+  | SurfaceFrame;
 
 export type WorkerMessage = (WorkerRequest & { requestId: number }) | { cancel: number };
 
@@ -34,7 +42,17 @@ export type WireMessage =
   | [number, number, CertId]
   | [number, number, CertId, DisplayLanguage]
   | [number, number, CertId, string, boolean, DisplayLanguage?, DisplayLanguage?]
-  | [number, number, CertId, Answers];
+  | [number, number, CertId, Answers]
+  | [
+      number,
+      number,
+      CertId,
+      string,
+      boolean,
+      DisplayLanguage,
+      DisplayLanguage | undefined,
+      PresentationRequest,
+    ];
 
 declare const __QUESTION_WORKER_CODES__: WorkerCodes;
 
@@ -52,6 +70,17 @@ export function workerCodec(codes: WorkerCodes) {
             ? [metadata, requestId, cert, message.language]
             : [metadata, requestId, cert];
         case 'question':
+          if (message.presentation)
+            return [
+              question,
+              requestId,
+              cert,
+              message.id,
+              message.reveal,
+              message.language ?? 'en',
+              message.explanationLanguage,
+              message.presentation,
+            ];
           return message.language
             ? message.reveal && message.explanationLanguage
               ? [
@@ -70,7 +99,9 @@ export function workerCodec(codes: WorkerCodes) {
       }
     },
     decode(message: WireMessage): WorkerMessage {
-      const [op, requestId, cert, data, reveal, language, explanationLanguage] = message;
+      if (!Array.isArray(message)) throw new Error('Invalid worker message');
+      const [op, requestId, cert, data, reveal, language, explanationLanguage, presentation] =
+        message;
       if (!Number.isSafeInteger(requestId)) throw new Error('Invalid worker request ID');
       if (op === cancel && message.length === 2) return { cancel: requestId };
       if (!cert || !['ccaf', 'ccao', 'ccdf', 'ccap'].includes(cert))
@@ -85,6 +116,13 @@ export function workerCodec(codes: WorkerCodes) {
         typeof reveal === 'boolean' &&
         (message.length === 5 ||
           (message.length === 6 && (language === 'en' || language === 'vi')) ||
+          (message.length === 8 &&
+            (language === 'en' || language === 'vi') &&
+            (explanationLanguage === undefined ||
+              explanationLanguage === 'en' ||
+              explanationLanguage === 'vi') &&
+            (reveal || explanationLanguage === undefined) &&
+            (presentation === 'presentation' || isSurfaceRequest(presentation))) ||
           (message.length === 7 &&
             reveal &&
             (language === 'en' || language === 'vi') &&
@@ -98,6 +136,7 @@ export function workerCodec(codes: WorkerCodes) {
           reveal,
           ...(language ? { language } : {}),
           ...(explanationLanguage ? { explanationLanguage } : {}),
+          ...(presentation ? { presentation } : {}),
         };
       if (op === grade && data && typeof data === 'object' && message.length === 4)
         return { requestId, cert, operation: 'grade', answers: data };

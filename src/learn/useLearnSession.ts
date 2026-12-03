@@ -1,6 +1,7 @@
+import { produce } from 'immer';
 import { useEffect, useMemo, useState } from 'react';
 
-import { requireGrade } from '../catalog/question-reader';
+import { hasSolution, requireGrade } from '../catalog/question-reader';
 import type { ReadableQuestionBank, LearnSession } from '../catalog/types';
 import { useQuestionGrades, useQuestionReader } from '../catalog/useQuestionReader';
 import { displayedQuestion } from '../core/question-session.ts';
@@ -95,9 +96,13 @@ export function useLearnSession(
   function applyFilters(domains: string[], memoryFilters: string[]) {
     if (
       update((state) => {
-        const next = { ...state, domains, memoryFilters };
-        delete next.topic;
-        delete next.memoryFilter;
+        const next = produce(state, (draft) => {
+          draft.domains = domains;
+          draft.memoryFilters = memoryFilters;
+          delete draft.topic;
+          delete draft.memoryFilter;
+        });
+
         return changeOrder(bank, next, state.shuffle, true);
       })
     ) {
@@ -141,8 +146,9 @@ export function useLearnSession(
     else if (e.key === 'ArrowLeft') go(s.idx - 1);
     else if (e.key === 'Enter') {
       e.preventDefault();
-      if (checked) go(s.idx + 1);
-      else check();
+      if (checked) {
+        if (hasSolution(q)) go(s.idx + 1);
+      } else check();
     } else if (/^[1-9]$/.test(e.key) && !checked && q.o[+e.key - 1]) select(q.o[+e.key - 1].k);
   }, confirmReset || pending);
   return {

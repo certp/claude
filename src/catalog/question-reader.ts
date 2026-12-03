@@ -3,7 +3,7 @@ import { same } from '../core/utils.ts';
 import type {
   Answers,
   DisplayLanguage,
-  Question,
+  DisplayQuestion,
   QuestionGrades,
   QuestionMetadata,
   QuestionReader,
@@ -11,7 +11,9 @@ import type {
   StudyLanguage,
 } from './types';
 
-export function hasSolution(question: QuestionView): question is Question {
+export function hasSolution<T extends DisplayQuestion>(
+  question: T,
+): question is T & { a: string[] } {
   return Array.isArray(question.a);
 }
 

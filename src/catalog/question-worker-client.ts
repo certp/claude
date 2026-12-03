@@ -1,4 +1,11 @@
 import { createQuestionReader } from './question-reader';
+import {
+  isSurfaceFrame,
+  releaseSurfaceFrame,
+  type QuestionPresentation,
+  type SurfaceRequest,
+  type SurfaceFrame,
+} from './question-surface';
 import { wire } from './question-worker-protocol';
 import type { WorkerRequest, WorkerResponse, WorkerValue } from './question-worker-protocol';
 import type {
@@ -24,7 +31,10 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
 
   function settle(requestId: number, result: WorkerResponse) {
     const entry = pending.get(requestId);
-    if (!entry) return;
+    if (!entry) {
+      if ('value' in result && isSurfaceFrame(result.value)) releaseSurfaceFrame(result.value);
+      return;
+    }
     pending.delete(requestId);
     entry.cleanup();
     if ('error' in result) entry.reject(new Error(result.error));
@@ -46,7 +56,10 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
     if (worker) return worker;
     const instance = createWorker();
     instance.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
-      if (worker !== instance) return;
+      if (worker !== instance) {
+        if (data && 'value' in data && isSurfaceFrame(data.value)) releaseSurfaceFrame(data.value);
+        return;
+      }
       if (!data || !Number.isSafeInteger(data.requestId)) {
         reset(instance, new Error('Invalid question worker response'));
         return;
@@ -141,4 +154,47 @@ export async function loadWorkerQuestionBank(cert: CertId): Promise<ReadableQues
         transport.request<QuestionGrades>({ cert, operation: 'grade', answers }, signal),
     }),
   };
+}
+
+export function describeWorkerQuestion(
+  cert: CertId,
+  id: string,
+  reveal: boolean,
+  language: QuestionPresentation['language'],
+  explanationLanguage: QuestionPresentation['explanationLanguage'],
+  signal: AbortSignal,
+) {
+  return transport.request<QuestionPresentation>(
+    {
+      cert,
+      operation: 'question',
+      id,
+      reveal,
+      language,
+      explanationLanguage,
+      presentation: 'presentation',
+    },
+    signal,
+  );
+}
+
+export function renderWorkerSurface(
+  question: Pick<QuestionPresentation, 'id' | 'cert' | 'language' | 'explanationLanguage'> & {
+    reveal: boolean;
+  },
+  surface: SurfaceRequest,
+  signal: AbortSignal,
+) {
+  return transport.request<SurfaceFrame>(
+    {
+      cert: question.cert,
+      operation: 'question',
+      id: question.id,
+      reveal: question.reveal,
+      language: question.language,
+      explanationLanguage: question.explanationLanguage,
+      presentation: surface,
+    },
+    signal,
+  );
 }

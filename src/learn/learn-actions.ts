@@ -1,3 +1,5 @@
+import { produce } from 'immer';
+
 import { requireGrade } from '../catalog/question-reader.ts';
 import type { QuestionBank, LearnSession, QuestionGrades } from '../catalog/types';
 import { optionOrders } from '../core/question-session.ts';
@@ -8,17 +10,19 @@ import type { ReportStorageError } from '../memory/session-journal';
 import { ensureMemorySession, saveMemoryTransition } from '../memory/session-journal.ts';
 import { learnOrder, selectedMemoryFilters } from './learn-session.ts';
 
+function normalizeDeadline(draft: LearnSession, examDeadline?: number, now = Date.now()) {
+  draft.examDeadline = examDeadline;
+  if (draft.memoryFilters) draft.memoryFilters = selectedMemoryFilters(draft, now);
+  else draft.memoryFilter = effectiveMemoryFilter(draft.memoryFilter, examDeadline, now);
+}
+
 // A deadline edit normalizes filters without changing the saved round.
 export function changeExamDeadline(
   session: LearnSession,
   examDeadline?: number,
   now = Date.now(),
 ): LearnSession {
-  const next = { ...session, examDeadline };
-  if (next.memoryFilters) next.memoryFilters = selectedMemoryFilters(next, now);
-  else next.memoryFilter = effectiveMemoryFilter(next.memoryFilter, examDeadline, now);
-
-  return next;
+  return produce(session, (draft) => normalizeDeadline(draft, examDeadline, now));
 }
 
 export function checkAnswer(
@@ -37,7 +41,9 @@ export function checkAnswer(
   const key = KEY(cert, 'learn'),
     clean = ensureMemorySession(key, session, report);
   if (!clean) return null;
-  const next = { ...clean, checked: { ...clean.checked, [id]: true } };
+  const next = produce(clean, (draft) => {
+    draft.checked[id] = true;
+  });
 
   return saveMemoryTransition(key, next, [memoryEvent(cert, id, correct, 'learn')], report);
 }
@@ -51,23 +57,19 @@ export function newRound(
   const cert = bank.cert;
   const clean = ensureMemorySession(KEY(cert, 'learn'), session, report);
   if (!clean) return null;
-  const next = {
-    ...changeExamDeadline(clean, clean.examDeadline),
-    retry: false,
-    idx: 0,
-    ans: {},
-    checked: {},
-  };
-  delete next.fullOrder;
-  delete next.size;
-  if (filter !== undefined) {
-    const selected = effectiveMemoryFilter(filter, next.examDeadline);
-    next.memoryFilters = selected === 'all' ? [] : [selected];
-    delete next.memoryFilter;
-  }
-  next.order = learnOrder(bank, next);
-  next.optionOrders = next.shuffle ? optionOrders(next.order, bank) : null;
-  return next;
+  return produce(clean, (draft) => {
+    normalizeDeadline(draft, draft.examDeadline);
+    Object.assign(draft, { retry: false, idx: 0, ans: {}, checked: {} });
+    delete draft.fullOrder;
+    delete draft.size;
+    if (filter !== undefined) {
+      const selected = effectiveMemoryFilter(filter, draft.examDeadline);
+      draft.memoryFilters = selected === 'all' ? [] : [selected];
+      delete draft.memoryFilter;
+    }
+    draft.order = learnOrder(bank, draft);
+    draft.optionOrders = draft.shuffle ? optionOrders(draft.order, bank) : null;
+  });
 }
 
 export function changeOrder(
@@ -77,48 +79,40 @@ export function changeOrder(
   force = false,
 ): LearnSession {
   if (!force && rnd === session.shuffle && !session.retry) return session;
-  const next = {
-    ...changeExamDeadline(session, session.examDeadline),
-    retry: false,
-    shuffle: rnd,
-    idx: 0,
-    optionOrders: rnd
+  return produce(session, (draft) => {
+    normalizeDeadline(draft, draft.examDeadline);
+    Object.assign(draft, { retry: false, shuffle: rnd, idx: 0 });
+    draft.optionOrders = rnd
       ? optionOrders(
           bank.qs.map((q) => q.id),
           bank,
         )
-      : null,
-  };
-  delete next.fullOrder;
-  delete next.size;
-  next.order = learnOrder(bank, next, rnd);
-  return next;
+      : null;
+    delete draft.fullOrder;
+    delete draft.size;
+    draft.order = learnOrder(bank, draft, rnd);
+  });
 }
 
 export function retryWrong(session: LearnSession, grades: QuestionGrades): LearnSession {
   const wrong = session.order.filter((id) => session.checked[id] && !requireGrade(grades, id));
   if (!wrong.length) return session;
-  const next = {
-    ...session,
-    ans: { ...session.ans },
-    checked: { ...session.checked },
-    retry: true,
-    order: wrong,
-    idx: 0,
-  };
-  if (!session.retry) next.fullOrder = session.order.slice();
-  for (const id of wrong) {
-    delete next.ans[id];
-    delete next.checked[id];
-  }
-  return next;
+  return produce(session, (draft) => {
+    if (!draft.retry) draft.fullOrder = draft.order.slice();
+    Object.assign(draft, { retry: true, order: wrong, idx: 0 });
+    for (const id of wrong) {
+      delete draft.ans[id];
+      delete draft.checked[id];
+    }
+  });
 }
 
 export function exitRetry(session: LearnSession): LearnSession {
   if (!session.retry) return session;
-  const next = { ...session, order: session.fullOrder ?? session.order, retry: false, idx: 0 };
-  delete next.fullOrder;
-  return next;
+  return produce(session, (draft) => {
+    Object.assign(draft, { order: draft.fullOrder ?? draft.order, retry: false, idx: 0 });
+    delete draft.fullOrder;
+  });
 }
 
 export function resetRound(

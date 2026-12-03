@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import React, { useLayoutEffect, useRef } from 'react';
 
-import type { Question, QuestionView, ReviewStatus } from '../catalog/types';
+import type { DisplayQuestion, RevealedQuestion, ReviewStatus } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
 import { useExplanationLanguage } from '../core/useLanguagePreference';
 import { L, same } from '../core/utils.ts';
 import { Button } from './components/button';
 import { Toggle } from './components/toggle-group';
 import { LanguageSelect } from './LanguageSelect';
+import { ProtectedContent } from './ProtectedContent';
 import { formatQuestionStem, resolveChoiceReferences } from './question-card.ts';
 
 // Only the curated question bank contains rich HTML. All application controls
@@ -34,7 +35,7 @@ export function QuestionCard({
   headerAction,
   onSelect,
 }: {
-  question: QuestionView;
+  question: DisplayQuestion;
   number: number;
   mode: 'learn' | 'exam' | 'review';
   selected?: string[];
@@ -103,16 +104,34 @@ export function QuestionCard({
         {headerAction}
       </div>
       <div className="qtext rich mb-4 min-w-0 text-base leading-relaxed font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-2 [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-1 [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-        <Rich
-          html={formatQuestionStem(q.q)}
-          lang={q.translation ? 'en' : undefined}
-        />
-        {q.translation && (
-          <Rich
-            html={formatQuestionStem(q.translation.q)}
-            lang={q.translation.locale ?? 'vi'}
-            className="question-translation mt-1 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
-          />
+        {'kind' in q ? (
+          <>
+            <ProtectedContent
+              question={q}
+              section="stem"
+            />
+            {q.translationLocale && (
+              <ProtectedContent
+                question={{ ...q, language: q.translationLocale }}
+                section="stem"
+                className="question-translation mt-1 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
+              />
+            )}
+          </>
+        ) : (
+          <>
+            <Rich
+              html={formatQuestionStem(q.q)}
+              lang={q.translation ? 'en' : undefined}
+            />
+            {q.translation && (
+              <Rich
+                html={formatQuestionStem(q.translation.q)}
+                lang={q.translation.locale ?? 'vi'}
+                className="question-translation mt-1 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
+              />
+            )}
+          </>
         )}
       </div>
       <div className={'opts grid gap-2 ' + (multi ? 'multi' : '')}>
@@ -143,6 +162,7 @@ export function QuestionCard({
               key={op.k}
               className={cls}
               data-opt={op.k}
+              aria-label={'kind' in q ? L(i) : undefined}
               disabled={locked}
               pressed={chosen}
               onPressedChange={() => onSelect?.(op.k)}
@@ -163,16 +183,36 @@ export function QuestionCard({
                 {L(i)}
               </span>
               <div className="t rich min-w-0 flex-1 pt-1 [overflow-wrap:anywhere] max-[760px]:pt-0 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
-                <Rich
-                  html={op.h}
-                  lang={q.translation ? 'en' : undefined}
-                />
-                {q.translation && (
-                  <Rich
-                    html={q.translation.choices[op.k]}
-                    lang={q.translation.locale ?? 'vi'}
-                    className="choice-translation mt-1 text-sm text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
-                  />
+                {'kind' in q ? (
+                  <>
+                    <ProtectedContent
+                      question={q}
+                      section="choice"
+                      choiceKey={op.k}
+                    />
+                    {q.translationLocale && (
+                      <ProtectedContent
+                        question={{ ...q, language: q.translationLocale }}
+                        section="choice"
+                        choiceKey={op.k}
+                        className="choice-translation mt-1 text-sm text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
+                      />
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Rich
+                      html={'h' in op ? op.h : ''}
+                      lang={q.translation ? 'en' : undefined}
+                    />
+                    {q.translation && (
+                      <Rich
+                        html={q.translation.choices[op.k]}
+                        lang={q.translation.locale ?? 'vi'}
+                        className="choice-translation mt-1 text-sm text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
+                      />
+                    )}
+                  </>
                 )}
                 {showResult && (chosen || correct) && (
                   <span className="choice-flags mt-2 flex flex-wrap gap-1.5">
@@ -202,8 +242,41 @@ export function QuestionCard({
   );
 }
 
-export function AnswerTip({ question: q }: { question: Question }) {
+export function AnswerTip({ question: q }: { question: RevealedQuestion }) {
   const { t } = useUiTranslation();
+  if ('kind' in q) {
+    const tip = q.tipInfo;
+    if (!tip) return null;
+    return (
+      <aside className="answer-tip mt-3.5 rounded-xl border border-line bg-surface p-3 text-sm leading-relaxed text-ink">
+        <h5 className="mb-1 font-bold">
+          {tip.caution ? t('question.caution') : t('question.tip')}
+        </h5>
+        <ProtectedContent
+          question={q}
+          section="tip"
+        />
+        {tip.contrast && (
+          <>
+            <b>{t('question.contrast')}</b>
+            <ProtectedContent
+              question={q}
+              section="contrast"
+            />
+          </>
+        )}
+        {tip.cues && (
+          <>
+            <b>{t('question.cues')}</b>
+            <ProtectedContent
+              question={q}
+              section="cues"
+            />
+          </>
+        )}
+      </aside>
+    );
+  }
   const tip = q.tip;
   if (!tip || typeof tip.text !== 'string') return null;
   const caution = tip.kind === 'caution';
@@ -212,7 +285,7 @@ export function AnswerTip({ question: q }: { question: Question }) {
   return (
     <aside
       className={
-        'answer-tip mt-3.5 rounded-[10px] border border-l-[3px] border-line bg-surface px-3.5 py-3 text-sm leading-[1.65] [overflow-wrap:anywhere] text-ink min-[1800px]:text-base [&_code]:[overflow-wrap:anywhere] [&_code]:whitespace-normal [&_h5]:mb-1.5 [&_h5]:font-bold ' +
+        'answer-tip mt-3.5 rounded-[10px] border border-l-[3px] border-line bg-surface px-3.5 py-3 text-sm leading-[1.65] [overflow-wrap:anywhere] text-ink [&_code]:[overflow-wrap:anywhere] [&_code]:whitespace-normal [&_h5]:mb-1.5 [&_h5]:font-bold ' +
         (caution ? 'caution border-l-bad!' : 'border-l-accent!')
       }
     >
@@ -224,7 +297,7 @@ export function AnswerTip({ question: q }: { question: Question }) {
         </p>
       )}
       {cues.length > 0 && (
-        <div className="tip-keywords mt-2 text-[13px] text-muted min-[1800px]:text-base">
+        <div className="tip-keywords mt-2 text-[13px] text-muted">
           <b>{t('question.cues')}</b>{' '}
           {cues.map((cue, i) => (
             <React.Fragment key={i}>
@@ -265,10 +338,13 @@ export function Explanation({
   loading = false,
   error,
   retry,
-}: { question: Question } & ExplanationOptions) {
+}: { question: RevealedQuestion } & ExplanationOptions) {
   const { t } = useUiTranslation();
-  const explanation = q.e?.trim();
-  const resolved = explanation ? resolveChoiceReferences(explanation, q.o) : null;
+  const explanation = 'kind' in q ? q.hasExplanation : q.e?.trim();
+  const resolved =
+    typeof explanation === 'string' && explanation
+      ? resolveChoiceReferences(explanation, q.o)
+      : null;
   const region = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const lastSize = useRef<{ id: string; height: number } | null>(null);
@@ -289,6 +365,7 @@ export function Explanation({
 
     function measure() {
       if (!element || !body) return;
+      if (body.querySelector('[data-surface-status="loading"]')) return;
       const viewport = document.scrollingElement;
       const natural = Math.ceil(body.getBoundingClientRect().height);
       const slack = viewport
@@ -309,11 +386,19 @@ export function Explanation({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(body);
+    const surfaces = new MutationObserver(measure);
+    surfaces.observe(body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-surface-status'],
+    });
     window.addEventListener('scroll', release, { passive: true });
     window.addEventListener('resize', release);
 
     return () => {
       observer.disconnect();
+      surfaces.disconnect();
       window.removeEventListener('scroll', release);
       window.removeEventListener('resize', release);
     };
@@ -347,6 +432,11 @@ export function Explanation({
                 {t('common.retry')}
               </Button>
             </div>
+          ) : 'kind' in q && q.hasExplanation ? (
+            <ProtectedContent
+              question={q}
+              section="explanation"
+            />
           ) : resolved !== null ? (
             <Rich html={resolved} />
           ) : explanation ? (
@@ -373,7 +463,7 @@ export function Feedback({
   reveal = false,
   explanationOptions,
 }: {
-  question: Question;
+  question: RevealedQuestion;
   selected: string[];
   reveal?: boolean;
   explanationOptions?: ExplanationOptions;

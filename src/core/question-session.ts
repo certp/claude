@@ -1,11 +1,11 @@
-import type { QuestionBank, QuestionContent, OptionOrders } from '../catalog/types';
+import type { QuestionBank, QuestionMetadata, OptionOrders } from '../catalog/types';
 import { shuffle } from './utils.ts';
 
 function optionOrders(ids: string[], bank: QuestionBank): Record<string, number[]> {
   return Object.fromEntries(ids.map((id) => [id, shuffle(bank.byId[id].o.map((_, i) => i))]));
 }
 
-function displayedQuestion<T extends QuestionContent>(
+function displayedQuestion<T extends QuestionMetadata>(
   q: T,
   state: { optionOrders?: OptionOrders },
 ): T {
