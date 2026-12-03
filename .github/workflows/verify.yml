@@ -41,7 +41,7 @@ jobs:
         run: node scripts/check-version.ts "$BASE_SHA" "$HEAD_SHA"
       - name: Validate workflows
         run: |
-          docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
+          docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
       - name: Prepare private question bank
         run: npm run questions:prepare -- --engine-only
       - name: Install project dependencies
@@ -171,12 +171,13 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      deployments: write
     concurrency:
       group: vercel-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: false
     environment:
       name: Preview
-      url: ${{ steps.publish.outputs.url }}
+      deployment: false
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -235,6 +236,12 @@ jobs:
         id: publish
         if: steps.guard.outputs.ready == 'true'
         run: node scripts/vercel/deploy.ts
+
+      - name: Register and verify GitHub deployment
+        if: steps.publish.outputs.url != ''
+        env:
+          PREVIEW_URL: ${{ steps.publish.outputs.url }}
+        run: bash scripts/vercel/github-deployment.sh publish
 
       - name: Remove superseded previews
         if: steps.publish.outputs.url != ''

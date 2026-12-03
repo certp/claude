@@ -7,8 +7,12 @@ Production stays on GitHub Pages. GitHub Actions builds the private bank and sen
 1. Create a dedicated empty Vercel project (no Git connection). If necessary create it using the Vercel CLI project add command. Never deploy production content to it.
 2. In project Settings → Deployment Protection enable Vercel Authentication (Standard Protection or stronger). Restrict access to trusted reviewers. Do not enable public sharing or bypass links.
 3. Add GitHub Actions secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID. Obtain the IDs from project settings or the local .vercel/project.json after linking. Use a token scoped to the appropriate account/team.
-4. In GitHub repository Settings → Environments, create the fixed environment `preview`. Enable Required reviewers and select the authorized reviewer(s). Disable administrator bypass if appropriate. Required reviewers must be supported by the repository plan and visibility; without this rule the deployment is not manually gated.
-5. Push a commit or rerun the PR workflow. In Actions, choose Review deployments, select `preview`, and approve. Open the URL after deployment succeeds. Browser E2E runs independently. Do not configure the preview deployment job as a required merge check.
+4. In GitHub repository Settings → Environments, create the fixed environment `Preview`. Enable Required reviewers and select the authorized reviewer(s). Disable administrator bypass if appropriate. Required reviewers must be supported by the repository plan and visibility; without this rule the deployment is not manually gated.
+5. Push a commit or rerun the PR workflow. In Actions, choose Review deployments, select `Preview`, and approve. Open the URL in the PR deployment timeline or workflow summary after deployment succeeds. Browser E2E runs independently. Do not configure the preview deployment job as a required merge check.
+
+## GitHub deployment tracking
+
+The fixed `Preview` environment remains the approval gate and retains its existing secrets and reviewer configuration. Its workflow job uses `deployment: false` to avoid creating a shared deployment record. After Vercel returns a ready preview, the same approved job creates a GitHub deployment for the actual PR head in `preview-pr-<number>`, records the URL, and verifies the persisted deployment and status. GitHub automatically marks older successful deployments in that PR environment inactive; closed-PR reconciliation explicitly marks its remaining records inactive. The records remain available as history. No per-PR reviewer setup or environment deletion permission is needed. GitHub App custom protection rules (as distinct from required reviewers) are incompatible with `deployment: false`.
 
 ## Behavior and tradeoffs
 
@@ -18,4 +22,4 @@ Each deployment gets a distinct origin and browser storage. An approved deployme
 
 ## First deployment acceptance
 
-Verify signed-out access to the preview and direct asset/bank URLs is denied, authorized login works, practice routes refresh, questions load, the preview footer appears, and production progress/version remain unchanged. Verify a new commit creates a separate preview. Delete old previews and confirm they are inaccessible. Do not merge until the live checks succeed. Missing secrets fail the deployment job.
+Verify signed-out access to the preview and direct asset/bank URLs is denied, authorized login works, practice routes refresh, questions load, the preview footer appears, and production progress/version remain unchanged. Verify the PR timeline shows the correct preview URL and head SHA, a new commit creates a separate preview after approval, two open PRs have independent active deployment records, and closed PR deployment records become inactive. Delete old previews and confirm they are inaccessible. Do not merge until the live checks succeed. Missing secrets fail the deployment job.
