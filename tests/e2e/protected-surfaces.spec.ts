@@ -131,6 +131,9 @@ test('resize and navigation churn settles on the current rendered question', asy
   await page.goto(baseURL + 'ccaf/learn/');
   const card = page.locator('#main-slot .qcard');
   await readyCard(card);
+  const frame = await card.elementHandle();
+  const footer = await page.locator('.qfoot').elementHandle();
+  const previousCanvas = await card.locator('[data-surface-section="stem"] canvas').elementHandle();
   const check = page.locator('#btn-check');
   for (const option of await card.locator('[data-opt]').all()) {
     await option.click();
@@ -139,10 +142,82 @@ test('resize and navigation churn settles on the current rendered question', asy
   await check.click();
   await page.locator('#btn-next').click();
   await expect(card.locator('.qnum')).toHaveText(/2$/);
+  expect(await frame?.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await footer?.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await previousCanvas?.evaluate((element) => element.isConnected)).toBe(false);
   for (const width of [320, 1024, 375, 1440, 390, 1366])
     await page.setViewportSize({ width, height: 844 });
   await page.locator('#btn-prev').click();
   await expect(card.locator('.qnum')).toHaveText(/1$/);
   await readyCard(card);
   expect(errors.length).toBe(0);
+});
+
+test('reading transitions avoid square placeholders and release only completed frames', async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(baseURL + 'ccap/learn/');
+  const card = page.locator('#main-slot .qcard');
+  await readyCard(card);
+  const nativeTransition = await page.evaluate(() => {
+    const root = document.documentElement;
+    root.dataset.e2eReadingCommits = '0';
+    root.dataset.e2eReadingIncomplete = '0';
+    root.dataset.e2eLoadingHeight = '0';
+
+    function inspectPlaceholders() {
+      for (const canvas of document.querySelectorAll<HTMLCanvasElement>(
+        '[data-surface-status="loading"] canvas',
+      )) {
+        if (canvas.width !== 1 || canvas.height !== 1) continue;
+        const height = Math.ceil(canvas.getBoundingClientRect().height);
+        root.dataset.e2eLoadingHeight = String(
+          Math.max(Number(root.dataset.e2eLoadingHeight), height),
+        );
+      }
+    }
+
+    new MutationObserver(inspectPlaceholders).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-surface-status'],
+    });
+    const start = document.startViewTransition?.bind(document);
+    if (!start) return false;
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value(update: () => Promise<void>) {
+        return start(async () => {
+          await update();
+          const incomplete = document.querySelector(
+            '[data-reading-frame] [data-reading-content][aria-busy="true"], [data-reading-frame] [data-surface-status="loading"]',
+          );
+          root.dataset.e2eReadingCommits = String(Number(root.dataset.e2eReadingCommits) + 1);
+          if (incomplete) root.dataset.e2eReadingIncomplete = '1';
+        });
+      },
+    });
+
+    return true;
+  });
+  await page.locator('.side [data-go="1"]').click();
+  await expect(card.locator('.qnum')).toHaveText(/2$/);
+  await readyCard(card);
+  if (nativeTransition)
+    await expect(page.locator('html')).toHaveAttribute('data-e2e-reading-commits', '1');
+  await page.locator('#question-language-select').click();
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await expect(card.locator('[data-surface-section="stem"]')).toHaveAttribute(
+    'data-surface-language',
+    'en',
+  );
+  await readyCard(card);
+  if (nativeTransition) {
+    await expect(page.locator('html')).toHaveAttribute('data-e2e-reading-commits', '2');
+    await expect(page.locator('html')).toHaveAttribute('data-e2e-reading-incomplete', '0');
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-e2e-loading-height', '0');
 });

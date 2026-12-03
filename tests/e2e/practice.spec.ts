@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
+import { CERTS } from '../../src/catalog/certificates';
 import { resolveChoiceReferences } from '../../src/ui/question-card.ts';
 import { readAuditQuestions, readRecords } from '../source-bank.ts';
 const T = 1700000000000;
@@ -37,6 +38,21 @@ const events = [
 ];
 const v1 = { ...api.emptyMemoryLedger(), events };
 const expected = api.validateMemoryLedger(v1).events;
+
+async function mixedThemeColor(page: Page, accent: string, percent: number, base = '#fdfcfb') {
+  return page.evaluate(
+    ({ accent, percent, base }) => {
+      const probe = document.createElement('span');
+      probe.style.color = `color-mix(in srgb, ${accent} ${percent}%, ${base})`;
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+
+      return color;
+    },
+    { accent, percent, base },
+  );
+}
 
 async function surfacePixels(surface: Locator) {
   await expect(surface).toHaveAttribute('data-surface-status', 'ready');
@@ -137,14 +153,122 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
   await page.goto(baseURL + 'ccaf/learn/');
   const panel = page.locator('#main-slot .stats');
   await expect(panel).toHaveCount(1);
-  for (const width of [320, 390, 1366, 1920]) {
+  for (const width of [320, 390, 393, 767, 768, 834, 1023, 1024, 1194, 1366, 1920]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(panel.locator('#memory-overview')).toBeVisible();
-    expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
-      true,
-    );
-    const bounds = await panel.boundingBox();
-    expect(bounds?.height).toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
+    await expect
+      .poll(() => panel.evaluate((element) => element.scrollWidth <= element.clientWidth))
+      .toBe(true);
+    await expect
+      .poll(async () => (await panel.boundingBox())?.height ?? Infinity)
+      .toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
+    if (width >= 768 && width < 1024) {
+      await expect(page.locator('.side')).toHaveCount(0);
+      await expect(panel.locator('#learn-filter')).toBeVisible();
+      await expect(page.locator('#learn-map-open')).toBeVisible();
+      await expect(page.locator('#btn-reshuffle')).toBeHidden();
+      await expect
+        .poll(async () => (await panel.boundingBox())?.height ?? Infinity)
+        .toBeLessThanOrEqual(56);
+      await expect
+        .poll(async () => (await page.locator('.topbar').boundingBox())?.height ?? Infinity)
+        .toBeLessThanOrEqual(72);
+      await expect
+        .poll(async () => (await page.locator('.qtext').boundingBox())?.y ?? Infinity)
+        .toBeLessThanOrEqual(220);
+      for (const action of [
+        panel.locator('#learn-filter'),
+        panel.locator('#exam-deadline-trigger'),
+        panel.locator('#memory-overview'),
+      ]) {
+        await expect
+          .poll(async () => (await action.boundingBox())?.height ?? 0)
+          .toBeGreaterThanOrEqual(44);
+      }
+      const previous = page.locator('#btn-prev');
+      const navigator = page.locator('#learn-map-open');
+      const check = page.locator('#btn-check');
+      await expect(previous.getByText('Câu trước')).toHaveCSS('position', 'absolute');
+      await expect(check.locator('.kbd')).toBeHidden();
+      await expect(check).toBeDisabled();
+      await expect(check).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+      await expect(previous).toHaveCSS('width', '44px');
+      await expect(previous).toHaveCSS('height', '44px');
+      await expect
+        .poll(async () => {
+          const [back, map, primary] = await Promise.all([
+            previous.boundingBox(),
+            navigator.boundingBox(),
+            check.boundingBox(),
+          ]);
+
+          return (
+            !!back &&
+            !!map &&
+            !!primary &&
+            map.x - back.x - back.width <= 12 &&
+            primary.x > map.x + map.width
+          );
+        })
+        .toBe(true);
+    } else if (width >= 1024) {
+      await expect(page.locator('.side #learn-filter')).toBeVisible();
+      await expect(page.locator('#learn-map-open')).toHaveCount(0);
+    }
+    if (width < 768) {
+      const question = page.locator('#main-slot .qcard');
+      await expect(question.locator('.qtext')).toBeVisible();
+      const background = await question.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      );
+      await expect(panel).not.toHaveCSS('background-color', background);
+      const filter = panel.getByRole('button', { name: 'Lọc câu hỏi' });
+      const deadline = panel.locator('#exam-deadline-trigger');
+      const statistics = panel.locator('#memory-overview');
+      await expect(filter).toHaveText('Tất cả câu hỏi');
+      await expect(filter).toHaveAttribute('data-slot', 'button');
+      await expect(filter).toHaveAttribute('aria-haspopup', 'dialog');
+      for (const action of [filter, deadline, statistics]) {
+        await expect(action).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+        await expect
+          .poll(async () => (await action.boundingBox())?.height ?? 0)
+          .toBeGreaterThanOrEqual(44);
+      }
+      const track = panel.locator('[data-slot="progress-track"]');
+      await expect(track).toHaveCSS('height', '8px');
+      await expect
+        .poll(async () => {
+          const progress = await track.boundingBox();
+          const action = await filter.boundingBox();
+
+          return !!progress && !!action && progress.y + progress.height <= action.y;
+        })
+        .toBe(true);
+      await expect(question.locator('[data-opt]').first()).not.toHaveCSS(
+        'background-color',
+        background,
+      );
+      await expect(page.locator('#learn-map-open')).toBeVisible();
+      await expect(page.locator('#btn-check')).toBeDisabled();
+      await expect(page.locator('#btn-check')).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+      await expect
+        .poll(async () => (await page.locator('.topbar').boundingBox())?.height ?? Infinity)
+        .toBeLessThanOrEqual(72);
+      await expect
+        .poll(async () => (await question.locator('.qtext').boundingBox())?.y ?? Infinity)
+        .toBeLessThanOrEqual(220)
+        .catch(async (error) => {
+          const measurements = await page.evaluate(() =>
+            ['.topbar', '.stats', '.qhead', '.qtext'].map((selector) => {
+              const rect = document.querySelector(selector)?.getBoundingClientRect();
+
+              return Math.round(rect ? (selector === '.qtext' ? rect.y : rect.height) : -1);
+            }),
+          );
+          console.log('E2E_LAYOUT ' + [width, ...measurements].join(' '));
+          throw error;
+        });
+    }
   }
 });
 
@@ -216,8 +340,8 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await assertNoBackup();
   assert.equal(
     await page.locator('.qtext').evaluate((el) => getComputedStyle(el).fontWeight),
-    '700',
-    'Question stem remains bold',
+    '500',
+    'Question stem uses the reading-first medium weight',
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#settings-toggle').waitFor({ state: 'visible' });
@@ -229,10 +353,39 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await page.locator('#header-actions').waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Đóng cài đặt' }).click();
   await page.locator('#header-actions').waitFor({ state: 'hidden' });
-  await page.locator('.map-toggle').click();
-  await page.locator('#map-slot').waitFor({ state: 'visible' });
-  await page.locator('.map-toggle').click();
-  await page.locator('#map-slot').waitFor({ state: 'hidden' });
+  await page.locator('#learn-map-open').click();
+  const drawer = page.locator('[data-slot="drawer-popup"]');
+  await expect(drawer.locator('#map-slot')).toBeVisible();
+  const handle = drawer.locator('[data-slot="drawer-swipe-handle"]');
+  await expect(handle).toBeVisible();
+  await expect.poll(async () => (await drawer.boundingBox())?.y ?? 0).toBeGreaterThan(200);
+  await expect.poll(async () => (await drawer.boundingBox())?.y ?? Infinity).toBeLessThan(450);
+  // The opening transition can enter the expected range before the handle stops moving.
+  // Wait for the actual snap point and a stable pointer target, especially on Firefox.
+  await expect
+    .poll(() =>
+      drawer.evaluate((element) => element.getAnimations().every((a) => a.playState !== 'running')),
+    )
+    .toBe(true);
+  await handle.hover();
+  const bounds = await handle.boundingBox();
+  assert.ok(bounds);
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  try {
+    await page.mouse.move(x, (y + 32) / 2, { steps: 6 });
+    await expect(drawer).toHaveAttribute('data-swiping', '');
+    await page.mouse.move(x, 32, { steps: 6 });
+  } finally {
+    await page.mouse.up();
+  }
+  await expect(drawer).toHaveAttribute('data-expanded', '');
+  await expect.poll(async () => (await drawer.boundingBox())?.y ?? Infinity).toBeLessThan(40);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#map-slot')).toBeHidden();
+  await expect(page.locator('#learn-map-open')).toBeFocused();
   assert.ok(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     'Practice has no horizontal overflow on mobile',
@@ -251,11 +404,18 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   const previous = page.locator('#btn-prev');
   await expect(check).toBeDisabled();
   await expect(previous).toBeDisabled();
+  const disabledBackground = await mixedThemeColor(page, '#6d28d9', 5);
   for (const button of [check, previous]) {
     await expect(button).toHaveCSS('opacity', '1');
-    await expect(button).toHaveCSS('color', 'rgb(82, 82, 91)');
-    await expect(button).toHaveCSS('background-color', 'rgb(244, 244, 245)');
+    await expect(button).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
   }
+  await expect(previous).toHaveCSS('color', 'rgb(82, 82, 91)');
+  await expect(previous).toHaveCSS('background-color', disabledBackground);
+  await expect(check).toHaveCSS('color', 'rgb(109, 40, 217)');
+  await expect(check).toHaveCSS(
+    'background-color',
+    await mixedThemeColor(page, '#6d28d9', 12, 'white'),
+  );
   for (const k of first.a) await page.locator('#main-slot [data-opt="' + k + '"]').click();
   await expect(check).toBeEnabled();
   await expect(check).toHaveCSS('color', 'rgb(250, 250, 250)');
@@ -270,7 +430,7 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await page.locator('#btn-next').click();
   await expect(previous).toBeEnabled();
   await expect(previous).toHaveCSS('color', 'rgb(24, 24, 27)');
-  await expect(previous).toHaveCSS('border-top-color', 'rgb(113, 113, 122)');
+  await expect(previous).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
   const next = byQuestion.get(initial.order[1]);
   await page.locator('#main-slot [data-opt="' + next.o[0].k + '"]').click();
   const snapshot = await stored();
@@ -357,7 +517,21 @@ test('production full backup restore, exam resume, submission and review', async
 }) => {
   const appUrl = baseURL;
   const pageErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('pageerror', (error) => {
+    pageErrors.push(error.message);
+    // Emit fixed categories only; messages and stacks may contain private bank data.
+    const resizeError =
+      error.message === 'ResizeObserver loop limit exceeded' ||
+      error.message === 'ResizeObserver loop completed with undelivered notifications.';
+    const categories: Record<string, string> = {
+      TypeError: 'type-error',
+      ReferenceError: 'reference-error',
+      AbortError: 'abort-error',
+      InvalidStateError: 'invalid-state',
+    };
+    const category = resizeError ? 'resize-observer' : (categories[error.name] ?? 'other');
+    console.log('E2E_PAGE_ERROR ' + category);
+  });
   const { assertHomeBackup, assertNoBackup, enter, home, stored } = productionPractice(page);
   const { snapshot, first } = await seedBackupRound(page, appUrl, true);
   await assertHomeBackup();
@@ -473,7 +647,7 @@ test('submitted exam scrolls to the selected review question on mobile and deskt
   for (const width of [390, 1366]) {
     await page.setViewportSize({ width, height: 844 });
     for (const index of [0, 1, 0]) {
-      if (width < 900) await page.locator('.side .map-toggle').click();
+      if (width < 1024) await page.locator('.side .map-toggle').click();
       await page.locator('.side [data-go="' + index + '"]').click();
       await expect(questionNumber).toHaveText('Câu ' + (index + 1));
       await expect(questionNumber).toBeInViewport({ ratio: 1 });
@@ -749,12 +923,24 @@ test('all static routes support direct navigation, refresh and browser history',
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
+  const viewport = page.viewportSize()!;
+  for (const { id: cert, accent } of CERTS) {
     for (const mode of ['learn', 'exam']) {
       const url = baseURL + cert + '/' + mode + '/';
       const ready = page.locator(mode === 'learn' ? '#main-slot .qcard' : '#btn-start');
       expect((await page.goto(url))?.status()).toBe(200);
       await expect(ready).toBeVisible();
+      const app = page.locator('#app[data-cert-theme="' + cert + '"]');
+      const workspace = await mixedThemeColor(page, accent, 6);
+      await expect(app).toHaveCSS('background-color', workspace);
+      await page.setViewportSize({ width: 393, height: 852 });
+      await expect(app).toHaveCSS('background-color', workspace);
+      if (mode === 'learn') {
+        const header = await mixedThemeColor(page, accent, 14);
+        await expect(app.locator('.topbar-in')).toHaveCSS('background-color', header);
+        await expect(ready).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      }
+      await page.setViewportSize(viewport);
       await expect(page).toHaveURL(url);
       await expect(page).toHaveTitle(/Claude Cert Practice/);
       expect((await page.reload())?.status()).toBe(200);
@@ -791,6 +977,8 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
   await page.locator('#exam-map-open').click();
   const dialog = page.getByRole('dialog', { name: 'Điều hướng bài thi' });
   await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('data-slot', 'drawer-popup');
+  await expect(dialog.locator('[data-slot="drawer-swipe-handle"]')).toBeVisible();
   await expect(dialog.locator('[data-go="0"]')).toHaveAttribute('data-flagged', 'true');
   await expect(dialog.getByRole('button', { name: /^Chưa xong/ })).toBeEnabled();
   await expect(dialog.getByRole('button', { name: /^Đánh dấu \(/ })).toBeDisabled();
@@ -829,19 +1017,30 @@ test('combined multi-select filters preserve progress and apply union within eac
   const { snapshot, first } = await seedBackupRound(page, baseURL);
   await page.goto(baseURL + 'ccaf/learn/');
   const navigator = page.locator('.side');
-  const trigger = navigator.getByRole('button', { name: 'Lọc câu hỏi' });
+  const trigger = page.getByRole('button', { name: 'Lọc câu hỏi' });
   const popup = page.getByRole('dialog', { name: 'Lọc câu hỏi' });
   const nodes = navigator.locator('[data-go]');
   const questions = readAuditQuestions('ccaf');
   const { stored } = productionPractice(page);
   const selectedTopics = ['d1', 'd2'];
 
-  await expect(nodes).toHaveCount(snapshot.order.length);
+  async function expectNavigatorCount(count: number, mobile: boolean) {
+    if (mobile) await page.locator('#learn-map-open').click();
+    await expect(nodes).toHaveCount(count);
+    if (mobile) {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#map-slot')).toBeHidden();
+    }
+  }
+
   for (const viewport of [
     { width: 1366, height: 768 },
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
+    const mobile = viewport.width < 1024;
+    const initialOrder = (await stored()).order;
+    await expectNavigatorCount(initialOrder.length, mobile);
     await trigger.click();
     await expect(popup).toBeVisible();
     await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
@@ -862,13 +1061,13 @@ test('combined multi-select filters preserve progress and apply union within eac
       'aria-pressed',
       'true',
     );
-    await expect(nodes).toHaveCount((await stored()).order.length);
+    assert.deepEqual((await stored()).order, initialOrder);
     await popup.getByRole('button', { name: 'Áp dụng' }).click();
     const expectedIds = questions
       .filter((question) => selectedTopics.includes(question.topic) && question.id !== first.id)
       .map((question) => question.id);
 
-    await expect(nodes).toHaveCount(expectedIds.length);
+    await expect.poll(async () => (await stored()).order).toEqual(expectedIds);
     const filtered = await stored();
 
     assert.deepEqual(filtered.domains, selectedTopics);
@@ -878,6 +1077,7 @@ test('combined multi-select filters preserve progress and apply union within eac
     assert.deepEqual(filtered.checked, snapshot.checked);
     await expect(trigger).toBeFocused();
     await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
+    await expectNavigatorCount(expectedIds.length, mobile);
     await trigger.click();
     await expect(popup.getByRole('button', { name: /^D1 ·/ })).toHaveAttribute(
       'aria-pressed',
@@ -885,11 +1085,11 @@ test('combined multi-select filters preserve progress and apply union within eac
     );
     await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
     await page.keyboard.press('Escape');
-    await expect(nodes).toHaveCount(expectedIds.length);
+    await expectNavigatorCount(expectedIds.length, mobile);
     await trigger.click();
     await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
     await popup.getByRole('button', { name: 'Áp dụng' }).click();
-    await expect(nodes).toHaveCount(questions.length);
+    await expectNavigatorCount(questions.length, mobile);
   }
 });
 
@@ -1231,11 +1431,16 @@ test('question and interface languages change independently', async ({ page, bas
   const stem = page.locator('#main-slot .qtext');
   await expect(stem).toBeVisible();
   const vietnamese = await stemPixels(stem, 'vi');
+  const canvas = await stem.locator('canvas').elementHandle();
+  const questionCard = await page.locator('#main-slot .qcard').elementHandle();
+
   expect(await requestedPacks()).toEqual(['core', 'questions-vi']);
   await expect(page.locator('#btn-peek')).toHaveCount(0);
   const language = page.locator('#main-slot .qcard .qhead #question-language-select');
   await chooseEnglish(page, language, 'Ngôn ngữ đề thi', 3);
   await expect.poll(() => stemPixels(stem, 'en')).not.toBe(vietnamese);
+  expect(await canvas?.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await questionCard?.evaluate((element) => element.isConnected)).toBe(true);
   await expect(stem).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.locator('#btn-check')).toContainText('Kiểm tra đáp án');

@@ -236,11 +236,11 @@ test('question quality warnings appear only in allowed modes', () => {
   const qualityLearn = questionHTML(questions[0], 1, { mode: 'learn' });
   assert.match(
     qualityLearn,
-    /class="qhead[^"]*"[^]*Nội dung có thể bị lỗi[^]*Đáp án có thể sai[^]*class="qtext rich[^"]*"/,
+    /class="qtext rich[^"]*"[^]*Nội dung có thể bị lỗi[^]*Đáp án có thể sai[^]*class="opts[^"]*"/,
   );
   assert.match(
     markup,
-    /class="qhead[^"]*"[^]*Nội dung có thể bị lỗi[^]*Đáp án có thể sai[^]*class="qtext rich[^"]*"/,
+    /class="qtext rich[^"]*"[^]*Nội dung có thể bị lỗi[^]*Đáp án có thể sai[^]*class="opts[^"]*"/,
   );
   assert.match(blank, /class="quality-tag answer[^"]*"/);
   assert.doesNotMatch(blank, /class="quality-tag content[^"]*"/);

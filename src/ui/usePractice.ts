@@ -3,7 +3,9 @@ import { useEffect, useEffectEvent, useRef, useState, useCallback } from 'react'
 
 import type { ExamSession, LearnSession, QuestionBank } from '../catalog/types';
 import type { SessionAction, SessionStore } from '../core/session-store';
+import { compactWorkspaceQuery } from './breakpoints';
 import { toggleSel } from './question-card.ts';
+import { changeReadingView } from './reading-transition';
 import { useStorageNotice } from './StorageNotice';
 
 export function useSessionActions<T>(store: SessionStore<T>) {
@@ -51,20 +53,22 @@ export function useQuestionNavigation<T extends LearnSession | ExamSession>(
   const card = useRef<HTMLElement>(null);
 
   function go(idx: number) {
-    if (
-      !update((state) => {
-        if ('phase' in state && state.phase !== 'run') return null;
-        const ids = 'order' in state ? state.order : state.ids;
+    changeReadingView(() => {
+      if (
+        !update((state) => {
+          if ('phase' in state && state.phase !== 'run') return null;
+          const ids = 'order' in state ? state.order : state.ids;
 
-        return idx >= 0 && idx < ids.length ? { ...state, idx } : null;
-      })
-    )
-      return;
-    onNavigate?.();
-    setMapOpen(false);
-    if (window.matchMedia('(max-width:900px)').matches)
-      card.current?.scrollIntoView({ block: 'start' });
-    else window.scrollTo({ top: 0, behavior: 'instant' });
+          return idx >= 0 && idx < ids.length ? { ...state, idx } : null;
+        })
+      )
+        return;
+      onNavigate?.();
+      setMapOpen(false);
+      if (window.matchMedia(compactWorkspaceQuery).matches)
+        card.current?.scrollIntoView({ block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+    });
   }
 
   function select(key: string) {
