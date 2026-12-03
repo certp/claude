@@ -2,6 +2,7 @@ import type { CertId, PracticeMode, Language, StudyLanguage } from '../catalog/t
 import {
   EXPLANATION_LANGUAGE_KEY,
   contentLocales,
+  scopedStudyLanguage,
   isDisplayLanguage,
   isUiLanguage,
   isExplanationPreference,
@@ -16,7 +17,7 @@ type BackupSessions = Partial<Record<CertId, Partial<Record<PracticeMode, JsonRe
 const modesList: PracticeMode[] = ['learn', 'exam'];
 
 const isLanguage = (value: unknown): value is Language | StudyLanguage =>
-  value === 'both' || isStudyLanguage(value);
+  value === 'both' || (isStudyLanguage(value) && scopedStudyLanguage(value) === normalizeStudyLanguage(value));
 
 import { KEY, notifyStorageChange } from '../core/storage.ts';
 import { readMemoryLedger, writeMemoryEvents } from '../memory/history.ts';

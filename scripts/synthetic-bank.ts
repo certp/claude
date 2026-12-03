@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
+import { REAL_QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId } from '../src/catalog/types.ts';
 import { PROJECT_ROOT, questionSource, SYNTHETIC_MARKER } from './question-source.ts';
 import { syntheticQuestion } from './synthetic-records.ts';
@@ -17,7 +17,7 @@ export function generateSyntheticBank(root = PROJECT_ROOT) {
   for (const path of ['questions/.git', 'questions/data', 'data', 'dist', 'public/banks']) {
     assert.ok(!existsSync(join(root, path)), 'Synthetic generation requires a clean workspace');
   }
-  for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {
+  for (const [cert, count] of Object.entries(REAL_QUESTION_COUNTS)) {
     const directory = join(root, 'questions', 'data', cert);
     mkdirSync(directory, { recursive: true });
     const records = Array.from({ length: count }, (_, index) =>

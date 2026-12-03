@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 
 import { expect, test, type Locator } from '@playwright/test';
 
+import { existsSync, readdirSync } from 'node:fs';
+
 import { validateMemoryLedger } from '../../src/memory/ledger.ts';
 import { readRecords } from '../source-bank.ts';
 
@@ -113,4 +115,18 @@ test('real encrypted exam grades one correct answer and renders review', async (
   const review = page.locator('#exam-review .qcard');
   await ready(review.locator('[data-surface-section="stem"]'));
   await expect(review.locator('[data-opt]').first()).toBeDisabled();
+});
+
+test('real build has exactly four banks and does not expose the preview-only route', async ({
+  page,
+  baseURL,
+}) => {
+  test.skip(process.env.QUESTION_BANK_SOURCE === 'synthetic');
+  assert.equal(existsSync('dist/synthetic'), false);
+  assert.ok(readdirSync('dist/banks').every((name) => !name.startsWith('synthetic-')));
+  await page.goto(baseURL!);
+  await expect(page.locator('.cert-card')).toHaveCount(4);
+  await expect(page.locator('[data-cert="synthetic"]')).toHaveCount(0);
+  await page.goto(baseURL + 'synthetic/learn/');
+  await expect(page.locator('#main-slot .qcard')).toHaveCount(0);
 });

@@ -287,6 +287,17 @@ jobs:
         run: >-
           node scripts/run-private-check.ts npm run test:e2e --
           --project=chromium protected-content-parity
+      - name: Build and verify mixed preview without publishing artifacts
+        if: matrix.browser == 'chromium'
+        env:
+          QUESTION_BANK_SOURCE: preview
+          QUESTION_BANK_ORIGIN: http://127.0.0.1:4173
+          APP_BASE: /claude/
+        run: |
+          node scripts/run-private-check.ts npm run build
+          node scripts/assert-deployable.ts dist preview
+          if node scripts/assert-deployable.ts dist >/dev/null 2>&1; then exit 1; fi
+          node scripts/run-private-check.ts npm run test:e2e -- --project=chromium mixed-preview
 
   preview-deploy:
     name: Deploy Vercel preview

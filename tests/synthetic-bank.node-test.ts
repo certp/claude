@@ -13,6 +13,7 @@ import {
   SOURCE_FILE,
 } from '../scripts/question-source.ts';
 import { generateSyntheticBank, syntheticQuestion } from '../scripts/synthetic-bank.ts';
+import { SYNTHETIC_COUNT } from '../src/catalog/bank-profile.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId } from '../src/catalog/types.ts';
@@ -143,5 +144,29 @@ test('repeated generation preserves every source record and index byte-for-byte'
   } finally {
     rmSync(first, { recursive: true, force: true });
     rmSync(second, { recursive: true, force: true });
+  }
+});
+
+test('the separate preview bank has stable independent IDs and all three locales', () => {
+  const records = Array.from({ length: SYNTHETIC_COUNT }, (_, index) =>
+    syntheticQuestion('synthetic', index),
+  );
+  assert.deepEqual(records, records.map((_, index) => syntheticQuestion('synthetic', index)));
+  assert.equal(new Set(records.map(({ id }) => id)).size, SYNTHETIC_COUNT);
+  assert.equal(new Set(records.map(({ domain }) => domain)).size, 6);
+  assert.ok(records.every(({ id }) => id.startsWith('synthetic-synthetic-')));
+  assert.ok(records.every(({ questions }) => Object.keys(questions).join(',') === 'en,vi,ja'));
+});
+
+test('mixed preview build seal cannot be used for real or synthetic-only deployments', () => {
+  const root = mkdtempSync(join(tmpdir(), 'mixed-preview-'));
+  try {
+    writeFileSync(join(root, 'index.html'), 'preview');
+    sealQuestionBuild(root, 'preview');
+    assertQuestionBuild(root, 'preview');
+    assert.throws(() => assertDeployable(root));
+    assert.throws(() => assertQuestionBuild(root, 'synthetic'));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

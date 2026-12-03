@@ -34,7 +34,10 @@ export default defineConfig({
   testIgnore:
     probe || smoke
       ? []
-      : ['**/diagnostics-probe.spec.ts', ...(synthetic ? ['**/private-bank-smoke.spec.ts'] : [])],
+      : [
+          '**/diagnostics-probe.spec.ts',
+          ...(synthetic ? ['**/private-bank-smoke.spec.ts', '**/mixed-preview.spec.ts'] : []),
+        ],
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
