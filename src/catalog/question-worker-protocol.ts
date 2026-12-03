@@ -57,6 +57,10 @@ export type WireMessage =
 
 declare const __QUESTION_WORKER_CODES__: WorkerCodes;
 
+function isWireLanguage(value: unknown): value is DisplayLanguage {
+  return value === 'en' || value === 'vi' || value === 'ja';
+}
+
 export function workerCodec(codes: WorkerCodes) {
   const [metadata, question, grade, cancel] = codes;
   if (new Set(codes).size !== 4) throw new Error('Duplicate worker opcode');
@@ -109,19 +113,17 @@ export function workerCodec(codes: WorkerCodes) {
         throw new Error('Invalid certificate');
       if (op === metadata && message.length === 3)
         return { requestId, cert, operation: 'metadata' };
-      if (op === metadata && message.length === 4 && (data === 'en' || data === 'vi'))
+      if (op === metadata && message.length === 4 && isWireLanguage(data))
         return { requestId, cert, operation: 'metadata', language: data };
       if (
         op === question &&
         typeof data === 'string' &&
         typeof reveal === 'boolean' &&
         (message.length === 5 ||
-          (message.length === 6 && (language === 'en' || language === 'vi')) ||
+          (message.length === 6 && isWireLanguage(language)) ||
           (message.length === 8 &&
-            (language === 'en' || language === 'vi') &&
-            (explanationLanguage === undefined ||
-              explanationLanguage === 'en' ||
-              explanationLanguage === 'vi') &&
+            isWireLanguage(language) &&
+            (explanationLanguage === undefined || isWireLanguage(explanationLanguage)) &&
             (reveal || explanationLanguage === undefined) &&
             (presentation === 'presentation' ||
               isSurfaceRequest(presentation) ||
@@ -129,8 +131,8 @@ export function workerCodec(codes: WorkerCodes) {
                 (presentation.copy === 'question' ? !reveal : reveal)))) ||
           (message.length === 7 &&
             reveal &&
-            (language === 'en' || language === 'vi') &&
-            (explanationLanguage === 'en' || explanationLanguage === 'vi')))
+            isWireLanguage(language) &&
+            isWireLanguage(explanationLanguage)))
       )
         return {
           requestId,

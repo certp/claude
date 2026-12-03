@@ -2,6 +2,7 @@ import type { CertId, PracticeMode, Language, StudyLanguage } from '../catalog/t
 import {
   EXPLANATION_LANGUAGE_KEY,
   isDisplayLanguage,
+  isUiLanguage,
   isExplanationPreference,
   isStudyLanguage,
   normalizeStudyLanguage,
@@ -220,7 +221,7 @@ function backupSnapshot(storage: BackupStorage) {
   const lang = backupRead(storage, BACKUP_LANG_KEY);
   if (lang !== null && !isLanguage(lang)) throw backupError();
   const uiLang = backupRead(storage, UI_LANGUAGE_KEY);
-  if (uiLang !== null && !isDisplayLanguage(uiLang)) throw backupError();
+  if (uiLang !== null && !isUiLanguage(uiLang)) throw backupError();
   const explanationLang = backupRead(storage, EXPLANATION_LANGUAGE_KEY);
   if (explanationLang !== null && !isExplanationPreference(explanationLang)) throw backupError();
 
@@ -246,7 +247,7 @@ function backupValidate(value: unknown) {
     Object.keys(value.settings).some(
       (key) => !['lang', 'uiLang', 'explanationLang', 'theme'].includes(key),
     ) ||
-    (backupOwn(value.settings, 'uiLang') && !isDisplayLanguage(value.settings.uiLang)) ||
+    (backupOwn(value.settings, 'uiLang') && !isUiLanguage(value.settings.uiLang)) ||
     (backupOwn(value.settings, 'explanationLang') &&
       !isExplanationPreference(value.settings.explanationLang)) ||
     (backupOwn(value.settings, 'lang') && !isLanguage(value.settings.lang))
@@ -280,7 +281,7 @@ function backupValidate(value: unknown) {
     sessions,
     settings: {
       ...(isLanguage(lang) ? { lang: normalizeStudyLanguage(lang) } : {}),
-      ...(isDisplayLanguage(value.settings.uiLang) ? { uiLang: value.settings.uiLang } : {}),
+      ...(isUiLanguage(value.settings.uiLang) ? { uiLang: value.settings.uiLang } : {}),
       ...(isExplanationPreference(value.settings.explanationLang)
         ? { explanationLang: value.settings.explanationLang }
         : {}),

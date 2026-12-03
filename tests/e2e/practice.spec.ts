@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
 import { resolveChoiceReferences } from '../../src/ui/question-card.ts';
-import { readAuditQuestions } from '../source-bank.ts';
+import { readAuditQuestions, readRecords } from '../source-bank.ts';
 const T = 1700000000000;
 const events = [
   {
@@ -1118,7 +1118,13 @@ async function chooseEnglish(page: Page, trigger: Locator, label: string, count 
   const english = options.getByRole('option', { name: 'English', exact: true });
 
   await expect(options).toHaveCount(1);
-  await expect(options.getByRole('option')).toHaveCount(count);
+  const extra =
+    process.env.QUESTION_BANK_SOURCE === 'synthetic' && label === 'Ngôn ngữ đề thi'
+      ? count === 3
+        ? 2
+        : 1
+      : 0;
+  await expect(options.getByRole('option')).toHaveCount(count + extra);
   await expect(vietnamese).toBeFocused();
   await vietnamese.press('ArrowUp');
   await expect(english).toBeFocused();
@@ -1572,4 +1578,59 @@ test('exam review explanation language change does not scroll to question header
   await stemPixels(stem, 'vi');
   await expect(stem.locator('.question-translation')).toHaveCSS('font-style', 'italic');
   await surfacePixels(review.locator('[data-opt]').first().locator('.choice-translation'));
+});
+
+test('synthetic Japanese study, bilingual rendering and independent explanation locale', async ({
+  page,
+  baseURL,
+}) => {
+  test.skip(process.env.QUESTION_BANK_SOURCE !== 'synthetic');
+  const question = readRecords('ccaf')[0];
+  await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
+  await page.addInitScript((id) => {
+    localStorage.setItem('ccprac.v1.lang', JSON.stringify('ja'));
+    localStorage.setItem('ccprac.v1.uiLang', JSON.stringify('en'));
+    localStorage.setItem('ccprac.v1.explanationLang', JSON.stringify('ja'));
+    if (!localStorage.getItem('ccprac.v1.ccaf.learn'))
+      localStorage.setItem(
+        'ccprac.v1.ccaf.learn',
+        JSON.stringify({
+          order: [id],
+          idx: 0,
+          ans: {},
+          checked: {},
+          shuffle: false,
+          optionOrders: null,
+        }),
+      );
+  }, question.id);
+  await page.goto(baseURL + 'ccaf/learn/');
+  const card = page.locator('#main-slot .qcard');
+  const stem = card.locator('.qtext');
+  const trigger = card.locator('#question-language-select');
+  await expect(trigger).toContainText('日本語');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await surfacePixels(stem.locator('[data-surface-section="stem"][data-surface-language="ja"]'));
+  const response = await page.request.get(baseURL + '__e2e_bank_requests');
+  const initial = (await response.json()) as string[];
+  expect(initial.some((path) => path.includes('ccaf-questions-ja-'))).toBe(true);
+  expect(initial.some((path) => path.includes('ccaf-questions-en-'))).toBe(false);
+  for (const key of question.correctChoiceIds)
+    await card.locator('[data-opt="' + key + '"]').click();
+  await page.locator('#btn-check').click();
+  await expect(card.locator('.feedback')).toHaveClass(/\bok\b/);
+  await surfacePixels(
+    card.locator('[data-surface-section="explanation"][data-surface-language="ja"]'),
+  );
+  await selectLanguage(page, trigger, 'English + 日本語');
+  await surfacePixels(stem.locator('[data-surface-section="stem"][data-surface-language="en"]'));
+  await surfacePixels(stem.locator('.question-translation[lang="ja"]'));
+  await expect(card.locator('.choice-translation[lang="ja"]').first()).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await surfacePixels(stem.locator('.question-translation[lang="ja"]'));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await selectLanguage(page, card.locator('#explanation-language-select'), 'English');
+  await surfacePixels(
+    card.locator('[data-surface-section="explanation"][data-surface-language="en"]'),
+  );
 });

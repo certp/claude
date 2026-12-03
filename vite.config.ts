@@ -8,13 +8,16 @@ import { obfuscateQuestionWorker } from './scripts/obfuscate-question-worker';
 import { deriveBuildMaterial } from './scripts/private/build-material';
 import { protectedQuestionBankPlugin } from './scripts/protect-question-bank';
 import { questionIdsPlugin } from './scripts/question-ids-plugin';
+import { questionSource } from './scripts/question-source';
 
+if (process.env.QUESTION_BANK_SOURCE === 'synthetic') questionSource();
 const base = process.env.APP_BASE || '/';
 const material = deriveBuildMaterial(process.env.QUESTION_BUILD_SEED ?? '0'.repeat(64));
 
 export default defineConfig({
   base,
   define: {
+    __SYNTHETIC_BANK__: JSON.stringify(process.env.QUESTION_BANK_SOURCE === 'synthetic'),
     __QUESTION_WORKER_CODES__: JSON.stringify(material.codes),
     __QUESTION_BANK_MASKS__: JSON.stringify(material.masks),
   },
@@ -26,6 +29,9 @@ export default defineConfig({
   },
   test: {
     include: ['tests/**/*.test.ts'],
+    ...(process.env.QUESTION_BANK_SOURCE === 'synthetic'
+      ? { exclude: ['tests/question-banks.test.ts', 'tests/ccap-bank.test.ts'] }
+      : {}),
     environment: 'node',
     testTimeout: 30_000,
     restoreMocks: true,

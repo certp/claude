@@ -22,7 +22,7 @@ for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
       }
 
       for (const q of questions) {
-        for (const locale of ['en', 'vi'] as const) {
+        for (const locale of Object.keys(q.questions)) {
           const rendition = q.questions[locale];
           add(formatQuestionStem(rendition.stem));
           for (const key of q.choiceIds) add(rendition.choices[key]);

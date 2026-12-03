@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test, vi } from 'vite-plus/test';
 
 import { protectQuestionBank } from '../scripts/protect-question-bank';
+import { syntheticQuestion } from '../scripts/synthetic-records.ts';
 import {
   memoryMultilingualSource,
   openProtectedBank,
@@ -213,4 +214,58 @@ test('bilingual display requests only current question and joins Vietnamese by c
   assert.equal(hidden.e, undefined);
   assert.equal(hidden.tip, undefined);
   await assert.rejects(readQuestionDisplay(reader, '2', false, signal, 'bilingual'));
+});
+
+test('isolated synthetic stress, unavailable renditions and absent explanations round-trip safely', async () => {
+  const base = syntheticQuestion('ccaf', 3);
+  const stress: QuestionRecord = {
+    ...base,
+    questions: {
+      en: { ...base.questions.en, stem: base.questions.en.stem.repeat(40) },
+    },
+    explanations: {},
+  };
+  const { bank, chunks } = protectQuestionBank([stress], 'ccaf', origin, mask);
+  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) =>
+    chunks.get(name)!,
+  );
+  assert.deepEqual(await source.read(stress.id), stress);
+  for (const reader of [
+    memoryQuestionReader(memoryMultilingualSource([stress])),
+    memoryQuestionReader(source),
+  ]) {
+    const revealed = await reader.get(stress.id, true, undefined, 'en', 'vi');
+    assert.equal(revealed.q, stress.questions.en.stem);
+    assert.equal(revealed.e, undefined);
+    // No solution exists in any locale; this is not a missing translation.
+    assert.equal(revealed.missingExplanation, false);
+    await assert.rejects(reader.get(stress.id, false, undefined, 'vi'), /unavailable/);
+    assert.equal((await reader.grade({ [stress.id]: ['invalid-choice'] }))[stress.id], false);
+    assert.equal((await reader.grade({ [stress.id]: stress.correctChoiceIds }))[stress.id], true);
+  }
+});
+
+test('Japanese synthetic language packs are independent and preserve answer identity', async () => {
+  const record = syntheticQuestion('ccaf', 0);
+  const untranslated = syntheticQuestion('ccaf', 18);
+  const { bank, chunks } = protectQuestionBank([record, untranslated], 'ccaf', origin, mask);
+  const requests: string[] = [];
+  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    requests.push(name);
+
+    return chunks.get(name)!;
+  });
+  const reader = memoryQuestionReader(source);
+  const hidden = await reader.get(record.id, false, undefined, 'ja');
+  assert.equal(hidden.q, record.questions.ja.stem);
+  assert.deepEqual(requests.sort(), [bank.packs.core.name, bank.packs['questions-ja'].name].sort());
+  const revealed = await reader.get(record.id, true, undefined, 'ja', 'ja');
+  assert.equal(revealed.e, record.explanations.ja?.html);
+  assert.deepEqual(revealed.a, record.correctChoiceIds);
+  assert.equal((await reader.grade({ [record.id]: record.correctChoiceIds }))[record.id], true);
+  assert.ok(requests.includes(bank.packs['explanations-ja'].name));
+  const missing = await reader.get(untranslated.id, true, undefined, 'ja', 'ja');
+  assert.equal(missing.missingExplanation, true);
+  assert.equal(missing.e, undefined);
+  assert.ok(!requests.includes(bank.packs['questions-en'].name));
 });

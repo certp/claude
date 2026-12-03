@@ -17,6 +17,7 @@ import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId } from '../src/catalog/types';
 import { isBuildVersion } from '../src/core/build-version.ts';
 import { deriveBuildMaterial } from './private/build-material.ts';
+import { questionSource, sealQuestionBuild } from './question-source.ts';
 
 const seed = process.env.QUESTION_BUILD_SEED ?? '';
 const material = deriveBuildMaterial(seed);
@@ -163,4 +164,5 @@ assert.ok(
 writeFileSync(join(output, 'version.txt'), buildId + '\n');
 writeFileSync(join(output, '.nojekyll'), '');
 writeFileSync(join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+sealQuestionBuild(output, questionSource());
 console.log('PASS: static SPA entry points, encrypted hashed question banks, no server output');

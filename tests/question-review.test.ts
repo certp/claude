@@ -289,87 +289,96 @@ test('localized rich question layout', () => {
   assert.doesNotMatch(english, /btn-peek/);
 });
 
-test('all original question stems preserve content and literal quotations', () => {
-  const ccaf = readAuditQuestions('ccaf');
-  const example = ccaf.find((q) => q.id === '297');
+test.skipIf(process.env.QUESTION_BANK_SOURCE === 'synthetic')(
+  'all original question stems preserve content and literal quotations',
+  () => {
+    const ccaf = readAuditQuestions('ccaf');
+    const example = ccaf.find((q) => q.id === '297');
 
-  const stripMarkup = (value) => value.replace(/<[^>]*>/g, '');
+    const stripMarkup = (value) => value.replace(/<[^>]*>/g, '');
 
-  // The only visible text changes allowed are redundant quote pairs wrapping
-  // examples that now have their own visual block. Audit every EN/VI stem.
-  const quoteExceptions = {
-    219: [
-      ['responds: "', 'responds: '],
-      ['phản hồi: "', 'phản hồi: '],
-      ['deadline?"', 'deadline?'],
-    ],
-    1477: [
-      ['currently reads: "', 'currently reads: '],
-      ['hiện có nội dung: "', 'hiện có nội dung: '],
-      ['return a table."', 'return a table.'],
-    ],
-  };
-  const affected = [];
-  for (const cert of ['ccaf', 'ccao', 'ccdf']) {
-    const bank = readAuditQuestions(cert);
-    for (const q of bank) {
-      for (const [lang, stem] of [
-        ['en', q.q],
-        ['vi', q.v.q],
-      ]) {
-        const original = stripMarkup(stem);
-        let expected = original;
-        if (cert === 'ccaf' && quoteExceptions[q.id]) {
-          for (const [before, after] of quoteExceptions[q.id])
-            expected = expected.replace(before, after);
+    // The only visible text changes allowed are redundant quote pairs wrapping
+    // examples that now have their own visual block. Audit every EN/VI stem.
+    const quoteExceptions = {
+      219: [
+        ['responds: "', 'responds: '],
+        ['phản hồi: "', 'phản hồi: '],
+        ['deadline?"', 'deadline?'],
+      ],
+      1477: [
+        ['currently reads: "', 'currently reads: '],
+        ['hiện có nội dung: "', 'hiện có nội dung: '],
+        ['return a table."', 'return a table.'],
+      ],
+    };
+    const affected = [];
+    for (const cert of ['ccaf', 'ccao', 'ccdf']) {
+      const bank = readAuditQuestions(cert);
+      for (const q of bank) {
+        for (const [lang, stem] of [
+          ['en', q.q],
+          ['vi', q.v.q],
+        ]) {
+          const original = stripMarkup(stem);
+          let expected = original;
+          if (cert === 'ccaf' && quoteExceptions[q.id]) {
+            for (const [before, after] of quoteExceptions[q.id])
+              expected = expected.replace(before, after);
+            assert.equal(
+              original.length - expected.length,
+              2,
+              'Expected exactly two outer quotes: ' + q.id + ' ' + lang,
+            );
+            affected.push(q.id + ' ' + lang);
+          }
           assert.equal(
-            original.length - expected.length,
-            2,
-            'Expected exactly two outer quotes: ' + q.id + ' ' + lang,
+            stripMarkup(formatQuestionStem(stem)),
+            expected,
+            'Rendered text changed: ' + cert + ' ' + q.id + ' ' + lang,
           );
-          affected.push(q.id + ' ' + lang);
         }
-        assert.equal(
-          stripMarkup(formatQuestionStem(stem)),
-          expected,
-          'Rendered text changed: ' + cert + ' ' + q.id + ' ' + lang,
-        );
       }
     }
-  }
-  assert.deepEqual(affected.sort(), ['1477 en', '1477 vi', '219 en', '219 vi']);
-  for (const stem of [ccaf.find((q) => q.id === '1477').q, ccaf.find((q) => q.id === '1477').v.q]) {
-    const rendered = formatQuestionStem(stem);
-    assert.match(rendered, /"research-assistant"/);
-    assert.doesNotMatch(rendered, /: "\s*<\/p>|table\."\s*<\/div>/);
-    assert.equal((rendered.match(/class="stem-item"/g) || []).length, 4);
-  }
-  const quotedReply = formatQuestionStem(ccaf.find((q) => q.id === '219').q);
-  assert.match(quotedReply, /"Can you help me with the report\?"/);
-  assert.match(quotedReply, /class="stem-items"><div class="stem-item">I'd be happy to help!/);
-  for (const stem of [
-    '<p>Example: "<br class="stem-line">Step 1: keep an unmatched opening quote.</p>',
-    '<p>Example: <br class="stem-line">Step 1: use "literal text". <br class="stem-line">Step 2: finish.</p>',
-    '<p>Example: “<br class="stem-line">Step 1: finish."</p>',
-    '<p>Example: "<br class="stem-line">Step 1: use "literal". <br class="stem-line">Step 2: finish."</p>',
-  ])
+    assert.deepEqual(affected.sort(), ['1477 en', '1477 vi', '219 en', '219 vi']);
+    for (const stem of [
+      ccaf.find((q) => q.id === '1477').q,
+      ccaf.find((q) => q.id === '1477').v.q,
+    ]) {
+      const rendered = formatQuestionStem(stem);
+      assert.match(rendered, /"research-assistant"/);
+      assert.doesNotMatch(rendered, /: "\s*<\/p>|table\."\s*<\/div>/);
+      assert.equal((rendered.match(/class="stem-item"/g) || []).length, 4);
+    }
+    const quotedReply = formatQuestionStem(ccaf.find((q) => q.id === '219').q);
+    assert.match(quotedReply, /"Can you help me with the report\?"/);
+    assert.match(quotedReply, /class="stem-items"><div class="stem-item">I'd be happy to help!/);
+    for (const stem of [
+      '<p>Example: "<br class="stem-line">Step 1: keep an unmatched opening quote.</p>',
+      '<p>Example: <br class="stem-line">Step 1: use "literal text". <br class="stem-line">Step 2: finish.</p>',
+      '<p>Example: “<br class="stem-line">Step 1: finish."</p>',
+      '<p>Example: "<br class="stem-line">Step 1: use "literal". <br class="stem-line">Step 2: finish."</p>',
+    ])
+      assert.equal(
+        stripMarkup(formatQuestionStem(stem)),
+        stripMarkup(stem),
+        'Preserve ambiguous or literal quotes',
+      );
+    const curly = '<p>Example: “<br class="stem-line">Step 1: finish.”</p>';
+    assert.equal(stripMarkup(formatQuestionStem(curly)), 'Example: Step 1: finish.');
+    for (const stem of [example.q, example.v.q]) {
+      const rendered = formatQuestionStem(stem);
+      assert.equal((rendered.match(/class="stem-item"/g) || []).length, 2);
+      assert.equal((rendered.match(/stem-request-label/g) || []).length, 2);
+      assert.match(rendered, /class="stem-ask"/);
+    }
+    const requirements = ccaf.find((q) => q.id === '1443');
     assert.equal(
-      stripMarkup(formatQuestionStem(stem)),
-      stripMarkup(stem),
-      'Preserve ambiguous or literal quotes',
+      (formatQuestionStem(requirements.v.q).match(/class="stem-item"/g) || []).length,
+      3,
     );
-  const curly = '<p>Example: “<br class="stem-line">Step 1: finish.”</p>';
-  assert.equal(stripMarkup(formatQuestionStem(curly)), 'Example: Step 1: finish.');
-  for (const stem of [example.q, example.v.q]) {
-    const rendered = formatQuestionStem(stem);
-    assert.equal((rendered.match(/class="stem-item"/g) || []).length, 2);
-    assert.equal((rendered.match(/stem-request-label/g) || []).length, 2);
-    assert.match(rendered, /class="stem-ask"/);
-  }
-  const requirements = ccaf.find((q) => q.id === '1443');
-  assert.equal((formatQuestionStem(requirements.v.q).match(/class="stem-item"/g) || []).length, 3);
-  assert.equal(formatQuestionStem('<p>What is next?</p>'), '<p>What is next?</p>');
-});
+    assert.equal(formatQuestionStem('<p>What is next?</p>'), '<p>What is next?</p>');
+  },
+);
 
 test('question styling and active exam do not leak answers', () => {
   // Verify the real JSX includes the required rich-text utility variants.
