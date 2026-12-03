@@ -1,4 +1,4 @@
-import { ListFilter, X } from 'lucide-react';
+import { ChevronDown, ListFilter, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { topicOptions } from '../catalog/selectors';
@@ -81,11 +81,12 @@ export function LearnFilterDialog({
             id="learn-filter"
             aria-controls="learn-filter-dialog"
             variant="outline"
-            className="h-auto min-h-11 w-full min-w-0 justify-start px-2 py-2 text-left max-[760px]:border-transparent max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:text-xs max-[760px]:shadow-none"
+            data-active={domains.length > 0 || memoryFilters.length > 0}
+            className="h-auto min-h-11 w-full min-w-0 justify-start gap-1.5 px-2 py-2 text-left data-[active=true]:border-primary/50 data-[active=true]:bg-primary-soft data-[active=true]:text-primary max-[760px]:bg-card max-[760px]:text-xs"
             aria-label={t('learn.filter')}
           >
             <ListFilter
-              className="size-4 shrink-0 max-[760px]:size-3"
+              className="size-4 shrink-0"
               aria-hidden="true"
             />
             <span className="grid min-w-0 flex-1 gap-0.5">
@@ -98,6 +99,10 @@ export function LearnFilterDialog({
                 </span>
               )}
             </span>
+            <ChevronDown
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
           </Button>
         }
       />
