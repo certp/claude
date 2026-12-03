@@ -362,19 +362,16 @@ test('production full backup restore, exam resume, submission and review', async
   page.on('pageerror', (error) => {
     pageErrors.push(error.message);
     // Emit fixed categories only; messages and stacks may contain private bank data.
-    const category = /^ResizeObserver loop (limit exceeded|completed with undelivered notifications)\.?$/.test(
-      error.message,
-    )
-      ? 'resize-observer'
-      : error.name === 'TypeError'
-        ? 'type-error'
-        : error.name === 'ReferenceError'
-          ? 'reference-error'
-          : error.name === 'AbortError'
-            ? 'abort-error'
-            : error.name === 'InvalidStateError'
-              ? 'invalid-state'
-              : 'other';
+    const resizeError =
+      error.message === 'ResizeObserver loop limit exceeded' ||
+      error.message === 'ResizeObserver loop completed with undelivered notifications.';
+    const categories: Record<string, string> = {
+      TypeError: 'type-error',
+      ReferenceError: 'reference-error',
+      AbortError: 'abort-error',
+      InvalidStateError: 'invalid-state',
+    };
+    const category = resizeError ? 'resize-observer' : (categories[error.name] ?? 'other');
     console.log('E2E_PAGE_ERROR ' + category);
   });
   const { assertHomeBackup, assertNoBackup, enter, home, stored } = productionPractice(page);
