@@ -13,32 +13,84 @@ const scenarios = [
   {
     en: ['A warehouse robot sorts colored tiles.', 'Inspect the tile label', 'Ignore the label'],
     vi: ['Rô-bốt trong kho phân loại các ô màu.', 'Kiểm tra nhãn của ô', 'Bỏ qua nhãn'],
-    ja: ['倉庫のロボットが色付きのタイルを仕分けます。', 'タイルのラベルを確認する', 'ラベルを無視する'],
+    ja: [
+      '倉庫のロボットが色付きのタイルを仕分けます。',
+      'タイルのラベルを確認する',
+      'ラベルを無視する',
+    ],
   },
   {
-    en: ['A library kiosk scans fictional book tokens.', 'Validate the book token', 'Discard the token'],
+    en: [
+      'A library kiosk scans fictional book tokens.',
+      'Validate the book token',
+      'Discard the token',
+    ],
     vi: ['Máy tại thư viện quét mã sách giả lập.', 'Xác thực mã sách', 'Loại bỏ mã'],
-    ja: ['図書館の端末が架空の書籍トークンを読み取ります。', '書籍トークンを検証する', 'トークンを破棄する'],
+    ja: [
+      '図書館の端末が架空の書籍トークンを読み取ります。',
+      '書籍トークンを検証する',
+      'トークンを破棄する',
+    ],
   },
   {
-    en: ['A greenhouse sensor reports fictional temperature samples.', 'Check the sample', 'Skip the sample'],
+    en: [
+      'A greenhouse sensor reports fictional temperature samples.',
+      'Check the sample',
+      'Skip the sample',
+    ],
     vi: ['Cảm biến nhà kính gửi các mẫu nhiệt độ giả lập.', 'Kiểm tra mẫu đo', 'Bỏ qua mẫu đo'],
     ja: ['温室のセンサーが架空の温度データを送信します。', '測定値を確認する', '測定値を無視する'],
   },
   {
-    en: ['A toy train controller routes miniature trains.', 'Verify the route', 'Bypass the route check'],
-    vi: ['Bộ điều khiển phân luồng tàu mô hình.', 'Xác minh tuyến đường', 'Bỏ qua kiểm tra tuyến đường'],
-    ja: ['おもちゃの鉄道制御装置が列車の経路を設定します。', '経路を検証する', '経路の確認を省略する'],
+    en: [
+      'A toy train controller routes miniature trains.',
+      'Verify the route',
+      'Bypass the route check',
+    ],
+    vi: [
+      'Bộ điều khiển phân luồng tàu mô hình.',
+      'Xác minh tuyến đường',
+      'Bỏ qua kiểm tra tuyến đường',
+    ],
+    ja: [
+      'おもちゃの鉄道制御装置が列車の経路を設定します。',
+      '経路を検証する',
+      '経路の確認を省略する',
+    ],
   },
   {
-    en: ['A fictional weather station validates measurement packets.', 'Validate the packet', 'Accept an unchecked packet'],
-    vi: ['Trạm thời tiết giả lập kiểm tra gói dữ liệu đo.', 'Xác thực gói dữ liệu', 'Chấp nhận gói chưa kiểm tra'],
-    ja: ['架空の気象観測所が測定パケットを検証します。', 'パケットを検証する', '未確認のパケットを受け入れる'],
+    en: [
+      'A fictional weather station validates measurement packets.',
+      'Validate the packet',
+      'Accept an unchecked packet',
+    ],
+    vi: [
+      'Trạm thời tiết giả lập kiểm tra gói dữ liệu đo.',
+      'Xác thực gói dữ liệu',
+      'Chấp nhận gói chưa kiểm tra',
+    ],
+    ja: [
+      '架空の気象観測所が測定パケットを検証します。',
+      'パケットを検証する',
+      '未確認のパケットを受け入れる',
+    ],
   },
   {
-    en: ['A museum display assembles a fictional inventory report.', 'Check the inventory entry', 'Omit the inventory check'],
-    vi: ['Màn hình bảo tàng tạo báo cáo kiểm kê giả lập.', 'Kiểm tra mục kiểm kê', 'Bỏ qua bước kiểm kê'],
-    ja: ['博物館の展示端末が架空の在庫レポートを作成します。', '在庫項目を確認する', '在庫確認を省略する'],
+    en: [
+      'A museum display assembles a fictional inventory report.',
+      'Check the inventory entry',
+      'Omit the inventory check',
+    ],
+    vi: [
+      'Màn hình bảo tàng tạo báo cáo kiểm kê giả lập.',
+      'Kiểm tra mục kiểm kê',
+      'Bỏ qua bước kiểm kê',
+    ],
+    ja: [
+      '博物館の展示端末が架空の在庫レポートを作成します。',
+      '在庫項目を確認する',
+      '在庫確認を省略する',
+    ],
   },
 ] as const;
 
@@ -85,10 +137,30 @@ function rendition(
   const styles = [
     lead + details + ' ' + ask,
     '<p>' + lead + details + '</p><p><strong>' + ask + '</strong></p>',
-    '<p>' + lead + details + '</p><ul><li>Input: A &amp; B</li><li>Status: <em>ready</em></li></ul><pre><code>count &lt; 4</code></pre><p>' + ask + '</p>',
-    '<p>' + lead + details + '</p><ol><li><code>validate(input)</code></li><li><code>record(status)</code></li></ol><p>' + ask + '</p>',
-    '<p>' + lead + details + '</p><blockquote><p>café · Việt · 日本語 · ＡＢＣ · ①</p></blockquote><p>' + ask + '</p>',
-    '<p>' + lead + details + '</p><p><code>{"status":"ready","count":3}</code></p><p>' + ask + '</p>',
+    '<p>' +
+      lead +
+      details +
+      '</p><ul><li>Input: A &amp; B</li><li>Status: <em>ready</em></li></ul><pre><code>count &lt; 4</code></pre><p>' +
+      ask +
+      '</p>',
+    '<p>' +
+      lead +
+      details +
+      '</p><ol><li><code>validate(input)</code></li><li><code>record(status)</code></li></ol><p>' +
+      ask +
+      '</p>',
+    '<p>' +
+      lead +
+      details +
+      '</p><blockquote><p>café · Việt · 日本語 · ＡＢＣ · ①</p></blockquote><p>' +
+      ask +
+      '</p>',
+    '<p>' +
+      lead +
+      details +
+      '</p><p><code>{"status":"ready","count":3}</code></p><p>' +
+      ask +
+      '</p>',
   ];
   const choices = Object.fromEntries(
     choiceIds.map((key) => {

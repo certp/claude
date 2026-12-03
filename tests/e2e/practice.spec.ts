@@ -1118,9 +1118,12 @@ async function chooseEnglish(page: Page, trigger: Locator, label: string, count 
   const english = options.getByRole('option', { name: 'English', exact: true });
 
   await expect(options).toHaveCount(1);
-  const extra = process.env.QUESTION_BANK_SOURCE === 'synthetic' && label === 'Ngôn ngữ đề thi'
-    ? count === 3 ? 2 : 1
-    : 0;
+  const extra =
+    process.env.QUESTION_BANK_SOURCE === 'synthetic' && label === 'Ngôn ngữ đề thi'
+      ? count === 3
+        ? 2
+        : 1
+      : 0;
   await expect(options.getByRole('option')).toHaveCount(count + extra);
   await expect(vietnamese).toBeFocused();
   await vietnamese.press('ArrowUp');
@@ -1591,7 +1594,14 @@ test('synthetic Japanese study, bilingual rendering and independent explanation 
     if (!localStorage.getItem('ccprac.v1.ccaf.learn'))
       localStorage.setItem(
         'ccprac.v1.ccaf.learn',
-        JSON.stringify({ order: [id], idx: 0, ans: {}, checked: {}, shuffle: false, optionOrders: null }),
+        JSON.stringify({
+          order: [id],
+          idx: 0,
+          ans: {},
+          checked: {},
+          shuffle: false,
+          optionOrders: null,
+        }),
       );
   }, question.id);
   await page.goto(baseURL + 'ccaf/learn/');
@@ -1609,7 +1619,9 @@ test('synthetic Japanese study, bilingual rendering and independent explanation 
     await card.locator('[data-opt="' + key + '"]').click();
   await page.locator('#btn-check').click();
   await expect(card.locator('.feedback')).toHaveClass(/\bok\b/);
-  await surfacePixels(card.locator('[data-surface-section="explanation"][data-surface-language="ja"]'));
+  await surfacePixels(
+    card.locator('[data-surface-section="explanation"][data-surface-language="ja"]'),
+  );
   await selectLanguage(page, trigger, 'English + 日本語');
   await surfacePixels(stem.locator('[data-surface-section="stem"][data-surface-language="en"]'));
   await surfacePixels(stem.locator('.question-translation[lang="ja"]'));
@@ -1618,5 +1630,7 @@ test('synthetic Japanese study, bilingual rendering and independent explanation 
   await surfacePixels(stem.locator('.question-translation[lang="ja"]'));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await selectLanguage(page, card.locator('#explanation-language-select'), 'English');
-  await surfacePixels(card.locator('[data-surface-section="explanation"][data-surface-language="en"]'));
+  await surfacePixels(
+    card.locator('[data-surface-section="explanation"][data-surface-language="en"]'),
+  );
 });
