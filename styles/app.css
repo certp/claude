@@ -21,8 +21,8 @@
   --primary: #4f46e5;
   --primary-ink: #fafafa;
   --primary-soft: #eef2ff;
-  --workspace: #f1f3f8;
-  --workspace-tint: #e8edfa;
+  --workspace: #eef0f8;
+  --workspace-tint: #e0e5f6;
   --ok: #15803d;
   --ok-soft: #f0fdf4;
   --bad: #dc2626;
@@ -105,8 +105,8 @@
   [data-cert-theme] {
     --accent: var(--primary);
     --primary-soft: color-mix(in srgb, var(--primary) 12%, white);
-    --workspace: color-mix(in srgb, var(--primary) 4%, #f1f3f8);
-    --workspace-tint: color-mix(in srgb, var(--primary) 9%, #f1f3f8);
+    --workspace: color-mix(in srgb, var(--primary) 3%, #f4f5fa);
+    --workspace-tint: color-mix(in srgb, var(--primary) 8%, #edf0f7);
   }
   h1,
   h2,
