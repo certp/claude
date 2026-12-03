@@ -72,7 +72,7 @@ function check(base: string, head: string) {
         assert.equal(bump, expected, 'Changelog bump must match PR title: ' + path);
       }
       const value = note(git(['show', head + ':' + path]));
-      const prefix = `- [#${prNumber}] `;
+      const prefix: string = `- [#${prNumber}] `;
       assert.ok(
         value.startsWith(prefix) &&
           /\S/.test(value.slice(prefix.length)) &&
