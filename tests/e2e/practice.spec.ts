@@ -153,6 +153,27 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
         (element) => getComputedStyle(element).backgroundColor,
       );
       await expect(panel).not.toHaveCSS('background-color', background);
+      const filter = panel.getByRole('button', { name: 'Lọc câu hỏi' });
+      const deadline = panel.locator('#exam-deadline-trigger');
+      const statistics = panel.locator('#memory-overview');
+      await expect(filter).toHaveText('Tất cả câu hỏi');
+      await expect(filter).toHaveAttribute('data-slot', 'button');
+      await expect(filter).toHaveAttribute('aria-haspopup', 'dialog');
+      for (const action of [filter, deadline, statistics]) {
+        await expect(action).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+        await expect
+          .poll(async () => (await action.boundingBox())?.height ?? 0)
+          .toBeGreaterThanOrEqual(44);
+      }
+      const track = panel.locator('[data-slot="progress-track"]');
+      await expect(track).toHaveCSS('height', '8px');
+      await expect
+        .poll(async () => {
+          const progress = await track.boundingBox();
+          const action = await filter.boundingBox();
+          return !!progress && !!action && progress.y + progress.height <= action.y;
+        })
+        .toBe(true);
       await expect(question.locator('[data-opt]').first()).not.toHaveCSS(
         'background-color',
         background,
