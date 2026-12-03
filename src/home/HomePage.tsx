@@ -77,7 +77,7 @@ function HomeDashboard() {
           </Badge>
         </div>
       </header>
-      <main className="home mx-auto max-w-[1600px] space-y-4 px-3 py-4 min-[1440px]:space-y-7 min-[1440px]:py-8 sm:space-y-5 sm:px-5 sm:py-5">
+      <main className="home mx-auto max-w-[1600px] space-y-4 px-3 py-4 max-[760px]:space-y-3 max-[760px]:py-3 min-[1440px]:space-y-7 min-[1440px]:py-8 sm:space-y-5 sm:px-5 sm:py-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="mb-1 hidden text-xs font-semibold tracking-widest text-primary uppercase sm:block">
@@ -92,7 +92,7 @@ function HomeDashboard() {
           </div>
           <Badge variant="outline">{t('home.tracks', { count: CERTS.length })}</Badge>
         </div>
-        <div className="cards grid grid-cols-1 gap-3 min-[761px]:grid-cols-2 min-[1200px]:grid-cols-2 min-[1440px]:gap-5 lg:gap-4">
+        <div className="cards grid grid-cols-1 gap-3 max-[760px]:gap-2 min-[761px]:grid-cols-2 min-[1200px]:grid-cols-2 min-[1440px]:gap-5 lg:gap-4">
           {CERTS.map((cert, i) => {
             const { total, learned, deadline, percent } = memorySummary(
               index,
@@ -122,7 +122,7 @@ function HomeDashboard() {
                 style={{ '--primary': cert.accent } as CSSProperties}
               >
                 <div
-                  className="relative isolate flex items-center gap-3 overflow-hidden p-3 text-white min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-4 min-[1440px]:p-6"
+                  className="relative isolate flex items-center gap-3 overflow-hidden p-3 text-white max-[760px]:gap-2 max-[760px]:p-2 min-[1200px]:flex-col min-[1200px]:items-stretch min-[1200px]:justify-between min-[1200px]:p-4 min-[1440px]:p-6"
                   style={{ background: cover }}
                 >
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/15">
@@ -140,7 +140,7 @@ function HomeDashboard() {
                     </p>
                   </div>
                 </div>
-                <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-3 min-[1440px]:p-6 lg:p-4">
+                <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-3 max-[760px]:p-2 min-[1440px]:p-6 lg:p-4">
                   <div className="flex items-center justify-between gap-2 text-sm">
                     <span className="text-muted-foreground">{label}</span>
                     <span className="ml-auto text-xl font-semibold tabular-nums">
