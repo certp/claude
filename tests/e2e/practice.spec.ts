@@ -185,6 +185,26 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
           .poll(async () => (await action.boundingBox())?.height ?? 0)
           .toBeGreaterThanOrEqual(44);
       }
+      const previous = page.locator('#btn-prev');
+      const navigator = page.locator('#learn-map-open');
+      const check = page.locator('#btn-check');
+      await expect(previous.getByText('Câu trước')).toHaveCSS('position', 'absolute');
+      await expect(check.locator('.kbd')).toBeHidden();
+      await expect(check).toBeDisabled();
+      await expect(check).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+      await expect(previous).toHaveCSS('width', '44px');
+      await expect(previous).toHaveCSS('height', '44px');
+      await expect
+        .poll(async () => {
+          const [back, map, primary] = await Promise.all([
+            previous.boundingBox(),
+            navigator.boundingBox(),
+            check.boundingBox(),
+          ]);
+
+          return !!back && !!map && !!primary && map.x - back.x - back.width <= 12 && primary.x > map.x + map.width;
+        })
+        .toBe(true);
     } else if (width >= 1024) {
       await expect(page.locator('.side #learn-filter')).toBeVisible();
       await expect(page.locator('#learn-map-open')).toHaveCount(0);

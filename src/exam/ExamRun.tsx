@@ -139,7 +139,7 @@ export function ExamRun({
         )}
         <div
           inert={pending}
-          className="min-h-screen max-lg:bg-workspace"
+          className="min-h-screen max-[1024px]:bg-workspace"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
           <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card/95 backdrop-blur-[10px] max-[760px]:bg-workspace-tint">
@@ -227,10 +227,10 @@ export function ExamRun({
               </Button>
             </div>
           </header>
-          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-4 lg:p-4 lg:[&>.side]:top-[108px] lg:[&>.side]:max-h-[calc(100dvh_-_128px)]">
+          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[1024px]:grid-cols-[200px_minmax(0,1fr)] min-[1024px]:gap-4 min-[1024px]:p-4 min-[1024px]:[&>.side]:top-[108px] min-[1024px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
             {!mobile && navigator}
             <main
-              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-lg:max-w-[900px] min-[1800px]:max-w-[1240px] lg:pb-0"
+              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-[1024px]:max-w-[900px] min-[1800px]:max-w-[1240px] min-[1024px]:pb-0"
               id="main-slot"
             >
               {q ? (
@@ -262,7 +262,7 @@ export function ExamRun({
               )}
               <nav
                 aria-label={t('exam.navigate')}
-                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:mt-2 lg:grid-cols-2 lg:rounded-xl lg:border lg:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"
+                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[1024px]:sticky min-[1024px]:mt-2 min-[1024px]:grid-cols-2 min-[1024px]:rounded-xl min-[1024px]:border min-[1024px]:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"
               >
                 <Button
                   variant="outline"
@@ -279,7 +279,7 @@ export function ExamRun({
                     <Button
                       variant="outline"
                       id="exam-map-open"
-                      className="min-h-11 border-muted px-2 lg:hidden"
+                      className="min-h-11 border-muted px-2 min-[1024px]:hidden"
                     >
                       <LayoutGrid className="size-4" />
                       {s.idx + 1}/{n}
