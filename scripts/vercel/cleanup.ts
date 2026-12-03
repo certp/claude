@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 
 import { createClient, eligible } from './client.ts';
 
-const { VERCEL_TOKEN, VERCEL_PROJECT_ID, VERCEL_ORG_ID, GH_TOKEN, GITHUB_REPOSITORY } =
-  process.env;
+const { VERCEL_TOKEN, VERCEL_PROJECT_ID, VERCEL_ORG_ID, GH_TOKEN, GITHUB_REPOSITORY } = process.env;
 assert.ok(VERCEL_TOKEN && VERCEL_PROJECT_ID && VERCEL_ORG_ID && GH_TOKEN && GITHUB_REPOSITORY);
 const client = createClient(VERCEL_TOKEN, VERCEL_PROJECT_ID, VERCEL_ORG_ID);
 const keep = process.env.KEEP_URL?.replace(/^https:\/\//, '') ?? '';
