@@ -32,11 +32,42 @@ async function ready(surface: Locator) {
 }
 
 async function readyCard(card: Locator) {
-  const surfaces = card.locator('[data-surface-section]');
-  await expect(surfaces.first()).toBeVisible();
-  await expect(card.locator('[data-surface-status="loading"]')).toHaveCount(0);
-  await expect(card.locator('[data-surface-status="error"]')).toHaveCount(0);
-  for (const surface of await surfaces.all()) await ready(surface);
+  await expect(card).toHaveAttribute('data-reading-status', 'ready');
+  await expect(card.page().locator('html')).not.toHaveAttribute('data-reading-transition');
+  await expect
+    .poll(() =>
+      card.evaluate((host) => {
+        if (
+          host.getAttribute('data-reading-status') !== 'ready' ||
+          document.documentElement.hasAttribute('data-reading-transition')
+        )
+          return false;
+        const surfaces = Array.from(host.querySelectorAll('[data-surface-section]'));
+
+        return (
+          surfaces.length > 0 &&
+          surfaces.every((surface) => {
+            const canvas = surface.querySelector('canvas');
+            if (
+              surface.getAttribute('data-surface-status') !== 'ready' ||
+              surface.textContent ||
+              !canvas ||
+              getComputedStyle(canvas).visibility !== 'visible' ||
+              Number(canvas.dataset.renderWidth) !==
+                Math.min(Math.floor(surface.getBoundingClientRect().width), 4096)
+            )
+              return false;
+            const context = canvas.getContext('2d');
+            if (!context || !canvas.width || !canvas.height) return false;
+            const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+            for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) return true;
+
+            return false;
+          })
+        );
+      }),
+    )
+    .toBe(true);
 }
 
 for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
@@ -118,7 +149,9 @@ test('learn reveal and exam review render protected solutions and preserve contr
   const review = page.locator('#exam-review .qcard');
   await readyCard(review);
   await expect(review.locator('[data-opt]').first()).toBeDisabled();
+  const revision = await review.getAttribute('data-reading-revision');
   await page.locator('#btn-review-next').click();
+  await expect(review).not.toHaveAttribute('data-reading-revision', revision!);
   await readyCard(review);
 });
 
@@ -220,4 +253,50 @@ test('reading transitions avoid square placeholders and release only completed f
     await expect(page.locator('html')).toHaveAttribute('data-e2e-reading-incomplete', '0');
   }
   await expect(page.locator('html')).toHaveAttribute('data-e2e-loading-height', '0');
+});
+
+test('cold reading frames cannot accept an answer until all pixels are ready', async ({
+  page,
+  baseURL,
+}) => {
+  test.skip(process.env.QUESTION_BANK_SOURCE !== 'synthetic');
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    const held: (() => void)[] = [];
+    let holding = true;
+    window.addEventListener(
+      'release-test-frames',
+      () => {
+        holding = false;
+        for (const release of held.splice(0)) release();
+      },
+      { once: true },
+    );
+    window.Worker = class extends NativeWorker {
+      constructor(...args: ConstructorParameters<typeof Worker>) {
+        super(...args);
+        this.addEventListener('message', (event) => {
+          if (!holding || !(event.data?.value?.pixels instanceof Uint8ClampedArray)) return;
+          event.stopImmediatePropagation();
+          held.push(() => this.dispatchEvent(new MessageEvent('message', { data: event.data })));
+          document.documentElement.dataset.heldFrames = String(held.length);
+        });
+      }
+    };
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseURL + 'ccaf/exam/');
+  await page.locator('#btn-start').click();
+  const card = page.locator('#main-slot .qcard');
+  const first = card.locator('[data-opt]').first();
+  await expect(page.locator('html')).toHaveAttribute('data-held-frames', /^[1-9]\d*$/);
+  await expect(card).toHaveAttribute('data-reading-status', 'loading');
+  await expect(first).toBeDisabled();
+  await expect(page.locator('#btn-clear-answer')).toBeDisabled();
+  await page.evaluate(() => window.dispatchEvent(new Event('release-test-frames')));
+  await readyCard(card);
+  await expect(first).toBeEnabled();
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#btn-clear-answer')).toBeEnabled();
 });

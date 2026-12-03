@@ -965,8 +965,12 @@ test('exam mobile navigation, flags and clearing answers persist safely', async 
   await page.goto(baseURL + 'ccaf/exam/');
   await expect(page.locator('#btn-start')).toBeInViewport();
   await page.locator('#btn-start').click();
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  await page.locator('[data-opt]').first().click();
+  const card = page.locator('#main-slot .qcard');
+  await expect(card).toHaveAttribute('data-reading-status', 'ready');
+  const first = card.locator('[data-opt]').first();
+  await expect(first).toBeEnabled();
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#btn-clear-answer')).toBeEnabled();
   await page.locator('#btn-clear-answer').click();
   await expect(page.locator('#btn-clear-answer')).toBeDisabled();
