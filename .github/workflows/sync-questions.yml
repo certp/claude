@@ -54,7 +54,7 @@ jobs:
           git check-ref-format "refs/tags/$tag"
           printf 'tag=%s\nrevision=%s\n' "$tag" "$revision" >> "$GITHUB_OUTPUT"
 
-      - name: Stage pinned revision and patch version
+      - name: Stage pinned revision and changelog
         id: changes
         env:
           REVISION: ${{ steps.release.outputs.revision }}
@@ -69,17 +69,13 @@ jobs:
             exit 0
           fi
 
-          previous=$(cat VERSION)
-          [[ "$previous" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-          IFS=. read -r major minor patch <<< "$previous"
-          next="$major.$minor.$((patch + 1))"
-          printf '%s\n' "$next" > VERSION
-
-          # Stage only the gitlink; never download or print private question content.
+          # Stage only the gitlink and release metadata; never read private questions.
           git update-index --cacheinfo "160000,$REVISION,questions"
-          git add -- VERSION
-          printf 'changed=true\nprevious=%s\nnext=%s\nprevious_revision=%s\n' \
-            "$previous" "$next" "$previous_revision" >> "$GITHUB_OUTPUT"
+          mkdir -p changelog
+          fragment="changelog/question-sync-$REVISION.md"
+          printf -- '- Sync the question bank to revision %s.\n' "$REVISION" > "$fragment"
+          git add -- "$fragment"
+          printf 'changed=true\nprevious_revision=%s\n' "$previous_revision" >> "$GITHUB_OUTPUT"
 
       - name: Open or refresh pull request
         if: steps.changes.outputs.changed == 'true'
@@ -89,8 +85,6 @@ jobs:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
           REVISION: ${{ steps.release.outputs.revision }}
           PREVIOUS_REVISION: ${{ steps.changes.outputs.previous_revision }}
-          PREVIOUS_VERSION: ${{ steps.changes.outputs.previous }}
-          NEXT_VERSION: ${{ steps.changes.outputs.next }}
         shell: bash
         run: |
           set -euo pipefail
@@ -126,16 +120,13 @@ jobs:
           - Previous revision: \`$PREVIOUS_REVISION\`
           - New revision: \`$REVISION\`
 
-          ## Version bump
+          ## Changelog
 
-          - Previous version: $PREVIOUS_VERSION
-          - New version: $NEXT_VERSION
-          - Bump type: patch
-          - Reason: refresh the published question-bank dependency.
+          Adds a pending question-bank sync entry without changing VERSION.
 
           ## Verification
 
-          - [x] Root VERSION is strictly greater than the checked-out base version.
+          - [x] VERSION is unchanged and a changelog fragment is included.
           - [ ] Existing PR verification and E2E checks pass.
           - [x] UI design changes: not applicable.
 

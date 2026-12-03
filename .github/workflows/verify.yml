@@ -19,6 +19,8 @@ jobs:
       group: verify-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
+    outputs:
+      release_version: ${{ steps.release.outputs.version }}
     permissions:
       contents: read
       pages: read
@@ -33,12 +35,24 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
-      - name: Require strictly increased VERSION
+      - name: Require changelog or dedicated release PR
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/check-version.ts "$BASE_SHA" "$HEAD_SHA"
+        run: node scripts/check-version.ts check "$BASE_SHA" "$(git rev-parse HEAD)"
+      - name: Detect explicit release
+        id: release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          previous=$(git show "$BEFORE_SHA:VERSION")
+          next=$(cat VERSION)
+          if [[ "$previous" != "$next" ]]; then
+            node scripts/check-version.ts check "$BEFORE_SHA" "$GITHUB_SHA"
+            printf 'version=%s\n' "$next" >> "$GITHUB_OUTPUT"
+          fi
       - name: Validate workflows
         run: |
           docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
@@ -75,7 +89,7 @@ jobs:
   deployment-build:
     name: Build deployment artifact
     needs: verify
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: needs.verify.outputs.release_version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -95,18 +109,15 @@ jobs:
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
       - uses: actions/configure-pages@v5
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: pages
       - name: Build deployment artifact
-        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
         env:
           APP_BASE: ${{ format('{0}/', steps.pages.outputs.base_path) }}
           QUESTION_BANK_ORIGIN: ${{ steps.pages.outputs.origin }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then test -n "$QUESTION_BANK_ORIGIN"; fi
+          test -n "$QUESTION_BANK_ORIGIN"
           node scripts/run-private-check.ts npm run build
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist
 
@@ -242,20 +253,69 @@ jobs:
           KEEP_URL: ${{ steps.publish.outputs.url }}
         run: node scripts/vercel/cleanup.ts
 
+  publish-release:
+    name: Publish GitHub release
+    needs: [verify, deployment-build, e2e]
+    if: needs.verify.outputs.release_version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish immutable release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.release_version }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$GITHUB_SHA" ]]
+          fi
+          if gh release view "$tag" --json tagName >/dev/null 2>&1; then
+            git show-ref --verify --quiet "refs/tags/$tag"
+            exit 0
+          fi
+          awk -v heading="## $VERSION" '$0 == heading { found=1; next } found && /^## / { exit } found { print }' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          grep -q '^- ' "$RUNNER_TEMP/release-notes.md"
+          current=$(gh api "repos/$GITHUB_REPOSITORY/contents/VERSION?ref=main" --jq .content | base64 --decode)
+          latest=false
+          if [[ "$current" == "$VERSION" ]]; then latest=true; fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" --latest="$latest"
+
   deploy-pages:
     name: Deploy GitHub Pages
-    needs: [deployment-build, e2e]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [verify, deployment-build, publish-release]
+    if: needs.verify.outputs.release_version != ''
     concurrency:
       group: github-pages-production
       cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Guard against an outdated production deployment
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.release_version }}
+        run: |
+          set -euo pipefail
+          current=$(gh api "repos/$GITHUB_REPOSITORY/contents/VERSION?ref=main" --jq .content | base64 --decode)
+          if [[ "$current" == "$VERSION" ]]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'A newer release is pending or published; skipping outdated deployment.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/deploy-pages@v4
+        if: steps.current.outputs.deploy == 'true'
         id: deployment

@@ -1,25 +1,110 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 
 import { isReleaseVersion, isVersionIncrease } from '../src/core/semver.ts';
 
-const [base, head] = process.argv.slice(2);
-assert.ok(base && head, 'Usage: node scripts/check-version.ts <base SHA> <head SHA>');
-const shaPattern = /^[a-f0-9]{40}$/;
-assert.ok(shaPattern.test(base) && shaPattern.test(head), 'Expected exact commit SHAs');
+const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' });
 
-const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+const fragmentPattern = /^changelog\/[a-z0-9][a-z0-9-]*\.md$/;
 
-const next = git(['show', head + ':VERSION']);
-assert.ok(isReleaseVersion(next), 'VERSION must be MAJOR.MINOR.PATCH without leading zeros');
-const hasBaseVersion = git(['ls-tree', '--name-only', base, '--', 'VERSION']) === 'VERSION';
-if (hasBaseVersion) {
-  const previous = git(['show', base + ':VERSION']);
-  assert.ok(
-    isVersionIncrease(previous, next),
-    'VERSION must increase: ' + previous + ' -> ' + next,
+function fragments(ref: string) {
+  return git(['ls-tree', '-r', '--name-only', ref, '--', 'changelog'])
+    .trim()
+    .split('\n')
+    .filter((path) => fragmentPattern.test(path));
+}
+
+function note(content: string) {
+  const value = content.trim();
+  assert.match(value, /^- [^\r\n]+$/, 'Changelog fragment must contain one nonempty bullet');
+
+  return value;
+}
+
+function releaseChangelog(previous: string, version: string, notes: string[]) {
+  assert.ok(notes.length > 0, 'A release requires pending changelog entries');
+  assert.ok(previous.startsWith('# Changelog\n'), 'Invalid CHANGELOG.md header');
+
+  return (
+    '# Changelog\n\n## ' +
+    version +
+    '\n\n' +
+    notes.join('\n') +
+    '\n' +
+    previous.slice('# Changelog\n'.length)
   );
-  console.log('Version increased: ' + previous + ' -> ' + next);
+}
+
+function check(base: string, head: string) {
+  assert.match(base, /^[a-f0-9]{40}$/);
+  assert.match(head, /^[a-f0-9]{40}$/);
+  const before = git(['show', base + ':VERSION']).trim();
+  const after = git(['show', head + ':VERSION']).trim();
+  assert.ok(isReleaseVersion(before) && isReleaseVersion(after), 'Invalid stable VERSION');
+  const changed = git(['diff', '--name-only', '--no-renames', base, head]).trim().split('\n');
+  const pending = fragments(base);
+  const hasHistory = git(['ls-tree', '--name-only', base, '--', 'CHANGELOG.md']).trim() !== '';
+
+  if (before === after) {
+    assert.ok(
+      !hasHistory || !changed.includes('CHANGELOG.md'),
+      'Only release PRs may edit CHANGELOG.md',
+    );
+    const entries = changed.filter((path) => fragmentPattern.test(path));
+    assert.ok(entries.length > 0, 'Add a changelog/<unique-name>.md entry');
+    for (const path of entries) {
+      assert.ok(
+        !pending.includes(path),
+        'Do not edit or delete an existing changelog entry: ' + path,
+      );
+      note(git(['show', head + ':' + path]));
+    }
+
+    return;
+  }
+
+  assert.ok(isVersionIncrease(before, after), 'VERSION must increase: ' + before + ' -> ' + after);
+  assert.ok(
+    changed.every(
+      (path) => path === 'VERSION' || path === 'CHANGELOG.md' || pending.includes(path),
+    ),
+    'Release PRs may only change VERSION, CHANGELOG.md and consume pending changelog entries',
+  );
+  assert.deepEqual(fragments(head), [], 'Release PR must consume every pending changelog entry');
+  assert.equal(
+    git(['show', head + ':CHANGELOG.md']),
+    releaseChangelog(
+      git(['show', base + ':CHANGELOG.md']),
+      after,
+      pending.map((path) => note(git(['show', base + ':' + path]))),
+    ),
+    'Release changelog must contain all pending entries and preserve release history',
+  );
+}
+
+function prepare(version: string) {
+  const previous = readFileSync('VERSION', 'utf8').trim();
+  assert.ok(isVersionIncrease(previous, version), 'VERSION must increase');
+  const pending = readdirSync('changelog')
+    .map((name) => 'changelog/' + name)
+    .filter((path) => fragmentPattern.test(path))
+    .sort();
+  const next = releaseChangelog(
+    readFileSync('CHANGELOG.md', 'utf8'),
+    version,
+    pending.map((path) => note(readFileSync(path, 'utf8'))),
+  );
+  writeFileSync('CHANGELOG.md', next);
+  writeFileSync('VERSION', version + '\n');
+  for (const path of pending) unlinkSync(path);
+}
+
+const [command, first, second] = process.argv.slice(2);
+if (command === 'prepare' && first) {
+  prepare(first);
+} else if (command === 'check' && first && second) {
+  check(first, second);
 } else {
-  console.log('Initial version: ' + next);
+  throw new Error('Usage: check-version.ts check <base SHA> <head SHA> | prepare <version>');
 }
