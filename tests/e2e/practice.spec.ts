@@ -158,6 +158,14 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
         background,
       );
       await expect(page.locator('#learn-map-open')).toBeVisible();
+      await expect(page.locator('#btn-check')).toBeDisabled();
+      await expect(page.locator('#btn-check')).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+      await expect
+        .poll(async () => (await page.locator('.topbar').boundingBox())?.height ?? Infinity)
+        .toBeLessThanOrEqual(72);
+      await expect
+        .poll(async () => (await question.locator('.qtext').boundingBox())?.y ?? Infinity)
+        .toBeLessThanOrEqual(220);
     }
   }
 });
