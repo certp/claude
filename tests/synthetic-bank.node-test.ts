@@ -93,7 +93,9 @@ test('synthetic diagnostics reject modified records, stale aggregates and mixed 
     writeFileSync(path, original);
     mkdirSync(join(root, 'data'));
     for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {
-      const qs = Array.from({ length: count }, (_, index) => syntheticQuestion(cert as CertId, index));
+      const qs = Array.from({ length: count }, (_, index) =>
+        syntheticQuestion(cert as CertId, index),
+      );
       writeFileSync(join(root, 'data', cert + '.json'), JSON.stringify({ qs }) + '\n');
     }
     assertSyntheticAggregates(root, true);
@@ -121,9 +123,13 @@ test('repeated generation preserves every source record and index byte-for-byte'
     generateSyntheticBank(second);
     generateSyntheticBank(first);
     for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {
-      const paths = ['index.json', ...Array.from({ length: count }, (_, index) =>
-        syntheticQuestion(cert as CertId, index).id + '.json',
-      )];
+      const paths = [
+        'index.json',
+        ...Array.from(
+          { length: count },
+          (_, index) => syntheticQuestion(cert as CertId, index).id + '.json',
+        ),
+      ];
       for (const path of paths) {
         const relative = join('questions', 'data', cert, path);
         assert.ok(readFileSync(join(first, relative)).equals(readFileSync(join(second, relative))));

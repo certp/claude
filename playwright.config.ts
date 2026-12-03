@@ -29,7 +29,10 @@ export default defineConfig({
       : synthetic
         ? '**/*.spec.ts'
         : ['**/private-bank-smoke.spec.ts', '**/protected-content-parity.spec.ts'],
-  testIgnore: probe || smoke ? [] : ['**/diagnostics-probe.spec.ts', ...(synthetic ? ['**/private-bank-smoke.spec.ts'] : [])],
+  testIgnore:
+    probe || smoke
+      ? []
+      : ['**/diagnostics-probe.spec.ts', ...(synthetic ? ['**/private-bank-smoke.spec.ts'] : [])],
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

@@ -237,7 +237,8 @@ test('isolated synthetic stress, unavailable renditions and absent explanations 
     const revealed = await reader.get(stress.id, true, undefined, 'en', 'vi');
     assert.equal(revealed.q, stress.questions.en.stem);
     assert.equal(revealed.e, undefined);
-    assert.equal(revealed.missingExplanation, true);
+    // No solution exists in any locale; this is not a missing translation.
+    assert.equal(revealed.missingExplanation, false);
     await assert.rejects(reader.get(stress.id, false, undefined, 'vi'), /unavailable/);
     assert.equal((await reader.grade({ [stress.id]: ['invalid-choice'] }))[stress.id], false);
     assert.equal((await reader.grade({ [stress.id]: stress.correctChoiceIds }))[stress.id], true);

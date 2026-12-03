@@ -62,4 +62,3 @@ export function syntheticQuestion(cert: CertId, index: number, seed = SYNTHETIC_
     },
   };
 }
-

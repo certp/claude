@@ -52,22 +52,24 @@ export function questionSource(root = PROJECT_ROOT, mode = process.env.QUESTION_
     );
   }
   for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {
-    const ids: string[] = JSON.parse(
-      readFileSync(join(root, 'questions', 'data', cert, 'index.json'), 'utf8'),
-    );
-    assert.ok(Array.isArray(ids) && ids.length === count, 'Invalid question inventory');
-    assert.equal(new Set(ids).size, count, 'Duplicate question IDs');
-    assert.ok(
-      ids.every((id) => typeof id === 'string' && id.startsWith(SYNTHETIC_PREFIX) === synthetic),
-      'Mixed or unexpected question bank provenance',
-    );
+    const directory = join(root, 'questions', 'data', cert);
     if (synthetic) {
-      const directory = join(root, 'questions', 'data', cert);
       const records = expectedRecords(cert, count);
-      assertBytes(join(directory, 'index.json'), JSON.stringify(records.map(({ id }) => id)) + '\n');
+      assertBytes(
+        join(directory, 'index.json'),
+        JSON.stringify(records.map(({ id }) => id)) + '\n',
+      );
       assert.ok(readdirSync(directory).length === count + 1, 'Unexpected synthetic source files');
       for (const record of records)
         assertBytes(join(directory, record.id + '.json'), JSON.stringify(record) + '\n');
+    } else {
+      const ids: string[] = JSON.parse(readFileSync(join(directory, 'index.json'), 'utf8'));
+      assert.ok(Array.isArray(ids) && ids.length === count, 'Invalid question inventory');
+      assert.equal(new Set(ids).size, count, 'Duplicate question IDs');
+      assert.ok(
+        ids.every((id) => typeof id === 'string' && !id.startsWith(SYNTHETIC_PREFIX)),
+        'Mixed or unexpected question bank provenance',
+      );
     }
   }
 
