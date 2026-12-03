@@ -154,7 +154,9 @@ export function Topbar({
                 </div>
                 <div className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-5">
                   {compact && actions && (
-                    <div className="flex flex-wrap gap-2">{actions(() => setSettingsOpen(false))}</div>
+                    <div className="flex flex-wrap gap-2">
+                      {actions(() => setSettingsOpen(false))}
+                    </div>
                   )}
                   {children}
                 </div>
