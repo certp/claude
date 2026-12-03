@@ -4,45 +4,20 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      cleanup_pr:
-        description: Closed PR number to clean up (optional)
-        type: string
-        required: false
   pull_request:
-    types: [opened, synchronize, reopened, closed]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.cleanup_pr || github.ref }}
-  cancel-in-progress: false
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
 
 jobs:
-  version:
-    name: Verify version bump
-    if: github.event_name == 'pull_request' && github.event.action != 'closed'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-      - name: Require strictly increased VERSION
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/check-version.ts "$BASE_SHA" "$HEAD_SHA"
-
   verify:
     name: Verify
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
-    if: always() && github.event.action != 'closed' && !inputs.cleanup_pr && (needs.version.result == 'success' || (github.event_name != 'pull_request' && needs.version.result == 'skipped')) && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    needs: version
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: verify-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -50,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           submodules: true
           token: ${{ secrets.QUESTION_BANK_TOKEN }}
           persist-credentials: false
@@ -57,6 +33,15 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Require strictly increased VERSION
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/check-version.ts "$BASE_SHA" "$HEAD_SHA"
+      - name: Validate workflows
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
       - name: Prepare private question bank
         run: npm run questions:prepare -- --engine-only
       - name: Install project dependencies
@@ -87,41 +72,50 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  deployment-build:
+    name: Build deployment artifact
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Prepare private question bank
+        run: npm run questions:prepare -- --engine-only
+      - name: Install project dependencies
+        run: npm ci --no-audit --no-fund
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: pages
       - name: Build deployment artifact
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
         env:
-          APP_BASE: ${{ github.event_name == 'pull_request' && '/' || format('{0}/', steps.pages.outputs.base_path) }}
+          APP_BASE: ${{ format('{0}/', steps.pages.outputs.base_path) }}
           QUESTION_BANK_ORIGIN: ${{ steps.pages.outputs.origin }}
-          VITE_PREVIEW_PR: ${{ github.event.pull_request.number }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then test -n "$QUESTION_BANK_ORIGIN"; fi
           node scripts/run-private-check.ts npm run build
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request'
-        with:
-          name: pr-preview-static-site
-          path: dist/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request'
-        with:
-          name: node-version
-          path: .node-version
-          include-hidden-files: true
-          retention-days: 1
 
   e2e:
     name: Playwright E2E (${{ matrix.browser }}, ${{ matrix.shard }})
     needs: verify
+    concurrency:
+      group: e2e-${{ github.event.pull_request.number || github.ref }}-${{ matrix.browser }}-${{ matrix.shard }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     # Keep this image in sync with the exact @playwright/test version in package.json.
     # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
     runs-on: ubuntu-24.04
@@ -173,14 +167,15 @@ jobs:
     needs: verify
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
       pull-requests: read
-    outputs:
-      url: ${{ steps.publish.outputs.url }}
+    concurrency:
+      group: vercel-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     environment:
-      name: preview/pr-${{ github.event.pull_request.number }}
+      name: Preview
       url: ${{ steps.publish.outputs.url }}
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -212,128 +207,48 @@ jobs:
             exit 1
           fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
         if: steps.guard.outputs.ready == 'true'
         with:
-          name: pr-preview-static-site
-          path: .vercel/output/static
-      - uses: actions/download-artifact@v4
-        if: steps.guard.outputs.ready == 'true'
-        with:
-          name: node-version
+          submodules: true
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         if: steps.guard.outputs.ready == 'true'
         with:
           node-version-file: .node-version
-      - name: Prepare static Build Output API
+          cache: npm
+      - name: Install project dependencies
         if: steps.guard.outputs.ready == 'true'
-        run: |
-          jq -n --arg orgId "$VERCEL_ORG_ID" --arg projectId "$VERCEL_PROJECT_ID" '{orgId:$orgId,projectId:$projectId}' > .vercel/project.json
-          cat > .vercel/output/config.json <<'JSON'
-          {"version":3,"routes":[{"src":"/(.*)","headers":{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"},"continue":true},{"handle":"filesystem"},{"src":"/([^/]+/[^/]+)/?","dest":"/$1/index.html"},{"src":"/","dest":"/index.html"}]}
-          JSON
-      - name: Bootstrap empty Vercel project with harmless content
+        run: npm ci --no-audit --no-fund
+      - name: Build approved preview
         if: steps.guard.outputs.ready == 'true'
+        env:
+          APP_BASE: /
+          QUESTION_BANK_ORIGIN: ''
+          VITE_PREVIEW_PR: ${{ github.event.pull_request.number }}
         run: |
-          query=""
-          if [[ "$VERCEL_ORG_ID" == team_* ]]; then query="&teamId=$VERCEL_ORG_ID"; fi
-          deployments=$(curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" \
-            "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&target=production&state=READY&limit=1$query")
-          if jq -e '.deployments | length > 0' <<< "$deployments" >/dev/null; then exit 0; fi
-          probe=$(mktemp -d)
-          mkdir -p "$probe/.vercel/output/static"
-          cp .vercel/project.json "$probe/.vercel/project.json"
-          printf '{"version":3}' > "$probe/.vercel/output/config.json"
-          printf '<!doctype html><title>Preview project</title>Reserved for authenticated previews.' > "$probe/.vercel/output/static/index.html"
-          (cd "$probe" && npx --yes vercel@48.12.1 deploy --prod --prebuilt --yes --token "$VERCEL_TOKEN")
-          rm -rf "$probe"
+          node scripts/run-private-check.ts npm run build
+          mkdir -p .vercel/output
+          mv dist .vercel/output/static
       - name: Publish preview (never production)
         id: publish
         if: steps.guard.outputs.ready == 'true'
-        run: |
-          # Explicit target prevents the CLI from choosing production for an empty project.
-          url=$(npx --yes vercel@48.12.1 deploy --target=preview --prebuilt --yes --token "$VERCEL_TOKEN" --meta "previewPr=$PR" --meta "previewHead=$EXPECTED_HEAD")
-          [[ "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
-          query=""
-          if [[ "$VERCEL_ORG_ID" == team_* ]]; then query="?teamId=$VERCEL_ORG_ID"; fi
-          deployment=$(curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" "https://api.vercel.com/v13/deployments/${url#https://}$query")
-          if ! jq -e '.target != "production" and .readyState == "READY"' <<< "$deployment" >/dev/null; then
-            echo "::error::Expected a ready preview deployment."
-            npx --yes vercel@48.12.1 remove "$url" --yes --token "$VERCEL_TOKEN"
-            exit 1
-          fi
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          printf '### PR preview\n\n[Open preview](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+        run: node scripts/vercel/deploy.ts
 
-  preview-cleanup:
-    name: Clean Vercel previews
-    needs: preview-deploy
-    if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.action == 'closed' || needs.preview-deploy.result == 'success')) || (github.event_name == 'workflow_dispatch' && inputs.cleanup_pr != ''))
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      pull-requests: read
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      GH_TOKEN: ${{ github.token }}
-      PR: ${{ github.event.pull_request.number || inputs.cleanup_pr }}
-      KEEP_URL: ${{ needs.preview-deploy.outputs.url }}
-      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
-    steps:
-      - name: Remove superseded or closed PR deployments
-        run: |
-          set -euo pipefail
-          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
-          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha + " " + .head.repo.full_name')
-          if [[ "$state" == "closed "* ]]; then
-            KEEP_URL=""
-          elif [[ -n "$KEEP_URL" && "$state" == "open $EXPECTED_HEAD $GITHUB_REPOSITORY" ]]; then
-            [[ "$KEEP_URL" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
-          else
-            echo "No eligible cleanup for current PR state."
-            exit 0
-          fi
-          : "${VERCEL_TOKEN:?}" "${VERCEL_ORG_ID:?}" "${VERCEL_PROJECT_ID:?}"
-          scope=""
-          if [[ "$VERCEL_ORG_ID" == team_* ]]; then scope="teamId=$VERCEL_ORG_ID"; fi
-          api() {
-            curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" "$@"
-          }
-          project=$(api "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?$scope")
-          jq -e --arg id "$VERCEL_PROJECT_ID" '.id == $id and .link == null' <<< "$project" >/dev/null
-          candidates=$(mktemp)
-          trap 'rm -f "$candidates"' EXIT
-          cursor=""
-          while :; do
-            page=$(api "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&limit=100&$scope$cursor")
-            jq -e '.deployments | type == "array"' <<< "$page" >/dev/null
-            jq -r --arg pr "$PR" --arg keep "${KEEP_URL#https://}" '
-              .deployments[] | select(.meta.previewPr == $pr and .target != "production" and .url != $keep) | .uid
-            ' <<< "$page" >> "$candidates"
-            next=$(jq -r '.pagination.next // empty' <<< "$page")
-            [[ -n "$next" ]] || break
-            [[ "$next" =~ ^[0-9]+$ && "$cursor" != "&until=$next" ]]
-            cursor="&until=$next"
-          done
-          sort -u "$candidates" | while IFS= read -r id; do
-            [[ "$id" =~ ^dpl_[a-zA-Z0-9]+$ ]]
-            current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha + " " + .head.repo.full_name')
-            [[ "$current" == "$state" ]] || exit 0
-            deployment=$(api "https://api.vercel.com/v13/deployments/$id?$scope")
-            jq -e --arg pr "$PR" --arg project "$VERCEL_PROJECT_ID" --arg keep "${KEEP_URL#https://}" '
-              .projectId == $project and .meta.previewPr == $pr and .target != "production" and .url != $keep
-            ' <<< "$deployment" >/dev/null
-            api -X DELETE "https://api.vercel.com/v13/deployments/$id?$scope" >/dev/null
-            echo "Removed $id"
-          done
+      - name: Remove superseded previews
+        if: steps.publish.outputs.url != ''
+        env:
+          KEEP_URL: ${{ steps.publish.outputs.url }}
+        run: node scripts/vercel/cleanup.ts
 
   deploy-pages:
     name: Deploy GitHub Pages
-    needs: [verify, e2e]
+    needs: [deployment-build, e2e]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    concurrency:
+      group: github-pages-production
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       pages: write
