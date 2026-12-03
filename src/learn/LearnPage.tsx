@@ -227,10 +227,10 @@ export function LearnPage({
                       )
                     )}
                   </Card>
-                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[760px]:flex-nowrap max-[760px]:rounded-xl max-[760px]:px-2 max-[760px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
+                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[760px]:flex-nowrap max-[760px]:px-2 max-[760px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-[760px]:shadow-none [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100 max-[760px]:[&>button:disabled]:border-transparent max-[760px]:[&>#btn-check:disabled]:bg-primary-soft max-[760px]:[&>#btn-check:disabled]:text-primary">
                     <Button
                       variant="outline"
-                      className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary max-[760px]:size-11 max-[760px]:px-0"
+                      className="btn min-h-11 border-border bg-card px-3 font-semibold hover:bg-secondary max-[760px]:size-11 max-[760px]:border-transparent max-[760px]:bg-secondary max-[760px]:px-0"
                       id="btn-prev"
                       aria-label={t('exam.previous')}
                       disabled={s.idx === 0}
@@ -249,7 +249,7 @@ export function LearnPage({
                             <Button
                               variant="outline"
                               id="learn-map-open"
-                              className="size-11 shrink-0 border-border bg-secondary px-0"
+                              className="size-11 shrink-0 border-transparent bg-secondary px-0"
                               aria-label={t('common.questionList')}
                             >
                               <LayoutGrid
