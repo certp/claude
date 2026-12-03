@@ -113,6 +113,7 @@
   "question.correct": "✓ Chính xác",
   "question.incorrect": "✗ Chưa đúng",
   "question.unanswered": "Chưa trả lời",
+  "question.selectShort": "Chọn {{count}}",
   "question.one": "Chọn 1 đáp án",
   "question.contentWarning": "Câu hỏi hoặc lựa chọn có thể bị thiếu, sai chữ hoặc không đầy đủ.",
   "question.contentFlag": "Nội dung có thể bị lỗi",
