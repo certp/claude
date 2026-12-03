@@ -149,9 +149,14 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
     if (width <= 760) {
       const question = page.locator('#main-slot .qcard');
       await expect(question.locator('.qtext')).toBeVisible();
-      const background = await question.evaluate((element) => getComputedStyle(element).backgroundColor);
+      const background = await question.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      );
       await expect(panel).not.toHaveCSS('background-color', background);
-      await expect(question.locator('[data-opt]').first()).not.toHaveCSS('background-color', background);
+      await expect(question.locator('[data-opt]').first()).not.toHaveCSS(
+        'background-color',
+        background,
+      );
       await expect(page.locator('#learn-map-open')).toBeVisible();
     }
   }
