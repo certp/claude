@@ -51,6 +51,9 @@ test('presentation contains only metadata and explicitly revealed answer keys', 
   assert.ok(!('a' in hidden));
   assert.equal(hidden.hasExplanation, false);
   assert.equal(hidden.tipInfo, undefined);
+  for (const e of [undefined, '', '   ']) {
+    assert.equal(describeQuestion({ ...fixture, e }, 'ccaf', 'en').hasExplanation, false);
+  }
 });
 
 test('rich runs preserve entity decoding, code indentation and inline styling', () => {

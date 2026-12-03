@@ -341,7 +341,9 @@ export function Explanation({
   const { t } = useUiTranslation();
   const explanation = 'kind' in q ? q.hasExplanation : q.e?.trim();
   const resolved =
-    typeof explanation === 'string' ? resolveChoiceReferences(explanation, q.o) : null;
+    typeof explanation === 'string' && explanation
+      ? resolveChoiceReferences(explanation, q.o)
+      : null;
   const region = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const lastSize = useRef<{ id: string; height: number } | null>(null);

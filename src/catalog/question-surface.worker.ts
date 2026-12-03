@@ -21,7 +21,7 @@ export function describeQuestion(
     explanationLanguage,
     qualityFlags,
     ...(a ? { a: [...a] } : {}),
-    hasExplanation: !!e,
+    hasExplanation: !!e?.trim(),
     missingExplanation,
     tipInfo: tip
       ? {
