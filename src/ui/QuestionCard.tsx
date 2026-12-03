@@ -5,6 +5,7 @@ import type { DisplayQuestion, RevealedQuestion, ReviewStatus } from '../catalog
 import { useUiTranslation } from '../core/i18n';
 import { useExplanationLanguage } from '../core/useLanguagePreference';
 import { L, same } from '../core/utils.ts';
+import { Badge } from './components/badge';
 import { Button } from './components/button';
 import { Toggle } from './components/toggle-group';
 import { CopyQuestionButton } from './CopyQuestionButton';
@@ -58,11 +59,14 @@ export function QuestionCard({
 
   return (
     <>
-      <div className="qhead mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:gap-1.5 min-[1800px]:text-sm">
-          <span className="qnum rounded-md bg-primary px-3 py-1 text-[13px] font-semibold text-primary-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink">
+      <div className="qhead mb-4 flex items-start justify-between gap-3 max-[760px]:mb-2 max-[760px]:items-center max-[760px]:gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:gap-1 min-[1800px]:text-sm">
+          <Badge
+            variant="secondary"
+            className="qnum rounded-md text-sm font-semibold text-foreground group-data-[status=correct]/review:bg-ok-soft group-data-[status=correct]/review:text-ok group-data-[status=incorrect]/review:bg-bad-soft group-data-[status=incorrect]/review:text-bad group-data-[status=unanswered]/review:bg-gray-ui group-data-[status=unanswered]/review:text-gray-ink max-[760px]:bg-primary-soft max-[760px]:text-primary"
+          >
             {t('common.questionNumber', { count: number })}
-          </span>
+          </Badge>
           {mode === 'review' && status && (
             <span
               className={
@@ -100,7 +104,9 @@ export function QuestionCard({
               {t('question.answerFlag')}
             </span>
           )}
-          {mode !== 'exam' && memoryTag}
+          {mode !== 'exam' && memoryTag && (
+            <div className="max-[760px]:basis-full">{memoryTag}</div>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {headerAction}
@@ -112,7 +118,7 @@ export function QuestionCard({
           )}
         </div>
       </div>
-      <div className="qtext rich mb-4 min-w-0 text-base leading-relaxed font-bold [overflow-wrap:anywhere] max-[760px]:mb-4 max-[760px]:leading-[1.55] [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-2 [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-1 [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+      <div className="qtext rich mb-4 min-w-0 text-base leading-relaxed font-medium [overflow-wrap:anywhere] max-[760px]:mb-3 max-[760px]:leading-[1.55] [&_.en]:border-t-0 [&_.en]:pt-0 [&_.en]:[font-weight:inherit] [&_.stem-ask]:mt-[1em] [&_.stem-ask]:mb-0 [&_.stem-ask]:font-bold [&_.stem-group]:mb-[1em] [&_.stem-item]:px-3.5 [&_.stem-item]:py-2.5 [&_.stem-item]:leading-[1.6] max-[760px]:[&_.stem-item]:px-3 max-[760px]:[&_.stem-item]:py-2 [&_.stem-item+.stem-item]:border-t [&_.stem-item+.stem-item]:border-line [&_.stem-item-label]:font-bold [&_.stem-items]:mt-[.65em] [&_.stem-items]:overflow-hidden [&_.stem-items]:rounded-xl [&_.stem-items]:border [&_.stem-items]:border-line [&_.stem-items]:bg-surface-alt [&_.stem-request-label]:mb-1 [&_.stem-request-label]:block [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
         {'kind' in q ? (
           <>
             <ProtectedContent
@@ -123,7 +129,7 @@ export function QuestionCard({
               <ProtectedContent
                 question={{ ...q, language: q.translationLocale }}
                 section="stem"
-                className="question-translation mt-1 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
+                className="question-translation mt-3 border-l-2 border-primary/30 pl-3 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
               />
             )}
           </>
@@ -137,13 +143,13 @@ export function QuestionCard({
               <Rich
                 html={formatQuestionStem(q.translation.q)}
                 lang={q.translation.locale ?? 'vi'}
-                className="question-translation mt-1 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
+                className="question-translation mt-3 border-l-2 border-primary/30 pl-3 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
               />
             )}
           </>
         )}
       </div>
-      <div className={'opts grid gap-2 ' + (multi ? 'multi' : '')}>
+      <div className={'opts grid gap-2.5 ' + (multi ? 'multi' : '')}>
         {q.o.map((op, i) => {
           const correct = q.a?.includes(op.k) ?? false,
             chosen = selected.includes(op.k);
@@ -157,13 +163,13 @@ export function QuestionCard({
               ? 'sel'
               : 'default';
           const cls =
-            'opt group flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left text-base leading-relaxed transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:gap-2 max-[760px]:px-2.5 max-[760px]:py-3 ' +
+            'opt group flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-base leading-relaxed transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:min-h-11 max-[760px]:py-2.5 max-[760px]:leading-normal ' +
             {
               right: 'right border-ok/60 bg-ok-soft',
               wrong: 'wrong border-bad/60 bg-bad-soft',
               sel: 'sel border-primary bg-primary-soft ring-1 ring-primary',
               default:
-                'border-line bg-surface enabled:hover:border-primary/70 enabled:hover:bg-primary-soft/40',
+                'border-line bg-surface enabled:hover:border-primary/70 enabled:hover:bg-primary-soft/40 max-[760px]:bg-workspace',
             }[state];
 
           return (
@@ -178,20 +184,21 @@ export function QuestionCard({
             >
               <span
                 className={
-                  'mark grid size-[30px] shrink-0 place-items-center border-2 text-[13px] font-bold transition-colors max-[760px]:size-[26px] ' +
-                  (multi ? 'rounded-md' : 'rounded-full') +
+                  'mark grid size-8 shrink-0 place-items-center border text-[13px] font-semibold transition-colors max-[760px]:size-7 ' +
+                  (multi ? 'rounded-md' : 'rounded-lg') +
                   ' ' +
                   {
                     right: 'border-ok bg-ok text-ok-foreground',
                     wrong: 'border-bad bg-bad text-bad-foreground',
                     sel: 'border-primary bg-primary text-primary-foreground',
-                    default: 'border-line text-muted',
+                    default:
+                      'border-transparent bg-secondary text-muted max-[760px]:bg-card max-[760px]:text-primary',
                   }[state]
                 }
               >
                 {L(i)}
               </span>
-              <div className="t rich min-w-0 flex-1 pt-1 [overflow-wrap:anywhere] max-[760px]:pt-0 [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+              <div className="t rich min-w-0 flex-1 pt-0.5 [overflow-wrap:anywhere] [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
                 {'kind' in q ? (
                   <>
                     <ProtectedContent
@@ -423,7 +430,7 @@ export function Explanation({
         ref={content}
         className="flow-root"
       >
-        <div className="why rich min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere] text-ink opacity-92 min-[1800px]:text-base [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+        <div className="why rich min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere] text-ink max-[760px]:text-base min-[1800px]:text-base [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <b>{t('question.explanation')}</b>
             <div className="flex items-center gap-1">

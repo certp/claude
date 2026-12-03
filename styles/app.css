@@ -12,25 +12,27 @@
 
 /* Application theme tokens. Component layout lives in JSX utility classes. */
 :root {
-  --bg: #f7f5fa;
+  --bg: #f1f3f8;
   --surface: #ffffff;
   --surface-2: #f4f4f5;
   --ink: #18181b;
   --muted: #71717a;
-  --line: #e4e4e7;
-  --primary: #68459a;
+  --line: #e1e5ed;
+  --primary: #4f46e5;
   --primary-ink: #fafafa;
-  --primary-soft: #eee6f8;
+  --primary-soft: #eef2ff;
+  --workspace: #eef0f8;
+  --workspace-tint: #e0e5f6;
   --ok: #15803d;
-  --ok-soft: #dcfce7;
+  --ok-soft: #f0fdf4;
   --bad: #dc2626;
-  --bad-soft: #fee2e2;
+  --bad-soft: #fef2f2;
   --warn: #a16207;
   --warn-soft: #fef3c7;
   --gray: #e4e4e7;
   --gray-ink: #52525b;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06);
-  --radius: 10px;
+  --radius: 12px;
   --font:
     'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
@@ -38,6 +40,8 @@
 }
 @theme inline {
   --color-background: var(--bg);
+  --color-workspace: var(--workspace);
+  --color-workspace-tint: var(--workspace-tint);
   --color-foreground: var(--ink);
   --color-card: var(--surface);
   --color-card-foreground: var(--ink);
@@ -101,6 +105,8 @@
   [data-cert-theme] {
     --accent: var(--primary);
     --primary-soft: color-mix(in srgb, var(--primary) 12%, white);
+    --workspace: color-mix(in srgb, var(--primary) 3%, #f4f5fa);
+    --workspace-tint: color-mix(in srgb, var(--primary) 8%, #edf0f7);
   }
   h1,
   h2,

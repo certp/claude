@@ -45,7 +45,10 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
   for (const width of [320, 390, 1024, 1100]) {
     await page.setViewportSize({ width, height: 844 });
     const header = await page.locator('.topbar').boundingBox();
-    assert.ok(header && header.height <= (width < 1024 ? 120 : 72), 'Compact responsive toolbar');
+    assert.ok(
+      header && header.height <= (width > 760 && width < 1024 ? 120 : 72),
+      'Compact responsive toolbar',
+    );
     await page.locator('#settings-toggle').click();
     const language = page.locator('#ui-language-select');
     await language.focus();
@@ -360,10 +363,63 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
   for (const width of [1366, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(toolbar).toBeHidden();
+    if (width <= 760) await page.locator('#settings-toggle').click();
     await expect(page.locator('#btn-reveal')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Trộn lại thứ tự' })).toBeEnabled();
     await expect(page.locator('#btn-reset')).toBeVisible();
     await expect(page.locator('#btn-retry')).toHaveCount(0);
+    if (width <= 760) await page.keyboard.press('Escape');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
+});
+
+test('phone learning controls leave room for the question and remain reachable', async ({
+  page,
+  baseURL,
+}) => {
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 375, height: 812 },
+    { width: 390, height: 844 },
+    { width: 393, height: 852 },
+    { width: 430, height: 932 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto(baseURL + 'ccap/learn/');
+    const stem = page.locator('.qtext');
+    await expect(stem).toBeVisible();
+    const bounds = await stem.boundingBox();
+    assert.ok(bounds && bounds.y <= 220, 'Question starts near the top of the phone viewport');
+    await expect(page.locator('#question-language-select')).toBeVisible();
+    await expect(page.locator('#exam-deadline-trigger')).toBeVisible();
+    await expect(page.locator('#memory-overview')).toBeVisible();
+    await page.locator('#settings-toggle').click();
+    for (const id of ['btn-reshuffle', 'btn-reveal', 'btn-reset']) {
+      await expect(page.locator('#header-actions #' + id)).toBeVisible();
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#header-actions')).toBeHidden();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  }
+});
+
+test('learning navigation uses the bottom sheet on iPhone and the sidebar on desktop', async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto(baseURL + 'ccap/learn/');
+  await expect(page.locator('.qnum')).toHaveText('Câu 1');
+  await expect(page.locator('#main-slot .stats #learn-filter')).toBeVisible();
+  await expect(page.locator('.side')).toHaveCount(0);
+  await page.locator('#learn-map-open').click();
+  await expect(page.locator('[data-slot="sheet-content"]')).toBeVisible();
+  await page.locator('#map-slot [data-go="1"]').click();
+  await expect(page.locator('[data-slot="sheet-content"]')).toBeHidden();
+  await expect(page.locator('.qnum')).toHaveText('Câu 2');
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect(page.locator('.side #learn-filter')).toBeVisible();
+  await expect(page.locator('#learn-map-open')).toHaveCount(0);
+  await expect(page.locator('[aria-current="step"]')).toHaveAttribute('data-go', '1');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 });

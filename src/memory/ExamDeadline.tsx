@@ -90,13 +90,14 @@ export function ExamDeadline({
             id="exam-deadline-trigger"
             size="sm"
             variant="outline"
-            className="min-w-0 justify-start gap-1.5 px-2 tabular-nums"
+            aria-label={active ? t('memory.untilExam', { remaining }) : t('memory.whenExam')}
+            className="min-w-0 justify-start gap-1.5 px-2 tabular-nums max-[760px]:size-11 max-[760px]:justify-center max-[760px]:border-transparent max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:shadow-none"
           >
             <CalendarClock
               className="size-4"
               aria-hidden="true"
             />
-            <span className="truncate">
+            <span className="truncate max-[760px]:sr-only">
               {active ? t('memory.untilExam', { remaining }) : t('memory.whenExam')}
             </span>
           </Button>

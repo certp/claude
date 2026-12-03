@@ -137,14 +137,36 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
   await page.goto(baseURL + 'ccaf/learn/');
   const panel = page.locator('#main-slot .stats');
   await expect(panel).toHaveCount(1);
-  for (const width of [320, 390, 1366, 1920]) {
+  for (const width of [320, 390, 393, 1366, 1920]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(panel.locator('#memory-overview')).toBeVisible();
-    expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
-      true,
-    );
-    const bounds = await panel.boundingBox();
-    expect(bounds?.height).toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
+    await expect
+      .poll(() => panel.evaluate((element) => element.scrollWidth <= element.clientWidth))
+      .toBe(true);
+    await expect
+      .poll(async () => (await panel.boundingBox())?.height ?? Infinity)
+      .toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
+    if (width <= 760) {
+      const question = page.locator('#main-slot .qcard');
+      await expect(question.locator('.qtext')).toBeVisible();
+      const background = await question.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      );
+      await expect(panel).not.toHaveCSS('background-color', background);
+      await expect(question.locator('[data-opt]').first()).not.toHaveCSS(
+        'background-color',
+        background,
+      );
+      await expect(page.locator('#learn-map-open')).toBeVisible();
+      await expect(page.locator('#btn-check')).toBeDisabled();
+      await expect(page.locator('#btn-check')).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+      await expect
+        .poll(async () => (await page.locator('.topbar').boundingBox())?.height ?? Infinity)
+        .toBeLessThanOrEqual(72);
+      await expect
+        .poll(async () => (await question.locator('.qtext').boundingBox())?.y ?? Infinity)
+        .toBeLessThanOrEqual(220);
+    }
   }
 });
 
@@ -216,8 +238,8 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await assertNoBackup();
   assert.equal(
     await page.locator('.qtext').evaluate((el) => getComputedStyle(el).fontWeight),
-    '700',
-    'Question stem remains bold',
+    '500',
+    'Question stem uses the reading-first medium weight',
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#settings-toggle').waitFor({ state: 'visible' });
@@ -229,10 +251,11 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await page.locator('#header-actions').waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Đóng cài đặt' }).click();
   await page.locator('#header-actions').waitFor({ state: 'hidden' });
-  await page.locator('.map-toggle').click();
-  await page.locator('#map-slot').waitFor({ state: 'visible' });
-  await page.locator('.map-toggle').click();
-  await page.locator('#map-slot').waitFor({ state: 'hidden' });
+  await page.locator('#learn-map-open').click();
+  await expect(page.getByRole('dialog').locator('#map-slot')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#map-slot')).toBeHidden();
+  await expect(page.locator('#learn-map-open')).toBeFocused();
   assert.ok(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     'Practice has no horizontal overflow on mobile',
@@ -357,7 +380,21 @@ test('production full backup restore, exam resume, submission and review', async
 }) => {
   const appUrl = baseURL;
   const pageErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('pageerror', (error) => {
+    pageErrors.push(error.message);
+    // Emit fixed categories only; messages and stacks may contain private bank data.
+    const resizeError =
+      error.message === 'ResizeObserver loop limit exceeded' ||
+      error.message === 'ResizeObserver loop completed with undelivered notifications.';
+    const categories: Record<string, string> = {
+      TypeError: 'type-error',
+      ReferenceError: 'reference-error',
+      AbortError: 'abort-error',
+      InvalidStateError: 'invalid-state',
+    };
+    const category = resizeError ? 'resize-observer' : (categories[error.name] ?? 'other');
+    console.log('E2E_PAGE_ERROR ' + category);
+  });
   const { assertHomeBackup, assertNoBackup, enter, home, stored } = productionPractice(page);
   const { snapshot, first } = await seedBackupRound(page, appUrl, true);
   await assertHomeBackup();
@@ -829,19 +866,30 @@ test('combined multi-select filters preserve progress and apply union within eac
   const { snapshot, first } = await seedBackupRound(page, baseURL);
   await page.goto(baseURL + 'ccaf/learn/');
   const navigator = page.locator('.side');
-  const trigger = navigator.getByRole('button', { name: 'Lọc câu hỏi' });
+  const trigger = page.getByRole('button', { name: 'Lọc câu hỏi' });
   const popup = page.getByRole('dialog', { name: 'Lọc câu hỏi' });
   const nodes = navigator.locator('[data-go]');
   const questions = readAuditQuestions('ccaf');
   const { stored } = productionPractice(page);
   const selectedTopics = ['d1', 'd2'];
 
-  await expect(nodes).toHaveCount(snapshot.order.length);
+  async function expectNavigatorCount(count: number, mobile: boolean) {
+    if (mobile) await page.locator('#learn-map-open').click();
+    await expect(nodes).toHaveCount(count);
+    if (mobile) {
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#map-slot')).toBeHidden();
+    }
+  }
+
   for (const viewport of [
     { width: 1366, height: 768 },
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
+    const mobile = viewport.width <= 760;
+    const initialOrder = (await stored()).order;
+    await expectNavigatorCount(initialOrder.length, mobile);
     await trigger.click();
     await expect(popup).toBeVisible();
     await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
@@ -862,13 +910,13 @@ test('combined multi-select filters preserve progress and apply union within eac
       'aria-pressed',
       'true',
     );
-    await expect(nodes).toHaveCount((await stored()).order.length);
+    assert.deepEqual((await stored()).order, initialOrder);
     await popup.getByRole('button', { name: 'Áp dụng' }).click();
     const expectedIds = questions
       .filter((question) => selectedTopics.includes(question.topic) && question.id !== first.id)
       .map((question) => question.id);
 
-    await expect(nodes).toHaveCount(expectedIds.length);
+    await expect.poll(async () => (await stored()).order).toEqual(expectedIds);
     const filtered = await stored();
 
     assert.deepEqual(filtered.domains, selectedTopics);
@@ -878,6 +926,7 @@ test('combined multi-select filters preserve progress and apply union within eac
     assert.deepEqual(filtered.checked, snapshot.checked);
     await expect(trigger).toBeFocused();
     await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
+    await expectNavigatorCount(expectedIds.length, mobile);
     await trigger.click();
     await expect(popup.getByRole('button', { name: /^D1 ·/ })).toHaveAttribute(
       'aria-pressed',
@@ -885,11 +934,11 @@ test('combined multi-select filters preserve progress and apply union within eac
     );
     await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
     await page.keyboard.press('Escape');
-    await expect(nodes).toHaveCount(expectedIds.length);
+    await expectNavigatorCount(expectedIds.length, mobile);
     await trigger.click();
     await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
     await popup.getByRole('button', { name: 'Áp dụng' }).click();
-    await expect(nodes).toHaveCount(questions.length);
+    await expectNavigatorCount(questions.length, mobile);
   }
 });
 

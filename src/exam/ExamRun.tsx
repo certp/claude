@@ -150,10 +150,10 @@ export function ExamRun({
         )}
         <div
           inert={pending}
-          className="min-h-screen"
+          className="min-h-screen max-[760px]:bg-workspace"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
-          <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card shadow-sm">
+          <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card/95 backdrop-blur-[10px] max-[760px]:bg-workspace-tint">
             <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
               <Link
                 id="btn-home"
@@ -238,7 +238,7 @@ export function ExamRun({
               </Button>
             </div>
           </header>
-          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[901px]:[&>.side]:top-[108px] min-[901px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
+          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3 min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[901px]:[&>.side]:top-[108px] min-[901px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
             {!mobile && navigator}
             <main
               className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 min-[901px]:pb-0 min-[1800px]:max-w-[1240px]"
@@ -247,7 +247,7 @@ export function ExamRun({
               {q ? (
                 <Card
                   ref={card}
-                  className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1536px]:p-6"
+                  className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 max-[760px]:rounded-xl max-[760px]:p-3 max-[760px]:shadow-none min-[1536px]:p-6"
                 >
                   <QuestionCard
                     question={q}

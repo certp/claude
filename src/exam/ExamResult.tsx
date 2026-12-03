@@ -29,7 +29,7 @@ function DomainScores({ report }: { report: ExamReport }) {
 
   return (
     <Card
-      className="panel domain-scoreboard flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 [&_.sub]:text-[13px] [&_h3]:text-[19px]"
+      className="panel domain-scoreboard flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:p-5 [&_.sub]:text-[13px] [&_h3]:text-[19px]"
       aria-labelledby="domain-score-heading"
     >
       <div>
@@ -41,7 +41,7 @@ function DomainScores({ report }: { report: ExamReport }) {
           .filter((d) => d.total > 0)
           .map((d) => (
             <div
-              className="domain-score flex min-w-0 flex-col gap-2 rounded-lg border border-line p-3 [&_small]:text-xs [&_small]:text-muted"
+              className="domain-score flex min-w-0 flex-col gap-2 rounded-lg bg-secondary/50 p-3 [&_small]:text-xs [&_small]:text-muted"
               key={d.id}
             >
               <div className="domain-heading flex items-start justify-between gap-3 [&_b]:text-sm">
@@ -263,7 +263,7 @@ export function ExamResultContent({
                 ].map(({ label, value, color }) => (
                   <div
                     key={label}
-                    className="kpi min-w-0 rounded-lg border border-border bg-surface-alt p-2.5 text-center"
+                    className="kpi min-w-0 rounded-lg bg-secondary p-2.5 text-center"
                   >
                     <p className={'text-lg font-semibold tabular-nums ' + color}>{value}</p>
                     <p className="text-xs text-muted-foreground">{label}</p>

@@ -1,4 +1,4 @@
-import { Eye, EyeOff, ListOrdered, RefreshCw, Shuffle } from 'lucide-react';
+import { Eye, EyeOff, LayoutGrid, ListOrdered, RefreshCw, Shuffle } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { hasSolution } from '../catalog/question-reader';
@@ -11,11 +11,12 @@ import { MemoryTag } from '../memory/MemoryTag';
 import { learnLayoutClass, practiceMainClass, questionPanelClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '../ui/components/sheet';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { LanguageSelect } from '../ui/LanguageSelect';
-import { Topbar, QuestionMap } from '../ui/PracticeLayout';
+import { Topbar, QuestionMap, useCompactWorkspace } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
@@ -63,9 +64,22 @@ export function LearnPage({
     reset,
   } = model;
   const resultReady = checked && q !== null && hasSolution(q);
+  const compact = useCompactWorkspace();
+  const filter = (
+    <LearnFilterDialog
+      bank={bank}
+      domains={selectedDomains(bank, s)}
+      memoryFilters={selectedMemoryFilters(s)}
+      deadline={s.examDeadline}
+      onApply={applyFilters}
+    />
+  );
 
   return (
-    <div aria-busy={pending}>
+    <div
+      aria-busy={pending}
+      className="max-[760px]:min-h-screen max-[760px]:bg-workspace"
+    >
       {pending && (
         <p
           role="status"
@@ -79,7 +93,12 @@ export function LearnPage({
           cert={cert}
           count={bank.qs.length}
           mode="learn"
-          actions={<LearnQuickActions model={model} />}
+          actions={(onAction) => (
+            <LearnQuickActions
+              model={model}
+              onAction={onAction}
+            />
+          )}
         >
           <LearnSettings model={model} />
         </Topbar>
@@ -87,26 +106,20 @@ export function LearnPage({
           className={learnLayoutClass}
           style={{ '--accent': cert.accent } as CSSProperties}
         >
-          <QuestionMap
-            items={items}
-            current={s.idx}
-            onGo={go}
-            open={mapOpen}
-            setOpen={setMapOpen}
-            header={
-              <LearnFilterDialog
-                bank={bank}
-                domains={selectedDomains(bank, s)}
-                memoryFilters={selectedMemoryFilters(s)}
-                deadline={s.examDeadline}
-                onApply={applyFilters}
-              />
-            }
-          />
+          {!compact && (
+            <QuestionMap
+              items={items}
+              current={s.idx}
+              onGo={go}
+              open={mapOpen}
+              setOpen={setMapOpen}
+              header={filter}
+            />
+          )}
           <main
             className={
               practiceMainClass +
-              ' mx-auto w-full max-w-[1240px] min-[901px]:gap-2 min-[1800px]:max-w-[1440px]'
+              ' mx-auto w-full max-w-[1240px] min-[901px]:col-start-2 min-[901px]:row-start-1 min-[901px]:gap-2 min-[1800px]:max-w-[1440px]'
             }
           >
             <div
@@ -124,6 +137,7 @@ export function LearnPage({
                 <LearnProgressPanel
                   bank={bank}
                   model={model}
+                  filter={compact ? filter : undefined}
                 />
               )}
               {id && !q ? (
@@ -153,7 +167,7 @@ export function LearnPage({
                 <>
                   <Card
                     ref={card}
-                    className={questionPanelClass + ' scroll-mt-32 sm:scroll-mt-20'}
+                    className={questionPanelClass + ' scroll-mt-20'}
                   >
                     <QuestionCard
                       question={q}
@@ -213,21 +227,57 @@ export function LearnPage({
                       )
                     )}
                   </Card>
-                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
+                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[760px]:flex-nowrap max-[760px]:px-2 max-[760px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-[760px]:shadow-none [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100 max-[760px]:[&>button:disabled]:border-transparent max-[760px]:[&>#btn-check:disabled]:bg-primary-soft max-[760px]:[&>#btn-check:disabled]:text-primary">
                     <Button
                       variant="outline"
-                      className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary"
+                      className="btn min-h-11 border-border bg-card px-3 font-semibold hover:bg-secondary max-[760px]:size-11 max-[760px]:border-transparent max-[760px]:bg-secondary max-[760px]:px-0"
                       id="btn-prev"
+                      aria-label={t('exam.previous')}
                       disabled={s.idx === 0}
                       onClick={() => go(s.idx - 1)}
                     >
                       <Icon name="arrowL" />
-                      {t('exam.previous')}
+                      <span className="max-[760px]:sr-only">{t('exam.previous')}</span>
                     </Button>
+                    {compact && (
+                      <Sheet
+                        open={mapOpen}
+                        onOpenChange={setMapOpen}
+                      >
+                        <SheetTrigger
+                          render={
+                            <Button
+                              variant="outline"
+                              id="learn-map-open"
+                              className="size-11 shrink-0 border-transparent bg-secondary px-0"
+                              aria-label={t('common.questionList')}
+                            >
+                              <LayoutGrid
+                                className="size-5"
+                                aria-hidden="true"
+                              />
+                            </Button>
+                          }
+                        />
+                        <SheetContent aria-describedby={undefined}>
+                          <SheetTitle className="px-2 py-3 pr-12 text-base font-semibold">
+                            {t('common.questionList')}
+                          </SheetTitle>
+                          <QuestionMap
+                            items={items}
+                            current={s.idx}
+                            onGo={go}
+                            open={mapOpen}
+                            setOpen={setMapOpen}
+                            sheet
+                          />
+                        </SheetContent>
+                      </Sheet>
+                    )}
                     {resultReady ? (
                       <Button
                         variant="default"
-                        className="btn primary min-h-11 flex-1 font-semibold sm:flex-none"
+                        className="btn primary min-h-11 flex-1 font-semibold min-[761px]:flex-none"
                         id="btn-next"
                         disabled={s.idx === n - 1}
                         onClick={() => go(s.idx + 1)}
@@ -237,7 +287,7 @@ export function LearnPage({
                     ) : (
                       <Button
                         variant="default"
-                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:flex-none sm:px-3"
+                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal min-[761px]:flex-none sm:px-3"
                         id="btn-check"
                         disabled={pending || checked || selected.length !== q.m}
                         onClick={check}
@@ -275,7 +325,7 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
-function LearnQuickActions({ model }: { model: LearnModel }) {
+function LearnQuickActions({ model, onAction }: { model: LearnModel; onAction?: () => void }) {
   const { t } = useUiTranslation();
   const { s, reveal, setReveal, reorder, setConfirmReset, reset } = model;
   const priorityOrder = hasPriorityFilter(selectedMemoryFilters(s));
@@ -284,28 +334,32 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
     <>
       <Button
         variant="outline"
-        className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
+        className="min-h-11 flex-1 px-2 max-[760px]:justify-start sm:min-h-9 sm:flex-none"
         id="btn-reshuffle"
         aria-label={priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         title={priorityOrder ? t('learn.shuffleAnswersHelp') : t('learn.shuffleHelp')}
-        onClick={() => reorder(true, {}, true)}
+        onClick={() => {
+          onAction?.();
+          reorder(true, {}, true);
+        }}
       >
         <Shuffle
           className="size-4"
           aria-hidden="true"
         />
-        <span className="max-[399px]:sr-only">
+        <span className="min-[761px]:max-[900px]:sr-only">
           {priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         </span>
       </Button>
       <Button
         variant={reveal ? 'default' : 'outline'}
-        className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
+        className="min-h-11 flex-1 px-2 max-[760px]:justify-start sm:min-h-9 sm:flex-none"
         id="btn-reveal"
         aria-pressed={reveal}
         aria-label={reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
         title={reveal ? t('learn.hideAnswers') : t('learn.showHelp')}
         onClick={() => {
+          onAction?.();
           setReveal(!reveal);
         }}
       >
@@ -320,17 +374,18 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
             aria-hidden="true"
           />
         )}
-        <span className="max-[399px]:sr-only">
+        <span className="min-[761px]:max-[900px]:sr-only">
           {reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
         </span>
       </Button>
       <Button
         variant="outline"
-        className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
+        className="min-h-11 flex-1 px-2 max-[760px]:justify-start sm:min-h-9 sm:flex-none"
         id="btn-reset"
         aria-label={t('learn.newRound')}
         title={t('learn.newRoundHelp')}
         onClick={() => {
+          onAction?.();
           if (Object.keys(s.checked).length || Object.keys(s.ans).length) setConfirmReset(true);
           else reset();
         }}
@@ -339,7 +394,7 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
           className="size-4"
           aria-hidden="true"
         />
-        <span className="max-[1023px]:sr-only">{t('learn.round')}</span>
+        <span className="min-[761px]:max-[1023px]:sr-only">{t('learn.round')}</span>
       </Button>
     </>
   );
