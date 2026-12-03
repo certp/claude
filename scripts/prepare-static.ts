@@ -163,7 +163,10 @@ assert.ok(
 if (process.env.VITE_PREVIEW_PR) {
   for (const revision of [process.env.VITE_PREVIEW_HEAD, process.env.VITE_PREVIEW_COMMIT]) {
     assert.ok(revision && /^[0-9a-f]{40}$/.test(revision), 'Invalid preview revision');
-    assert.ok(outputText.some((value) => value.includes(revision)), 'Preview revision missing');
+    assert.ok(
+      outputText.some((value) => value.includes(revision)),
+      'Preview revision missing',
+    );
   }
 }
 writeFileSync(join(output, 'version.txt'), buildId + '\n');
