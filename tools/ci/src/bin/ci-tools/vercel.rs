@@ -14,7 +14,8 @@ use super::{Result, bank, require, temporary_workspace};
 
 static ID: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[A-Za-z0-9_-]+$").unwrap());
 static DEPLOYMENT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^dpl_[A-Za-z0-9]+$").unwrap());
-static HOST: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[A-Za-z0-9-]+\.vercel\.app$").unwrap());
+static HOST: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[A-Za-z0-9-]+\.vercel\.app$").unwrap());
 static PR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[1-9][0-9]*$").unwrap());
 static SHA: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[0-9a-f]{40}$").unwrap());
 
@@ -55,7 +56,11 @@ impl Client {
             !token.contains(['\r', '\n']) && ID.is_match(&project) && ID.is_match(&org),
             "Invalid preview configuration",
         )?;
-        Ok(Self { token, project, org })
+        Ok(Self {
+            token,
+            project,
+            org,
+        })
     }
 
     fn request(&self, path: &str, method: &str) -> Result<Option<Value>> {
@@ -67,8 +72,17 @@ impl Client {
         // Pass the authorization header through stdin, never stdout or a logged command line.
         let mut child = Command::new("curl")
             .args([
-                "--silent", "--show-error", "--max-time", "30", "--request", method,
-                "--header", "@-", "--write-out", "\n%{http_code}", &url,
+                "--silent",
+                "--show-error",
+                "--max-time",
+                "30",
+                "--request",
+                method,
+                "--header",
+                "@-",
+                "--write-out",
+                "\n%{http_code}",
+                &url,
             ])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -81,7 +95,9 @@ impl Client {
         let output = child.wait_with_output()?;
         require(output.status.success(), "Vercel API transport failed")?;
         let raw = String::from_utf8(output.stdout)?;
-        let (body, status) = raw.rsplit_once('\n').ok_or("Missing Vercel response status")?;
+        let (body, status) = raw
+            .rsplit_once('\n')
+            .ok_or("Missing Vercel response status")?;
         decode_response(body, status.parse()?, path, method)
     }
 
@@ -105,8 +121,12 @@ impl Client {
             if let Some(until) = cursor {
                 path.push_str(&format!("&until={until}"));
             }
-            let page = self.request(&path, "GET")?.ok_or("Missing deployment list")?;
-            let items = page["deployments"].as_array().ok_or("Invalid deployment list")?;
+            let page = self
+                .request(&path, "GET")?
+                .ok_or("Missing deployment list")?;
+            let items = page["deployments"]
+                .as_array()
+                .ok_or("Invalid deployment list")?;
             deployments.extend(items.iter().cloned());
             let next = &page["pagination"]["next"];
             if next.is_null() || next.as_u64() == Some(0) {
@@ -181,9 +201,8 @@ fn pr_state(pr: &str) -> Result<Value> {
         "Invalid repository",
     )?;
     required("GH_TOKEN")?;
-    let output = command_output(
-        Command::new("gh").args(["api", &format!("repos/{repo}/pulls/{pr}")]),
-    )?;
+    let output =
+        command_output(Command::new("gh").args(["api", &format!("repos/{repo}/pulls/{pr}")]))?;
     Ok(serde_json::from_str(&output)?)
 }
 
@@ -204,7 +223,10 @@ pub fn cleanup() -> Result<()> {
         require(HOST.is_match(keep), "Invalid retained preview")?;
         let pr = required("PR")?;
         let expected = required("EXPECTED_HEAD")?;
-        require(PR.is_match(&pr) && SHA.is_match(&expected), "Invalid preview revision")?;
+        require(
+            PR.is_match(&pr) && SHA.is_match(&expected),
+            "Invalid preview revision",
+        )?;
         (Some(pr), Some(expected))
     };
     let deployments = client.list()?;
@@ -222,7 +244,11 @@ pub fn cleanup() -> Result<()> {
 }
 
 fn append(path: &str, text: &str) -> Result<()> {
-    OpenOptions::new().create(true).append(true).open(path)?.write_all(text.as_bytes())?;
+    OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)?
+        .write_all(text.as_bytes())?;
     Ok(())
 }
 
@@ -231,7 +257,10 @@ fn bootstrap(client: &Client, root: &Path) -> Result<()> {
     let result = (|| -> Result<()> {
         let output = temp.join(".vercel/output");
         fs::create_dir_all(output.join("static"))?;
-        fs::copy(root.join(".vercel/project.json"), temp.join(".vercel/project.json"))?;
+        fs::copy(
+            root.join(".vercel/project.json"),
+            temp.join(".vercel/project.json"),
+        )?;
         fs::write(output.join("config.json"), "{\"version\":3}")?;
         fs::write(
             output.join("static/index.html"),
@@ -253,7 +282,10 @@ pub fn deploy(root: &Path) -> Result<()> {
     let expected = required("EXPECTED_HEAD")?;
     let output = required("GITHUB_OUTPUT")?;
     let summary = required("GITHUB_STEP_SUMMARY")?;
-    require(PR.is_match(&pr) && SHA.is_match(&expected), "Invalid preview revision")?;
+    require(
+        PR.is_match(&pr) && SHA.is_match(&expected),
+        "Invalid preview revision",
+    )?;
     client.validate_project()?;
     if !current_pr(&pr, &expected)? {
         return Ok(());
@@ -275,9 +307,19 @@ pub fn deploy(root: &Path) -> Result<()> {
         }))?,
     )?;
     let production = client
-        .request(&format!("/v6/deployments?projectId={}&target=production&state=READY&limit=1",client.project), "GET")?
+        .request(
+            &format!(
+                "/v6/deployments?projectId={}&target=production&state=READY&limit=1",
+                client.project
+            ),
+            "GET",
+        )?
         .ok_or("Missing production deployment list")?;
-    if production["deployments"].as_array().ok_or("Invalid deployment list")?.is_empty() {
+    if production["deployments"]
+        .as_array()
+        .ok_or("Invalid deployment list")?
+        .is_empty()
+    {
         if !current_pr(&pr, &expected)? {
             return Ok(());
         }
@@ -288,13 +330,23 @@ pub fn deploy(root: &Path) -> Result<()> {
     if !current_pr(&pr, &expected)? {
         return Ok(());
     }
-    let url = client.cli(root, &[
-        "deploy", "--target=preview", "--prebuilt", "--yes",
-        "--meta", &format!("previewPr={pr}"), "--meta", &format!("previewHead={expected}"),
-    ])?;
+    let url = client.cli(
+        root,
+        &[
+            "deploy",
+            "--target=preview",
+            "--prebuilt",
+            "--yes",
+            "--meta",
+            &format!("previewPr={pr}"),
+            "--meta",
+            &format!("previewHead={expected}"),
+        ],
+    )?;
     let host = url.strip_prefix("https://").ok_or("Invalid preview URL")?;
     require(HOST.is_match(host), "Invalid preview URL")?;
-    let deployment = client.request(&format!("/v13/deployments/{host}"), "GET")?
+    let deployment = client
+        .request(&format!("/v13/deployments/{host}"), "GET")?
         .ok_or("Missing preview deployment")?;
     // Fail closed: never delete a deployment that cannot be proven to belong to
     // this dedicated project and this exact PR/revision.
@@ -311,7 +363,10 @@ pub fn deploy(root: &Path) -> Result<()> {
         return Ok(());
     }
     append(&output, &format!("url={url}\n"))?;
-    append(&summary, &format!("### PR preview\n\n[Open preview]({url})\n"))
+    append(
+        &summary,
+        &format!("### PR preview\n\n[Open preview]({url})\n"),
+    )
 }
 
 #[cfg(test)]
@@ -336,14 +391,22 @@ mod tests {
     fn rechecks_pr_before_deletion() {
         let mut requests = 0;
         let mut checks = 0;
-        remove_eligible(&[preview()], "project", None, "", |_, method| {
-            requests += 1;
-            assert_eq!(method, "GET");
-            Ok(Some(preview()))
-        }, |_| {
-            checks += 1;
-            Ok(checks == 1)
-        }).unwrap();
+        remove_eligible(
+            &[preview()],
+            "project",
+            None,
+            "",
+            |_, method| {
+                requests += 1;
+                assert_eq!(method, "GET");
+                Ok(Some(preview()))
+            },
+            |_| {
+                checks += 1;
+                Ok(checks == 1)
+            },
+        )
+        .unwrap();
         assert_eq!(requests, 1);
         assert_eq!(checks, 2);
     }
@@ -351,35 +414,77 @@ mod tests {
     #[test]
     fn skips_missing_and_rejects_lookup_failure() {
         let mut requests = 0;
-        remove_eligible(&[preview()], "project", None, "", |_, method| {
-            requests += 1;
-            assert_eq!(method, "GET");
-            Ok(None)
-        }, |_| Ok(true)).unwrap();
+        remove_eligible(
+            &[preview()],
+            "project",
+            None,
+            "",
+            |_, method| {
+                requests += 1;
+                assert_eq!(method, "GET");
+                Ok(None)
+            },
+            |_| Ok(true),
+        )
+        .unwrap();
         assert_eq!(requests, 1);
-        assert!(remove_eligible(&[preview()], "project", None, "", |_, _| Err("API unavailable".into()), |_| Ok(true)).is_err());
+        assert!(
+            remove_eligible(
+                &[preview()],
+                "project",
+                None,
+                "",
+                |_, _| Err("API unavailable".into()),
+                |_| Ok(true)
+            )
+            .is_err()
+        );
     }
 
     #[test]
     fn handles_missing_and_empty_success_responses() {
-        assert!(decode_response("", 404, "/v13/deployments/dpl_test", "GET").unwrap().is_none());
-        assert!(decode_response("", 204, "/v13/deployments/dpl_test", "DELETE").unwrap().is_none());
+        assert!(
+            decode_response("", 404, "/v13/deployments/dpl_test", "GET")
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            decode_response("", 204, "/v13/deployments/dpl_test", "DELETE")
+                .unwrap()
+                .is_none()
+        );
         assert!(decode_response("", 500, "/v13/deployments/dpl_test", "GET").is_err());
     }
 
     #[test]
     fn deletes_only_revalidated_owned_preview() {
         let mut methods = Vec::new();
-        remove_eligible(&[preview()], "project", None, "", |_, method| {
-            methods.push(method.to_owned());
-            Ok(Some(preview()))
-        }, |_| Ok(true)).unwrap();
+        remove_eligible(
+            &[preview()],
+            "project",
+            None,
+            "",
+            |_, method| {
+                methods.push(method.to_owned());
+                Ok(Some(preview()))
+            },
+            |_| Ok(true),
+        )
+        .unwrap();
         assert_eq!(methods, ["GET", "DELETE"]);
         methods.clear();
-        remove_eligible(&[preview()], "other", None, "", |_, method| {
-            methods.push(method.to_owned());
-            Ok(Some(preview()))
-        }, |_| Ok(true)).unwrap();
+        remove_eligible(
+            &[preview()],
+            "other",
+            None,
+            "",
+            |_, method| {
+                methods.push(method.to_owned());
+                Ok(Some(preview()))
+            },
+            |_| Ok(true),
+        )
+        .unwrap();
         assert_eq!(methods, ["GET"]);
     }
 }

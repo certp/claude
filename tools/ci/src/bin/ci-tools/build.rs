@@ -1,8 +1,4 @@
-use std::{
-    env, fs,
-    path::Path,
-    process::Command,
-};
+use std::{env, fs, path::Path, process::Command};
 
 use regex::Regex;
 
@@ -40,8 +36,7 @@ pub fn run(root: &Path) -> Result<()> {
     let version = fs::read_to_string(root.join("VERSION"))?;
     let version = version.trim();
     require(
-        Regex::new(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")?
-            .is_match(version),
+        Regex::new(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")?.is_match(version),
         "Invalid release VERSION",
     )?;
     let source = env::var("QUESTION_BANK_SOURCE").unwrap_or_else(|_| "real".into());
@@ -100,9 +95,11 @@ mod tests {
         assert_ne!(seed, next);
         assert_ne!(build, next_build);
         assert!(
-            Regex::new(r"^1\.2\.3\+[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$")
-                .unwrap()
-                .is_match(&build)
+            Regex::new(
+                r"^1\.2\.3\+[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+            )
+            .unwrap()
+            .is_match(&build)
         );
     }
 }
