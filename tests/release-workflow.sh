@@ -69,13 +69,11 @@ commit_main() {
   git commit -qm "$1"
   git push -q origin main
 }
-reset_main() {
-  git reset --hard -q origin/main
-}
 run_release() {
   # Workflow uses detached HEAD; never prepare directly on the local main branch.
   git checkout -q --detach origin/main
-  bash scripts/prepare-release-pr.sh
+  bash scripts/prepare-release-pr.sh || return $?
+  git reset --hard -q
   git checkout -q main
 }
 commit_main initial

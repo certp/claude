@@ -39,7 +39,7 @@ assert_main() {
 # Do not rewrite arbitrary commits, even on a release-prefixed branch. Require a
 # single-parent, policy-valid release commit based on an ancestor of current main.
 validate_release_head() {
-  local old_branch=$1 old_sha=$2 old_parent parents
+  local old_branch=$1 old_sha=$2 old_parent parents extra
   git fetch --no-tags origin "refs/heads/$old_branch"
   [[ "$(git rev-parse FETCH_HEAD)" == "$old_sha" ]] || die "Release branch $old_branch moved; rerun."
   parents=$(git rev-list --parents -n 1 "$old_sha")
@@ -67,6 +67,9 @@ if [[ -n "$old_number" ]]; then
 fi
 
 remote_sha=$(git ls-remote --heads origin "$ref" | cut -f1)
+if [[ "$old_branch" == "$branch" && "$remote_sha" != "$old_sha" ]]; then
+  die 'Existing release branch moved; rerun.'
+fi
 if [[ -n "$remote_sha" ]]; then
   validate_release_head "$branch" "$remote_sha"
 fi
@@ -87,9 +90,11 @@ if [[ "$push_required" == true ]]; then
   node scripts/check-version.ts check "$base_sha" "$(git rev-parse HEAD)"
   # Only the computed release branch can be rewritten, with an exact lease.
   git push --force-with-lease="$ref:$remote_sha" origin "HEAD:$ref"
+  remote_sha=$(git rev-parse HEAD)
 fi
 
 assert_main
+[[ "$(git ls-remote --heads origin "$ref" | cut -f1)" == "$remote_sha" ]] || die 'Release branch moved; rerun.'
 body=$(cat <<EOF
 ## Summary
 
