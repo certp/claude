@@ -471,13 +471,13 @@ jobs:
       - name: Publish preview (never production)
         id: publish
         if: steps.guard.outputs.ready == 'true'
-        run: node scripts/vercel/deploy.ts
+        run: tools/ci/target/release/ci-tools vercel-deploy
 
       - name: Remove superseded previews
         if: steps.publish.outputs.url != ''
         env:
           KEEP_URL: ${{ steps.publish.outputs.url }}
-        run: node scripts/vercel/cleanup.ts
+        run: tools/ci/target/release/ci-tools vercel-cleanup
 
   publish-release:
     name: Publish GitHub release

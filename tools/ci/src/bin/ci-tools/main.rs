@@ -1,6 +1,7 @@
 mod bank;
 mod build;
 mod private_check;
+mod vercel;
 
 use std::{
     env, fs,
@@ -110,12 +111,14 @@ fn run(args: &[String]) -> Result<()> {
             Ok(())
         }
         [command, directory] if command == "synthetic-generate" => bank::generate(Path::new(directory)),
+        [command] if command == "vercel-cleanup" => vercel::cleanup(),
+        [command] if command == "vercel-deploy" => vercel::deploy(&root),
         [command] if command == "build-static" => build::run(&root),
         [command] if command == "materialize" => materialize(&root, false),
         [command, flag] if command == "materialize" && flag == "--engine-only" => materialize(&root, true),
         [command, directory] if command == "assert-deployable" => bank::assert_build(Path::new(directory), "real"),
         [command, directory, source] if command == "assert-deployable" => bank::assert_build(Path::new(directory), source),
-        _ => Err("Usage: ci-tools <private-check|synthetic-workspace|synthetic-generate|materialize|build-static|assert-deployable>".into()),
+        _ => Err("Usage: ci-tools <private-check|synthetic-workspace|synthetic-generate|materialize|build-static|assert-deployable|vercel-deploy|vercel-cleanup>".into()),
     }
 }
 
