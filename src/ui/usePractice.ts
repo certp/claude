@@ -55,19 +55,19 @@ export function useQuestionNavigation<T extends LearnSession | ExamSession>(
   function go(idx: number) {
     changeReadingView(() => {
       if (
-      !update((state) => {
-        if ('phase' in state && state.phase !== 'run') return null;
-        const ids = 'order' in state ? state.order : state.ids;
+        !update((state) => {
+          if ('phase' in state && state.phase !== 'run') return null;
+          const ids = 'order' in state ? state.order : state.ids;
 
-        return idx >= 0 && idx < ids.length ? { ...state, idx } : null;
-      })
-    )
-      return;
-    onNavigate?.();
-    setMapOpen(false);
-    if (window.matchMedia(compactWorkspaceQuery).matches)
-      card.current?.scrollIntoView({ block: 'start' });
-    else window.scrollTo({ top: 0, behavior: 'instant' });
+          return idx >= 0 && idx < ids.length ? { ...state, idx } : null;
+        })
+      )
+        return;
+      onNavigate?.();
+      setMapOpen(false);
+      if (window.matchMedia(compactWorkspaceQuery).matches)
+        card.current?.scrollIntoView({ block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
     });
   }
 
