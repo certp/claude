@@ -135,6 +135,9 @@ function HomeDashboard() {
                     <h3 className="text-lg font-bold tracking-tight min-[1200px]:text-2xl">
                       {track}
                     </h3>
+                    {cert.id === 'synthetic' && (
+                      <p className="text-xs font-medium text-white/80">{t(cert.desc)}</p>
+                    )}
                     <p className="text-xs font-medium text-white/80">
                       {t('home.bankCount', { code: cert.code, count: total })}
                     </p>

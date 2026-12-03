@@ -22,7 +22,7 @@ Use semantic Tailwind v4 utilities backed by [styles/app.css](styles/app.css). D
 | Incorrect         | bad / bad-soft     | #dc2626 / #fee2e2 |
 | Warning           | warn / warn-soft   | #a16207 / #fef3c7 |
 
-Certificate primary colors come from [certificates.ts](src/catalog/certificates.ts): CCAR-F violet #6d28d9, CCAO-F slate #334155, CCDV-F magenta #a21caf, CCAR-P blue #1d4ed8. Within a certificate, primary-soft is a 12% primary mix with white. Portaled overlays inherit the certificate theme. Green means verified correct/passing, red means incorrect/error, amber means warning/flag. Unchecked selections and answered exam questions use primary, not green.
+Certificate primary colors come from [certificates.ts](src/catalog/certificates.ts): CCAR-F violet #6d28d9, CCAO-F slate #334155, CCDV-F magenta #a21caf, CCAR-P blue #1d4ed8. Preview-only TEST uses teal #0f766e and is labeled as synthetic testing, not an official certificate. Within a certificate, primary-soft is a 12% primary mix with white. Portaled overlays inherit the certificate theme. Green means verified correct/passing, red means incorrect/error, amber means warning/flag. Unchecked selections and answered exam questions use primary, not green.
 
 ## 3. Typography, spacing and surfaces
 

@@ -336,46 +336,27 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.guard.outputs.ready == 'true'
         with:
+          submodules: true
+          token: ${{ secrets.QUESTION_BANK_TOKEN }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         if: steps.guard.outputs.ready == 'true'
         with:
           node-version-file: .node-version
           cache: npm
-      - name: Fetch only the pinned engine and assembler (never the private corpus)
-        if: steps.guard.outputs.ready == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.QUESTION_BANK_TOKEN }}
-        run: |
-          set -eu
-          rev=$(git ls-tree HEAD questions | awk '{print $3}')
-          test -n "$rev"
-          for path in scripts/assemble-banks.mjs \
-            engine/src/catalog/private/codec.ts \
-            engine/scripts/private/protection.ts \
-            engine/scripts/private/build-material.ts; do
-            mkdir -p "questions/$(dirname "$path")"
-            curl --fail --silent --show-error \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H 'Accept: application/vnd.github.raw+json' \
-              "https://api.github.com/repos/certp/questions/contents/$path?ref=$rev" > "questions/$path"
-          done
-      - name: Generate independent question data
-        if: steps.guard.outputs.ready == 'true'
-        run: node scripts/synthetic-workspace.ts --prepare
       - name: Install project dependencies
         if: steps.guard.outputs.ready == 'true'
         run: npm ci --no-audit --no-fund
-      - name: Build approved synthetic preview
+      - name: Build approved mixed preview
         if: steps.guard.outputs.ready == 'true'
         env:
-          QUESTION_BANK_SOURCE: synthetic
+          QUESTION_BANK_SOURCE: preview
           APP_BASE: /
           QUESTION_BANK_ORIGIN: ''
           VITE_PREVIEW_PR: ${{ github.event.pull_request.number }}
         run: |
           node scripts/run-private-check.ts npm run build
-          node scripts/assert-deployable.ts dist synthetic
+          node scripts/assert-deployable.ts dist preview
           mkdir -p .vercel/output
           mv dist .vercel/output/static
       - name: Publish preview (never production)

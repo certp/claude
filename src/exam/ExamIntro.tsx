@@ -74,7 +74,7 @@ export function ExamIntro({
                   { value: '30', label: '30' },
                   {
                     value: 'OFFICIAL',
-                    label: t(all ? 'exam.officialSize' : 'exam.customSize', {
+                    label: t(all && c.id !== 'synthetic' ? 'exam.officialSize' : 'exam.customSize', {
                       count: BLUEPRINTS[c.id].items,
                     }),
                   },
@@ -144,7 +144,8 @@ export function ExamIntro({
                 {t('exam.disclaimer')}
               </p>
             )}
-            <details className="text-xs leading-relaxed text-muted-foreground min-[1800px]:col-start-2">
+            {c.id !== 'synthetic' && (
+              <details className="text-xs leading-relaxed text-muted-foreground min-[1800px]:col-start-2">
               <summary className="cursor-pointer font-medium">{t('exam.scoringSources')}</summary>
               <div className="mt-2 grid gap-2">
                 <p className="sub text-sm text-muted">{t('exam.targetDisclaimer')}</p>
@@ -159,7 +160,8 @@ export function ExamIntro({
                   </a>
                 </p>
               </div>
-            </details>
+              </details>
+            )}
           </section>
         </Card>
       </main>

@@ -1,6 +1,6 @@
 # Vercel PR previews
 
-Production stays on GitHub Pages. GitHub Actions builds a deterministic synthetic bank and sends only sealed synthetic static output to Vercel. The preview job fetches only the pinned engine and assembler, never the real corpus. Trusted same-repository PRs can publish a protected preview after changelog and verification checks pass, independently of browser E2E. No Vercel Git integration or private submodule access is needed.
+Production stays on GitHub Pages. GitHub Actions builds four real banks from the pinned private checkout and adds one independent, deterministic synthetic test bank. Only sealed mixed static output is sent to Vercel. Mixed previews have the same restricted diagnostics as real-bank builds. Trusted same-repository PRs can publish a protected preview after changelog and verification checks pass, independently of browser E2E. No Vercel Git integration or private submodule access is needed.
 
 ## One-time setup
 
@@ -18,4 +18,4 @@ Each deployment gets a distinct origin and browser storage. An approved deployme
 
 ## First deployment acceptance
 
-Verify signed-out access to the preview and direct asset/bank URLs is denied, authorized login works, practice routes refresh, synthetic questions load, the preview footer appears, and production progress/version remain unchanged. Verify a new commit creates a separate preview. Delete old previews and confirm they are inaccessible. Do not merge until the live checks succeed. Missing secrets fail the deployment job.
+Verify signed-out access to the preview and direct asset/bank URLs is denied, authorized login works, practice routes refresh, all four real banks and the fifth synthetic test bank load, the preview footer appears, and production progress/version remain unchanged. Verify a new commit creates a separate preview. Delete old previews and confirm they are inaccessible. Do not merge until the live checks succeed. Missing secrets fail the deployment job.

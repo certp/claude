@@ -28,7 +28,9 @@ export default defineConfig({
       ? '**/private-bank-smoke.spec.ts'
       : synthetic
         ? '**/*.spec.ts'
-        : ['**/private-bank-smoke.spec.ts', '**/protected-content-parity.spec.ts'],
+        : source === 'preview'
+          ? '**/mixed-preview.spec.ts'
+          : ['**/private-bank-smoke.spec.ts', '**/protected-content-parity.spec.ts'],
   testIgnore:
     probe || smoke
       ? []

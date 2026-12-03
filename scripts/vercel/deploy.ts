@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { assertQuestionBuild } from '../question-source.ts';
 import { createClient } from './client.ts';
 
-assertQuestionBuild('.vercel/output/static', 'synthetic');
+assertQuestionBuild('.vercel/output/static', 'preview');
 
 const token = process.env.VERCEL_TOKEN;
 const project = process.env.VERCEL_PROJECT_ID;
