@@ -3,6 +3,8 @@ name: Verify Claude practice exams
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
     inputs:
       cleanup_pr:
@@ -41,7 +43,7 @@ jobs:
   verify:
     name: Verify
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
-    if: always() && github.event.action != 'closed' && !inputs.cleanup_pr && (needs.version.result == 'success' || (github.event_name != 'pull_request' && needs.version.result == 'skipped')) && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: always() && github.event.action != 'closed' && github.event_name != 'schedule' && !inputs.cleanup_pr && (needs.version.result == 'success' || (github.event_name != 'pull_request' && needs.version.result == 'skipped')) && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     needs: version
     runs-on: ubuntu-latest
     permissions:
@@ -330,10 +332,74 @@ jobs:
             echo "Removed $id"
           done
 
+  reconcile-closed-previews:
+    name: Reconcile closed PR previews
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: vercel-closed-preview-reconciliation
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Remove previews of all closed PRs
+        run: |
+          set -euo pipefail
+          : "${VERCEL_TOKEN:?}" "${VERCEL_ORG_ID:?}" "${VERCEL_PROJECT_ID:?}"
+          scope=""
+          if [[ "$VERCEL_ORG_ID" == team_* ]]; then scope="teamId=$VERCEL_ORG_ID"; fi
+          api() {
+            curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" "$@"
+          }
+          project=$(api "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?$scope")
+          jq -e --arg id "$VERCEL_PROJECT_ID" '.id == $id and .link == null' <<< "$project" >/dev/null
+          candidates=$(mktemp)
+          trap 'rm -f "$candidates"' EXIT
+          cursor=""
+          while :; do
+            page=$(api "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&limit=100&$scope$cursor")
+            jq -e '.deployments | type == "array"' <<< "$page" >/dev/null
+            jq -r '.deployments[] | select(.target != "production" and ((.meta.previewPr // "") | test("^[1-9][0-9]*$"))) | [.uid, .meta.previewPr] | @tsv' <<< "$page" >> "$candidates"
+            next=$(jq -r '.pagination.next // empty' <<< "$page")
+            [[ -n "$next" ]] || break
+            [[ "$next" =~ ^[0-9]+$ && "$cursor" != "&until=$next" ]]
+            cursor="&until=$next"
+          done
+          sort -u "$candidates" | while IFS=    name: Deploy GitHub Pages
+    needs: [verify, e2e]
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule' && !inputs.cleanup_pr && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+\t' read -r id pr; do
+            [[ "$id" =~ ^dpl_[a-zA-Z0-9]+$ && "$pr" =~ ^[1-9][0-9]*$ ]]
+            state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq '.state')
+            [[ "$state" == closed ]] || continue
+            deployment=$(api "https://api.vercel.com/v13/deployments/$id?$scope")
+            jq -e --arg pr "$pr" --arg project "$VERCEL_PROJECT_ID" '.projectId == $project and .meta.previewPr == $pr and .target != "production"' <<< "$deployment" >/dev/null
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq '.state')" == closed ]] || continue
+            api -X DELETE "https://api.vercel.com/v13/deployments/$id?$scope" >/dev/null
+            echo "Removed $id (closed PR #$pr)"
+          done
+
   deploy-pages:
     name: Deploy GitHub Pages
     needs: [verify, e2e]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule' && !inputs.cleanup_pr && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
