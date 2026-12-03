@@ -23,17 +23,23 @@ export function createClient(token: string, projectId: string, orgId: string) {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(30_000),
     });
-    if (response.status === 404 && method === 'DELETE') return null;
+    if (response.status === 404 && (method === 'DELETE' || path.startsWith('/v13/deployments/'))) {
+      return null;
+    }
     if (!response.ok) throw new Error(`Vercel API: ${method} ${response.status}`);
 
-    return response.json();
+    return response.status === 204 ? null : response.json();
+  }
+
+  async function validateProject() {
+    const project = await request(`/v9/projects/${projectId}`);
+    if (!project || project.id !== projectId || project.link != null) {
+      throw new Error('Expected dedicated Vercel project');
+    }
   }
 
   async function list() {
-    const project = await request(`/v9/projects/${projectId}`);
-    if (project.id !== projectId || project.link != null) {
-      throw new Error('Expected dedicated Vercel project');
-    }
+    await validateProject();
     const deployments: Deployment[] = [];
     const cursors = new Set<number>();
     let cursor: number | undefined;
@@ -53,5 +59,26 @@ export function createClient(token: string, projectId: string, orgId: string) {
     return deployments;
   }
 
-  return { request, list };
+  return { request, list, validateProject };
+}
+
+export async function removeEligible(
+  client: Pick<ReturnType<typeof createClient>, 'list' | 'request'>,
+  projectId: string,
+  allowed: (pr: string) => Promise<boolean>,
+  selectedPr?: string,
+  keep = '',
+) {
+  for (const deployment of await client.list()) {
+    const pr = deployment.meta?.previewPr;
+    if (!pr || !/^[1-9][0-9]*$/.test(pr) || (selectedPr && pr !== selectedPr)) continue;
+    if (!eligible(deployment, pr, keep) || !(await allowed(pr))) continue;
+    if (!/^dpl_[a-zA-Z0-9]+$/.test(deployment.uid)) throw new Error('Invalid deployment ID');
+    const path = `/v13/deployments/${deployment.uid}`;
+    const current = await client.request(path);
+    if (!current || current.projectId !== projectId || !eligible(current, pr, keep)) continue;
+    if (!(await allowed(pr))) continue;
+    await client.request(path, 'DELETE');
+    console.log(`Removed ${deployment.uid} (PR #${pr})`);
+  }
 }
