@@ -1,1 +1,1 @@
-- Add deterministic synthetic question banks, verified source and build provenance, observable regression tests with a controlled failure probe, and focused private-bank smoke checks without exposing private question content.
+- Add deterministic, idempotent synthetic question banks for regression testing and PR previews, with verified source/build provenance, controlled failure diagnostics and focused private smoke checks; keep production on real questions only.

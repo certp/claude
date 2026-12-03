@@ -68,7 +68,7 @@ git commit -m "chore: release v0.10.0"
 
 Choose major for breaking changes, minor for features, patch for fixes. Open a release PR containing only these generated changes; regenerate against updated main if new entries merge first. The example version is illustrative. CI verifies that all pending entries are consumed, release history is preserved and VERSION strictly increases. Require Verify, Synthetic E2E and Private smoke checks and up-to-date branches on main; remove any obsolete standalone version-bump requirement.
 
-Only a main push with a verified VERSION increase builds production, creates the matching `vMAJOR.MINOR.PATCH` tag and GitHub Release after CI passes, then deploys Pages from that same commit. Normal main pushes and manual verification never deploy production. Re-run the original release workflow on failure; do not bump again or move a published tag. Finish one release before merging the next. If a newer VERSION has already merged, an older run skips Pages deployment. Vercel PR previews are unchanged.
+Only a main push with a verified VERSION increase builds production, creates the matching `vMAJOR.MINOR.PATCH` tag and GitHub Release after CI passes, then deploys Pages from that same commit. Normal main pushes and manual verification never deploy production. Re-run the original release workflow on failure; do not bump again or move a published tag. Finish one release before merging the next. If a newer VERSION has already merged, an older run skips Pages deployment. Vercel PR previews use synthetic questions only.
 
 The production build publishes `version.txt` with the release version and a unique build UUID as SemVer build metadata (for example `0.1.0+<uuid>`). This lets open tabs detect a new deployment even when the same release is rebuilt; the metadata is not part of release precedence. Development mode does not poll for deployments.
 
@@ -85,7 +85,7 @@ Commit the resulting source changes. CI checks rather than silently rewriting fi
 
 ## Synthetic question bank (agent/debugging)
 
-The synthetic generator uses seed 109 and independently authored robot-test labels. It creates v7 records for every certificate with the same public inventory sizes, stable synthetic-prefixed IDs, single/multiple answers, English and Vietnamese renditions, long/short content, HTML/code/lists, Unicode, choice references and occasional missing Vietnamese explanations. It never reads the real corpus.
+The generator is idempotent: rerunning in a verified synthetic workspace preserves its existing records; a modified or mixed workspace fails closed. Across clean workspaces with the same generator and inventory, IDs, choices, answer keys and localized content are byte-identical. Build keys, IVs and build IDs intentionally change on each build. The synthetic generator uses seed 109 and independently authored robot-test labels. It creates v7 records for every certificate with the same public inventory sizes, stable synthetic-prefixed IDs, single/multiple answers, English and Vietnamese renditions, long/short content, HTML/code/lists, Unicode, choice references and occasional missing Vietnamese explanations. It never reads the real corpus.
 
 From a checkout with the private submodule available, run:
 
@@ -118,7 +118,7 @@ Before enabling diagnostics, exact generated records and materialized aggregates
 
 Use `E2E_SMOKE=1 npm run test:e2e -- --project=chromium` in the synthetic workspace to reproduce private smoke tests with safe data; this is opt-in, not a duplicate CI suite. The Chromium CI lane deliberately fails a separate synthetic probe and checks that stdout, screenshot and trace exist before uploading the diagnostic artifact. Missing question locales, absent solutions and long stress records are tested in isolated reader fixtures without changing the main browser corpus.
 
-The build verifies source provenance and writes `dist/question-source.txt` and `dist/question-build.sha256`; Pages and Vercel deployment reject anything other than a verified real-bank build. Synthetic diagnostics never enter deployment artifacts. Do not commit generated source banks or private engine files.
+The build verifies source provenance and writes `dist/question-source.txt` and `dist/question-build.sha256`; GitHub Pages accepts only sealed real-bank builds; Vercel PR previews accept only sealed synthetic builds. The preview job fetches the pinned engine/assembler files, never the real corpus. Synthetic diagnostics never enter deployment artifacts. Do not commit generated source banks or private engine files.
 
 ## Editing questions
 

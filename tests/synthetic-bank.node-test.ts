@@ -49,12 +49,13 @@ test('generation and provenance fail closed', () => {
     assert.equal(questionSource(root, 'synthetic'), 'synthetic');
     assert.throws(() => questionSource(root, 'real'));
     assert.throws(() => questionSource(root, 'unknown'));
-    assert.throws(() => generateSyntheticBank(root));
+    generateSyntheticBank(root);
     const index = join(root, 'questions/data/ccaf/index.json');
     const ids: string[] = JSON.parse(readFileSync(index, 'utf8'));
     ids[0] = 'unexpected-real-id';
     writeFileSync(index, JSON.stringify(ids));
     assert.throws(() => questionSource(root, 'synthetic'));
+    assert.throws(() => generateSyntheticBank(root));
     assert.throws(() => assertDeployable(root));
     writeFileSync(join(root, SOURCE_FILE), 'synthetic\n');
     assert.throws(() => assertDeployable(root));
@@ -109,5 +110,27 @@ test('synthetic diagnostics reject modified records, stale aggregates and mixed 
     assert.throws(() => assertQuestionBuild(dist, 'synthetic'));
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('repeated generation preserves every source record and index byte-for-byte', () => {
+  const first = mkdtempSync(join(tmpdir(), 'synthetic-repeat-'));
+  const second = mkdtempSync(join(tmpdir(), 'synthetic-repeat-'));
+  try {
+    generateSyntheticBank(first);
+    generateSyntheticBank(second);
+    generateSyntheticBank(first);
+    for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {
+      const paths = ['index.json', ...Array.from({ length: count }, (_, index) =>
+        syntheticQuestion(cert as CertId, index).id + '.json',
+      )];
+      for (const path of paths) {
+        const relative = join('questions', 'data', cert, path);
+        assert.ok(readFileSync(join(first, relative)).equals(readFileSync(join(second, relative))));
+      }
+    }
+  } finally {
+    rmSync(first, { recursive: true, force: true });
+    rmSync(second, { recursive: true, force: true });
   }
 });

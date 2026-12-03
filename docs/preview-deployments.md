@@ -1,6 +1,6 @@
 # Vercel PR previews
 
-Production stays on GitHub Pages. GitHub Actions builds the private bank and sends only verified static output to Vercel. Trusted same-repository PRs can publish a protected preview after changelog and verification checks pass, independently of browser E2E. No Vercel Git integration or private submodule access is needed.
+Production stays on GitHub Pages. GitHub Actions builds a deterministic synthetic bank and sends only sealed synthetic static output to Vercel. The preview job fetches only the pinned engine and assembler, never the real corpus. Trusted same-repository PRs can publish a protected preview after changelog and verification checks pass, independently of browser E2E. No Vercel Git integration or private submodule access is needed.
 
 ## One-time setup
 
@@ -12,10 +12,10 @@ Production stays on GitHub Pages. GitHub Actions builds the private bank and sen
 
 ## Behavior and tradeoffs
 
-The deployment URL is allocated by Vercel after upload. Preview builds therefore deliberately omit origin binding; production retains its existing binding. Encryption, worker isolation and plaintext verification are unchanged. Authentication is managed in Vercel settings and is not checked by CI. The first deployment is a harmless production placeholder; subsequent deployments target preview.
+The deployment URL is allocated by Vercel after upload. Preview builds therefore deliberately omit origin binding; production retains its existing binding. Encryption, worker isolation and plaintext verification are unchanged. Synthetic IDs and content are stable across builds of the same generator; encryption and build IDs vary. Preview URLs and browser storage are independent. Authentication is managed in Vercel settings and is not checked by CI. The first deployment is a harmless production placeholder; subsequent deployments target preview.
 
 Each deployment gets a distinct origin and browser storage. An approved deployment creates a new URL, so preview progress does not carry over automatically. Production data and version polling are unaffected. After a successful preview deployment, CI removes older deployments tagged with that PR number. Closing or merging a PR removes all its tagged previews. The production placeholder is excluded. Cleanup after publication runs in the deployment job; closed-PR reconciliation independently rechecks PR state before deletion. A reconciliation job scans all tagged deployments on every main push, every six hours, and manual workflow runs on main. It removes previews of already closed or merged PRs, including #98, without needing a PR number. Scheduled runs do not build or deploy the application. Run the Preview lifecycle workflow manually to reconcile all closed PRs. The token must have deployment deletion permission. Failed cleanup can be rerun; deployments without matching metadata are not removed.
 
 ## First deployment acceptance
 
-Verify signed-out access to the preview and direct asset/bank URLs is denied, authorized login works, practice routes refresh, questions load, the preview footer appears, and production progress/version remain unchanged. Verify a new commit creates a separate preview. Delete old previews and confirm they are inaccessible. Do not merge until the live checks succeed. Missing secrets fail the deployment job.
+Verify signed-out access to the preview and direct asset/bank URLs is denied, authorized login works, practice routes refresh, synthetic questions load, the preview footer appears, and production progress/version remain unchanged. Verify a new commit creates a separate preview. Delete old previews and confirm they are inaccessible. Do not merge until the live checks succeed. Missing secrets fail the deployment job.
