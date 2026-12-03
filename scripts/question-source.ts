@@ -4,13 +4,15 @@ import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
+import { REAL_QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId } from '../src/catalog/types.ts';
 import { SYNTHETIC_PREFIX, syntheticQuestion } from './synthetic-records.ts';
 
 export const SYNTHETIC_MARKER = '.synthetic-bank';
 
 export const SOURCE_FILE = 'question-source.txt';
+
+export type BankSource = 'real' | 'synthetic' | 'preview';
 
 export const BUILD_DIGEST = 'question-build.sha256';
 
@@ -28,9 +30,9 @@ function assertBytes(path: string, expected: string) {
 }
 
 export function assertSyntheticAggregates(root = PROJECT_ROOT, required = false) {
-  const paths = Object.keys(QUESTION_COUNTS).map((cert) => join(root, 'data', cert + '.json'));
+  const paths = Object.keys(REAL_QUESTION_COUNTS).map((cert) => join(root, 'data', cert + '.json'));
   if (!required && !paths.some((path) => existsSync(path))) return;
-  for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {
+  for (const [cert, count] of Object.entries(REAL_QUESTION_COUNTS)) {
     assertBytes(
       join(root, 'data', cert + '.json'),
       JSON.stringify({ qs: expectedRecords(cert, count) }) + '\n',
@@ -40,8 +42,9 @@ export function assertSyntheticAggregates(root = PROJECT_ROOT, required = false)
 
 export function questionSource(root = PROJECT_ROOT, mode = process.env.QUESTION_BANK_SOURCE) {
   const source = mode ?? 'real';
-  assert.ok(source === 'real' || source === 'synthetic', 'Unknown question bank source');
+  assert.ok(source === 'real' || source === 'synthetic' || source === 'preview', 'Unknown question bank source');
   const synthetic = source === 'synthetic';
+  assert.ok(!existsSync(join(root, 'questions', 'data', 'synthetic')), 'Unexpected private source directory');
   const marker = join(root, SYNTHETIC_MARKER);
   assert.equal(existsSync(marker), synthetic, 'Question bank source marker mismatch');
   if (synthetic) {
@@ -51,7 +54,7 @@ export function questionSource(root = PROJECT_ROOT, mode = process.env.QUESTION_
       'Private checkout in synthetic workspace',
     );
   }
-  for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {
+  for (const [cert, count] of Object.entries(REAL_QUESTION_COUNTS)) {
     const directory = join(root, 'questions', 'data', cert);
     if (synthetic) {
       const records = expectedRecords(cert, count);
@@ -101,12 +104,12 @@ function buildDigest(directory: string) {
   return hash.digest('hex') + '\n';
 }
 
-export function sealQuestionBuild(directory: string, source: 'real' | 'synthetic') {
+export function sealQuestionBuild(directory: string, source: BankSource) {
   writeFileSync(join(directory, SOURCE_FILE), source + '\n');
   writeFileSync(join(directory, BUILD_DIGEST), buildDigest(directory));
 }
 
-export function assertQuestionBuild(directory: string, source: 'real' | 'synthetic') {
+export function assertQuestionBuild(directory: string, source: BankSource) {
   assertBytes(join(directory, SOURCE_FILE), source + '\n');
   assertBytes(join(directory, BUILD_DIGEST), buildDigest(directory));
 }

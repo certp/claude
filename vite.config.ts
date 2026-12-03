@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 
 import { obfuscateQuestionWorker } from './scripts/obfuscate-question-worker';
-import { deriveBuildMaterial } from './scripts/private/build-material';
+import { deriveBuildMaterial } from './scripts/build-material';
 import { protectedQuestionBankPlugin } from './scripts/protect-question-bank';
 import { questionIdsPlugin } from './scripts/question-ids-plugin';
 import { questionSource } from './scripts/question-source';
@@ -17,6 +17,7 @@ const material = deriveBuildMaterial(process.env.QUESTION_BUILD_SEED ?? '0'.repe
 export default defineConfig({
   base,
   define: {
+    __PREVIEW_BANK__: JSON.stringify(process.env.QUESTION_BANK_SOURCE === 'preview'),
     __SYNTHETIC_BANK__: JSON.stringify(process.env.QUESTION_BANK_SOURCE === 'synthetic'),
     __QUESTION_WORKER_CODES__: JSON.stringify(material.codes),
     __QUESTION_BANK_MASKS__: JSON.stringify(material.masks),

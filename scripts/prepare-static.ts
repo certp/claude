@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
-import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
 import {
   BANK_FORMAT,
   packNames,
@@ -16,7 +15,7 @@ import {
 import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId } from '../src/catalog/types';
 import { isBuildVersion } from '../src/core/build-version.ts';
-import { deriveBuildMaterial } from './private/build-material.ts';
+import { deriveBuildMaterial } from './build-material.ts';
 import { questionSource, sealQuestionBuild } from './question-source.ts';
 
 const seed = process.env.QUESTION_BUILD_SEED ?? '';
@@ -126,8 +125,7 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
     async (name) => Uint8Array.from(binary.get(name)!),
   );
   let count = 0;
-  const source = fileURLToPath(new URL('../questions/data/', import.meta.url));
-  for (const question of readQuestions(source, cert) as Iterable<QuestionRecord>) {
+  for (const question of readBuildQuestions(cert)) {
     assert.equal(reader.metadata[count++]?.id, question.id, 'Question order mismatch');
     assert.ok(isDeepStrictEqual(await reader.read(question.id), question), 'Record mismatch');
     for (const value of contentStrings(question)) {

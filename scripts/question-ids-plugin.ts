@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 
 import { CERTS } from '../src/catalog/certificates';
+import { readBuildQuestions } from './build-questions.ts';
 
 const moduleId = 'virtual:question-ids';
 const resolvedId = '\0' + moduleId;
@@ -22,6 +23,8 @@ export function questionIdsPlugin(): Plugin {
       if (id !== resolvedId) return;
       const questionIds = Object.fromEntries(
         banks.map((bank) => {
+          if (bank.id === 'synthetic')
+            return [bank.id, [...readBuildQuestions(bank.id)].map(({ id }) => id)];
           this.addWatchFile(bank.path);
           const ids = JSON.parse(readFileSync(bank.path, 'utf8')) as string[];
 
