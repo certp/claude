@@ -359,7 +359,24 @@ test('production full backup restore, exam resume, submission and review', async
 }) => {
   const appUrl = baseURL;
   const pageErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('pageerror', (error) => {
+    pageErrors.push(error.message);
+    // Emit fixed categories only; messages and stacks may contain private bank data.
+    const category = /^ResizeObserver loop (limit exceeded|completed with undelivered notifications)\.?$/.test(
+      error.message,
+    )
+      ? 'resize-observer'
+      : error.name === 'TypeError'
+        ? 'type-error'
+        : error.name === 'ReferenceError'
+          ? 'reference-error'
+          : error.name === 'AbortError'
+            ? 'abort-error'
+            : error.name === 'InvalidStateError'
+              ? 'invalid-state'
+              : 'other';
+    console.log('E2E_PAGE_ERROR ' + category);
+  });
   const { assertHomeBackup, assertNoBackup, enter, home, stored } = productionPractice(page);
   const { snapshot, first } = await seedBackupRound(page, appUrl, true);
   await assertHomeBackup();
