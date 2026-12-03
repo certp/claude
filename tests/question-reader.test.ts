@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { test, vi } from 'vite-plus/test';
 
 import { protectQuestionBank } from '../scripts/protect-question-bank';
-import { syntheticQuestion } from './fixtures/synthetic-records.ts';
 import {
   memoryMultilingualSource,
   openProtectedBank,
@@ -18,6 +17,7 @@ import {
 import { createWorkerTransport } from '../src/catalog/question-worker-client';
 import { wire } from '../src/catalog/question-worker-protocol';
 import type { QuestionReader } from '../src/catalog/types';
+import { syntheticQuestion } from './fixtures/synthetic-records.ts';
 
 const origin = 'https://example.com';
 const mask = Buffer.alloc(32, 7).toString('base64');
