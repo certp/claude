@@ -16,7 +16,7 @@ type Props = {
   className?: string;
 };
 
-// React owns layout and the canvas element; only the worker ever receives the text.
+// React owns layout and the canvas element; only the worker receives text during rendering.
 // A transferred pixel buffer is drawn and cleared immediately, never retained in React state.
 export function ProtectedContent({ question, section, choiceKey, className }: Props) {
   const { t } = useUiTranslation();

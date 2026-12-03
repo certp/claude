@@ -11,7 +11,7 @@ Status: BLOCKED until evidence is available. This is a high-risk change to the l
 - Accessible content strategy accepted explicitly; current canvas-only rendering cannot expose readable text to screen readers without exposing plaintext.
 - Performance comparison against Phase 3 on low-end mobile: initial question, next question, resize, reveal; report p50/p95, peak memory, regressions. No unsupported performance claims.
 - Explicit rollback: revert the PR, rebuild and redeploy the prior renderer; version must be bumped for the rollback and the existing private question submodule/session schemas preserved.
-- Security review: no raw bank published; normal production protocol denies text reads; no question text in DOM or public CI logs/artifacts. OCR, runtime instrumentation and memory dumping are out of scope; WASM secure zeroization is not present.
+- Security review: no raw bank published; normal production protocol denies raw question-view reads; explicit single-question clipboard requests are the only text projection, and explanation requests require reveal. No question text in DOM or public CI logs/artifacts. Clipboard copying intentionally weakens resistance to runtime automation; copied plaintext is transient in the browser and persists in the user's clipboard. OCR, runtime instrumentation and memory dumping are out of scope; WASM secure zeroization is not present.
 
 A passing automated suite is necessary, not sufficient. No numerical confidence score is claimed without the remaining device, visual, accessibility and performance evidence. Do not merge while any gate is unresolved.
 
