@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
@@ -21,7 +19,6 @@ export default defineConfig({
     __QUESTION_WORKER_CODES__: JSON.stringify(material.codes),
     __QUESTION_BANK_MASKS__: JSON.stringify(material.masks),
   },
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     fs: {
       deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/questions/**'],

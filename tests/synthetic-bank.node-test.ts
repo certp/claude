@@ -4,6 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { BLUEPRINTS } from '#/catalog/certificates.ts';
+import { QUESTION_COUNTS } from '#/catalog/question-counts.ts';
+import type { CertId } from '#/catalog/types.ts';
+
 import {
   assertDeployable,
   assertQuestionBuild,
@@ -13,9 +17,6 @@ import {
   SOURCE_FILE,
 } from '../scripts/question-source.ts';
 import { generateSyntheticBank, syntheticQuestion } from '../scripts/synthetic-bank.ts';
-import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
-import type { CertId } from '../src/catalog/types.ts';
 
 test('synthetic records are reproducible, independent, and cover all domains', () => {
   for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {

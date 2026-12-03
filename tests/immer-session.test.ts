@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import type { LearnSession } from '../src/catalog/types';
-import { changeExamDeadline, exitRetry, retryWrong } from '../src/learn/learn-actions';
+import type { LearnSession } from '#/catalog/types.ts';
+import { changeExamDeadline, exitRetry, retryWrong } from '#/learn/learn-actions.ts';
 
 function session(): LearnSession {
   return {

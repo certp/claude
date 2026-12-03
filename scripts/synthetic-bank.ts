@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
-import type { CertId } from '../src/catalog/types.ts';
+import { QUESTION_COUNTS } from '#/catalog/question-counts.ts';
+import type { CertId } from '#/catalog/types.ts';
+
 import { PROJECT_ROOT, questionSource, SYNTHETIC_MARKER } from './question-source.ts';
 import { syntheticQuestion } from './synthetic-records.ts';
 

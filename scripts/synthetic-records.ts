@@ -1,5 +1,5 @@
-import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import type { CertId } from '../src/catalog/types.ts';
+import { BLUEPRINTS } from '#/catalog/certificates.ts';
+import type { CertId } from '#/catalog/types.ts';
 
 export const SYNTHETIC_PREFIX = 'synthetic-';
 

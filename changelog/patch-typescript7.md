@@ -1,1 +1,1 @@
-- [#105] Adopt native TypeScript 7 for application type checking while retaining the isolated AST test compiler.
+- [#105] Reorganize application domains and adopt native TypeScript 7 and package imports without changing practice behavior.

@@ -63,5 +63,17 @@
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+  },
+  "imports": {
+    "#/backup/*": "./src/features/backup/*",
+    "#/catalog/*": "./src/catalog/*",
+    "#/core/*": "./src/shared/core/*",
+    "#/exam/*": "./src/features/exam/*",
+    "#/home/*": "./src/features/home/*",
+    "#/learn/*": "./src/features/learn/*",
+    "#/memory/*": "./src/features/memory/*",
+    "#/practice/*": "./src/features/practice/*",
+    "#/routes/*": "./src/app/routes/*",
+    "#/ui/*": "./src/shared/ui/*"
   }
 }

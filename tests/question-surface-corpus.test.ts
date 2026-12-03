@@ -2,16 +2,16 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { memoryMultilingualSource } from '../src/catalog/protected-question-bank';
-import { loadSourceQuestionBank } from '../src/catalog/question-bank';
-import { readQuestionView } from '../src/catalog/question-reader';
-import type { SurfaceRequest, SurfaceSection } from '../src/catalog/question-surface';
+import { memoryMultilingualSource } from '#/catalog/protected-question-bank.ts';
+import { loadSourceQuestionBank } from '#/catalog/question-bank.ts';
+import { readQuestionView } from '#/catalog/question-reader.ts';
+import type { SurfaceRequest, SurfaceSection } from '#/catalog/question-surface.ts';
 import {
   contentRuns,
   describeQuestion,
   layoutTextRuns,
-} from '../src/catalog/question-surface.worker';
-import type { CertId, DisplayLanguage } from '../src/catalog/types';
+} from '#/catalog/question-surface.worker.ts';
+import type { CertId, DisplayLanguage } from '#/catalog/types.ts';
 
 const request: SurfaceRequest = {
   section: 'stem',

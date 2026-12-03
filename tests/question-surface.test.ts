@@ -2,17 +2,17 @@ import assert from 'node:assert/strict';
 
 import { test, vi } from 'vite-plus/test';
 
-import type { SurfaceRequest } from '../src/catalog/question-surface';
+import type { SurfaceRequest } from '#/catalog/question-surface.ts';
 import {
   contentRuns,
   describeQuestion,
   layoutTextRuns,
   richTextRuns,
   renderQuestionSurface,
-} from '../src/catalog/question-surface.worker';
-import { createWorkerTransport } from '../src/catalog/question-worker-client';
-import { workerCodec } from '../src/catalog/question-worker-protocol';
-import type { QuestionView } from '../src/catalog/types';
+} from '#/catalog/question-surface.worker.ts';
+import { createWorkerTransport } from '#/catalog/question-worker-client.ts';
+import { workerCodec } from '#/catalog/question-worker-protocol.ts';
+import type { QuestionView } from '#/catalog/types.ts';
 
 const fixture: QuestionView = {
   id: 'fixture',

@@ -1,5 +1,6 @@
-import { L } from '../core/utils';
-import { formatQuestionStem, resolveChoiceReferences } from '../ui/question-card';
+import { L } from '#/core/utils.ts';
+
+import { formatQuestionStem, resolveChoiceReferences } from './question-format';
 import type {
   CopyRequest,
   GlyphBox,

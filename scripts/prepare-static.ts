@@ -5,17 +5,18 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
-import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
 import {
   BANK_FORMAT,
   packNames,
   type QuestionRecord,
   openProtectedBank,
   type ProtectedQuestionBank,
-} from '../src/catalog/protected-question-bank.ts';
-import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
-import type { CertId } from '../src/catalog/types';
-import { isBuildVersion } from '../src/core/build-version.ts';
+} from '#/catalog/protected-question-bank.ts';
+import { QUESTION_COUNTS } from '#/catalog/question-counts.ts';
+import type { CertId } from '#/catalog/types.ts';
+import { isBuildVersion } from '#/core/build-version.ts';
+
+import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
 import { deriveBuildMaterial } from './private/build-material.ts';
 import { questionSource, sealQuestionBuild } from './question-source.ts';
 

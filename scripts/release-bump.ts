@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { isReleaseVersion } from '../src/core/semver.ts';
+import { isReleaseVersion } from '#/core/semver.ts';
 
 export type Bump = 'patch' | 'minor' | 'major';
 
