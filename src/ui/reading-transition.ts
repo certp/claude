@@ -9,7 +9,10 @@ function readingFrame() {
   const review = document.getElementById('exam-review');
   const main = document.getElementById('main-slot');
 
-  return review?.querySelector<HTMLElement>(FRAME_SELECTOR) ?? main?.querySelector<HTMLElement>(FRAME_SELECTOR);
+  return (
+    review?.querySelector<HTMLElement>(FRAME_SELECTOR) ??
+    main?.querySelector<HTMLElement>(FRAME_SELECTOR)
+  );
 }
 
 function subscribe(listener: () => void) {
@@ -24,7 +27,11 @@ function notify() {
 }
 
 export function useReadingTransitionPending() {
-  return useSyncExternalStore(subscribe, () => !!active, () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => !!active,
+    () => false,
+  );
 }
 
 export function canSelectReadingAnswer() {

@@ -11,8 +11,8 @@ import { Toggle } from './components/toggle-group';
 import { CopyQuestionButton } from './CopyQuestionButton';
 import { LanguageSelect } from './LanguageSelect';
 import { ProtectedContent } from './ProtectedContent';
-import { useReadingReady } from './QuestionFrame';
 import { formatQuestionStem, resolveChoiceReferences } from './question-card.ts';
+import { useReadingReady } from './QuestionFrame';
 
 // Only the curated question bank contains rich HTML. All application controls
 // and labels are React elements; data is never used as executable event markup.
