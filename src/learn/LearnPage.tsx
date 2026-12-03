@@ -79,7 +79,9 @@ export function LearnPage({
           cert={cert}
           count={bank.qs.length}
           mode="learn"
-          actions={<LearnQuickActions model={model} />}
+          actions={(onAction) => (
+            <LearnQuickActions model={model} onAction={onAction} />
+          )}
         >
           <LearnSettings model={model} />
         </Topbar>
@@ -276,7 +278,7 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
-function LearnQuickActions({ model }: { model: LearnModel }) {
+function LearnQuickActions({ model, onAction }: { model: LearnModel; onAction?: () => void }) {
   const { t } = useUiTranslation();
   const { s, reveal, setReveal, reorder, setConfirmReset, reset } = model;
   const priorityOrder = hasPriorityFilter(selectedMemoryFilters(s));
@@ -289,7 +291,10 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         id="btn-reshuffle"
         aria-label={priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         title={priorityOrder ? t('learn.shuffleAnswersHelp') : t('learn.shuffleHelp')}
-        onClick={() => reorder(true, {}, true)}
+        onClick={() => {
+          onAction?.();
+          reorder(true, {}, true);
+        }}
       >
         <Shuffle
           className="size-4"
@@ -307,6 +312,7 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         aria-label={reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
         title={reveal ? t('learn.hideAnswers') : t('learn.showHelp')}
         onClick={() => {
+          onAction?.();
           setReveal(!reveal);
         }}
       >
@@ -321,7 +327,7 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
             aria-hidden="true"
           />
         )}
-        <span className="">
+        <span className="min-[761px]:max-[900px]:sr-only">
           {reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
         </span>
       </Button>
@@ -332,6 +338,7 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
         aria-label={t('learn.newRound')}
         title={t('learn.newRoundHelp')}
         onClick={() => {
+          onAction?.();
           if (Object.keys(s.checked).length || Object.keys(s.ans).length) setConfirmReset(true);
           else reset();
         }}
