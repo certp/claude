@@ -101,7 +101,11 @@ export function ProtectedContent({ question, section, choiceKey, className }: Pr
             target.style.height = frame.height + 'px';
             const context = target.getContext('2d');
             if (!context) throw new Error('Canvas context unavailable');
-            context.putImageData(new ImageData(frame.pixels, frame.pixelWidth, frame.pixelHeight), 0, 0);
+            context.putImageData(
+              new ImageData(frame.pixels, frame.pixelWidth, frame.pixelHeight),
+              0,
+              0,
+            );
             // Pixel readback has completed before publishing the ready state.
             target.dataset.renderWidth = String(request.width);
             retry = 0;

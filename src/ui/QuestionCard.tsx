@@ -384,7 +384,12 @@ export function Explanation({
     const observer = new ResizeObserver(measure);
     observer.observe(body);
     const surfaces = new MutationObserver(measure);
-    surfaces.observe(body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-surface-status'] });
+    surfaces.observe(body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['data-surface-status'],
+    });
     window.addEventListener('scroll', release, { passive: true });
     window.addEventListener('resize', release);
 

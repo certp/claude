@@ -10,7 +10,7 @@ async function ready(surface: Locator) {
     await expect
       .poll(async () => {
         reason = await surface.evaluate((host) => {
-        const canvas = host.querySelector('canvas');
+          const canvas = host.querySelector('canvas');
           if (!canvas || host.getAttribute('data-surface-status') !== 'ready') return 'not-ready';
           const width = Math.floor(host.getBoundingClientRect().width);
           if (Number(canvas.dataset.renderWidth) !== Math.min(width, 4096)) return 'stale-width';

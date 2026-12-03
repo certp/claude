@@ -197,7 +197,9 @@ test('renderer scales backing pixels and returns only pixel data', () => {
     textBaseline: '',
     scale,
     fillText,
-    getImageData: (_x: number, _y: number, width: number, height: number) => ({ data: new Uint8ClampedArray(width * height * 4) }),
+    getImageData: (_x: number, _y: number, width: number, height: number) => ({
+      data: new Uint8ClampedArray(width * height * 4),
+    }),
     measureText: (text: string) => ({ width: text.length * 8 }),
   };
   class FakeCanvas {
@@ -211,7 +213,13 @@ test('renderer scales backing pixels and returns only pixel data', () => {
   vi.stubGlobal('OffscreenCanvas', FakeCanvas);
   try {
     const frame = renderQuestionSurface(fixture, request);
-    assert.deepEqual(Object.keys(frame).sort(), ['height', 'pixelHeight', 'pixelWidth', 'pixels', 'width']);
+    assert.deepEqual(Object.keys(frame).sort(), [
+      'height',
+      'pixelHeight',
+      'pixelWidth',
+      'pixels',
+      'width',
+    ]);
     assert.equal(frame.pixelWidth, request.width * request.dpr);
     assert.equal(frame.pixelHeight, frame.height * request.dpr);
     assert.equal(frame.pixels.length, frame.pixelWidth * frame.pixelHeight * 4);
