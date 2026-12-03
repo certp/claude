@@ -120,7 +120,26 @@ test('TanStack, Tailwind and Vite+ architecture contracts', () => {
   assert.doesNotMatch(rootRoute, /<html|<body|<Scripts/);
   assert.match(styles, /@import ['"]tailwindcss['"];/);
   assert.match(styles, /@theme inline/);
-  assert.match(styles, /@custom-variant compact/);
+  assert.doesNotMatch(styles, /@custom-variant compact/);
+  const breakpointDeclarations = [...styles.matchAll(/--breakpoint-([\w-]+):\s*([^;]+);/g)];
+  const breakpoints = Object.fromEntries(
+    breakpointDeclarations.map(([, name, value]) => [name, value.trim()]),
+  );
+
+  assert.deepEqual(breakpoints, {
+    xs: '24.375rem',
+    laptop: '75rem',
+    desktop: '90rem',
+    '3xl': '112.5rem',
+  });
+  const mediaQuery = readFileSync(join(root, 'src/ui/breakpoints.ts'), 'utf8');
+
+  assert.match(mediaQuery, /\(width < 64rem\)/);
+  for (const path of walk(join(root, 'src')).filter((path) => /\.tsx?$/.test(path))) {
+    const source = readFileSync(path, 'utf8');
+
+    assert.doesNotMatch(source, /(?:min|max)-\[[^\]]+\]:/, relative(root, path));
+  }
   assert.deepEqual(
     readdirSync(join(root, 'styles')).filter((name) => name.endsWith('.css')),
     ['app.css'],
