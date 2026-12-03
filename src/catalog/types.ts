@@ -6,7 +6,7 @@ export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap';
 export type PracticeMode = 'learn' | 'exam';
 
 // Legacy backup preferences may contain 'both'; the new study mode is explicit.
-export type Language = 'en' | 'vi' | 'both';
+export type Language = 'en' | 'vi' | 'ja' | 'both';
 
 export type DisplayLanguage = Exclude<Language, 'both'>;
 

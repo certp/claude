@@ -109,19 +109,20 @@ export function workerCodec(codes: WorkerCodes) {
         throw new Error('Invalid certificate');
       if (op === metadata && message.length === 3)
         return { requestId, cert, operation: 'metadata' };
-      if (op === metadata && message.length === 4 && (data === 'en' || data === 'vi'))
+      if (op === metadata && message.length === 4 && (data === 'en' || data === 'vi' || data === 'ja'))
         return { requestId, cert, operation: 'metadata', language: data };
       if (
         op === question &&
         typeof data === 'string' &&
         typeof reveal === 'boolean' &&
         (message.length === 5 ||
-          (message.length === 6 && (language === 'en' || language === 'vi')) ||
+          (message.length === 6 && (language === 'en' || language === 'vi' || language === 'ja')) ||
           (message.length === 8 &&
-            (language === 'en' || language === 'vi') &&
+            (language === 'en' || language === 'vi' || language === 'ja') &&
             (explanationLanguage === undefined ||
               explanationLanguage === 'en' ||
-              explanationLanguage === 'vi') &&
+              explanationLanguage === 'vi' ||
+              explanationLanguage === 'ja') &&
             (reveal || explanationLanguage === undefined) &&
             (presentation === 'presentation' ||
               isSurfaceRequest(presentation) ||
@@ -129,8 +130,8 @@ export function workerCodec(codes: WorkerCodes) {
                 (presentation.copy === 'question' ? !reveal : reveal)))) ||
           (message.length === 7 &&
             reveal &&
-            (language === 'en' || language === 'vi') &&
-            (explanationLanguage === 'en' || explanationLanguage === 'vi')))
+            (language === 'en' || language === 'vi' || language === 'ja') &&
+            (explanationLanguage === 'en' || explanationLanguage === 'vi' || explanationLanguage === 'ja')))
       )
         return {
           requestId,

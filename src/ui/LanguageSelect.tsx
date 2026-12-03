@@ -11,6 +11,7 @@ import {
   LOCALE_LABELS,
   ORIGINAL_LOCALE,
   TRANSLATION_LOCALES,
+  UI_LOCALES,
   type ExplanationPreference,
 } from '../core/language';
 import { Field, FieldLabel } from './components/field';
@@ -40,7 +41,10 @@ export function LanguageSelect(props: LanguageSelectProps) {
   const label = t(kind === 'study' ? 'language.question' : `language.${kind}`);
   const languageOptions = [
     ...(kind === 'explanation' ? [{ value: 'auto', label: t('language.followUi') }] : []),
-    ...DISPLAY_LOCALES.map((locale) => ({ value: locale, label: LOCALE_LABELS[locale] })),
+    ...(kind === 'ui' ? UI_LOCALES : DISPLAY_LOCALES).map((locale) => ({
+      value: locale,
+      label: LOCALE_LABELS[locale],
+    })),
     ...(kind === 'study'
       ? TRANSLATION_LOCALES.map((locale) => ({
           value: bilingualStudyLanguage(locale),

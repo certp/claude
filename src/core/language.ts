@@ -5,6 +5,18 @@ export const QUESTION_LANGUAGE_KEY = 'ccprac.v1.lang';
 
 export const UI_LANGUAGE_KEY = 'ccprac.v1.uiLang';
 
+export type UiLanguage = 'en' | 'vi';
+
+export const UI_LOCALES: readonly UiLanguage[] = ['en', 'vi'];
+
+export function isUiLanguage(value: unknown): value is UiLanguage {
+  return UI_LOCALES.some((locale) => locale === value);
+}
+
+export function normalizeUiLanguage(value: unknown): UiLanguage {
+  return isUiLanguage(value) ? value : 'vi';
+}
+
 export function isDisplayLanguage(value: unknown): value is DisplayLanguage {
   return DISPLAY_LOCALES.some((locale) => locale === value);
 }
@@ -48,7 +60,10 @@ export function resolveExplanationLanguage(
 // for EN + VI; additional pairs have their own stable persisted identifier.
 export const ORIGINAL_LOCALE = 'en';
 
-export const DISPLAY_LOCALES: readonly DisplayLanguage[] = ['en', 'vi'];
+declare const __SYNTHETIC_BANK__: boolean;
+
+export const DISPLAY_LOCALES: readonly DisplayLanguage[] =
+  typeof __SYNTHETIC_BANK__ !== 'undefined' && __SYNTHETIC_BANK__ ? ['en', 'vi', 'ja'] : UI_LOCALES;
 
 export type TranslationLocale = Exclude<DisplayLanguage, typeof ORIGINAL_LOCALE>;
 
@@ -59,6 +74,7 @@ export const TRANSLATION_LOCALES = DISPLAY_LOCALES.filter(
 export const LOCALE_LABELS: Record<DisplayLanguage, string> = {
   en: 'English',
   vi: 'Tiếng Việt',
+  ja: '日本語',
 };
 
 export function bilingualStudyLanguage(locale: TranslationLocale): StudyLanguage {

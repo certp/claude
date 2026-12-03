@@ -244,3 +244,28 @@ test('isolated synthetic stress, unavailable renditions and absent explanations 
     assert.equal((await reader.grade({ [stress.id]: stress.correctChoiceIds }))[stress.id], true);
   }
 });
+
+test('Japanese synthetic language packs are independent and preserve answer identity', async () => {
+  const record = syntheticQuestion('ccaf', 0);
+  const untranslated = syntheticQuestion('ccaf', 18);
+  const { bank, chunks } = protectQuestionBank([record, untranslated], 'ccaf', origin, mask);
+  const requests: string[] = [];
+  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) => {
+    requests.push(name);
+
+    return chunks.get(name)!;
+  });
+  const reader = memoryQuestionReader(source);
+  const hidden = await reader.get(record.id, false, undefined, 'ja');
+  assert.equal(hidden.q, record.questions.ja.stem);
+  assert.deepEqual(requests.sort(), [bank.packs.core.name, bank.packs['questions-ja'].name].sort());
+  const revealed = await reader.get(record.id, true, undefined, 'ja', 'ja');
+  assert.equal(revealed.e, record.explanations.ja?.html);
+  assert.deepEqual(revealed.a, record.correctChoiceIds);
+  assert.equal((await reader.grade({ [record.id]: record.correctChoiceIds }))[record.id], true);
+  assert.ok(requests.includes(bank.packs['explanations-ja'].name));
+  const missing = await reader.get(untranslated.id, true, undefined, 'ja', 'ja');
+  assert.equal(missing.missingExplanation, true);
+  assert.equal(missing.e, undefined);
+  assert.ok(!requests.includes(bank.packs['questions-en'].name));
+});

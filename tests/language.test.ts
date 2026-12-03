@@ -17,12 +17,14 @@ import {
   bilingualLocale,
   bilingualStudyLanguage,
   DISPLAY_LOCALES,
+  UI_LOCALES,
+  normalizeUiLanguage,
   TRANSLATION_LOCALES,
 } from '../src/core/language';
 import en from '../src/core/locales/en.json';
 import vi from '../src/core/locales/vi.json';
 
-test('only English and Vietnamese are display languages; legacy preferences normalize', () => {
+test('available content languages and legacy preferences normalize', () => {
   assert.equal(normalizeLanguage('both'), 'vi');
   assert.equal(normalizeLanguage('vi'), 'vi');
   assert.equal(normalizeLanguage('en'), 'en');
@@ -84,13 +86,16 @@ test('explicit bilingual study mode is distinct from legacy both and active exam
 });
 
 test('available study choices encode the selected translation without changing legacy preferences', () => {
-  assert.deepEqual(DISPLAY_LOCALES, ['en', 'vi']);
-  assert.deepEqual(TRANSLATION_LOCALES, ['vi']);
+  const synthetic = process.env.QUESTION_BANK_SOURCE === 'synthetic';
+  assert.deepEqual(UI_LOCALES, ['en', 'vi']);
+  assert.equal(normalizeUiLanguage('ja'), 'vi');
+  assert.deepEqual(DISPLAY_LOCALES, synthetic ? ['en', 'vi', 'ja'] : ['en', 'vi']);
+  assert.deepEqual(TRANSLATION_LOCALES, synthetic ? ['vi', 'ja'] : ['vi']);
   assert.equal(bilingualStudyLanguage('vi'), 'bilingual');
   assert.equal(bilingualLocale('bilingual'), 'vi');
   assert.equal(bilingualLocale('bilingual:vi'), 'vi');
   assert.equal(normalizeStudyLanguage('bilingual:vi'), 'bilingual');
   assert.equal(examLanguage('bilingual:vi'), 'en');
   assert.equal(bilingualLocale('en'), undefined);
-  assert.equal(isStudyLanguage('bilingual:ja'), false);
+  assert.equal(isStudyLanguage('bilingual:ja'), synthetic);
 });

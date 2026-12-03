@@ -9,7 +9,7 @@ import {
   UI_LANGUAGE_KEY,
   examLanguage,
   isExplanationPreference,
-  normalizeLanguage,
+  normalizeUiLanguage,
   normalizeStudyLanguage,
   resolveExplanationLanguage,
   type ExplanationPreference,
@@ -23,7 +23,7 @@ const explanationLanguageKeys = [EXPLANATION_LANGUAGE_KEY];
 export function useUiLanguage() {
   const { i18n: instance } = useTranslation('practice', { i18n });
   const report = useStorageNotice();
-  const language = normalizeLanguage(instance.resolvedLanguage ?? instance.language);
+  const language = normalizeUiLanguage(instance.resolvedLanguage ?? instance.language);
 
   function setLanguage(next: DisplayLanguage) {
     if (!LS.set(UI_LANGUAGE_KEY, next)) report('storage.language');

@@ -17,6 +17,7 @@ const material = deriveBuildMaterial(process.env.QUESTION_BUILD_SEED ?? '0'.repe
 export default defineConfig({
   base,
   define: {
+    __SYNTHETIC_BANK__: JSON.stringify(process.env.QUESTION_BANK_SOURCE === 'synthetic'),
     __QUESTION_WORKER_CODES__: JSON.stringify(material.codes),
     __QUESTION_BANK_MASKS__: JSON.stringify(material.masks),
   },

@@ -33,8 +33,13 @@ test('synthetic records are reproducible, independent, and cover all domains', (
     );
     assert.ok(records.some(({ correctChoiceIds }) => correctChoiceIds.length > 1));
     assert.ok(records.some(({ explanations }) => !explanations.vi));
+    assert.ok(records.some(({ explanations }) => !explanations.ja));
+    assert.equal(new Set(records.map(({ choiceIds }) => choiceIds.length)).size, 4);
+    assert.ok(records.some(({ questions }) => questions.ja.stem.includes('<pre>')));
     for (const record of records) {
       assert.ok(record.id.startsWith('synthetic-'));
+      assert.deepEqual(Object.keys(record.questions), ['en', 'vi', 'ja']);
+      assert.match(record.questions.ja.stem, /[ぁ-んァ-ン一-龯]/u);
       assert.ok(record.correctChoiceIds.every((id) => record.choiceIds.includes(id)));
       for (const question of Object.values(record.questions))
         assert.deepEqual(Object.keys(question.choices), record.choiceIds);

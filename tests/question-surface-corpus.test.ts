@@ -39,7 +39,7 @@ for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap'] as CertId[]) {
       const source = memoryMultilingualSource(bank.qs);
       let rendered = 0;
       for (const question of bank.qs) {
-        for (const language of ['en', 'vi'] as DisplayLanguage[]) {
+        for (const language of Object.keys(question.questions) as DisplayLanguage[]) {
           const view = await readQuestionView(
             source,
             question.id,
@@ -87,7 +87,7 @@ for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap'] as CertId[]) {
           }
 
           for (const [section, key] of sections) verify(section, key);
-          for (const solutionLanguage of ['en', 'vi'] as DisplayLanguage[]) {
+          for (const solutionLanguage of Object.keys(question.questions) as DisplayLanguage[]) {
             const solution = await readQuestionView(
               source,
               question.id,
