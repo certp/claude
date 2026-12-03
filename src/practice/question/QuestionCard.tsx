@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 
 import type { DisplayQuestion, ReviewStatus } from '#/catalog/types.ts';
 
-import { QuestionChoices } from './question/QuestionChoices.tsx';
-import { QuestionHeader } from './question/QuestionHeader.tsx';
-import { QuestionStem } from './question/QuestionStem.tsx';
+import { QuestionChoices } from './QuestionChoices.tsx';
+import { QuestionHeader } from './QuestionHeader.tsx';
+import { QuestionStem } from './QuestionStem.tsx';
 
 export function QuestionCard({
   question: q,
@@ -51,8 +51,3 @@ export function QuestionCard({
   );
 }
 
-export { AnswerTip } from './question/AnswerTip.tsx';
-
-export { Explanation } from './question/Explanation.tsx';
-
-export { Feedback } from './question/Feedback.tsx';

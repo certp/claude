@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { releaseSurfaceFrame } from '../catalog/question-surface';
+import { releaseSurfaceFrame } from '#/catalog/question-surface.ts';
 import type {
   QuestionPresentation,
   SurfaceRequest,
   SurfaceSection,
-} from '../catalog/question-surface';
-import { renderWorkerSurface } from '../catalog/question-worker-client';
-import { useUiTranslation } from '../core/i18n';
+} from '#/catalog/question-surface.ts';
+import { renderWorkerSurface } from '#/catalog/question-worker-client.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
 
 type Props = {
   question: QuestionPresentation;

@@ -2,7 +2,7 @@ import React from 'react';
 
 import type { RevealedQuestion } from '#/catalog/types.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
-import { ProtectedContent } from '#/ui/ProtectedContent.tsx';
+import { ProtectedContent } from '#/practice/question/ProtectedContent.tsx';
 
 export function AnswerTip({ question: q }: { question: RevealedQuestion }) {
   const { t } = useUiTranslation();

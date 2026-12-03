@@ -5,8 +5,8 @@ import { useUiTranslation } from '#/core/i18n.ts';
 import { useExplanationLanguage } from '#/core/useLanguagePreference.ts';
 import { Button } from '#/ui/components/button.tsx';
 import { LanguageSelect } from '#/ui/LanguageSelect.tsx';
-import { ProtectedContent } from '#/ui/ProtectedContent.tsx';
-import { resolveChoiceReferences } from '#/ui/question-card.ts';
+import { ProtectedContent } from '#/practice/question/ProtectedContent.tsx';
+import { resolveChoiceReferences } from '#/catalog/question-format.ts';
 
 import { AnswerTip } from './AnswerTip.tsx';
 import { Rich } from './Rich.tsx';

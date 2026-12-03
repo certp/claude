@@ -2,7 +2,7 @@ import type { DisplayQuestion } from '#/catalog/types.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
 import { L } from '#/core/utils.ts';
 import { Toggle } from '#/ui/components/toggle-group.tsx';
-import { ProtectedContent } from '#/ui/ProtectedContent.tsx';
+import { ProtectedContent } from '#/practice/question/ProtectedContent.tsx';
 
 import { Rich } from './Rich.tsx';
 

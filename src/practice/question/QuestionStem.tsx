@@ -1,6 +1,6 @@
 import type { DisplayQuestion } from '#/catalog/types.ts';
-import { ProtectedContent } from '#/ui/ProtectedContent.tsx';
-import { formatQuestionStem } from '#/ui/question-card.ts';
+import { ProtectedContent } from '#/practice/question/ProtectedContent.tsx';
+import { formatQuestionStem } from '#/catalog/question-format.ts';
 
 import { Rich } from './Rich.tsx';
 

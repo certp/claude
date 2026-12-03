@@ -1,5 +1,5 @@
-import { useUiTranslation } from '../core/i18n';
-import { Button } from './components/button';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { Button } from '#/ui/components/button.tsx';
 
 export function QuestionLoadError({
   retry,
