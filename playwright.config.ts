@@ -1,7 +1,19 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
 import { defineConfig, devices } from '@playwright/test';
 
+import { questionSource, SOURCE_FILE } from './scripts/question-source.ts';
+
 const base = process.env.APP_BASE || '/';
-const url = 'http://127.0.0.1:4173' + base;
+const synthetic = process.env.QUESTION_BANK_SOURCE === 'synthetic';
+const port = synthetic ? 4174 : 4173;
+const url = 'http://127.0.0.1:' + port + base;
+if (synthetic) {
+  questionSource();
+  assert.equal(readFileSync('dist/' + SOURCE_FILE, 'utf8'), 'synthetic\n');
+}
+const diagnostics = synthetic || !process.env.CI;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -15,11 +27,11 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['./tests/e2e/timing-reporter.ts']] : [['list']],
   use: {
     baseURL: url,
-    trace: process.env.CI ? 'off' : 'retain-on-failure',
-    screenshot: process.env.CI ? 'off' : 'only-on-failure',
+    trace: diagnostics ? 'retain-on-failure' : 'off',
+    screenshot: diagnostics ? 'only-on-failure' : 'off',
     actionTimeout: 10_000,
     navigationTimeout: 15_000,
-    video: !process.env.CI && process.env.E2E_VIDEO === '1' ? 'retain-on-failure' : 'off',
+    video: diagnostics && process.env.E2E_VIDEO === '1' ? 'retain-on-failure' : 'off',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
@@ -28,6 +40,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node tests/e2e/server.ts',
+    env: { PORT: String(port) },
     url,
     reuseExistingServer: false,
     timeout: 30_000,

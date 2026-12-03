@@ -26,6 +26,9 @@ export default defineConfig({
   },
   test: {
     include: ['tests/**/*.test.ts'],
+    ...(process.env.QUESTION_BANK_SOURCE === 'synthetic'
+      ? { exclude: ['tests/question-banks.test.ts', 'tests/ccap-bank.test.ts'] }
+      : {}),
     environment: 'node',
     testTimeout: 30_000,
     restoreMocks: true,

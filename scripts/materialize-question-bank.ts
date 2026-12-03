@@ -3,6 +3,8 @@ import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { questionSource } from './question-source.ts';
+
 const assembler = fileURLToPath(
   new URL('../questions/scripts/assemble-banks.mjs', import.meta.url),
 );
@@ -21,6 +23,8 @@ const inputs = files.map((file) => ({
 if (!existsSync(assembler) || inputs.some(({ source }) => !existsSync(source))) {
   throw new Error('Missing private question bank v2. Run git submodule update --init --checkout.');
 }
+
+questionSource();
 
 if (!process.argv.includes('--engine-only')) {
   execFileSync(process.execPath, [assembler, output], { stdio: 'inherit' });

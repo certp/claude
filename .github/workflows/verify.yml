@@ -11,6 +11,91 @@ permissions:
   contents: read
 
 jobs:
+  synthetic-fixtures:
+    name: Verify synthetic fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm run test:synthetic-fixtures
+
+  synthetic-e2e:
+    name: Synthetic E2E (${{ matrix.browser }}, ${{ matrix.shard }})
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: synthetic-fixtures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.57.0-noble
+      options: --user 1001 --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            shard: '1/1'
+          - browser: firefox
+            shard: '1/1'
+          - browser: webkit
+            shard: '1/2'
+          - browser: webkit
+            shard: '2/2'
+    env:
+      QUESTION_BANK_SOURCE: synthetic
+      QUESTION_BANK_ORIGIN: http://127.0.0.1:4174
+      APP_BASE: /claude/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Fetch only the pinned engine and assembler (never the private corpus)
+        env:
+          GH_TOKEN: ${{ secrets.QUESTION_BANK_TOKEN }}
+        run: |
+          set -eu
+          rev=$(git ls-tree HEAD questions | awk '{print $3}')
+          test -n "$rev"
+          for path in scripts/assemble-banks.mjs \
+            engine/src/catalog/private/codec.ts \
+            engine/scripts/private/protection.ts \
+            engine/scripts/private/build-material.ts; do
+            mkdir -p "questions/$(dirname "$path")"
+            curl --fail --silent --show-error \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H 'Accept: application/vnd.github.raw+json' \
+              "https://api.github.com/repos/certp/questions/contents/$path?ref=$rev" > "questions/$path"
+          done
+      - name: Generate independent question data
+        run: node scripts/synthetic-workspace.ts --prepare
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build protected synthetic application
+        run: node scripts/run-private-check.ts npm run build
+      - name: Run synthetic Vitest regression suites
+        if: matrix.browser == 'chromium'
+        run: npm test
+      - name: Prepare aggregate fixtures for browser tests
+        run: npm run questions:prepare
+      - name: Run browser regressions with full diagnostics
+        run: >
+          npm run test:e2e -- --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
+      - name: Upload synthetic browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-diagnostics-${{ matrix.browser }}-${{ strategy.job-index }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 3
+
   verify:
     name: Verify
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
@@ -117,6 +202,8 @@ jobs:
         run: |
           test -n "$QUESTION_BANK_ORIGIN"
           node scripts/run-private-check.ts npm run build
+      - name: Reject non-real deployment artifacts
+        run: node scripts/assert-deployable.ts dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -240,6 +327,7 @@ jobs:
           VITE_PREVIEW_PR: ${{ github.event.pull_request.number }}
         run: |
           node scripts/run-private-check.ts npm run build
+          node scripts/assert-deployable.ts dist
           mkdir -p .vercel/output
           mv dist .vercel/output/static
       - name: Publish preview (never production)
@@ -255,7 +343,7 @@ jobs:
 
   publish-release:
     name: Publish GitHub release
-    needs: [verify, deployment-build, e2e]
+    needs: [verify, deployment-build, e2e, synthetic-e2e]
     if: needs.verify.outputs.release_version != ''
     runs-on: ubuntu-latest
     permissions:

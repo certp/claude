@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+import { readRecords } from '../source-bank.ts';
+
 test('home cards are single links and memory coverage is independent of saved rounds', async ({
   page,
   baseURL,
@@ -9,11 +11,11 @@ test('home cards are single links and memory coverage is independent of saved ro
   await expect(card).toHaveRole('link');
   await expect(card.locator('a, button')).toHaveCount(0);
   await expect(card).toContainText('0/283 câu đã học');
-  await page.evaluate(() => {
+  await page.evaluate((questionId) => {
     const now = Date.now();
     const events = [
-      { id: '1', cert: 'ccaf', questionId: '148', at: now, correct: true, mode: 'exam' },
-      { id: '2', cert: 'ccaf', questionId: '148', at: now, correct: true, mode: 'learn' },
+      { id: '1', cert: 'ccaf', questionId, at: now, correct: true, mode: 'exam' },
+      { id: '2', cert: 'ccaf', questionId, at: now, correct: true, mode: 'learn' },
       { id: '3', cert: 'ccaf', questionId: 'removed', at: now, correct: true, mode: 'learn' },
     ];
     localStorage.setItem(
@@ -25,7 +27,7 @@ test('home cards are single links and memory coverage is independent of saved ro
       JSON.stringify({ order: [], checked: {}, examDeadline: now + 60_000 }),
     );
     window.dispatchEvent(new Event('ccprac:storage-change'));
-  });
+  }, readRecords('ccaf')[0].id);
   await expect(card).toContainText('1/283 câu đã học');
   await expect(card.getByRole('progressbar')).toHaveAttribute('aria-label', 'Sẵn sàng tại giờ thi');
   await page.evaluate(() => {

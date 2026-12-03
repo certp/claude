@@ -18,3 +18,6 @@ coverage/
 
 # Generated encrypted binary assets
 /public/banks/
+
+# Synthetic-only workspace provenance
+/.synthetic-bank

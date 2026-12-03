@@ -4,7 +4,10 @@ import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { assertDeployable } from '../question-source.ts';
 import { createClient } from './client.ts';
+
+assertDeployable('.vercel/output/static');
 
 const token = process.env.VERCEL_TOKEN;
 const project = process.env.VERCEL_PROJECT_ID;

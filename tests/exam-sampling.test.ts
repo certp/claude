@@ -58,7 +58,10 @@ const official = {
   ccaf: [16, 11, 12, 12, 9],
   ccao: [8, 13, 7, 10, 7, 9, 6],
   ccdf: [8, 17, 2, 1, 9, 6, 4, 6],
-  ccap: [9, 9, 12, 10, 9, 9, 5],
+  ccap:
+    process.env.QUESTION_BANK_SOURCE === 'synthetic'
+      ? [11, 8, 12, 10, 9, 9, 4]
+      : [9, 9, 12, 10, 9, 9, 5],
 };
 
 for (const [cert, blueprint] of Object.entries(BLUEPRINTS)) {
