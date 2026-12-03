@@ -3,11 +3,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { test } from 'vite-plus/test';
-
-const script = fileURLToPath(new URL('../../scripts/check-version.ts', import.meta.url));
+const script = fileURLToPath(new URL('../tools/ci/target/release/release-policy', import.meta.url));
 
 test('normal PRs require new notes and release PRs consume all pending notes', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'claude-release-'));
@@ -24,14 +23,14 @@ test('normal PRs require new notes and release PRs consume all pending notes', (
   };
 
   const run = (...args: string[]) =>
-    spawnSync(process.execPath, [script, ...args], {
+    spawnSync(script, args, {
       cwd,
       encoding: 'utf8',
       env: { ...process.env, PR_TITLE: 'feat: fixture change', PR_NUMBER: '123' },
     });
 
   const checkFix = (base: string, head: string) =>
-    spawnSync(process.execPath, [script, 'check', base, head], {
+    spawnSync(script, ['check', base, head], {
       cwd,
       encoding: 'utf8',
       env: { ...process.env, PR_TITLE: 'fix: fixture change', PR_NUMBER: '124' },

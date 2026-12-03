@@ -41,7 +41,7 @@ TanStack Router / React practice app with Tailwind CSS v4 and four client-side c
 
 ## Run locally
 
-Use Node.js 26.13.1 LTS, pinned in `.node-version` for local development and CI. Node.js runs the TypeScript build and E2E fixture scripts natively.
+Use Node.js 26.13.1 LTS, pinned in `.node-version` for local development and CI. Node.js runs the TypeScript build and E2E fixture scripts natively. CI release-policy checks use a standalone native Rust CLI (`tools/ci`), pinned to Rust 1.100.1 and Edition 2024 by the root `rust-toolchain.toml` and Cargo manifest. Install the pinned toolchain with `rustup toolchain install`. Cargo builds offline with no third-party crates; the toolchain itself may require an initial download. CI checks Rust formatting, Clippy and unit tests. The frontend build and browser runtime remain TypeScript.
 
 ```sh
 git clone --recurse-submodules https://github.com/certp/claude.git
@@ -65,8 +65,10 @@ The workflow uses the built-in `GITHUB_TOKEN` (`github.token`) with Contents and
 For manual preparation, start a dedicated release branch from up-to-date main and run:
 
 ```sh
-next=$(node scripts/check-version.ts next)
-node scripts/check-version.ts prepare auto
+rustup toolchain install
+cargo build --manifest-path tools/ci/Cargo.toml --release --locked --offline
+next=$(tools/ci/target/release/release-policy next)
+tools/ci/target/release/release-policy prepare auto
 git add VERSION CHANGELOG.md changelog
 git commit -m "chore: release v$next"
 ```

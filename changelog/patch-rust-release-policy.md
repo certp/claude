@@ -1,0 +1,1 @@
+- [#126] Migrate CI release version calculation, changelog validation and release preparation to an offline dependency-free Rust CLI; preserve existing release policy and regression coverage.

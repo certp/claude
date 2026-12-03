@@ -24,9 +24,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
           submodules: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
+      - name: Set up pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Build native release policy CLI
+        run: cargo build --manifest-path tools/ci/Cargo.toml --release --locked --offline
       - name: Prepare release pull request
         env:
           # Bot-created PR workflows require a maintainer's approval.

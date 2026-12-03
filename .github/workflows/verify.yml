@@ -35,15 +35,26 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s\n' "$PR_TITLE" | npm exec --yes --package=@commitlint/cli@19.8.1 -- commitlint --config .github/commitlint.config.cjs
+      - name: Set up pinned Rust toolchain
+        run: |
+          rustup toolchain install
+          rustc --version
+          cargo --version
+      - name: Check native CI tooling
+        run: |
+          cargo fmt --manifest-path tools/ci/Cargo.toml --check
+          cargo clippy --manifest-path tools/ci/Cargo.toml --all-targets --release --locked --offline -- -D warnings
+          cargo build --manifest-path tools/ci/Cargo.toml --release --locked --offline
+          cargo test --manifest-path tools/ci/Cargo.toml --release --locked --offline
       - name: Require changelog or dedicated release PR
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: node scripts/check-version.ts check "$BASE_SHA" "$(git rev-parse HEAD)"
+        run: tools/ci/target/release/release-policy check "$BASE_SHA" "$(git rev-parse HEAD)"
       - run: npm run test:synthetic-fixtures
-      - run: node --test tests/release-policy.node-test.ts
+      - run: node --test tests/release-policy.node-test.ts tests/release-policy-history.node-test.ts
       - run: bash tests/release-workflow.sh
 
   synthetic-e2e:
@@ -193,7 +204,9 @@ jobs:
           previous=$(git show "$BEFORE_SHA:VERSION")
           next=$(cat VERSION)
           if [[ "$previous" != "$next" ]]; then
-            node scripts/check-version.ts check "$BEFORE_SHA" "$GITHUB_SHA"
+            rustup toolchain install
+            cargo build --manifest-path tools/ci/Cargo.toml --release --locked --offline
+            tools/ci/target/release/release-policy check "$BEFORE_SHA" "$GITHUB_SHA"
             printf 'version=%s\n' "$next" >> "$GITHUB_OUTPUT"
           fi
       - name: Validate workflows

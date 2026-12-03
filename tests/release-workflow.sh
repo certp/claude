@@ -4,6 +4,7 @@ set -euo pipefail
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 repo_root=$(git rev-parse --show-toplevel)
+export CI_RELEASE_POLICY_BIN="$repo_root/tools/ci/target/release/release-policy"
 export GITHUB_REPOSITORY=test/release GH_TOKEN=test-token GITHUB_STEP_SUMMARY="$root/summary"
 export MOCK_STATE="$root/state.json"
 printf '[]\n' > "$MOCK_STATE"
@@ -57,10 +58,8 @@ cd "$root/work"
 git config user.name 'Release test'
 git config user.email 'release@example.invalid'
 git remote add origin "$root/remote.git"
-mkdir -p scripts src/core changelog
-cp "$repo_root"/scripts/{check-version.ts,release-bump.ts,prepare-release-pr.sh} scripts/
-cp "$repo_root/src/core/semver.ts" src/core/
-printf '{"type":"module"}\n' > package.json
+mkdir -p scripts changelog
+cp "$repo_root/scripts/prepare-release-pr.sh" scripts/
 printf '0.10.0\n' > VERSION
 printf '# Changelog\n\n## 0.10.0\n\n- Previous release.\n' > CHANGELOG.md
 printf '# Pending notes\n' > changelog/README.md
