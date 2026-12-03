@@ -23,60 +23,66 @@ async function ready(surface: Locator) {
 }
 
 for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
-  test(cert + ' real encrypted bank renders and grades a known answer', async ({ page, baseURL }) => {
-    const record = readRecords(cert).find(
-      (question) => question.explanations.en?.html && question.explanations.vi?.html,
-    );
-    assert.ok(record, 'Expected a record with both localized explanations');
-    await page.addInitScript(
-      ({ cert, id }) => {
-        const key = 'ccprac.v1.' + cert + '.learn';
-        if (localStorage.getItem(key)) return;
-        localStorage.setItem(
-          key,
-          JSON.stringify({
-            order: [id],
-            idx: 0,
-            ans: {},
-            checked: {},
-            topic: '',
-            shuffle: false,
-            optionOrders: null,
-          }),
-        );
-      },
-      { cert, id: record.id },
-    );
-    const workers: string[] = [];
-    page.on('worker', (worker) => workers.push(worker.url()));
-    await page.goto(baseURL + cert + '/learn/');
-    const card = page.locator('#main-slot .qcard');
-    await ready(card.locator('[data-surface-section="stem"]'));
-    expect(workers.some((url) => url.includes('question-bank.worker'))).toBe(true);
-    await expect(card.locator('[data-surface-section="explanation"]')).toHaveCount(0);
-    for (const choice of await card.locator('[data-surface-section="choice"]').all()) {
-      await ready(choice);
-    }
-    for (const key of record.correctChoiceIds) {
-      await card.locator('[data-opt="' + key + '"]').click();
-    }
-    await page.locator('#btn-check').click();
-    await expect(card.locator('.feedback')).toHaveClass(/\bok\b/);
-    await ready(card.locator('[data-surface-section="explanation"]'));
-    await expect
-      .poll(async () => {
-        const stored = await page.evaluate(() => localStorage.getItem('ccprac.memory.v1'));
-        if (!stored) return false;
+  test(
+    cert + ' real encrypted bank renders and grades a known answer',
+    async ({ page, baseURL }) => {
+      const record = readRecords(cert).find(
+        (question) => question.explanations.en?.html && question.explanations.vi?.html,
+      );
+      assert.ok(record, 'Expected a record with both localized explanations');
+      await page.addInitScript(
+        ({ cert, id }) => {
+          const key = 'ccprac.v1.' + cert + '.learn';
+          if (localStorage.getItem(key)) return;
+          localStorage.setItem(
+            key,
+            JSON.stringify({
+              order: [id],
+              idx: 0,
+              ans: {},
+              checked: {},
+              topic: '',
+              shuffle: false,
+              optionOrders: null,
+            }),
+          );
+        },
+        { cert, id: record.id },
+      );
+      const workers: string[] = [];
+      page.on('worker', (worker) => workers.push(worker.url()));
+      await page.goto(baseURL + cert + '/learn/');
+      const card = page.locator('#main-slot .qcard');
+      await ready(card.locator('[data-surface-section="stem"]'));
+      expect(workers.some((url) => url.includes('question-bank.worker'))).toBe(true);
+      await expect(card.locator('[data-surface-section="explanation"]')).toHaveCount(0);
+      for (const choice of await card.locator('[data-surface-section="choice"]').all()) {
+        await ready(choice);
+      }
+      for (const key of record.correctChoiceIds) {
+        await card.locator('[data-opt="' + key + '"]').click();
+      }
+      await page.locator('#btn-check').click();
+      await expect(card.locator('.feedback')).toHaveClass(/\bok\b/);
+      await ready(card.locator('[data-surface-section="explanation"]'));
+      await expect
+        .poll(async () => {
+          const stored = await page.evaluate(() => localStorage.getItem('ccprac.memory.v1'));
+          if (!stored) return false;
 
-        return validateMemoryLedger(JSON.parse(stored)).events.some(
-          (event) => event.cert === cert && event.questionId === record.id && event.correct,
-        );
-      })
-      .toBe(true);
-  });
+          return validateMemoryLedger(JSON.parse(stored)).events.some(
+            (event) => event.cert === cert && event.questionId === record.id && event.correct,
+          );
+        })
+        .toBe(true);
+    },
+  );
 }
 
-test('real encrypted exam grades one correct answer and renders review', async ({ page, baseURL }) => {
+test('real encrypted exam grades one correct answer and renders review', async ({
+  page,
+  baseURL,
+}) => {
   const records = readRecords('ccaf');
   const byId = new Map(records.map((record) => [record.id, record]));
   await page.goto(baseURL + 'ccaf/exam/');
@@ -84,7 +90,9 @@ test('real encrypted exam grades one correct answer and renders review', async (
   await page.locator('#btn-start').click();
   const card = page.locator('#main-slot .qcard');
   await ready(card.locator('[data-surface-section="stem"]'));
-  const session = await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.exam')!));
+  const session = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('ccprac.v1.ccaf.exam')!),
+  );
   const record = byId.get(session.ids[session.idx]);
   assert.ok(record, 'Expected current record in the real inventory');
   await expect(card.locator('[data-surface-section="explanation"]')).toHaveCount(0);
@@ -94,7 +102,9 @@ test('real encrypted exam grades one correct answer and renders review', async (
   await page.locator('#btn-submit').click();
   await page.locator('#modal-root [data-x="1"]').click();
   await expect(page.locator('#btn-retake')).toBeVisible();
-  const result = await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.exam')!));
+  const result = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('ccprac.v1.ccaf.exam')!),
+  );
   expect(result.correct).toBe(1);
   await page.locator('#btn-review-all').click();
   const review = page.locator('#exam-review .qcard');
