@@ -12,15 +12,17 @@
 
 /* Application theme tokens. Component layout lives in JSX utility classes. */
 :root {
-  --bg: #fafafa;
+  --bg: #f1f3f8;
   --surface: #ffffff;
   --surface-2: #f4f4f5;
   --ink: #18181b;
   --muted: #71717a;
-  --line: #e4e4e7;
+  --line: #e1e5ed;
   --primary: #4f46e5;
   --primary-ink: #fafafa;
   --primary-soft: #eef2ff;
+  --workspace: #f1f3f8;
+  --workspace-tint: #e8edfa;
   --ok: #15803d;
   --ok-soft: #f0fdf4;
   --bad: #dc2626;
@@ -38,6 +40,8 @@
 }
 @theme inline {
   --color-background: var(--bg);
+  --color-workspace: var(--workspace);
+  --color-workspace-tint: var(--workspace-tint);
   --color-foreground: var(--ink);
   --color-card: var(--surface);
   --color-card-foreground: var(--ink);
@@ -101,6 +105,8 @@
   [data-cert-theme] {
     --accent: var(--primary);
     --primary-soft: color-mix(in srgb, var(--primary) 12%, white);
+    --workspace: color-mix(in srgb, var(--primary) 4%, #f1f3f8);
+    --workspace-tint: color-mix(in srgb, var(--primary) 9%, #f1f3f8);
   }
   h1,
   h2,
