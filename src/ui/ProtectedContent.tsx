@@ -2,12 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { releaseSurfaceFrame } from '../catalog/question-surface';
 import type {
+  GlyphBox,
   QuestionPresentation,
   SurfaceRequest,
   SurfaceSection,
 } from '../catalog/question-surface';
-import { renderWorkerSurface } from '../catalog/question-worker-client';
+import { copyWorkerSelection, renderWorkerSurface } from '../catalog/question-worker-client';
 import { useUiTranslation } from '../core/i18n';
+import { SurfaceSelection } from './SurfaceSelection';
 
 type Props = {
   question: QuestionPresentation;
@@ -42,6 +44,12 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<{ key: string; status: 'loading' | 'ready' | 'error' }>();
   const [attempt, setAttempt] = useState(0);
+  const [geometry, setGeometry] = useState<{
+    key: string;
+    width: number;
+    height: number;
+    boxes: GlyphBox[];
+  }>();
   const order = JSON.stringify(question.o.map(({ k }) => k));
   const { id, cert, language } = question;
   const solution = section !== 'stem' && section !== 'choice';
@@ -99,6 +107,7 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
         fontStyle: style.fontStyle === 'italic' ? 'italic' : 'normal',
         fontFamily: style.fontFamily,
         color: style.color,
+        selectable: true,
       };
       const next = JSON.stringify(request);
       if (signature === next) return;
@@ -134,6 +143,11 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
             // Pixel readback has completed before publishing the ready state.
             target.dataset.renderWidth = String(request.width);
             retry = 0;
+            setGeometry(
+              frame.geometry
+                ? { key, width: frame.width, height: frame.height, boxes: frame.geometry }
+                : undefined,
+            );
             setState({ key, status: 'ready' });
           } catch {
             if (active && !controller.signal.aborted) {
@@ -196,7 +210,7 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
   return (
     <span
       ref={container}
-      className={'block w-full min-w-0 ' + (className ?? '')}
+      className={'relative block w-full min-w-0 ' + (className ?? '')}
       lang={solution ? (explanationLanguage ?? language) : language}
       data-surface-language={solution ? (explanationLanguage ?? language) : language}
       data-surface-section={section}
@@ -212,6 +226,21 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
         className="block h-0 w-full"
         style={{ visibility: hasPainted && status !== 'error' ? 'visible' : 'hidden' }}
       />
+      {status === 'ready' && geometry?.key === key && !!geometry.boxes.length && (
+        <SurfaceSelection
+          key={key}
+          geometry={geometry}
+          withinChoice={section === 'choice'}
+          read={(range, signal) =>
+            copyWorkerSelection(
+              { id, cert, language, explanationLanguage, reveal },
+              { section, choiceKey, order: JSON.parse(order) as string[] },
+              range,
+              signal,
+            )
+          }
+        />
+      )}
       {status === 'loading' && !hasPainted && (
         <span className="block text-xs text-muted">{t('question.surfaceLoading')}</span>
       )}

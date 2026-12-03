@@ -352,5 +352,11 @@
   "question.copyExplanation": "Sao chép giải thích",
   "question.copied": "Đã sao chép",
   "question.copyError": "Sao chép thất bại. Hãy thử lại.",
+  "question.selectionLabel": "Chọn văn bản",
+  "question.copySelection": "Sao chép đoạn đã chọn",
+  "question.highlightSelection": "Đánh dấu đoạn đã chọn",
+  "question.removeHighlight": "Bỏ đánh dấu",
+  "question.clearSelection": "Bỏ chọn văn bản",
+  "question.selectionCopied": "Đã sao chép đoạn đã chọn",
   "question.surfaceLabel": "Nội dung hiển thị được bảo vệ"
 }

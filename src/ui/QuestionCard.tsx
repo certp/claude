@@ -177,13 +177,13 @@ export function QuestionCard({
               ? 'sel'
               : 'default';
           const cls =
-            'opt group flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-base leading-relaxed transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-md:min-h-11 max-md:py-2.5 max-md:leading-normal ' +
+            'opt group flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-base leading-relaxed transition-colors duration-150 data-disabled:cursor-default disabled:cursor-default enabled:cursor-pointer max-md:min-h-11 max-md:py-2.5 max-md:leading-normal ' +
             {
               right: 'right border-ok/60 bg-ok-soft',
               wrong: 'wrong border-bad/60 bg-bad-soft',
               sel: 'sel border-primary bg-primary-soft ring-1 ring-primary',
               default:
-                'border-line bg-surface enabled:hover:border-primary/70 enabled:hover:bg-primary-soft/40 max-md:bg-workspace',
+                'border-line bg-surface [&:not([data-disabled]):not(:disabled):hover]:border-primary/70 [&:not([data-disabled]):not(:disabled):hover]:bg-primary-soft/40 max-md:bg-workspace',
             }[state];
 
           return (
@@ -194,6 +194,8 @@ export function QuestionCard({
               aria-label={'kind' in q ? L(i) : undefined}
               disabled={locked}
               pressed={chosen}
+              nativeButton={!('kind' in q)}
+              render={'kind' in q ? <div /> : undefined}
               onPressedChange={() => onSelect?.(op.k)}
             >
               <span

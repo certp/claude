@@ -27,6 +27,17 @@ export type SurfaceRequest = {
   fontStyle?: 'normal' | 'italic';
   fontFamily: string;
   color: string;
+  selectable?: boolean;
+};
+
+export type TextRange = { start: number; end: number };
+
+export type GlyphBox = TextRange & {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  word: TextRange;
 };
 
 export type SurfaceFrame = {
@@ -35,23 +46,40 @@ export type SurfaceFrame = {
   pixelHeight: number;
   width: number;
   height: number;
+  geometry?: GlyphBox[];
 };
 
-export type CopyRequest = {
-  copy: 'question' | 'explanation';
-  order: string[];
-};
+export type CopyRequest =
+  | { copy: 'question' | 'explanation'; order: string[] }
+  | (Pick<SurfaceRequest, 'section' | 'choiceKey' | 'order'> & TextRange & { copy: 'selection' });
+
+export function isSolutionSection(section: SurfaceSection) {
+  return section !== 'stem' && section !== 'choice';
+}
 
 export type PresentationRequest = 'presentation' | SurfaceRequest | CopyRequest;
 
 export function isCopyRequest(value: unknown): value is CopyRequest {
   if (!value || typeof value !== 'object') return false;
-  const request = value as Partial<CopyRequest>;
+  const request = value as Partial<
+    Pick<SurfaceRequest, 'section' | 'choiceKey' | 'order'> & TextRange
+  > & {
+    copy?: CopyRequest['copy'];
+  };
 
   return (
-    (request.copy === 'question' || request.copy === 'explanation') &&
     Array.isArray(request.order) &&
-    request.order.every((key) => typeof key === 'string')
+    request.order.every((key) => typeof key === 'string') &&
+    (request.copy === 'question' ||
+      request.copy === 'explanation' ||
+      (request.copy === 'selection' &&
+        isSectionRequest(request) &&
+        Number.isSafeInteger(request.start) &&
+        Number.isSafeInteger(request.end) &&
+        typeof request.start === 'number' &&
+        typeof request.end === 'number' &&
+        request.start >= 0 &&
+        request.end > request.start))
   );
 }
 
@@ -64,15 +92,22 @@ export function isSurfaceFrame(value: unknown): value is SurfaceFrame {
   );
 }
 
+function isSectionRequest(request: { section?: SurfaceSection; choiceKey?: string }) {
+  return (
+    ['stem', 'choice', 'explanation', 'tip', 'contrast', 'cues'].includes(request.section ?? '') &&
+    (request.section === 'choice'
+      ? typeof request.choiceKey === 'string'
+      : request.choiceKey === undefined)
+  );
+}
+
 export function isSurfaceRequest(value: unknown): value is SurfaceRequest {
   if (!value || typeof value !== 'object') return false;
   const request = value as Partial<SurfaceRequest>;
 
   return (
-    ['stem', 'choice', 'explanation', 'tip', 'contrast', 'cues'].includes(request.section ?? '') &&
-    (request.section === 'choice'
-      ? typeof request.choiceKey === 'string'
-      : request.choiceKey === undefined) &&
+    isSectionRequest(request) &&
+    (request.selectable === undefined || typeof request.selectable === 'boolean') &&
     Array.isArray(request.order) &&
     request.order.every((key) => typeof key === 'string') &&
     ['width', 'dpr', 'fontSize', 'lineHeight'].every((key) =>

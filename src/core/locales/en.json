@@ -352,5 +352,11 @@
   "question.copyExplanation": "Copy explanation",
   "question.copied": "Copied",
   "question.copyError": "Copy failed. Try again.",
+  "question.selectionLabel": "Select text",
+  "question.copySelection": "Copy selection",
+  "question.highlightSelection": "Highlight selection",
+  "question.removeHighlight": "Remove highlight",
+  "question.clearSelection": "Clear selection",
+  "question.selectionCopied": "Selection copied",
   "question.surfaceLabel": "Protected visual content"
 }
