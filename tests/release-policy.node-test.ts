@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { bumpFromTitle, fragmentBump, nextReleaseVersion } from '../scripts/release-bump.ts';
 
@@ -7,7 +12,18 @@ test('classifies Conventional Commit titles and requires explicit breaking marke
   assert.equal(bumpFromTitle('feat(ui): add navigation'), 'minor');
   assert.equal(bumpFromTitle('fix!: change saved data'), 'major');
   assert.equal(bumpFromTitle('feat(api)!: remove endpoint'), 'major');
-  for (const type of ['fix', 'perf', 'refactor', 'docs', 'ci', 'chore', 'build', 'style', 'test', 'revert']) {
+  for (const type of [
+    'fix',
+    'perf',
+    'refactor',
+    'docs',
+    'ci',
+    'chore',
+    'build',
+    'style',
+    'test',
+    'revert',
+  ]) {
     assert.equal(bumpFromTitle(type + ': update'), 'patch');
   }
   for (const title of ['update UI', 'feature: add UI', 'fix:', 'fix:  update', 'Fix: update']) {
@@ -33,4 +49,59 @@ test('grandfathers only explicitly listed pending fragments', () => {
   assert.throws(() => fragmentBump(old));
   assert.throws(() => fragmentBump('changelog/new-untyped.md', true));
   assert.equal(nextReleaseVersion('0.9.1', [old, 'changelog/patch-fix.md']), '0.10.0');
+});
+
+test('release CLI rejects mismatched PR bumps and manual version jumps', () => {
+  const root = mkdtempSync(join(tmpdir(), 'release-policy-'));
+  const script = fileURLToPath(new URL('../scripts/check-version.ts', import.meta.url));
+
+  const git = (...args: string[]) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' });
+
+  const cli = (...args: string[]) =>
+    execFileSync(process.execPath, [script, ...args], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: 'pipe',
+      env: { ...process.env, PR_TITLE: 'feat: add navigation' },
+    });
+
+  try {
+    git('init', '-q');
+    git('config', 'user.name', 'Release test');
+    git('config', 'user.email', 'release@example.invalid');
+    mkdirSync(join(root, 'changelog'));
+    writeFileSync(join(root, 'VERSION'), '0.9.1\n');
+    writeFileSync(join(root, 'CHANGELOG.md'), '# Changelog\n\n## Earlier deployments\n');
+    git('add', '.');
+    git('commit', '-qm', 'initial');
+    const base = git('rev-parse', 'HEAD').trim();
+    const patch = join(root, 'changelog/patch-navigation.md');
+    const minor = join(root, 'changelog/minor-navigation.md');
+    writeFileSync(patch, '- Add navigation.\n');
+    git('add', '.');
+    git('commit', '-qm', 'wrong bump');
+    assert.throws(() => cli('check', base, git('rev-parse', 'HEAD').trim()));
+    rmSync(patch);
+    writeFileSync(minor, '- Add navigation.\n');
+    git('add', '-A');
+    git('commit', '-qm', 'correct bump');
+    const pending = git('rev-parse', 'HEAD').trim();
+    cli('check', base, pending);
+    assert.equal(cli('next').trim(), '0.10.0');
+    assert.throws(() => cli('prepare', '0.9.2'));
+    assert.equal(readFileSync(join(root, 'VERSION'), 'utf8'), '0.9.1\n');
+    cli('prepare', 'auto');
+    assert.equal(readFileSync(join(root, 'VERSION'), 'utf8'), '0.10.0\n');
+    git('add', '-A');
+    git('commit', '-qm', 'release');
+    cli('check', pending, git('rev-parse', 'HEAD').trim());
+    assert.throws(() => cli('next'));
+    writeFileSync(join(root, 'VERSION'), '1.0.0\n');
+    git('add', 'VERSION');
+    git('commit', '-qm', 'wrong release');
+    assert.throws(() => cli('check', pending, git('rev-parse', 'HEAD').trim()));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

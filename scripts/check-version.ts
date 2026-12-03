@@ -53,7 +53,10 @@ function check(base: string, head: string) {
       'Only release PRs may edit CHANGELOG.md',
     );
     for (const path of pending) {
-      assert.ok(!changed.includes(path), 'Do not edit or delete an existing changelog entry: ' + path);
+      assert.ok(
+        !changed.includes(path),
+        'Do not edit or delete an existing changelog entry: ' + path,
+      );
     }
     const entries = changed.filter(
       (path) => path.startsWith('changelog/') && path !== 'changelog/README.md',
@@ -121,5 +124,7 @@ if (command === 'next' && !first) {
 } else if (command === 'check' && first && second) {
   check(first, second);
 } else {
-  throw new Error('Usage: check-version.ts check <base SHA> <head SHA> | next | prepare [auto|version]');
+  throw new Error(
+    'Usage: check-version.ts check <base SHA> <head SHA> | next | prepare [auto|version]',
+  );
 }
