@@ -14,9 +14,10 @@ import {
   normalizeLanguage,
   QUESTION_LANGUAGE_KEY,
   UI_LANGUAGE_KEY,
-  readingMode,
-  studyLanguage,
-  toggleReadingMode,
+  bilingualLocale,
+  bilingualStudyLanguage,
+  DISPLAY_LOCALES,
+  TRANSLATION_LOCALES,
 } from '../src/core/language';
 import en from '../src/core/locales/en.json';
 import vi from '../src/core/locales/vi.json';
@@ -82,15 +83,14 @@ test('explicit bilingual study mode is distinct from legacy both and active exam
   assert.equal(examLanguage('bilingual'), 'en');
 });
 
-test('reading mode and translation locale are independent of the interface', () => {
-  assert.equal(readingMode('en'), 'original');
-  assert.equal(readingMode('vi'), 'translation');
-  assert.equal(readingMode('bilingual'), 'bilingual');
-  assert.equal(studyLanguage('original', 'vi'), 'en');
-  assert.equal(studyLanguage('bilingual', 'vi'), 'bilingual');
-  assert.equal(studyLanguage('translation', 'vi'), 'vi');
-  assert.equal(toggleReadingMode('original', 'bilingual'), 'bilingual');
-  assert.equal(toggleReadingMode('bilingual', 'bilingual'), 'original');
-  assert.equal(toggleReadingMode('original', 'translation'), 'translation');
-  assert.equal(toggleReadingMode('translation', 'translation'), 'original');
+test('available study choices encode the selected translation without changing legacy preferences', () => {
+  assert.deepEqual(DISPLAY_LOCALES, ['en', 'vi']);
+  assert.deepEqual(TRANSLATION_LOCALES, ['vi']);
+  assert.equal(bilingualStudyLanguage('vi'), 'bilingual');
+  assert.equal(bilingualLocale('bilingual'), 'vi');
+  assert.equal(bilingualLocale('bilingual:vi'), 'vi');
+  assert.equal(normalizeStudyLanguage('bilingual:vi'), 'bilingual');
+  assert.equal(examLanguage('bilingual:vi'), 'en');
+  assert.equal(bilingualLocale('en'), undefined);
+  assert.equal(isStudyLanguage('bilingual:ja'), false);
 });

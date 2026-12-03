@@ -374,9 +374,7 @@ test('production full backup restore, exam resume, submission and review', async
   await page.locator('#memory-message').filter({ hasText: 'Khôi phục 1 mục' }).waitFor();
   assert.equal((await stored()).idx, 0);
   await enter('ccaf');
-  await page.locator('#settings-toggle').click();
-  await expect(page.locator('#language-select')).toContainText('Tiếng Việt');
-  await page.keyboard.press('Escape');
+  await expect(page.locator('#question-language-select')).toContainText('Tiếng Việt');
   // Keep this real navigation after the earlier SPA navigation and reload.
   // Playwright 1.56.1 crashed WebKit here; fixed in 1.57.0 (upstream #43949).
   await page.goto(appUrl + 'ccao/exam/');
@@ -618,9 +616,7 @@ test('language preference and memory history update across tabs', async ({
     );
   });
   await expect(tag).toContainText('Đúng 1');
-  await page.locator('#settings-toggle').click();
-  await expect(page.locator('#language-select')).toContainText('Tiếng Việt');
-  await page.keyboard.press('Escape');
+  await expect(page.locator('#question-language-select')).toContainText('Tiếng Việt');
   await other.close();
 });
 
@@ -1033,7 +1029,9 @@ test('shadcn settings and Select restore focus and preserve nested modal scroll 
   await expect(english).toBeFocused();
   await english.press('Enter');
   await expect(language).toContainText('English');
-  await expect(dialog.locator('#language-select')).toContainText('Tiếng Việt');
+  await expect(dialog.locator('#question-language-select')).toHaveCount(0);
+  await expect(dialog.locator('#explanation-language-select')).toHaveCount(0);
+  await expect(page.locator('#question-language-select')).toContainText('Tiếng Việt');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(dialog).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
@@ -1074,6 +1072,11 @@ async function chooseEnglish(page: Page, trigger: Locator, label: string, count 
   await english.press('Enter');
   await expect(options).toBeHidden();
   await expect(trigger).toContainText('English');
+}
+
+async function selectLanguage(page: Page, trigger: Locator, name: string) {
+  await trigger.click();
+  await page.getByRole('option', { name, exact: true }).click();
 }
 
 // Pin a translated record rather than depending on the first available question or editorial wording.
@@ -1117,7 +1120,8 @@ test('question and interface languages change independently', async ({ page, bas
   await page.context().addCookies([{ name: 'e2e-bank-test', value: randomUUID(), url: baseURL! }]);
   await page.addInitScript(() => {
     // A previously saved bilingual preference migrates to Vietnamese.
-    localStorage.setItem('ccprac.v1.lang', JSON.stringify('both'));
+    if (!localStorage.getItem('ccprac.v1.lang'))
+      localStorage.setItem('ccprac.v1.lang', JSON.stringify('both'));
   });
 
   async function requestedPacks() {
@@ -1142,13 +1146,8 @@ test('question and interface languages change independently', async ({ page, bas
   const vietnamese = await stem.innerText();
   expect(await requestedPacks()).toEqual(['core', 'questions-vi']);
   await expect(page.locator('#btn-peek')).toHaveCount(0);
-  const questionToggle = page.locator('#main-slot .qcard .qhead #question-language-toggle');
-  await expect(questionToggle).toHaveText('VI');
-  await page.locator('#settings-toggle').click();
-  await chooseEnglish(page, page.locator('#language-select'), 'Ngôn ngữ đề thi', 3);
-  await page.keyboard.press('Escape');
-  await expect(questionToggle).toHaveText('EN');
-  await expect(page.locator('.topbar #question-language-toggle')).toHaveCount(0);
+  const language = page.locator('#main-slot .qcard .qhead #question-language-select');
+  await chooseEnglish(page, language, 'Ngôn ngữ đề thi', 3);
   await expect(stem).not.toHaveText(vietnamese);
   await expect(stem).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
@@ -1156,10 +1155,7 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(stem.locator(':scope > div')).toHaveCount(1);
   expect(await requestedPacks()).toEqual(['core', 'questions-en', 'questions-vi']);
   const english = await stem.innerText();
-  await page.locator('#settings-toggle').click();
-  await page.locator('#language-select').click();
-  await page.getByRole('option', { name: 'English + Tiếng Việt', exact: true }).click();
-  await page.keyboard.press('Escape');
+  await selectLanguage(page, language, 'English + Tiếng Việt');
   await expect(stem.locator('[lang="en"]')).toHaveText(english);
   await expect(stem.locator('.question-translation')).toHaveText(vietnamese);
   await expect(stem.locator('.question-translation')).toHaveCSS('font-style', 'italic');
@@ -1177,33 +1173,13 @@ test('question and interface languages change independently', async ({ page, bas
   const selectedKey = await selectedChoice.getAttribute('data-opt');
   await selectedChoice.click();
   await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
-  await questionToggle.click();
-  await expect(questionToggle).toHaveText('EN');
-  await expect(stem).toHaveText(english);
-  await questionToggle.click();
-  await expect(stem.locator('.question-translation')).toBeVisible();
-  await page.locator('#question-reading-mode').click();
-  await page.getByRole('option', { name: 'Chỉ bản dịch · VI' }).click();
-  await expect(stem).toHaveText(vietnamese);
-  await questionToggle.click();
-  await expect(stem).toHaveText(english);
-  await questionToggle.click();
+  await selectLanguage(page, language, 'Tiếng Việt');
   await expect(stem).toHaveText(vietnamese);
   await expect(selectedChoice).toHaveAttribute('data-opt', selectedKey!);
   await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#settings-toggle').click();
-  await page.locator('#language-select').click();
-  await page.getByRole('option', { name: 'English', exact: true }).click();
-  await page.keyboard.press('Escape');
+  await selectLanguage(page, language, 'English');
   await expect(stem).toHaveText(english);
-  await questionToggle.click();
-  await expect(questionToggle).toHaveText('EN + VI');
-  await expect(stem.locator('.question-translation')).toHaveText(vietnamese);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   expect(await page.evaluate(() => localStorage.getItem('ccprac.v1.lang'))).toBe('"en"');
-  await questionToggle.click();
-  await expect(questionToggle).toHaveText('EN');
-  await expect(stem).toHaveText(english);
   const choices = page.locator('#main-slot [data-opt]');
   const check = page.locator('#btn-check');
   await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
@@ -1235,6 +1211,10 @@ test('question and interface languages change independently', async ({ page, bas
     'questions-en',
     'questions-vi',
   ]);
+  await page.reload();
+  await expect(language).toContainText('English');
+  await expect(stem).toBeVisible();
+  await expect(stem.locator('.question-translation')).toHaveCount(0);
 });
 
 test('exam preparation pins question locale independently of interface changes', async ({
@@ -1282,7 +1262,7 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   await expect(stem).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.locator('#settings-toggle').click();
-  await expect(page.locator('#explanation-language-select')).toContainText('Tiếng Việt');
+  await expect(page.locator('#header-actions #explanation-language-select')).toHaveCount(0);
   await page.keyboard.press('Escape');
   const english = await stem.innerText();
   const choices = page.locator('#main-slot [data-opt]');
@@ -1312,12 +1292,12 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   await expect(stem).toHaveCSS('font-size', '16px');
   await expect(choices.first()).toHaveCSS('font-size', '16px');
   await expect(explanation).toHaveCSS('font-size', '16px');
-  const toggle = page.locator('#explanation-language-toggle');
-  await expect(toggle).toContainText('English');
-  await toggle.click();
-  await expectExplanation(explanation, translated.en);
+  const toggle = page.locator('#explanation-language-select');
   await expect(toggle).toContainText('Tiếng Việt');
-  await toggle.click();
+  await selectLanguage(page, toggle, 'English');
+  await expectExplanation(explanation, translated.en);
+  await expect(toggle).toContainText('English');
+  await selectLanguage(page, toggle, 'Tiếng Việt');
   await expectExplanation(explanation, translated.vi);
   await expect(stem).toHaveText(english);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -1347,12 +1327,12 @@ test('revealed explanations switch quickly between Vietnamese and English', asyn
     await choices.nth(i).click();
     if (await check.isEnabled()) break;
   }
-  const toggle = page.locator('#explanation-language-toggle');
+  const toggle = page.locator('#explanation-language-select');
   await expect(toggle).toHaveCount(0);
   await check.click();
   const explanation = page.locator('#main-slot .why');
   await expectExplanation(explanation, translated.vi);
-  await expect(toggle).toContainText('English');
+  await expect(toggle).toContainText('Theo giao diện');
   await toggle.evaluate((element) => {
     window.scrollBy({ top: element.getBoundingClientRect().top - 180, behavior: 'instant' });
   });
@@ -1365,7 +1345,7 @@ test('revealed explanations switch quickly between Vietnamese and English', asyn
     }));
 
   const before = await geometry();
-  await toggle.click();
+  await selectLanguage(page, toggle, 'English');
   await expect(explanation.getByRole('status')).toHaveText('Đang tải giải thích…');
   await expect(explanation.locator(':scope > div')).toHaveCount(1);
   const loading = await geometry();
@@ -1376,8 +1356,8 @@ test('revealed explanations switch quickly between Vietnamese and English', asyn
   await expect(toggle).toBeInViewport();
   expect(Math.abs((await geometry()).top - before.top)).toBeLessThanOrEqual(2);
   await expect(stem).toHaveText(original);
-  await expect(toggle).toContainText('Tiếng Việt');
-  await toggle.click();
+  await expect(toggle).toContainText('English');
+  await selectLanguage(page, toggle, 'Tiếng Việt');
   await expectExplanation(explanation, translated.vi);
   await expect(stem).toHaveText(original);
   const response = await page.request.get(baseURL + '__e2e_bank_requests');
@@ -1413,8 +1393,8 @@ test('exam review explanation language change does not scroll to question header
   await page.locator('#btn-review-all').click();
   const review = page.locator('#exam-review');
   const explanation = review.locator('.why');
-  const toggle = review.locator('#explanation-language-toggle');
-  await expect(toggle).toContainText('English');
+  const toggle = review.locator('#explanation-language-select');
+  await expect(toggle).toContainText('Theo giao diện');
   await toggle.evaluate((element) => {
     window.scrollBy({ top: element.getBoundingClientRect().top - 180, behavior: 'instant' });
   });
@@ -1428,7 +1408,7 @@ test('exam review explanation language change does not scroll to question header
 
   const before = await geometry();
   const number = await review.locator('.qnum').innerText();
-  await toggle.click();
+  await selectLanguage(page, toggle, 'English');
   await expect(explanation.getByRole('status')).toHaveText('Đang tải giải thích…');
   const loading = await geometry();
   expect(Math.abs(loading.top - before.top)).toBeLessThanOrEqual(2);

@@ -10,7 +10,8 @@ test('learning focus layout keeps settings out of the reading area', async ({ pa
     await expect(page.locator('#header-actions')).toBeHidden();
     await expect(page.locator('#learn-filter')).toBeVisible();
     await page.locator('#settings-toggle').click();
-    await expect(page.locator('#language-select')).toBeVisible();
+    await expect(page.locator('#ui-language-select')).toBeVisible();
+    await expect(page.locator('#header-actions #question-language-select')).toHaveCount(0);
     await expect(page.locator('#header-actions #memory-filter')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(page.locator('#header-actions')).toBeHidden();

@@ -6,24 +6,27 @@ export const QUESTION_LANGUAGE_KEY = 'ccprac.v1.lang';
 export const UI_LANGUAGE_KEY = 'ccprac.v1.uiLang';
 
 export function isDisplayLanguage(value: unknown): value is DisplayLanguage {
-  return value === 'en' || value === 'vi';
+  return DISPLAY_LOCALES.some((locale) => locale === value);
 }
 
 export function normalizeLanguage(value: unknown): DisplayLanguage {
   // Legacy bilingual mode displayed Vietnamese first.
-  return value === 'en' ? 'en' : 'vi';
+  return isDisplayLanguage(value) ? value : 'vi';
 }
 
 export function isStudyLanguage(value: unknown): value is StudyLanguage {
-  return value === 'bilingual' || isDisplayLanguage(value);
+  return isDisplayLanguage(value) || bilingualLocale(value) !== undefined;
 }
 
 export function normalizeStudyLanguage(value: unknown): StudyLanguage {
-  return isStudyLanguage(value) ? value : normalizeLanguage(value);
+  const locale = bilingualLocale(value);
+  if (locale) return bilingualStudyLanguage(locale);
+
+  return isDisplayLanguage(value) ? value : normalizeLanguage(value);
 }
 
 export function examLanguage(value: StudyLanguage): DisplayLanguage {
-  return value === 'bilingual' ? 'en' : value;
+  return isDisplayLanguage(value) ? value : ORIGINAL_LOCALE;
 }
 
 export const EXPLANATION_LANGUAGE_KEY = 'ccprac.v1.explanationLang';
@@ -41,26 +44,29 @@ export function resolveExplanationLanguage(
   return isDisplayLanguage(value) ? value : uiLanguage;
 }
 
-// Reading mode is independent of the interface and the translation locale.
-// The legacy persisted study preference remains the adapter for EN/VI.
+// Register only locales with available content. Keep the legacy bilingual value
+// for EN + VI; additional pairs have their own stable persisted identifier.
 export const ORIGINAL_LOCALE = 'en';
+
+export const DISPLAY_LOCALES: readonly DisplayLanguage[] = ['en', 'vi'];
 
 export type TranslationLocale = Exclude<DisplayLanguage, typeof ORIGINAL_LOCALE>;
 
-export const TRANSLATION_LOCALES: readonly TranslationLocale[] = ['vi'];
+export const TRANSLATION_LOCALES = DISPLAY_LOCALES.filter(
+  (locale): locale is TranslationLocale => locale !== ORIGINAL_LOCALE,
+);
 
-export type ReadingMode = 'original' | 'bilingual' | 'translation';
+export const LOCALE_LABELS: Record<DisplayLanguage, string> = {
+  en: 'English',
+  vi: 'Tiếng Việt',
+};
 
-export function readingMode(language: StudyLanguage): ReadingMode {
-  if (language === 'bilingual') return 'bilingual';
-
-  return language === ORIGINAL_LOCALE ? 'original' : 'translation';
+export function bilingualStudyLanguage(locale: TranslationLocale): StudyLanguage {
+  return locale === 'vi' ? 'bilingual' : `bilingual:${locale}`;
 }
 
-export function studyLanguage(mode: ReadingMode, locale: TranslationLocale): StudyLanguage {
-  return mode === 'original' ? ORIGINAL_LOCALE : mode === 'bilingual' ? 'bilingual' : locale;
-}
-
-export function toggleReadingMode(mode: ReadingMode, assisted: Exclude<ReadingMode, 'original'>) {
-  return mode === 'original' ? assisted : 'original';
+export function bilingualLocale(value: unknown): TranslationLocale | undefined {
+  return TRANSLATION_LOCALES.find(
+    (locale) => value === bilingualStudyLanguage(locale) || value === `bilingual:${locale}`,
+  );
 }

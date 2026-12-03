@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-import { TRANSLATION_LOCALES, type TranslationLocale } from '../core/language';
 import { readQuestionDisplay } from './question-reader';
 import type {
   DisplayLanguage,
@@ -34,12 +33,11 @@ export function useQuestionReader(
   reveal: boolean,
   language: StudyLanguage = 'en',
   explanationLanguage?: DisplayLanguage,
-  translationLocale: TranslationLocale = TRANSLATION_LOCALES[0],
 ) {
   const [attempt, setAttempt] = useState(0);
   const solutionLanguage = reveal ? explanationLanguage : undefined;
   const scope = JSON.stringify([id, reveal]);
-  const display = JSON.stringify([language, language === 'bilingual' ? translationLocale : null]);
+  const display = language;
   const key = JSON.stringify([scope, display, solutionLanguage, attempt]);
   const [state, setState] = useState<QuestionReadState>();
   useEffect(() => {
@@ -52,7 +50,6 @@ export function useQuestionReader(
       controller.signal,
       language,
       solutionLanguage,
-      translationLocale,
     ).then(
       (value) => {
         if (controller.signal.aborted) return;
@@ -69,7 +66,7 @@ export function useQuestionReader(
     );
 
     return () => controller.abort();
-  }, [bank, id, reveal, language, translationLocale, solutionLanguage, key, scope, display]);
+  }, [bank, id, reveal, language, solutionLanguage, key, scope, display]);
 
   // Retain only the same question and reveal scope; never leak a revealed answer
   // into an unrevealed view or retain content from a different question/bank.
