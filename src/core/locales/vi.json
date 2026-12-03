@@ -1,4 +1,11 @@
 {
+  "cert.synthetic.description": "Chỉ dùng để kiểm thử. Không phải đề thi chứng chỉ.",
+  "domain.synthetic.d1": "Tự động hóa kho",
+  "domain.synthetic.d2": "Hệ thống thư viện",
+  "domain.synthetic.d3": "Cảm biến nhà kính",
+  "domain.synthetic.d4": "Điều phối tàu",
+  "domain.synthetic.d5": "Đo lường thời tiết",
+  "domain.synthetic.d6": "Báo cáo kiểm kê",
   "language": "Ngôn ngữ",
   "english": "English",
   "vietnamese": "Tiếng Việt",

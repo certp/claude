@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
 import { useStorageNotice } from '../ui/StorageNotice';
+import { useContentCert } from './ContentLanguageScope';
 import { i18n } from './i18n';
 import {
   EXPLANATION_LANGUAGE_KEY,
@@ -10,7 +11,9 @@ import {
   examLanguage,
   isExplanationPreference,
   normalizeUiLanguage,
-  normalizeStudyLanguage,
+  contentLanguageKey,
+  contentLocales,
+  scopedStudyLanguage,
   resolveExplanationLanguage,
   type ExplanationPreference,
 } from './language';
@@ -19,6 +22,8 @@ import { useStorageSnapshot } from './useStorageSnapshot';
 
 const questionLanguageKeys = [QUESTION_LANGUAGE_KEY];
 const explanationLanguageKeys = [EXPLANATION_LANGUAGE_KEY];
+const syntheticQuestionLanguageKeys = [QUESTION_LANGUAGE_KEY + '.synthetic'];
+const syntheticExplanationLanguageKeys = [EXPLANATION_LANGUAGE_KEY + '.synthetic'];
 
 export function useUiLanguage() {
   const { i18n: instance } = useTranslation('practice', { i18n });
@@ -33,12 +38,14 @@ export function useUiLanguage() {
 }
 
 export function useStudyQuestionLanguage() {
-  const [stored] = useStorageSnapshot(questionLanguageKeys);
+  const cert = useContentCert();
+  const key = contentLanguageKey(QUESTION_LANGUAGE_KEY, cert);
+  const [stored] = useStorageSnapshot(key === QUESTION_LANGUAGE_KEY ? questionLanguageKeys : syntheticQuestionLanguageKeys);
   const report = useStorageNotice();
-  const language = normalizeStudyLanguage(stored);
+  const language = scopedStudyLanguage(stored, cert);
 
   function setLanguage(next: StudyLanguage) {
-    if (!LS.set(QUESTION_LANGUAGE_KEY, next)) report('storage.language');
+    if (!LS.set(key, next)) report('storage.language');
   }
 
   return [language, setLanguage] as const;
@@ -51,14 +58,17 @@ export function useQuestionLanguage() {
 }
 
 export function useExplanationLanguage() {
-  const [stored] = useStorageSnapshot(explanationLanguageKeys);
+  const cert = useContentCert();
+  const key = contentLanguageKey(EXPLANATION_LANGUAGE_KEY, cert);
+  const [stored] = useStorageSnapshot(key === EXPLANATION_LANGUAGE_KEY ? explanationLanguageKeys : syntheticExplanationLanguageKeys);
   const [uiLanguage] = useUiLanguage();
   const report = useStorageNotice();
-  const preference = isExplanationPreference(stored) ? stored : 'auto';
+  const preference = isExplanationPreference(stored) &&
+    (stored === 'auto' || contentLocales(cert).includes(stored)) ? stored : 'auto';
   const language = resolveExplanationLanguage(preference, uiLanguage);
 
   function setPreference(next: ExplanationPreference) {
-    if (!LS.set(EXPLANATION_LANGUAGE_KEY, next)) report('storage.language');
+    if (!LS.set(key, next)) report('storage.language');
   }
 
   return [language, preference, setPreference] as const;

@@ -1,4 +1,5 @@
-import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
+import { PREVIEW_BANK, SYNTHETIC_CERT } from '../catalog/bank-profile';
+import type { CertId, DisplayLanguage, StudyLanguage } from '../catalog/types';
 
 // Preserve the existing question-language preference and old backup files.
 export const QUESTION_LANGUAGE_KEY = 'ccprac.v1.lang';
@@ -63,7 +64,9 @@ export const ORIGINAL_LOCALE = 'en';
 declare const __SYNTHETIC_BANK__: boolean;
 
 export const DISPLAY_LOCALES: readonly DisplayLanguage[] =
-  typeof __SYNTHETIC_BANK__ !== 'undefined' && __SYNTHETIC_BANK__ ? ['en', 'vi', 'ja'] : UI_LOCALES;
+  (typeof __SYNTHETIC_BANK__ !== 'undefined' && __SYNTHETIC_BANK__) || PREVIEW_BANK
+    ? ['en', 'vi', 'ja']
+    : UI_LOCALES;
 
 export type TranslationLocale = Exclude<DisplayLanguage, typeof ORIGINAL_LOCALE>;
 
@@ -85,4 +88,19 @@ export function bilingualLocale(value: unknown): TranslationLocale | undefined {
   return TRANSLATION_LOCALES.find(
     (locale) => value === bilingualStudyLanguage(locale) || value === `bilingual:${locale}`,
   );
+}
+
+export function contentLocales(cert?: CertId): readonly DisplayLanguage[] {
+  return PREVIEW_BANK && cert !== SYNTHETIC_CERT ? UI_LOCALES : DISPLAY_LOCALES;
+}
+
+export function contentLanguageKey(key: string, cert?: CertId) {
+  return PREVIEW_BANK && cert === SYNTHETIC_CERT ? key + '.synthetic' : key;
+}
+
+export function scopedStudyLanguage(value: unknown, cert?: CertId): StudyLanguage {
+  const language = normalizeStudyLanguage(value);
+  const locale = bilingualLocale(language) ?? examLanguage(language);
+
+  return contentLocales(cert).includes(locale) ? language : 'vi';
 }

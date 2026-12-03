@@ -2,6 +2,7 @@ import { createRoute, notFound } from '@tanstack/react-router';
 
 import { certById } from '../catalog/certificates.ts';
 import { isCertId, loadQuestionBank } from '../catalog/question-bank';
+import { ContentLanguageScope } from '../core/ContentLanguageScope';
 import { translate } from '../core/i18n';
 import { PracticePage, PracticeStatus } from '../ui/PracticePage';
 import { Route as rootRoute } from './__root';
@@ -37,11 +38,13 @@ function CoursePage() {
   const { cert, mode, bank } = Route.useLoaderData();
 
   return (
-    <PracticePage
-      key={cert.id + ':' + mode}
-      cert={cert}
-      mode={mode}
-      bank={bank}
-    />
+    <ContentLanguageScope value={cert.id}>
+      <PracticePage
+        key={cert.id + ':' + mode}
+        cert={cert}
+        mode={mode}
+        bank={bank}
+      />
+    </ContentLanguageScope>
   );
 }

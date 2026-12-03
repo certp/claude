@@ -1,4 +1,11 @@
 {
+  "cert.synthetic.description": "Synthetic testing only. Not a certification exam.",
+  "domain.synthetic.d1": "Warehouse automation",
+  "domain.synthetic.d2": "Library systems",
+  "domain.synthetic.d3": "Greenhouse sensors",
+  "domain.synthetic.d4": "Train routing",
+  "domain.synthetic.d5": "Weather measurement",
+  "domain.synthetic.d6": "Inventory reporting",
   "language": "Language",
   "english": "English",
   "vietnamese": "Tiếng Việt",

@@ -1,6 +1,7 @@
 import type { CertId, PracticeMode, Language, StudyLanguage } from '../catalog/types';
 import {
   EXPLANATION_LANGUAGE_KEY,
+  contentLocales,
   isDisplayLanguage,
   isUiLanguage,
   isExplanationPreference,
@@ -156,7 +157,7 @@ function backupSession(value: unknown, cert: string, mode: string) {
       throw backupError();
     if (has('domains') && !backupIds(value.domains)) throw backupError();
     if (has('practice') && typeof value.practice !== 'boolean') throw backupError();
-    if (has('language') && (value.phase === 'intro' || !isDisplayLanguage(value.language)))
+    if (has('language') && (value.phase === 'intro' || (!isDisplayLanguage(value.language) || !contentLocales(cert as CertId).includes(value.language))))
       throw backupError();
     if (has('flagged') && (value.phase === 'intro' || !backupIds(value.flagged)))
       throw backupError();

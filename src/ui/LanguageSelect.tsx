@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
 import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
+import { useContentCert } from '../core/ContentLanguageScope';
 import { i18n } from '../core/i18n';
 import {
   bilingualStudyLanguage,
-  DISPLAY_LOCALES,
+  contentLocales,
   isDisplayLanguage,
   isExplanationPreference,
   isStudyLanguage,
@@ -38,15 +39,16 @@ type LanguageSelectProps = { id: string; disabled?: boolean; compact?: boolean }
 export function LanguageSelect(props: LanguageSelectProps) {
   const { id, kind, language, disabled = false, compact = false } = props;
   const { t } = useTranslation('practice', { i18n });
+  const locales = contentLocales(useContentCert());
   const label = t(kind === 'study' ? 'language.question' : `language.${kind}`);
   const languageOptions = [
     ...(kind === 'explanation' ? [{ value: 'auto', label: t('language.followUi') }] : []),
-    ...(kind === 'ui' ? UI_LOCALES : DISPLAY_LOCALES).map((locale) => ({
+    ...(kind === 'ui' ? UI_LOCALES : locales).map((locale) => ({
       value: locale,
       label: LOCALE_LABELS[locale],
     })),
     ...(kind === 'study'
-      ? TRANSLATION_LOCALES.map((locale) => ({
+      ? TRANSLATION_LOCALES.filter((locale) => locales.includes(locale)).map((locale) => ({
           value: bilingualStudyLanguage(locale),
           label: LOCALE_LABELS[ORIGINAL_LOCALE] + ' + ' + LOCALE_LABELS[locale],
         }))
