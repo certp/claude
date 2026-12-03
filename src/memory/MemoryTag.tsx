@@ -37,7 +37,9 @@ export function MemoryTag({ cert, id, deadline }: { cert: string; id: string; de
           {t('learn.incorrectCount', { count: tag.wrong })}
         </span>{' '}
         ·{' '}
-        <span className="memory-right text-ok">{t('learn.correctCount', { count: tag.right })}</span>
+        <span className="memory-right text-ok">
+          {t('learn.correctCount', { count: tag.right })}
+        </span>
       </span>
       {tag.reviewLabel && <span>· {tag.reviewLabel}</span>}
       {tag.readiness === 'ready' && <span className="text-ok">{t('memory.expectedReady')}</span>}
