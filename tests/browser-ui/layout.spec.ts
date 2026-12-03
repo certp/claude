@@ -45,7 +45,10 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
   for (const width of [320, 390, 1024, 1100]) {
     await page.setViewportSize({ width, height: 844 });
     const header = await page.locator('.topbar').boundingBox();
-    assert.ok(header && header.height <= (width > 760 && width < 1024 ? 120 : 72), 'Compact responsive toolbar');
+    assert.ok(
+      header && header.height <= (width > 760 && width < 1024 ? 120 : 72),
+      'Compact responsive toolbar',
+    );
     await page.locator('#settings-toggle').click();
     const language = page.locator('#ui-language-select');
     await language.focus();
