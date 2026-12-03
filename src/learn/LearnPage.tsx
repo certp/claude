@@ -60,6 +60,7 @@ export function LearnPage({
     applyFilters,
     reset,
   } = model;
+  const resultReady = checked && q !== null && hasSolution(q);
 
   return (
     <div aria-busy={pending}>
@@ -158,7 +159,7 @@ export function LearnPage({
                       selected={selected}
                       checked={checked}
                       mode="learn"
-                      showResult={checked}
+                      showResult={resultReady}
                       onSelect={select}
                       headerAction={
                         model.canSwitchQuestionLanguage && (
@@ -189,6 +190,13 @@ export function LearnPage({
                           retry: retryQuestion,
                         }}
                       />
+                    ) : checked ? (
+                      <div className="mt-3.5 text-sm text-muted">
+                        <QuestionLoadError
+                          loading={!questionError}
+                          retry={retryQuestion}
+                        />
+                      </div>
                     ) : (
                       q.m > 1 && (
                         <div className="hint mt-3.5 text-[13px] text-muted">
@@ -208,7 +216,7 @@ export function LearnPage({
                       <Icon name="arrowL" />
                       {t('exam.previous')}
                     </Button>
-                    {checked ? (
+                    {resultReady ? (
                       <Button
                         variant="default"
                         className="btn primary min-h-11 flex-1 font-semibold sm:flex-none"
@@ -223,11 +231,13 @@ export function LearnPage({
                         variant="default"
                         className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:flex-none sm:px-3"
                         id="btn-check"
-                        disabled={pending || selected.length !== q.m}
+                        disabled={pending || checked || selected.length !== q.m}
                         onClick={check}
                       >
                         <Icon name="check" />
-                        {pending ? t('learn.checkingShort') : t('learn.check')}{' '}
+                        {pending || (checked && !questionError)
+                          ? t('learn.checkingShort')
+                          : t('learn.check')}{' '}
                         <span className="kbd rounded-[5px] border border-current px-1.5 text-[11px] max-[760px]:hidden">
                           Enter
                         </span>

@@ -1326,6 +1326,22 @@ test('explicit Vietnamese explanation with English UI and question loads only th
     localStorage.setItem('ccprac.v1.explanationLang', JSON.stringify('vi'));
   });
   await seedBilingualProfessionalRound(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (...args: Parameters<Worker['postMessage']>) {
+      const request = args[0];
+      if (Array.isArray(request) && request[4] === true && request[7] === 'presentation') {
+        Reflect.set(window, '__releaseReveal', () => {
+          Worker.prototype.postMessage = post;
+          Reflect.apply(post, this, args);
+        });
+
+        return;
+      }
+      Reflect.apply(post, this, args);
+    };
+  });
   await page.goto(baseURL + 'ccap/learn/');
   const stem = page.locator('#main-slot .qtext');
   await expect(stem).toBeVisible();
@@ -1340,9 +1356,33 @@ test('explicit Vietnamese explanation with English UI and question loads only th
     await choices.nth(i).click();
     if (await check.isEnabled()) break;
   }
+  const surfaces = page.locator('#main-slot .qcard canvas');
+  const surfaceHosts = page.locator('#main-slot .qcard [data-surface-status]');
+  await expect(surfaceHosts.first()).toHaveAttribute('data-surface-status', 'ready');
+  await expect(page.locator('#main-slot .qcard [data-surface-status="loading"]')).toHaveCount(0);
+  const count = await surfaces.count();
+  await surfaces.evaluateAll((nodes) => {
+    nodes.forEach((node) => node.setAttribute('data-reveal-continuity', 'original'));
+  });
   await check.click();
+  await expect.poll(() => page.evaluate(() => typeof Reflect.get(window, '__releaseReveal'))).toBe(
+    'function',
+  );
+  await expect(check).toBeDisabled();
+  await expect(page.locator('#main-slot .qcard .qtext')).toBeVisible();
+  await expect(surfaces).toHaveCount(count);
+  await expect(page.locator('canvas[data-reveal-continuity="original"]')).toHaveCount(count);
+  await expect(page.locator('#main-slot .qcard [data-surface-status="ready"]')).toHaveCount(count);
+  await expect.poll(() => stemPixels(stem, 'en')).toBe(english);
+  await expect(page.locator('#main-slot .why')).toHaveCount(0);
+  await page.evaluate(() => {
+    const release = Reflect.get(window, '__releaseReveal');
+    Reflect.deleteProperty(window, '__releaseReveal');
+    release();
+  });
   const explanation = page.locator('#main-slot .why');
   await explanationPixels(explanation, 'vi');
+  await expect(page.locator('canvas[data-reveal-continuity="original"]')).toHaveCount(count);
   await expect.poll(() => stemPixels(stem, 'en')).toBe(english);
   const response = await page.request.get(baseURL + '__e2e_bank_requests');
   expect(response.ok()).toBe(true);

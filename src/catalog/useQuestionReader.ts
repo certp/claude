@@ -74,8 +74,8 @@ export function useQuestionReader(
 ) {
   const [attempt, setAttempt] = useState(0);
   const solutionLanguage = reveal ? explanationLanguage : undefined;
-  const scope = JSON.stringify([id, reveal, language]);
-  const key = JSON.stringify([scope, solutionLanguage, attempt]);
+  const scope = JSON.stringify([id, language]);
+  const key = JSON.stringify([scope, reveal, solutionLanguage, attempt]);
   const [state, setState] = useState<QuestionReadState>();
   useEffect(() => {
     if (!id) return;
@@ -103,7 +103,8 @@ export function useQuestionReader(
     return () => controller.abort();
   }, [bank, id, reveal, language, solutionLanguage, key, scope]);
   const current = id && state?.bank === bank && state.key === key ? state : undefined;
-  // Keep the already revealed question and answer key on a solution-only change.
+  // Keep the same question and its mounted surfaces while revealing the answer or
+  // changing the solution locale. Never reuse a revealed view for a hidden request.
   // Never render an old explanation or tip while the requested locale is loading.
   const previous =
     !current && reveal && id && state?.bank === bank && state.scope === scope && state.value
