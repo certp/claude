@@ -91,7 +91,9 @@ export function ExamDeadline({
             size="sm"
             variant="outline"
             aria-label={active ? t('memory.untilExam', { remaining }) : t('memory.whenExam')}
-            className="min-w-0 justify-start gap-1.5 px-2 tabular-nums max-[760px]:size-11 max-[760px]:justify-center max-[760px]:border-transparent max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:shadow-none"
+            title={active ? t('memory.untilExam', { remaining }) : t('memory.whenExam')}
+            data-active={active}
+            className="min-w-0 justify-start gap-1.5 px-2 tabular-nums max-[760px]:min-w-11 max-[760px]:justify-center max-[760px]:bg-card max-[760px]:data-[active=true]:border-primary/50 max-[760px]:data-[active=true]:bg-primary-soft max-[760px]:data-[active=true]:text-primary"
           >
             <CalendarClock
               className="size-4"
@@ -100,6 +102,7 @@ export function ExamDeadline({
             <span className="truncate max-[760px]:sr-only">
               {active ? t('memory.untilExam', { remaining }) : t('memory.whenExam')}
             </span>
+            <span className="hidden min-[390px]:max-[760px]:inline">{t('memory.examShort')}</span>
           </Button>
         }
       />
