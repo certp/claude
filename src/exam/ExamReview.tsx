@@ -172,16 +172,16 @@ export function ExamReviewContent({
         aria-label={t('exam.filter')}
       >
         {filters.map(([value, label]) => (
-          <button
+          <Button
             key={value}
-            type="button"
-            className="review-filter cursor-pointer rounded-full border border-line bg-surface px-3 py-2 text-[13px] font-bold text-muted hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-sm max-[760px]:min-h-11"
+            variant={filter === value ? 'default' : 'secondary'}
+            className="review-filter px-3 text-[13px] font-semibold"
             data-review-filter={value}
             aria-pressed={filter === value}
             onClick={() => onReview(value)}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
       {id && !question ? (

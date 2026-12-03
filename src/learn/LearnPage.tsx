@@ -120,7 +120,7 @@ export function LearnPage({
           <main
             className={
               practiceMainClass +
-              ' mx-auto w-full max-w-[1240px] max-[1024px]:max-w-[900px] min-[1800px]:max-w-[1440px] min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1024px]:gap-2'
+              ' mx-auto w-full max-w-[1240px] max-[1024px]:max-w-[900px] min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1024px]:gap-2 min-[1800px]:max-w-[1440px]'
             }
           >
             <div
@@ -228,10 +228,10 @@ export function LearnPage({
                       )
                     )}
                   </Card>
-                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[760px]:px-2 max-[1024px]:flex-nowrap max-[1024px]:justify-start max-[1024px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-[1024px]:shadow-none max-[1024px]:[&>#btn-check:disabled]:bg-primary-soft max-[1024px]:[&>#btn-check:disabled]:text-primary [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100 max-[1024px]:[&>button:disabled]:border-transparent">
+                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[1024px]:flex-nowrap max-[1024px]:justify-start max-[1024px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-[1024px]:shadow-none max-[760px]:px-2">
                     <Button
-                      variant="outline"
-                      className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary max-[1024px]:size-11 max-[1024px]:border-transparent max-[1024px]:bg-secondary max-[1024px]:px-0"
+                      variant="secondary"
+                      className="btn min-h-11 px-3 font-semibold max-[1024px]:size-11 max-[1024px]:px-0"
                       id="btn-prev"
                       aria-label={t('exam.previous')}
                       disabled={s.idx === 0}
@@ -248,9 +248,9 @@ export function LearnPage({
                         <DrawerTrigger
                           render={
                             <Button
-                              variant="outline"
+                              variant="secondary"
                               id="learn-map-open"
-                              className="size-11 shrink-0 border-transparent bg-secondary px-0 shadow-none min-[761px]:size-auto min-[761px]:min-h-11 min-[761px]:px-3"
+                              className="size-11 shrink-0 px-0 min-[761px]:size-auto min-[761px]:min-h-11 min-[761px]:px-3"
                               aria-label={t('common.questionList')}
                             >
                               <LayoutGrid
@@ -338,7 +338,7 @@ function LearnQuickActions({ model, onAction }: { model: LearnModel; onAction?: 
     <>
       <Button
         variant="outline"
-        className="min-h-11 flex-1 px-2 max-[1024px]:justify-start sm:flex-none min-[1024px]:min-h-9"
+        className="min-h-11 flex-1 px-2 max-[1024px]:justify-start min-[1024px]:min-h-9 sm:flex-none"
         id="btn-reshuffle"
         aria-label={priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         title={priorityOrder ? t('learn.shuffleAnswersHelp') : t('learn.shuffleHelp')}

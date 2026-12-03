@@ -23,7 +23,8 @@ export const learnLayoutClass =
   workspaceLayoutClass +
   ' min-[1024px]:grid-cols-[200px_minmax(0,1fr)] min-[1536px]:max-[1799px]:grid-cols-[240px_minmax(0,1fr)] min-[1800px]:grid-cols-[320px_minmax(0,1fr)]';
 
-export const practiceMainClass = 'main flex min-w-0 flex-col gap-4 max-[760px]:gap-2 min-[761px]:max-[1024px]:gap-3';
+export const practiceMainClass =
+  'main flex min-w-0 flex-col gap-4 max-[760px]:gap-2 min-[761px]:max-[1024px]:gap-3';
 
 export const questionPanelClass =
   'panel qcard rounded-2xl border border-border bg-card p-4 min-[1536px]:p-6 shadow-sm max-[1024px]:shadow-none max-[760px]:rounded-xl max-[760px]:p-3';

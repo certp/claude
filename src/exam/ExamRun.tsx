@@ -208,7 +208,7 @@ export function ExamRun({
                 className={
                   marked
                     ? 'size-11 border-warn bg-warn text-warn-foreground hover:bg-warn hover:text-warn-foreground sm:size-9'
-                    : 'size-11 border-muted text-foreground sm:size-9'
+                    : 'size-11 sm:size-9'
                 }
               >
                 <Bookmark className={marked ? 'size-4 fill-current' : 'size-4'} />
@@ -219,7 +219,7 @@ export function ExamRun({
                 size="icon"
                 aria-label={t('exam.clearSelection')}
                 title={t('exam.clearSelection')}
-                className="size-11 border-muted text-foreground disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100 sm:size-9"
+                className="size-11 sm:size-9"
                 disabled={!selected.length}
                 onClick={clearAnswer}
               >
@@ -227,10 +227,10 @@ export function ExamRun({
               </Button>
             </div>
           </header>
-          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[1024px]:grid-cols-[200px_minmax(0,1fr)] min-[1024px]:gap-4 min-[1024px]:p-4 min-[1024px]:[&>.side]:top-[108px] min-[1024px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
+          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3 min-[1024px]:grid-cols-[200px_minmax(0,1fr)] min-[1024px]:gap-4 min-[1024px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[1024px]:[&>.side]:top-[108px] min-[1024px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
             {!mobile && navigator}
             <main
-              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-[1024px]:max-w-[900px] min-[1800px]:max-w-[1240px] min-[1024px]:pb-0"
+              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-[1024px]:max-w-[900px] min-[1024px]:pb-0 min-[1800px]:max-w-[1240px]"
               id="main-slot"
             >
               {q ? (
@@ -262,11 +262,11 @@ export function ExamRun({
               )}
               <nav
                 aria-label={t('exam.navigate')}
-                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[1024px]:sticky min-[1024px]:mt-2 min-[1024px]:grid-cols-2 min-[1024px]:rounded-xl min-[1024px]:border min-[1024px]:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"
+                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[1024px]:sticky min-[1024px]:mt-2 min-[1024px]:grid-cols-2 min-[1024px]:rounded-xl min-[1024px]:border min-[1024px]:p-2"
               >
                 <Button
-                  variant="outline"
-                  className="btn min-h-11 border-muted bg-card px-2 font-semibold"
+                  variant="secondary"
+                  className="btn min-h-11 px-2 font-semibold"
                   id="btn-prev"
                   disabled={s.idx === 0}
                   onClick={() => go(s.idx - 1)}
@@ -277,9 +277,9 @@ export function ExamRun({
                 <DrawerTrigger
                   render={
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       id="exam-map-open"
-                      className="min-h-11 border-muted px-2 min-[1024px]:hidden"
+                      className="min-h-11 px-2 min-[1024px]:hidden"
                     >
                       <LayoutGrid className="size-4" />
                       {s.idx + 1}/{n}

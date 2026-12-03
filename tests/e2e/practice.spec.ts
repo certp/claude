@@ -39,18 +39,18 @@ const events = [
 const v1 = { ...api.emptyMemoryLedger(), events };
 const expected = api.validateMemoryLedger(v1).events;
 
-async function mixedThemeColor(page: Page, accent: string, percent: number) {
+async function mixedThemeColor(page: Page, accent: string, percent: number, base = '#fdfcfb') {
   return page.evaluate(
-    ({ accent, percent }) => {
+    ({ accent, percent, base }) => {
       const probe = document.createElement('span');
-      probe.style.color = `color-mix(in srgb, ${accent} ${percent}%, #fdfcfb)`;
+      probe.style.color = `color-mix(in srgb, ${accent} ${percent}%, ${base})`;
       document.body.append(probe);
       const color = getComputedStyle(probe).color;
       probe.remove();
 
       return color;
     },
-    { accent, percent },
+    { accent, percent, base },
   );
 }
 
@@ -202,7 +202,13 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
             check.boundingBox(),
           ]);
 
-          return !!back && !!map && !!primary && map.x - back.x - back.width <= 12 && primary.x > map.x + map.width;
+          return (
+            !!back &&
+            !!map &&
+            !!primary &&
+            map.x - back.x - back.width <= 12 &&
+            primary.x > map.x + map.width
+          );
         })
         .toBe(true);
     } else if (width >= 1024) {
@@ -386,9 +392,12 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   const disabledBackground = await mixedThemeColor(page, '#6d28d9', 5);
   for (const button of [check, previous]) {
     await expect(button).toHaveCSS('opacity', '1');
-    await expect(button).toHaveCSS('color', 'rgb(82, 82, 91)');
-    await expect(button).toHaveCSS('background-color', disabledBackground);
+    await expect(button).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
   }
+  await expect(previous).toHaveCSS('color', 'rgb(82, 82, 91)');
+  await expect(previous).toHaveCSS('background-color', disabledBackground);
+  await expect(check).toHaveCSS('color', 'rgb(109, 40, 217)');
+  await expect(check).toHaveCSS('background-color', await mixedThemeColor(page, '#6d28d9', 12, 'white'));
   for (const k of first.a) await page.locator('#main-slot [data-opt="' + k + '"]').click();
   await expect(check).toBeEnabled();
   await expect(check).toHaveCSS('color', 'rgb(250, 250, 250)');
@@ -403,7 +412,7 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await page.locator('#btn-next').click();
   await expect(previous).toBeEnabled();
   await expect(previous).toHaveCSS('color', 'rgb(24, 24, 27)');
-  await expect(previous).toHaveCSS('border-top-color', 'rgb(113, 113, 122)');
+  await expect(previous).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
   const next = byQuestion.get(initial.order[1]);
   await page.locator('#main-slot [data-opt="' + next.o[0].k + '"]').click();
   const snapshot = await stored();
