@@ -4,8 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 
-import { obfuscateQuestionWorker } from './scripts/obfuscate-question-worker';
 import { deriveBuildMaterial } from './scripts/build-material';
+import { obfuscateQuestionWorker } from './scripts/obfuscate-question-worker';
 import { protectedQuestionBankPlugin } from './scripts/protect-question-bank';
 import { questionIdsPlugin } from './scripts/question-ids-plugin';
 import { questionSource } from './scripts/question-source';

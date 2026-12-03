@@ -151,7 +151,10 @@ test('the separate preview bank has stable independent IDs and all three locales
   const records = Array.from({ length: SYNTHETIC_COUNT }, (_, index) =>
     syntheticQuestion('synthetic', index),
   );
-  assert.deepEqual(records, records.map((_, index) => syntheticQuestion('synthetic', index)));
+  assert.deepEqual(
+    records,
+    records.map((_, index) => syntheticQuestion('synthetic', index)),
+  );
   assert.equal(new Set(records.map(({ id }) => id)).size, SYNTHETIC_COUNT);
   assert.equal(new Set(records.map(({ domain }) => domain)).size, 6);
   assert.ok(records.every(({ id }) => id.startsWith('synthetic-synthetic-')));

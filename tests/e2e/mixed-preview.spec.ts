@@ -21,7 +21,8 @@ test('mixed preview retains four real tracks and isolates Japanese fake progress
   const record = syntheticQuestion('synthetic', 0);
   await page.addInitScript((id) => {
     localStorage.setItem('ccprac.v1.lang', JSON.stringify('en'));
-    localStorage.setItem('ccprac.v1.lang.synthetic', JSON.stringify('ja'));
+    if (!localStorage.getItem('ccprac.v1.lang.synthetic'))
+      localStorage.setItem('ccprac.v1.lang.synthetic', JSON.stringify('ja'));
     localStorage.setItem('ccprac.v1.explanationLang.synthetic', JSON.stringify('ja'));
     if (!localStorage.getItem('ccprac.v1.synthetic.learn'))
       localStorage.setItem(
@@ -44,20 +45,23 @@ test('mixed preview retains four real tracks and isolates Japanese fake progress
   await page.locator('[data-cert="synthetic"]').click();
   const card = page.locator('#main-slot .qcard');
   await ready(card.locator('[data-surface-section="stem"][data-surface-language="ja"]'));
-  for (const key of record.correctChoiceIds)
-    await card.locator('[data-opt="' + key + '"]').click();
+  for (const key of record.correctChoiceIds) await card.locator('[data-opt="' + key + '"]').click();
   await page.locator('#btn-check').click();
   await expect(card.locator('.feedback')).toHaveClass(/\bok\b/);
   await ready(card.locator('[data-surface-section="explanation"][data-surface-language="ja"]'));
-  await expect.poll(async () => {
-    const raw = await page.evaluate(() => localStorage.getItem('ccprac.memory.v1'));
-    if (!raw) return false;
+  await expect
+    .poll(async () => {
+      const raw = await page.evaluate(() => localStorage.getItem('ccprac.memory.v1'));
+      if (!raw) return false;
 
-    const events = validateMemoryLedger(JSON.parse(raw)).events;
+      const events = validateMemoryLedger(JSON.parse(raw)).events;
 
-    return events.some((event) => event.cert === 'synthetic' && event.correct) &&
-      events.every((event) => event.cert === 'synthetic');
-  }).toBe(true);
+      return (
+        events.some((event) => event.cert === 'synthetic' && event.correct) &&
+        events.every((event) => event.cert === 'synthetic')
+      );
+    })
+    .toBe(true);
   await selectLanguage(page, card.locator('#question-language-select'), 'English + 日本語');
   await ready(card.locator('.question-translation[lang="ja"]'));
   await page.goto(baseURL + 'ccaf/learn/');

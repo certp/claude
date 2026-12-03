@@ -74,9 +74,12 @@ export function ExamIntro({
                   { value: '30', label: '30' },
                   {
                     value: 'OFFICIAL',
-                    label: t(all && c.id !== 'synthetic' ? 'exam.officialSize' : 'exam.customSize', {
-                      count: BLUEPRINTS[c.id].items,
-                    }),
+                    label: t(
+                      all && c.id !== 'synthetic' ? 'exam.officialSize' : 'exam.customSize',
+                      {
+                        count: BLUEPRINTS[c.id].items,
+                      },
+                    ),
                   },
                   { value: 'ALL', label: t('exam.all') },
                 ].map(({ value, label }) => (
@@ -146,20 +149,20 @@ export function ExamIntro({
             )}
             {c.id !== 'synthetic' && (
               <details className="text-xs leading-relaxed text-muted-foreground min-[1800px]:col-start-2">
-              <summary className="cursor-pointer font-medium">{t('exam.scoringSources')}</summary>
-              <div className="mt-2 grid gap-2">
-                <p className="sub text-sm text-muted">{t('exam.targetDisclaimer')}</p>
-                <p className="sub text-sm text-muted">
-                  <a
-                    className="text-primary underline"
-                    href={BLUEPRINTS[bank.cert].source}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t('exam.guide')}
-                  </a>
-                </p>
-              </div>
+                <summary className="cursor-pointer font-medium">{t('exam.scoringSources')}</summary>
+                <div className="mt-2 grid gap-2">
+                  <p className="sub text-sm text-muted">{t('exam.targetDisclaimer')}</p>
+                  <p className="sub text-sm text-muted">
+                    <a
+                      className="text-primary underline"
+                      href={BLUEPRINTS[bank.cert].source}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('exam.guide')}
+                    </a>
+                  </p>
+                </div>
               </details>
             )}
           </section>

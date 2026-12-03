@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
 
 import { expect, test, type Locator } from '@playwright/test';
-
-import { existsSync, readdirSync } from 'node:fs';
 
 import { validateMemoryLedger } from '../../src/memory/ledger.ts';
 import { readRecords } from '../source-bank.ts';
