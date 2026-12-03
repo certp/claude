@@ -70,7 +70,11 @@ export function LanguageSelect(props: LanguageSelectProps) {
       <SelectTrigger
         id={id}
         aria-label={compact ? label : undefined}
-        className={compact ? 'w-auto max-w-[50vw] shrink-0 border-transparent bg-secondary px-2 shadow-none' : undefined}
+        className={
+          compact
+            ? 'w-auto max-w-[50vw] shrink-0 border-transparent bg-secondary px-2 shadow-none'
+            : undefined
+        }
       >
         {shortStudy ? (
           <>
