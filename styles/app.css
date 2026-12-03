@@ -12,25 +12,25 @@
 
 /* Application theme tokens. Component layout lives in JSX utility classes. */
 :root {
-  --bg: #f7f5fa;
+  --bg: #fafafa;
   --surface: #ffffff;
   --surface-2: #f4f4f5;
   --ink: #18181b;
   --muted: #71717a;
   --line: #e4e4e7;
-  --primary: #68459a;
+  --primary: #4f46e5;
   --primary-ink: #fafafa;
-  --primary-soft: #eee6f8;
+  --primary-soft: #eef2ff;
   --ok: #15803d;
-  --ok-soft: #dcfce7;
+  --ok-soft: #f0fdf4;
   --bad: #dc2626;
-  --bad-soft: #fee2e2;
+  --bad-soft: #fef2f2;
   --warn: #a16207;
   --warn-soft: #fef3c7;
   --gray: #e4e4e7;
   --gray-ink: #52525b;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06);
-  --radius: 10px;
+  --radius: 12px;
   --font:
     'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
