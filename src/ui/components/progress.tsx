@@ -1,6 +1,6 @@
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress';
 
-import { cn } from '../utils';
+import { cn } from '#/ui/utils.ts';
 
 function Progress({
   children,

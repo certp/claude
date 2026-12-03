@@ -2,8 +2,8 @@ import type { Locale } from 'date-fns';
 import { enUS, vi } from 'date-fns/locale';
 import { useEffect, useRef } from 'react';
 
-import { useUiTranslation } from '../../core/i18n';
-import { cn } from '../utils';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { cn } from '#/ui/utils.ts';
 import { Button } from './button';
 import { Calendar } from './calendar';
 import { ToggleGroup, ToggleGroupItem } from './toggle-group';

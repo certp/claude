@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import { cn } from '../utils';
+import { cn } from '#/ui/utils.ts';
 
 function Card({ className, ...props }: ComponentProps<'section'>) {
   return (

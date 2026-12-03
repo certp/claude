@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, type ComponentProps } from 'react';
 import { DayPicker, getDefaultClassNames, type DayButton } from 'react-day-picker';
 
-import { cn } from '../utils';
+import { cn } from '#/ui/utils.ts';
 import { Button, buttonVariants } from './button';
 
 // Adapted from the shadcn/ui New York Calendar registry for single-date selection.
