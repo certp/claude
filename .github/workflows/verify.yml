@@ -137,7 +137,7 @@ jobs:
     name: Verify
     needs: synthetic-fixtures
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     concurrency:
       group: verify-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -148,6 +148,9 @@ jobs:
       contents: read
       pages: read
     steps:
+      - name: Require public policy and fixture checks
+        if: needs.synthetic-fixtures.result != 'success'
+        run: exit 1
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
