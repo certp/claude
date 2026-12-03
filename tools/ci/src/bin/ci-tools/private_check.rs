@@ -11,9 +11,9 @@ const LIMIT: usize = 16 * 1024 * 1024;
 static SAFE: LazyLock<RegexSet> = LazyLock::new(|| {
     RegexSet::new([
     r#"^(?:Test Files|Tests)\s+[0-9]+ (?:passed|failed)(?:\s*\|\s*[0-9]+ (?:passed|failed))*\s*\([0-9]+\)$"#,
-    r#"^[0-9]+ (?:passed|failed)(?: \([[0-9].]+[ms]+\))?$"#,
+    r#"^[0-9]+ (?:passed|failed)(?: \([0-9.]+[ms]+\))?$"#,
     r#"^E2E_TIMING (?:chromium|firefox|webkit) [a-f0-9]{20} (?:passed|failed|timedOut|skipped|interrupted) [0-9]+ms$"#,
-    r#"^dist/assets/[[A-Za-z0-9_].-]+\s+[[0-9].]+ kB(?:\s*│ gzip:\s*[[0-9].]+ kB)?$"#,
+    r#"^dist/assets/[A-Za-z0-9_.-]+\s+[0-9.]+ kB(?:\s*│ gzip:\s*[0-9.]+ kB)?$"#,
     r#"^E2E_LAYOUT (320|390|393|767|768|834|1023|1024|1194|1366|1920)(?: -?[0-9]+){4}$"#,
     r#"^E2E_PAGE_ERROR (resize-observer|type-error|reference-error|abort-error|invalid-state|other)$"#,
     r#"^SURFACE diagnostic (not-ready|stale-width|missing-context|blank-pixels)$"#,
@@ -22,7 +22,7 @@ static SAFE: LazyLock<RegexSet> = LazyLock::new(|| {
     r#"^BANK_FINGERPRINT ccaf vi [a-f0-9]{8}$"#,
     r#"^PHASE3 worker bytes=[0-9]+$"#,
     r#"^BANK7 (ccaf|ccao|ccap|ccdf) manifest=[0-9]+(?: (?:core|(?:questions|explanations)-[a-z0-9-]+)=[0-9]+)+$"#,
-    r#"^PHASE3 synthetic v2=[0-9]+ v3=[0-9]+ v2-open-ms=[[0-9].]+ v3-open-ms=[[0-9].]+ v2-read-ms=[[0-9].]+ v3-read-ms=[[0-9].]+$"#,
+    r#"^PHASE3 synthetic v2=[0-9]+ v3=[0-9]+ v2-open-ms=[0-9.]+ v3-open-ms=[0-9.]+ v2-read-ms=[0-9.]+ v3-read-ms=[0-9.]+$"#,
     r#"^PASS: static SPA entry points, encrypted hashed question banks, no server output$"#,
     ])
     .expect("valid diagnostic allowlist")

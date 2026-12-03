@@ -27,7 +27,9 @@ jobs:
       - name: Set up pinned Rust toolchain
         run: rustup toolchain install
       - name: Build native release policy CLI
-        run: cargo build --manifest-path tools/ci/Cargo.toml --release --locked --offline
+        run: |
+          cargo fetch --manifest-path tools/ci/Cargo.toml --locked
+          cargo build --manifest-path tools/ci/Cargo.toml --release --locked --offline --bin release-policy
       - name: Prepare release pull request
         env:
           # Bot-created PR workflows require a maintainer's approval.

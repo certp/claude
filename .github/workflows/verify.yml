@@ -42,7 +42,11 @@ jobs:
           cargo --version
       - name: Check native CI tooling
         run: |
-          cargo fetch --manifest-path tools/ci/Cargo.toml --locked
+          if ! cargo fetch --manifest-path tools/ci/Cargo.toml --locked; then
+            cargo generate-lockfile --manifest-path tools/ci/Cargo.toml
+            git diff -- tools/ci/Cargo.lock
+            exit 1
+          fi
           cargo fmt --manifest-path tools/ci/Cargo.toml --check
           cargo clippy --manifest-path tools/ci/Cargo.toml --all-targets --release --locked --offline -- -D warnings
           cargo build --manifest-path tools/ci/Cargo.toml --release --locked --offline --bins

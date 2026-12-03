@@ -114,6 +114,7 @@ export default defineConfig({
       'src/catalog/private/**',
       'scripts/private/**',
       'docs/**',
+      'tools/ci/**',
       'README.md',
       'package-lock.json',
       '.github/**',
