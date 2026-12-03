@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 test('learning focus layout keeps settings out of the reading area', async ({ page, baseURL }) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  for (const width of [1920, 1366, 1100, 1024, 390, 320]) {
+  for (const width of [1920, 1366, 1194, 1100, 1024, 1023, 834, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.locator('#header-actions')).toBeHidden();
     await expect(page.locator('#learn-filter')).toBeVisible();
@@ -42,11 +42,11 @@ test('compact toolbar and custom selects support keyboard and narrow screens', a
 }) => {
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  for (const width of [320, 390, 1024, 1100]) {
+  for (const width of [320, 390, 768, 834, 1023, 1024, 1100, 1194]) {
     await page.setViewportSize({ width, height: 844 });
     const header = await page.locator('.topbar').boundingBox();
     assert.ok(
-      header && header.height <= (width > 760 && width < 1024 ? 120 : 72),
+      header && header.height <= 72,
       'Compact responsive toolbar',
     );
     await page.locator('#settings-toggle').click();
@@ -360,15 +360,15 @@ test('question navigator is minimal and settings dialog exposes icon actions', a
   assert.ok(header && header.height <= 72, 'Desktop toolbar remains compact');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await page.getByRole('button', { name: 'Xong', exact: true }).click();
-  for (const width of [1366, 390, 320]) {
+  for (const width of [1366, 834, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(toolbar).toBeHidden();
-    if (width <= 760) await page.locator('#settings-toggle').click();
+    if (width < 1024) await page.locator('#settings-toggle').click();
     await expect(page.locator('#btn-reveal')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Trộn lại thứ tự' })).toBeEnabled();
     await expect(page.locator('#btn-reset')).toBeVisible();
     await expect(page.locator('#btn-retry')).toHaveCount(0);
-    if (width <= 760) await page.keyboard.press('Escape');
+    if (width < 1024) await page.keyboard.press('Escape');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   }
 });

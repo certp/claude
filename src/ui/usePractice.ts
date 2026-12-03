@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState, useCallback } from 'react'
 
 import type { ExamSession, LearnSession, QuestionBank } from '../catalog/types';
 import type { SessionAction, SessionStore } from '../core/session-store';
+import { compactWorkspaceQuery } from './breakpoints';
 import { toggleSel } from './question-card.ts';
 import { useStorageNotice } from './StorageNotice';
 
@@ -62,7 +63,7 @@ export function useQuestionNavigation<T extends LearnSession | ExamSession>(
       return;
     onNavigate?.();
     setMapOpen(false);
-    if (window.matchMedia('(max-width:900px)').matches)
+    if (window.matchMedia(compactWorkspaceQuery).matches)
       card.current?.scrollIntoView({ block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'instant' });
   }

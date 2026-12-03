@@ -36,7 +36,7 @@ export function MemoryOverviewDialog({
             aria-controls="memory-overview-dialog"
             variant="outline"
             size="sm"
-            className="gap-1.5 px-2 max-[760px]:min-w-11 max-[760px]:bg-card"
+            className="gap-1.5 px-2 max-lg:min-h-11 max-lg:min-w-11 max-lg:bg-card"
             title={t('memory.statistics')}
             aria-label={t('memory.statistics')}
           >

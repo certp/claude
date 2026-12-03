@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { produce } from 'immer';
 import { Bookmark, Eraser, LayoutGrid, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import type {
   Certificate,
@@ -22,24 +22,12 @@ import { Card } from '../ui/components/card';
 import { DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '../ui/components/drawer';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { QuestionMap, Progress } from '../ui/PracticeLayout';
+import { QuestionMap, Progress, useCompactWorkspace } from '../ui/PracticeLayout';
 import { QuestionCard } from '../ui/QuestionCard';
 import { QuestionDrawer } from '../ui/QuestionDrawer';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import { examProgress, exSel } from './exam-session.ts';
-
-const mobileQuery = '(max-width: 900px)';
-
-function subscribeMobile(onChange: () => void) {
-  const query = window.matchMedia(mobileQuery);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-function isMobile() {
-  return window.matchMedia(mobileQuery).matches;
-}
 
 function Timer({ start }: { start: number }) {
   const [elapsed, setElapsed] = useState(() => fmtTime((Date.now() - start) / 1000));
@@ -78,7 +66,7 @@ export function ExamRun({
   const [preferredLanguage] = useQuestionLanguage();
   const language = s.language ?? preferredLanguage;
   const [confirm, setConfirm] = useState(false);
-  const mobile = useSyncExternalStore(subscribeMobile, isMobile, () => false);
+  const mobile = useCompactWorkspace();
   const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update);
   const id = s.ids[s.idx],
     n = s.ids.length;
@@ -151,7 +139,7 @@ export function ExamRun({
         )}
         <div
           inert={pending}
-          className="min-h-screen max-[760px]:bg-workspace"
+          className="min-h-screen max-lg:bg-workspace"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
           <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card/95 backdrop-blur-[10px] max-[760px]:bg-workspace-tint">
@@ -239,10 +227,10 @@ export function ExamRun({
               </Button>
             </div>
           </header>
-          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3 min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[901px]:[&>.side]:top-[108px] min-[901px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
+          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-4 lg:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] lg:[&>.side]:top-[108px] lg:[&>.side]:max-h-[calc(100dvh_-_128px)]">
             {!mobile && navigator}
             <main
-              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 min-[901px]:pb-0 min-[1800px]:max-w-[1240px]"
+              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-lg:max-w-[900px] lg:pb-0 min-[1800px]:max-w-[1240px]"
               id="main-slot"
             >
               {q ? (
@@ -274,7 +262,7 @@ export function ExamRun({
               )}
               <nav
                 aria-label={t('exam.navigate')}
-                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[901px]:sticky min-[901px]:mt-2 min-[901px]:grid-cols-2 min-[901px]:rounded-xl min-[901px]:border min-[901px]:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"
+                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:mt-2 lg:grid-cols-2 lg:rounded-xl lg:border lg:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"
               >
                 <Button
                   variant="outline"
@@ -291,7 +279,7 @@ export function ExamRun({
                     <Button
                       variant="outline"
                       id="exam-map-open"
-                      className="min-h-11 border-muted px-2 min-[901px]:hidden"
+                      className="min-h-11 border-muted px-2 lg:hidden"
                     >
                       <LayoutGrid className="size-4" />
                       {s.idx + 1}/{n}

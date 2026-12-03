@@ -153,7 +153,7 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
   await page.goto(baseURL + 'ccaf/learn/');
   const panel = page.locator('#main-slot .stats');
   await expect(panel).toHaveCount(1);
-  for (const width of [320, 390, 393, 1366, 1920]) {
+  for (const width of [320, 390, 393, 768, 834, 1023, 1024, 1194, 1366, 1920]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(panel.locator('#memory-overview')).toBeVisible();
     await expect
@@ -162,6 +162,21 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
     await expect
       .poll(async () => (await panel.boundingBox())?.height ?? Infinity)
       .toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
+    if (width >= 761 && width < 1024) {
+      await expect(page.locator('.side')).toHaveCount(0);
+      await expect(panel.locator('#learn-filter')).toBeVisible();
+      await expect(page.locator('#learn-map-open')).toBeVisible();
+      await expect(page.locator('#btn-reshuffle')).toBeHidden();
+      await expect.poll(async () => (await panel.boundingBox())?.height ?? Infinity).toBeLessThanOrEqual(56);
+      await expect.poll(async () => (await page.locator('.topbar').boundingBox())?.height ?? Infinity).toBeLessThanOrEqual(72);
+      await expect.poll(async () => (await page.locator('.qtext').boundingBox())?.y ?? Infinity).toBeLessThanOrEqual(220);
+      for (const action of [panel.locator('#learn-filter'), panel.locator('#exam-deadline-trigger'), panel.locator('#memory-overview')]) {
+        await expect.poll(async () => (await action.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      }
+    } else if (width >= 1024) {
+      await expect(page.locator('.side #learn-filter')).toBeVisible();
+      await expect(page.locator('#learn-map-open')).toHaveCount(0);
+    }
     if (width <= 760) {
       const question = page.locator('#main-slot .qcard');
       await expect(question.locator('.qtext')).toBeVisible();
@@ -964,7 +979,7 @@ test('combined multi-select filters preserve progress and apply union within eac
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
-    const mobile = viewport.width <= 760;
+    const mobile = viewport.width < 1024;
     const initialOrder = (await stored()).order;
     await expectNavigatorCount(initialOrder.length, mobile);
     await trigger.click();
