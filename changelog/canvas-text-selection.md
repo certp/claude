@@ -1,0 +1,1 @@
+- Add direct mouse and touch selection, highlighting and selective clipboard copy to protected Canvas questions, choices and explanations without adding a mode switch or changing answer activation.

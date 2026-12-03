@@ -1,4 +1,4 @@
-import { isCopyRequest, isSurfaceRequest } from './question-surface';
+import { isCopyRequest, isSolutionSection, isSurfaceRequest } from './question-surface';
 import type { PresentationRequest, QuestionPresentation, SurfaceFrame } from './question-surface';
 import type {
   Answers,
@@ -128,7 +128,9 @@ export function workerCodec(codes: WorkerCodes) {
             (presentation === 'presentation' ||
               isSurfaceRequest(presentation) ||
               (isCopyRequest(presentation) &&
-                (presentation.copy === 'question' ? !reveal : reveal)))) ||
+                (presentation.copy === 'selection'
+                  ? reveal === isSolutionSection(presentation.section)
+                  : reveal === (presentation.copy === 'explanation'))))) ||
           (message.length === 7 &&
             reveal &&
             isWireLanguage(language) &&

@@ -31,7 +31,7 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
         e.altKey ||
         (e.target instanceof Element &&
           e.target.closest(
-            'input,select,textarea,button,a,[contenteditable],[role="dialog"],[role="alertdialog"],[role="listbox"],[role="option"]',
+            'input,select,textarea,button,a,[role="button"],[data-selection-overlay],[contenteditable],[role="dialog"],[role="alertdialog"],[role="listbox"],[role="option"]',
           ))
       )
         return;

@@ -79,6 +79,11 @@ Before grading, use primary border/ring/letter marker and aria-pressed without i
 
 Use one shared icon Button beside the question-language control and one beside the explanation-language control. The question action copies the current stem and all displayed choices in shuffled order, including both displayed languages in bilingual mode. It never includes correctness or explanation. The explanation action is available only for a revealed, nonempty explanation and copies that locale with resolved answer references. Keep accessible labels, 44px touch targets on phones and localized success/error feedback. Copy on demand only; do not create hidden DOM text, persist copied content, or expose a bank export.
 
+### Selecting protected text
+
+Render selectable surfaces with numeric grapheme geometry from the same worker layout, never a DOM text layer. Drag on the question stem or revealed explanation, or long press a word on touch devices and adjust either handle. Use a compact floating toolbar of shared Buttons for copying, marking/unmarking and clearing the active selection. Copy only the selected range and honor Ctrl/Cmd+C and Escape; keyboard selection uses Shift+Left/Right. Preserve normal touch scrolling before a long press. Answer choices retain their ordinary single click/tap and keyboard activation without a mode switch. Drag or touch long press directly on their text to select it; suppress only the click belonging to a recognized selection or canceled gesture. Keep checked/review choices non-activatable but their text selectable. Toolbar controls stay outside the answer control in a portal; interaction with the toolbar must never select an answer. Highlights are in-memory offsets for the current mounted surface, survive same-content reflow, and are discarded when that surface unmounts or its identity changes. Selection cannot cross separate canvas sections or locales. No durable annotation storage or private text in DOM, state or logs.
+
+
 ### Exam
 
 Separate scope and configuration during setup. Active exams use primary for answered questions and amber for flags; do not reveal correctness before submission. Confirm submission and show read-only review with semantic grading states. Preserve the dedicated desktop overview and mobile snap Drawer.

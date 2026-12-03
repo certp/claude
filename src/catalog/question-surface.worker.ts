@@ -2,6 +2,7 @@ import { L } from '../core/utils';
 import { formatQuestionStem, resolveChoiceReferences } from '../ui/question-card';
 import type {
   CopyRequest,
+  GlyphBox,
   QuestionPresentation,
   SurfaceFrame,
   SurfaceRequest,
@@ -207,6 +208,26 @@ export function copyQuestionContent(view: QuestionView, request: CopyRequest): s
       .join('')
       .trim();
 
+  if (request.copy === 'selection') {
+    const source = contentRuns(view, request)
+      .map((run) => run.text)
+      .join('');
+    const boundaries = new Intl.Segmenter().segment(source);
+    const { start, end } = request;
+    if (
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end) ||
+      start < 0 ||
+      end <= start ||
+      end > source.length ||
+      boundaries.containing(start)?.index !== start ||
+      (end !== source.length && boundaries.containing(end)?.index !== end)
+    )
+      throw new Error('Invalid selection range');
+
+    return source.slice(start, end);
+  }
+
   if (request.copy === 'explanation') {
     if (!view.a || !view.e?.trim()) throw new Error('Explanation unavailable');
     return text(contentRuns(view, { section: 'explanation', order }));
@@ -221,7 +242,55 @@ export function copyQuestionContent(view: QuestionView, request: CopyRequest): s
   ].join('\n\n');
 }
 
-type Fragment = { text: string; font: string; x: number; y: number };
+type Fragment = {
+  text: string;
+  font: string;
+  x: number;
+  y: number;
+  start: number;
+  leadingSpace?: number;
+};
+
+export function textGeometry(
+  fragments: Fragment[],
+  source: string,
+  height: number,
+  measure: (text: string, font: string) => number,
+): GlyphBox[] {
+  const graphemes = new Intl.Segmenter();
+  const words = new Intl.Segmenter(undefined, { granularity: 'word' }).segment(source);
+  const result: GlyphBox[] = [];
+  for (const fragment of fragments) {
+    let left = 0;
+    for (const { segment, index } of graphemes.segment(fragment.text)) {
+      const start =
+        index === 0 && fragment.leadingSpace !== undefined
+          ? fragment.leadingSpace
+          : fragment.start + index - (fragment.leadingSpace === undefined ? 0 : 1);
+      const end =
+        index === 0 && fragment.leadingSpace !== undefined
+          ? fragment.start
+          : start + segment.length;
+      const word = words.containing(start);
+      const right = Math.max(
+        left,
+        measure(fragment.text.slice(0, index + segment.length), fragment.font),
+      );
+      result.push({
+        start,
+        end,
+        x: fragment.x + left,
+        y: fragment.y,
+        width: right - left,
+        height,
+        word: word ? { start: word.index, end: word.index + word.segment.length } : { start, end },
+      });
+      left = right;
+    }
+  }
+
+  return result;
+}
 
 export function layoutTextRuns(
   runs: TextRun[],
@@ -233,7 +302,8 @@ export function layoutTextRuns(
   const line = request.lineHeight;
   let x = 0;
   let y = 0;
-  let pendingSpace = '';
+  let pendingSpace: number | undefined;
+  let offset = 0;
   for (const run of runs) {
     const weight = run.bold ? '700' : request.fontWeight;
     const font =
@@ -243,43 +313,58 @@ export function layoutTextRuns(
       request.fontSize +
       'px ' +
       (run.code ? 'monospace' : request.fontFamily);
-    for (const token of run.text.match(/\n|[^\S\n]+|[^\s]+/gu) ?? []) {
+    for (const match of run.text.matchAll(/\n|[^\S\n]+|[^\s]+/gu)) {
+      const token = match[0];
+      const tokenStart = offset + match.index;
       if (token === '\n') {
         x = 0;
         y += line;
-        pendingSpace = '';
+        pendingSpace = undefined;
         continue;
       }
       if (/^\s+$/u.test(token) && !run.pre) {
-        if (x > 0) pendingSpace = ' ';
+        if (x > 0) pendingSpace ??= tokenStart;
         continue;
       }
-      let part = pendingSpace + token;
-      pendingSpace = '';
+      let leadingSpace = pendingSpace;
+      let part = (leadingSpace === undefined ? '' : ' ') + token;
+      let start = tokenStart;
+      pendingSpace = undefined;
       let size = measure(part, font);
       if (x > 0 && x + size > width) {
         x = 0;
         y += line;
         part = run.pre ? token : token.trimStart();
+        leadingSpace = undefined;
+        start = tokenStart + token.length - part.length;
         size = measure(part, font);
       }
       if (size <= width) {
-        fragments.push({ text: part, font, x, y });
+        fragments.push({ text: part, font, x, y, start, leadingSpace });
         x += size;
         continue;
       }
       // Long code tokens and unbroken words wrap at grapheme boundaries.
       const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-      for (const { segment } of segmenter.segment(part)) {
+      for (const { segment, index } of segmenter.segment(part)) {
         const advance = measure(segment, font);
         if (x > 0 && x + advance > width) {
           x = 0;
           y += line;
         }
-        fragments.push({ text: segment, font, x, y });
+        const sourceStart = start + index - (leadingSpace === undefined ? 0 : 1);
+        fragments.push({
+          text: segment,
+          font,
+          x,
+          y,
+          start: index === 0 && leadingSpace !== undefined ? start : sourceStart,
+          leadingSpace: index === 0 ? leadingSpace : undefined,
+        });
         x += advance;
       }
     }
+    offset += run.text.length;
   }
   const height = fragments.length ? fragments[fragments.length - 1].y + line : line;
 
@@ -334,6 +419,17 @@ export function renderQuestionSurface(view: QuestionView, request: SurfaceReques
     context.font = fragment.font;
     context.fillText(fragment.text, fragment.x, fragment.y + (lineHeight - fontSize) / 2);
   }
+  const geometry = request.selectable
+    ? textGeometry(
+        layout.fragments,
+        runs.map((run) => run.text).join(''),
+        lineHeight,
+        (text, font) => {
+          context.font = font;
+          return context.measureText(text).width;
+        },
+      )
+    : undefined;
   // Drop references to transient strings; JavaScript GC does not guarantee zeroization.
   runs.length = 0;
   layout.fragments.length = 0;
@@ -343,5 +439,12 @@ export function renderQuestionSurface(view: QuestionView, request: SurfaceReques
   canvas.width = 0;
   canvas.height = 0;
 
-  return { pixels, pixelWidth, pixelHeight, width, height: layout.height };
+  return {
+    pixels,
+    pixelWidth,
+    pixelHeight,
+    width,
+    height: layout.height,
+    ...(geometry ? { geometry } : {}),
+  };
 }

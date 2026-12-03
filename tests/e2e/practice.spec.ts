@@ -55,27 +55,42 @@ async function mixedThemeColor(page: Page, accent: string, percent: number, base
 }
 
 async function surfacePixels(surface: Locator) {
-  await expect(surface).toHaveAttribute('data-surface-status', 'ready');
+  let digest = '';
   await expect
-    .poll(() =>
-      surface.evaluate((host) => {
+    .poll(async () => {
+      // Sample the ready host and its current bitmap in one browser evaluation.
+      // A language transition may replace the canvas between separate locator calls.
+      digest = await surface.evaluateAll(async (hosts) => {
+        if (hosts.length !== 1) return '';
+        const host = hosts[0];
         const canvas = host.querySelector('canvas');
         const width = Math.floor(host.getBoundingClientRect().width);
+        if (
+          host.getAttribute('data-surface-status') !== 'ready' ||
+          !canvas ||
+          !canvas.width ||
+          !canvas.height ||
+          Number(canvas.dataset.renderWidth) !== Math.min(width, 4096) ||
+          host.textContent !== ''
+        )
+          return '';
+        const context = canvas.getContext('2d');
+        if (!context) return '';
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        if (!pixels.some((value, index) => index % 4 === 3 && value !== 0)) return '';
+        const bytes = new TextEncoder().encode(canvas.toDataURL());
+        const hash = await crypto.subtle.digest('SHA-256', bytes);
 
-        return !!canvas && Number(canvas.dataset.renderWidth) === Math.min(width, 4096);
-      }),
-    )
-    .toBe(true);
-  await expect(surface).toHaveText('');
+        return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join(
+          '',
+        );
+      });
 
-  return surface.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
-    const pixels = new TextEncoder().encode(canvas.toDataURL());
-    const digest = await crypto.subtle.digest('SHA-256', pixels);
+      return digest.length;
+    })
+    .toBe(64);
 
-    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join(
-      '',
-    );
-  });
+  return digest;
 }
 
 function productionPractice(page: Page) {

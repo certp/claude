@@ -11,10 +11,16 @@ Status: BLOCKED until evidence is available. This is a high-risk change to the l
 - Accessible content strategy accepted explicitly; current canvas-only rendering cannot expose readable text to screen readers without exposing plaintext.
 - Performance comparison against Phase 3 on low-end mobile: initial question, next question, resize, reveal; report p50/p95, peak memory, regressions. No unsupported performance claims.
 - Explicit rollback: revert the PR, rebuild and redeploy the prior renderer; version must be bumped for the rollback and the existing private question submodule/session schemas preserved.
-- Security review: no raw bank published; normal production protocol denies raw question-view reads; explicit single-question clipboard requests are the only text projection, and explanation requests require reveal. No question text in DOM or public CI logs/artifacts. Clipboard copying intentionally weakens resistance to runtime automation; copied plaintext is transient in the browser and persists in the user's clipboard. OCR, runtime instrumentation and memory dumping are out of scope; WASM secure zeroization is not present.
+- Security review: no raw bank published; normal production protocol denies raw question-view reads; explicit single-question clipboard requests are the only text projection, and explanation requests require reveal. No question text in DOM or public CI logs/artifacts. Numeric grapheme geometry must contain no text; selective copy only returns the requested section range and requires solution reveal where applicable. Clipboard copying intentionally weakens resistance to runtime automation; copied plaintext is transient in the browser and persists in the user's clipboard. OCR, runtime instrumentation and memory dumping are out of scope; WASM secure zeroization is not present.
 
 A passing automated suite is necessary, not sufficient. No numerical confidence score is claimed without the remaining device, visual, accessibility and performance evidence. Do not merge while any gate is unresolved.
 
 ## Scope decisions
 
 WASM and explicit secure zeroization are deferred to a separate Phase 5 PR. They are not a Phase 4 merge gate; the current residual plaintext in worker memory is an accepted limitation. Immer is used only for synchronous immutable session state transitions. Do not place decrypted content, browser resources, bitmap handles or asynchronous/persistence operations in Immer drafts. Preserve the existing backup, journal and session formats.
+
+## Selection interaction verification
+
+- Mouse: tap/click and deselect, drag forward/backward, drag off the text bounds, adjust selection handles, keyboard copy and Escape; no answer mutation from a selection or toolbar action.
+- Touch: short tap, scroll/swipe, long press, handle drag, tap outside, and tap another option. Run cross-engine emulated touch taps and Chromium CDP touch sequences in CI. Emulation is not a substitute for real iOS Safari and Android Chrome testing.
+- Confirm locked choices remain selectable but not answerable, selection does not introduce a toggle, and language switching/resize does not leak or mismatch the bitmap.

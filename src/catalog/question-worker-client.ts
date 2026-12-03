@@ -2,7 +2,7 @@ import { createQuestionReader } from './question-reader';
 import {
   isSurfaceFrame,
   releaseSurfaceFrame,
-  type CopyRequest,
+  type TextRange,
   type QuestionPresentation,
   type SurfaceRequest,
   type SurfaceFrame,
@@ -202,7 +202,7 @@ export function renderWorkerSurface(
 
 export async function copyWorkerQuestion(
   question: QuestionPresentation,
-  copy: CopyRequest['copy'],
+  copy: 'question' | 'explanation',
   signal: AbortSignal,
 ): Promise<string> {
   const order = question.o.map(({ k }) => k);
@@ -234,4 +234,26 @@ export async function copyWorkerQuestion(
   if (typeof secondary !== 'string' || !secondary.trim()) throw new Error('Copy unavailable');
 
   return primary + '\n\n---\n\n' + secondary;
+}
+
+export function copyWorkerSelection(
+  question: Pick<QuestionPresentation, 'id' | 'cert' | 'language' | 'explanationLanguage'> & {
+    reveal: boolean;
+  },
+  section: Pick<SurfaceRequest, 'section' | 'choiceKey' | 'order'>,
+  range: TextRange,
+  signal: AbortSignal,
+) {
+  return transport.request<string>(
+    {
+      cert: question.cert,
+      operation: 'question',
+      id: question.id,
+      reveal: question.reveal,
+      language: question.language,
+      explanationLanguage: question.explanationLanguage,
+      presentation: { copy: 'selection', ...section, ...range },
+    },
+    signal,
+  );
 }

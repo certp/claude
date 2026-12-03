@@ -1,9 +1,10 @@
 import { AlertCircle, Check, Copy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-import type { CopyRequest, QuestionPresentation } from '../catalog/question-surface';
+import type { QuestionPresentation } from '../catalog/question-surface';
 import { copyWorkerQuestion } from '../catalog/question-worker-client';
 import { useUiTranslation } from '../core/i18n';
+import { writeProtectedClipboard } from './clipboard';
 import { Button } from './components/button';
 
 export function CopyQuestionButton({
@@ -11,7 +12,7 @@ export function CopyQuestionButton({
   section,
 }: {
   question: QuestionPresentation;
-  section: CopyRequest['copy'];
+  section: 'question' | 'explanation';
 }) {
   const key = JSON.stringify([
     question.cert,
@@ -37,7 +38,7 @@ function CopyAction({
   section,
 }: {
   question: QuestionPresentation;
-  section: CopyRequest['copy'];
+  section: 'question' | 'explanation';
 }) {
   const { t } = useUiTranslation();
   const [status, setStatus] = useState<'idle' | 'pending' | 'copied' | 'error'>('idle');
@@ -54,20 +55,10 @@ function CopyAction({
     pending.current = controller;
     setStatus('pending');
     try {
-      const clipboard = navigator.clipboard;
-      if (!clipboard) throw new Error('Clipboard unavailable');
-      // Safari requires initiating the clipboard write within the original click.
-      if (typeof ClipboardItem !== 'undefined' && typeof clipboard.write === 'function') {
-        const blob = copyWorkerQuestion(question, section, controller.signal).then((text) => {
-          controller.signal.throwIfAborted();
-          return new Blob([text], { type: 'text/plain' });
-        });
-        await clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
-      } else {
-        const text = await copyWorkerQuestion(question, section, controller.signal);
-        controller.signal.throwIfAborted();
-        await clipboard.writeText(text);
-      }
+      await writeProtectedClipboard(
+        () => copyWorkerQuestion(question, section, controller.signal),
+        controller.signal,
+      );
       if (!controller.signal.aborted) setStatus('copied');
     } catch {
       if (!controller.signal.aborted) setStatus('error');
