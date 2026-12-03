@@ -158,6 +158,7 @@ export function LearnPage({
                 <>
                   <QuestionFrame
                     ref={card}
+                    revision={id}
                     className={questionPanelClass + ' scroll-mt-20'}
                     loading={(!q && !questionError) || questionLoading || solutionLoading}
                   >

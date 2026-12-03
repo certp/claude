@@ -235,6 +235,7 @@ export function ExamRun({
             >
               <QuestionFrame
                 ref={card}
+                revision={id}
                 className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 max-md:rounded-xl max-md:p-3 max-md:shadow-none 2xl:p-6"
                 loading={!q && !error}
               >

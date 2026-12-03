@@ -11,6 +11,7 @@ import { Toggle } from './components/toggle-group';
 import { CopyQuestionButton } from './CopyQuestionButton';
 import { LanguageSelect } from './LanguageSelect';
 import { ProtectedContent } from './ProtectedContent';
+import { useReadingReady } from './QuestionFrame';
 import { formatQuestionStem, resolveChoiceReferences } from './question-card.ts';
 
 // Only the curated question bank contains rich HTML. All application controls
@@ -50,7 +51,8 @@ export function QuestionCard({
 }) {
   const { t } = useUiTranslation();
   const multi = q.m > 1;
-  const locked = checked || mode === 'review';
+  const readingReady = useReadingReady();
+  const locked = checked || mode === 'review' || !readingReady;
   const labels = {
     correct: t('question.correct'),
     incorrect: t('question.incorrect'),

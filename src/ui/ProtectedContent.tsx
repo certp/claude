@@ -78,7 +78,7 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
     let active = true;
     let pending: AbortController | undefined;
     let signature = '';
-    let scheduled = 0;
+    let scheduled = false;
     let retry = 0;
 
     function render() {
@@ -160,8 +160,14 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
     }
 
     function schedule() {
-      cancelAnimationFrame(scheduled);
-      scheduled = requestAnimationFrame(render);
+      // A native view transition may suppress animation frames while waiting
+      // for the worker. Schedule without depending on the rendering clock.
+      if (!active || scheduled) return;
+      scheduled = true;
+      queueMicrotask(() => {
+        scheduled = false;
+        render();
+      });
     }
 
     const resize = new ResizeObserver(schedule);
@@ -183,7 +189,6 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
       theme.disconnect();
       dark.removeEventListener('change', schedule);
       window.removeEventListener('resize', schedule);
-      cancelAnimationFrame(scheduled);
     };
     // The key contains the stable question identity, section, language, and option order.
   }, [key, order, section, choiceKey, id, cert, language, explanationLanguage, reveal]);

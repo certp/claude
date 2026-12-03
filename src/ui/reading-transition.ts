@@ -1,68 +1,115 @@
+import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 
 const FRAME_SELECTOR = '[data-reading-frame]';
-const PENDING_SELECTOR =
-  '[aria-busy="true"][data-reading-content], [data-surface-status="loading"]';
-const MAX_HOLD_MS = 3000;
-let sequence = 0;
+const listeners = new Set<() => void>();
+let active: { cancel: () => void } | undefined;
 
 function readingFrame() {
   const review = document.getElementById('exam-review');
   const main = document.getElementById('main-slot');
 
-  return review?.querySelector(FRAME_SELECTOR) ?? main?.querySelector(FRAME_SELECTOR);
+  return review?.querySelector<HTMLElement>(FRAME_SELECTOR) ?? main?.querySelector<HTMLElement>(FRAME_SELECTOR);
 }
 
-function isPainted(frame: Element | null | undefined) {
-  return !!frame && !frame.querySelector(PENDING_SELECTOR);
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+
+  return () => listeners.delete(listener);
 }
 
-function waitForPaint(frame: Element, revision: number) {
+function notify() {
+  document.documentElement.toggleAttribute('data-reading-transition', !!active);
+  for (const listener of listeners) listener();
+}
+
+export function useReadingTransitionPending() {
+  return useSyncExternalStore(subscribe, () => !!active, () => false);
+}
+
+export function canSelectReadingAnswer() {
+  return !active && readingFrame()?.dataset.readingStatus === 'ready';
+}
+
+function waitForPaint(signal: AbortSignal) {
   return new Promise<void>((resolve) => {
     function finish() {
       observer.disconnect();
-      window.clearTimeout(timeout);
+      signal.removeEventListener('abort', finish);
       resolve();
     }
 
     function check() {
-      const current = readingFrame();
-      if (revision !== sequence || !frame.isConnected || isPainted(current)) finish();
+      const frame = readingFrame();
+      if (signal.aborted || !frame || frame.dataset.readingStatus !== 'loading') finish();
     }
 
     const observer = new MutationObserver(check);
-    const timeout = window.setTimeout(finish, MAX_HOLD_MS);
 
-    observer.observe(frame, {
+    observer.observe(document.body, {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['aria-busy', 'data-surface-status'],
+      attributeFilter: ['data-reading-status'],
     });
+    signal.addEventListener('abort', finish, { once: true });
     check();
   });
 }
 
-// The browser retains only its outgoing visual snapshot while React updates.
-// No extra question text, answer data or canvas frames are cached by the app.
+// Native snapshots only cover an actual committed transition. A newer request
+// cancels the old snapshot and applies both updates in order, exactly once.
 export function changeReadingView(update: () => void) {
-  const frame = readingFrame();
-  const revision = ++sequence;
+  if (active) {
+    active.cancel();
+    update();
 
-  if (!document.startViewTransition || !frame || !isPainted(frame)) {
+    return;
+  }
+  if (!document.startViewTransition || readingFrame()?.dataset.readingStatus !== 'ready') {
     update();
 
     return;
   }
 
-  const transition = document.startViewTransition(async () => {
-    if (revision !== sequence) return;
-    flushSync(update);
-    await waitForPaint(frame, revision);
-  });
+  const controller = new AbortController();
+  let committed = false;
+  let transition: ViewTransition | undefined;
 
-  // A skipped transition (resize, hidden tab, overlapping interaction) is not
-  // an application error. The update callback still runs in supported browsers.
-  void transition.ready.catch(() => {});
-  void transition.finished.catch(() => {});
+  function commit() {
+    if (committed) return;
+    committed = true;
+    flushSync(update);
+  }
+
+  function finish() {
+    controller.abort();
+    if (active !== operation) return;
+    active = undefined;
+    notify();
+  }
+
+  const operation = {
+    cancel() {
+      controller.abort();
+      transition?.skipTransition();
+      commit();
+      finish();
+    },
+  };
+
+  active = operation;
+  notify();
+  try {
+    transition = document.startViewTransition(async () => {
+      commit();
+      await waitForPaint(controller.signal);
+    });
+    // Browser-driven cancellation (including hidden tabs and native time
+    // limits) releases the observer without pretending a frame has painted.
+    void transition.ready.catch(() => controller.abort());
+    void transition.finished.then(finish, finish);
+  } catch {
+    operation.cancel();
+  }
 }

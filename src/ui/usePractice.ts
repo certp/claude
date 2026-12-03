@@ -5,7 +5,7 @@ import type { ExamSession, LearnSession, QuestionBank } from '../catalog/types';
 import type { SessionAction, SessionStore } from '../core/session-store';
 import { compactWorkspaceQuery } from './breakpoints';
 import { toggleSel } from './question-card.ts';
-import { changeReadingView } from './reading-transition';
+import { canSelectReadingAnswer, changeReadingView } from './reading-transition';
 import { useStorageNotice } from './StorageNotice';
 
 export function useSessionActions<T>(store: SessionStore<T>) {
@@ -72,6 +72,7 @@ export function useQuestionNavigation<T extends LearnSession | ExamSession>(
   }
 
   function select(key: string) {
+    if (!canSelectReadingAnswer()) return;
     update((state) => {
       if ('phase' in state && state.phase !== 'run') return null;
       const ids = 'order' in state ? state.order : state.ids;

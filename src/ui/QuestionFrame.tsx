@@ -1,18 +1,31 @@
 import type { ComponentProps, Ref } from 'react';
-import { useLayoutEffect, useRef } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
 
 import { Card } from './components/card';
+import { useReadingTransitionPending } from './reading-transition';
 
 type Props = ComponentProps<typeof Card> & {
   ref?: Ref<HTMLElement>;
+  revision: string;
   loading?: boolean;
 };
 
-// Reserve the previous reading height until all new surfaces have painted.
-// Store geometry only, never question text, frames or answer data.
-export function QuestionFrame({ loading = false, children, ...props }: Props) {
+type Status = 'loading' | 'ready' | 'error';
+
+const ReadingReady = createContext(true);
+
+export function useReadingReady() {
+  return useContext(ReadingReady);
+}
+
+// Readiness belongs to the committed card revision, not an individual canvas.
+// Reserve the previous reading height while the new revision is being painted.
+export function QuestionFrame({ revision, loading = false, children, ...props }: Props) {
   const region = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  const [paint, setPaint] = useState<{ revision: string; status: Status }>();
+  const transitioning = useReadingTransitionPending();
+  const status = loading || paint?.revision !== revision ? 'loading' : paint.status;
 
   useLayoutEffect(() => {
     const outer = region.current;
@@ -20,9 +33,21 @@ export function QuestionFrame({ loading = false, children, ...props }: Props) {
     if (!outer || !inner) return;
 
     function measure() {
-      if (!outer || !inner || loading || inner.querySelector('[data-surface-status="loading"]'))
-        return;
-      outer.style.minHeight = Math.ceil(inner.getBoundingClientRect().height) + 'px';
+      if (!outer || !inner) return;
+      const next: Status =
+        loading || inner.querySelector('[data-surface-status="loading"]')
+          ? 'loading'
+          : inner.querySelector('[data-surface-status="error"]')
+            ? 'error'
+            : 'ready';
+
+      if (next !== 'loading')
+        outer.style.minHeight = Math.ceil(inner.getBoundingClientRect().height) + 'px';
+      setPaint((previous) =>
+        previous?.revision === revision && previous.status === next
+          ? previous
+          : { revision, status: next },
+      );
     }
 
     measure();
@@ -41,11 +66,13 @@ export function QuestionFrame({ loading = false, children, ...props }: Props) {
       resize.disconnect();
       mutations.disconnect();
     };
-  }, [loading]);
+  }, [revision, loading]);
 
   return (
     <Card
       data-reading-frame=""
+      data-reading-revision={revision}
+      data-reading-status={status}
       {...props}
     >
       <div
@@ -58,7 +85,7 @@ export function QuestionFrame({ loading = false, children, ...props }: Props) {
           ref={content}
           className="flow-root"
         >
-          {children}
+          <ReadingReady value={status === 'ready' && !transitioning}>{children}</ReadingReady>
         </div>
       </div>
     </Card>
