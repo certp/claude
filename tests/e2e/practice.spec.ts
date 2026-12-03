@@ -137,7 +137,7 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
   await page.goto(baseURL + 'ccaf/learn/');
   const panel = page.locator('#main-slot .stats');
   await expect(panel).toHaveCount(1);
-  for (const width of [320, 390, 1366, 1920]) {
+  for (const width of [320, 390, 393, 1366, 1920]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(panel.locator('#memory-overview')).toBeVisible();
     await expect
@@ -146,6 +146,14 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
     await expect
       .poll(async () => (await panel.boundingBox())?.height ?? Infinity)
       .toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
+    if (width <= 760) {
+      const question = page.locator('#main-slot .qcard');
+      await expect(question.locator('.qtext')).toBeVisible();
+      const background = await question.evaluate((element) => getComputedStyle(element).backgroundColor);
+      await expect(panel).not.toHaveCSS('background-color', background);
+      await expect(question.locator('[data-opt]').first()).not.toHaveCSS('background-color', background);
+      await expect(page.locator('#learn-map-open')).toBeVisible();
+    }
   }
 });
 
