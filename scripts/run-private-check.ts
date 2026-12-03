@@ -26,6 +26,9 @@ for (const line of output.split('\n')) {
       summary,
     ) ||
     /^dist\/assets\/[\w.-]+\s+[\d.]+ kB(?:\s*│ gzip:\s*[\d.]+ kB)?$/.test(summary) ||
+    /^E2E_PAGE_ERROR (resize-observer|type-error|reference-error|abort-error|invalid-state|other)$/.test(
+      summary,
+    ) ||
     /^SURFACE diagnostic (not-ready|stale-width|missing-context|blank-pixels)$/.test(summary) ||
     /^SURFACE parity (ccaf|ccao|ccdf|ccap) sections=\d+ mismatches=\d+$/.test(summary) ||
     /^SURFACE corpus (ccaf|ccao|ccdf|ccap) questions=\d+ sections=\d+$/.test(summary) ||
