@@ -40,7 +40,7 @@ export function Topbar({
   cert: Certificate;
   count: number;
   mode: PracticeMode;
-  actions?: ReactNode;
+  actions?: (onAction?: () => void) => ReactNode;
   children?: ReactNode;
 }) {
   const { t } = useUiTranslation();
@@ -54,7 +54,7 @@ export function Topbar({
       onOpenChange={setSettingsOpen}
     >
       <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-surface/95 backdrop-blur-[10px]">
-        <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 min-[1800px]:max-w-[1840px] min-[1800px]:px-6 sm:gap-3 sm:px-4">
+        <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 max-[760px]:flex-nowrap max-[760px]:gap-1 max-[760px]:px-2 min-[1800px]:max-w-[1840px] min-[1800px]:px-6 sm:gap-3 sm:px-4">
           <Link
             className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary sm:size-9"
             id="btn-home"
@@ -92,7 +92,7 @@ export function Topbar({
                 params={{ cert: cert.id, mode: m }}
                 data-mode={m}
                 aria-current={mode === m ? 'page' : undefined}
-                className={segmentClass(mode === m, 'px-2.5 sm:px-3')}
+                className={segmentClass(mode === m, 'px-2.5 max-[760px]:px-2 sm:px-3')}
               >
                 {m === 'learn' ? t('common.learn') : t('common.exam')}
               </Link>
@@ -121,7 +121,7 @@ export function Topbar({
           )}
           {actions && !compact && (
             <div className="order-last flex w-full items-center justify-end gap-1 min-[1024px]:order-none min-[1024px]:w-auto min-[1024px]:shrink-0">
-              {actions}
+              {actions()}
             </div>
           )}
           {mode === 'learn' && children && (
@@ -153,7 +153,9 @@ export function Topbar({
                   />
                 </div>
                 <div className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-5">
-                  {compact && actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+                  {compact && actions && (
+                    <div className="flex flex-wrap gap-2">{actions(() => setSettingsOpen(false))}</div>
+                  )}
                   {children}
                 </div>
                 <div className="flex justify-end border-t border-border px-4 py-3 sm:px-5">
