@@ -44,8 +44,11 @@ export function resolveExplanationLanguage(
 // Reading mode is independent of the interface and the translation locale.
 // The legacy persisted study preference remains the adapter for EN/VI.
 export const ORIGINAL_LOCALE = 'en';
+
 export type TranslationLocale = Exclude<DisplayLanguage, typeof ORIGINAL_LOCALE>;
+
 export const TRANSLATION_LOCALES: readonly TranslationLocale[] = ['vi'];
+
 export type ReadingMode = 'original' | 'bilingual' | 'translation';
 
 export function readingMode(language: StudyLanguage): ReadingMode {

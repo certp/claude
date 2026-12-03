@@ -111,7 +111,7 @@ export function QuestionCard({
           <Rich
             html={formatQuestionStem(q.translation.q)}
             lang={q.translation.locale ?? 'vi'}
-            className="question-translation mt-1 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(vi)]:italic [&:lang(ja)]:leading-[1.75]"
+            className="question-translation mt-1 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
           />
         )}
       </div>
@@ -171,7 +171,7 @@ export function QuestionCard({
                   <Rich
                     html={q.translation.choices[op.k]}
                     lang={q.translation.locale ?? 'vi'}
-                    className="choice-translation mt-1 text-sm text-muted min-[1800px]:text-base [&:lang(vi)]:italic [&:lang(ja)]:leading-[1.75]"
+                    className="choice-translation mt-1 text-sm text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
                   />
                 )}
                 {showResult && (chosen || correct) && (

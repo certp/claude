@@ -145,7 +145,11 @@ export function LanguageAssistance({
     { value: 'translation', label: t('language.translationMode', { language: translated }) },
   ];
   const label =
-    mode === 'bilingual' ? original + ' + ' + translated : mode === 'original' ? original : translated;
+    mode === 'bilingual'
+      ? original + ' + ' + translated
+      : mode === 'original'
+        ? original
+        : translated;
 
   return (
     <div
@@ -173,7 +177,8 @@ export function LanguageAssistance({
         items={modes}
         value={mode}
         onValueChange={(value) => {
-          if (value === 'original' || value === 'bilingual' || value === 'translation') setMode(value);
+          if (value === 'original' || value === 'bilingual' || value === 'translation')
+            setMode(value);
         }}
       >
         <SelectTrigger
