@@ -4,12 +4,17 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      cleanup_pr:
+        description: Closed PR number to clean up (optional)
+        type: string
+        required: false
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, closed]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.cleanup_pr || github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -17,7 +22,7 @@ permissions:
 jobs:
   version:
     name: Verify version bump
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +41,7 @@ jobs:
   verify:
     name: Verify
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
-    if: always() && (needs.version.result == 'success' || (github.event_name != 'pull_request' && needs.version.result == 'skipped')) && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: always() && github.event.action != 'closed' && !inputs.cleanup_pr && (needs.version.result == 'success' || (github.event_name != 'pull_request' && needs.version.result == 'skipped')) && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     needs: version
     runs-on: ubuntu-latest
     permissions:
@@ -172,6 +177,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+    outputs:
+      url: ${{ steps.publish.outputs.url }}
     environment:
       name: preview/pr-${{ github.event.pull_request.number }}
       url: ${{ steps.publish.outputs.url }}
@@ -257,6 +264,71 @@ jobs:
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           printf '### PR preview\n\n[Open preview](%s)\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+
+  preview-cleanup:
+    name: Clean Vercel previews
+    needs: preview-deploy
+    if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.action == 'closed' || needs.preview-deploy.result == 'success')) || (github.event_name == 'workflow_dispatch' && inputs.cleanup_pr != ''))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number || inputs.cleanup_pr }}
+      KEEP_URL: ${{ needs.preview-deploy.outputs.url }}
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Remove superseded or closed PR deployments
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha + " " + .head.repo.full_name')
+          if [[ "$state" == "closed "* ]]; then
+            KEEP_URL=""
+          elif [[ -n "$KEEP_URL" && "$state" == "open $EXPECTED_HEAD $GITHUB_REPOSITORY" ]]; then
+            [[ "$KEEP_URL" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
+          else
+            echo "No eligible cleanup for current PR state."
+            exit 0
+          fi
+          : "${VERCEL_TOKEN:?}" "${VERCEL_ORG_ID:?}" "${VERCEL_PROJECT_ID:?}"
+          scope=""
+          if [[ "$VERCEL_ORG_ID" == team_* ]]; then scope="teamId=$VERCEL_ORG_ID"; fi
+          api() {
+            curl --fail --silent --show-error -H "Authorization: Bearer $VERCEL_TOKEN" "$@"
+          }
+          project=$(api "https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?$scope")
+          jq -e --arg id "$VERCEL_PROJECT_ID" '.id == $id and .link == null' <<< "$project" >/dev/null
+          candidates=$(mktemp)
+          trap 'rm -f "$candidates"' EXIT
+          cursor=""
+          while :; do
+            page=$(api "https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&limit=100&$scope$cursor")
+            jq -e '.deployments | type == "array"' <<< "$page" >/dev/null
+            jq -r --arg pr "$PR" --arg keep "${KEEP_URL#https://}" '
+              .deployments[] | select(.meta.previewPr == $pr and .target != "production" and .url != $keep) | .uid
+            ' <<< "$page" >> "$candidates"
+            next=$(jq -r '.pagination.next // empty' <<< "$page")
+            [[ -n "$next" ]] || break
+            [[ "$next" =~ ^[0-9]+$ && "$cursor" != "&until=$next" ]]
+            cursor="&until=$next"
+          done
+          sort -u "$candidates" | while IFS= read -r id; do
+            [[ "$id" =~ ^dpl_[a-zA-Z0-9]+$ ]]
+            current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha + " " + .head.repo.full_name')
+            [[ "$current" == "$state" ]] || exit 0
+            deployment=$(api "https://api.vercel.com/v13/deployments/$id?$scope")
+            jq -e --arg pr "$PR" --arg project "$VERCEL_PROJECT_ID" --arg keep "${KEEP_URL#https://}" '
+              .projectId == $project and .meta.previewPr == $pr and .target != "production" and .url != $keep
+            ' <<< "$deployment" >/dev/null
+            api -X DELETE "https://api.vercel.com/v13/deployments/$id?$scope" >/dev/null
+            echo "Removed $id"
+          done
 
   deploy-pages:
     name: Deploy GitHub Pages
