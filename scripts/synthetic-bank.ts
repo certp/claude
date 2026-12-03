@@ -1,34 +1,12 @@
-import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
-import type { CertId } from '../src/catalog/types.ts';
-import { PROJECT_ROOT, questionSource, SYNTHETIC_MARKER } from './question-source.ts';
-import { syntheticQuestion } from './synthetic-records.ts';
+import { PROJECT_ROOT } from './question-source.ts';
 
 export { syntheticQuestion } from './synthetic-records.ts';
 
 export function generateSyntheticBank(root = PROJECT_ROOT) {
-  if (existsSync(join(root, SYNTHETIC_MARKER))) {
-    questionSource(root, 'synthetic');
-    return;
-  }
-  for (const path of ['questions/.git', 'questions/data', 'data', 'dist', 'public/banks']) {
-    assert.ok(!existsSync(join(root, path)), 'Synthetic generation requires a clean workspace');
-  }
-  for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {
-    const directory = join(root, 'questions', 'data', cert);
-    mkdirSync(directory, { recursive: true });
-    const records = Array.from({ length: count }, (_, index) =>
-      syntheticQuestion(cert as CertId, index),
-    );
-    writeFileSync(
-      join(directory, 'index.json'),
-      JSON.stringify(records.map(({ id }) => id)) + '\n',
-    );
-    for (const record of records)
-      writeFileSync(join(directory, record.id + '.json'), JSON.stringify(record) + '\n');
-  }
-  writeFileSync(join(root, SYNTHETIC_MARKER), 'synthetic-v1\n', { flag: 'wx' });
+  const name = process.platform === 'win32' ? 'ci-tools.exe' : 'ci-tools';
+  const binary = fileURLToPath(new URL('../tools/ci/target/release/' + name, import.meta.url));
+  execFileSync(binary, ['synthetic-generate', root], { stdio: 'pipe' });
 }

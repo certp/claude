@@ -6,8 +6,8 @@
     "node": ">=26.13.1 <27"
   },
   "scripts": {
-    "questions:prepare": "node scripts/materialize-question-bank.ts",
-    "questions:synthetic": "node scripts/synthetic-workspace.ts",
+    "questions:prepare": "node scripts/native-ci.ts materialize",
+    "questions:synthetic": "node scripts/native-ci.ts synthetic-workspace",
     "test:synthetic-fixtures": "node --test tests/synthetic-bank.node-test.ts",
     "predev": "npm run questions:prepare",
     "dev": "vp dev",
