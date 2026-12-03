@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
+import { CERTS } from '../../src/catalog/certificates';
 import { resolveChoiceReferences } from '../../src/ui/question-card.ts';
 import { readAuditQuestions } from '../source-bank.ts';
 const T = 1700000000000;
@@ -37,6 +38,21 @@ const events = [
 ];
 const v1 = { ...api.emptyMemoryLedger(), events };
 const expected = api.validateMemoryLedger(v1).events;
+
+async function mixedThemeColor(page: Page, accent: string, percent: number) {
+  return page.evaluate(
+    ({ accent, percent }) => {
+      const probe = document.createElement('span');
+      probe.style.color = `color-mix(in srgb, ${accent} ${percent}%, #fdfcfb)`;
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+
+      return color;
+    },
+    { accent, percent },
+  );
+}
 
 async function surfacePixels(surface: Locator) {
   await expect(surface).toHaveAttribute('data-surface-status', 'ready');
@@ -307,10 +323,11 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   const previous = page.locator('#btn-prev');
   await expect(check).toBeDisabled();
   await expect(previous).toBeDisabled();
+  const disabledBackground = await mixedThemeColor(page, '#6d28d9', 5);
   for (const button of [check, previous]) {
     await expect(button).toHaveCSS('opacity', '1');
     await expect(button).toHaveCSS('color', 'rgb(82, 82, 91)');
-    await expect(button).toHaveCSS('background-color', 'rgb(244, 244, 245)');
+    await expect(button).toHaveCSS('background-color', disabledBackground);
   }
   for (const k of first.a) await page.locator('#main-slot [data-opt="' + k + '"]').click();
   await expect(check).toBeEnabled();
@@ -335,19 +352,8 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   assert.deepEqual(snapshot.ans[next.id], [next.o[0].k]);
   await home();
   await enter('ccao');
-  const associate = page.locator('#app[data-cert-theme="ccao"]');
-  await expect(associate).toHaveCSS('background-color', 'rgb(248, 243, 240)');
-  await page.setViewportSize({ width: 393, height: 852 });
-  await expect(associate).toHaveCSS('background-color', 'rgb(248, 243, 240)');
-  await expect(associate.locator('.topbar-in')).toHaveCSS('background-color', 'rgb(241, 227, 220)');
-  await expect(associate.locator('.qcard')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await page.setViewportSize(originalViewport);
   await home();
   await enter('ccaf');
-  await expect(page.locator('#app[data-cert-theme="ccaf"]')).toHaveCSS(
-    'background-color',
-    'rgb(241, 243, 248)',
-  );
   assert.deepEqual(await stored(), snapshot);
   assert.equal(
     await page.locator('#main-slot [data-opt="' + next.o[0].k + '"]').getAttribute('aria-pressed'),
@@ -830,12 +836,24 @@ test('all static routes support direct navigation, refresh and browser history',
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
+  const viewport = page.viewportSize()!;
+  for (const { id: cert, accent } of CERTS) {
     for (const mode of ['learn', 'exam']) {
       const url = baseURL + cert + '/' + mode + '/';
       const ready = page.locator(mode === 'learn' ? '#main-slot .qcard' : '#btn-start');
       expect((await page.goto(url))?.status()).toBe(200);
       await expect(ready).toBeVisible();
+      const app = page.locator('#app[data-cert-theme="' + cert + '"]');
+      const workspace = await mixedThemeColor(page, accent, 6);
+      await expect(app).toHaveCSS('background-color', workspace);
+      await page.setViewportSize({ width: 393, height: 852 });
+      await expect(app).toHaveCSS('background-color', workspace);
+      if (mode === 'learn') {
+        const header = await mixedThemeColor(page, accent, 14);
+        await expect(app.locator('.topbar-in')).toHaveCSS('background-color', header);
+        await expect(ready).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      }
+      await page.setViewportSize(viewport);
       await expect(page).toHaveURL(url);
       await expect(page).toHaveTitle(/Claude Cert Practice/);
       expect((await page.reload())?.status()).toBe(200);
