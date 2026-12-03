@@ -8,8 +8,8 @@ import {
   openProtectedBank,
   recordMetadata,
   type QuestionRecord,
-} from '../src/catalog/protected-question-bank';
-import { workerCodec, type WorkerMessage } from '../src/catalog/question-worker-protocol';
+} from '#/catalog/protected-question-bank.ts';
+import { workerCodec, type WorkerMessage } from '#/catalog/question-worker-protocol.ts';
 
 const origin = 'https://example.invalid';
 const first = deriveBuildMaterial('1'.repeat(64));

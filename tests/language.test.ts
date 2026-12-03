@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { i18n } from '../src/core/i18n';
+import { i18n } from '#/core/i18n.ts';
 import {
   EXPLANATION_LANGUAGE_KEY,
   examLanguage,
@@ -18,9 +18,9 @@ import {
   bilingualStudyLanguage,
   DISPLAY_LOCALES,
   TRANSLATION_LOCALES,
-} from '../src/core/language';
-import en from '../src/core/locales/en.json';
-import vi from '../src/core/locales/vi.json';
+} from '#/core/language.ts';
+import en from '#/core/locales/en.json';
+import vi from '#/core/locales/vi.json';
 
 test('only English and Vietnamese are display languages; legacy preferences normalize', () => {
   assert.equal(normalizeLanguage('both'), 'vi');

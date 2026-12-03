@@ -7,16 +7,16 @@ import {
   memoryMultilingualSource,
   openProtectedBank,
   type QuestionRecord,
-} from '../src/catalog/protected-question-bank';
+} from '#/catalog/protected-question-bank.ts';
 import {
   createQuestionReader,
   gradeQuestions,
   memoryQuestionReader,
   readQuestionDisplay,
-} from '../src/catalog/question-reader';
-import { createWorkerTransport } from '../src/catalog/question-worker-client';
-import { wire } from '../src/catalog/question-worker-protocol';
-import type { QuestionReader } from '../src/catalog/types';
+} from '#/catalog/question-reader.ts';
+import { createWorkerTransport } from '#/catalog/question-worker-client.ts';
+import { wire } from '#/catalog/question-worker-protocol.ts';
+import type { QuestionReader } from '#/catalog/types.ts';
 
 const origin = 'https://example.com';
 const mask = Buffer.alloc(32, 7).toString('base64');

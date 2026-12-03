@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test, vi } from 'vite-plus/test';
 
-import { buildReloadUrl, fetchLatestBuild, isBuildVersion } from '../src/core/build-version';
+import { buildReloadUrl, fetchLatestBuild, isBuildVersion } from '#/core/build-version.ts';
 
 const version = '0.2.0+12345678-1234-4234-8234-123456789abc';
 const url = new URL('https://example.com/claude/version.txt');

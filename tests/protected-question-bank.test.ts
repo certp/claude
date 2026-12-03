@@ -8,7 +8,7 @@ import {
   memoryMultilingualSource,
   openProtectedBank,
   type QuestionRecord,
-} from '../src/catalog/protected-question-bank';
+} from '#/catalog/protected-question-bank.ts';
 
 const origin = 'https://example.com';
 const mask = Buffer.alloc(32, 7).toString('base64');
