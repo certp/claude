@@ -41,7 +41,9 @@ export function SurfaceSelection({
   const { t } = useUiTranslation();
   const host = useRef<HTMLSpanElement>(null);
   const toolbar = useRef<HTMLSpanElement>(null);
-  const toolbarTouch = useRef<{ button: HTMLButtonElement; id: number; x: number; y: number }>(null);
+  const toolbarTouch = useRef<{ button: HTMLButtonElement; id: number; x: number; y: number }>(
+    null,
+  );
   const gesture = useRef<Gesture | null>(null);
   const suppressClick = useRef(false);
   const copying = useRef<AbortController>(null);
