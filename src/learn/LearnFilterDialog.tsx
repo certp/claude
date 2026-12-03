@@ -81,7 +81,7 @@ export function LearnFilterDialog({
             id="learn-filter"
             aria-controls="learn-filter-dialog"
             variant="outline"
-            className="h-auto min-h-11 w-full min-w-0 justify-start px-2 py-2 text-left"
+            className="h-auto min-h-11 w-full min-w-0 justify-start px-2 py-2 text-left max-[760px]:border-transparent max-[760px]:bg-transparent max-[760px]:shadow-none"
             aria-label={t('learn.filter')}
           >
             <ListFilter
