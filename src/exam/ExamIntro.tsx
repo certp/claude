@@ -42,13 +42,13 @@ export function ExamIntro({
 
   return (
     <div
-      className="layout single mx-auto grid max-w-[820px] grid-cols-[minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-2.5 max-[760px]:p-2.5 min-[1800px]:max-w-[1200px]"
+      className="layout single mx-auto grid max-w-[820px] grid-cols-[minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:px-4 max-[760px]:py-3 min-[1800px]:max-w-[1200px]"
       style={{ '--accent': c.accent } as CSSProperties}
     >
       <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
-        <Card className="panel hero grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:gap-4 sm:p-5">
+        <Card className="panel hero grid gap-3 rounded-2xl border border-border bg-card p-4 max-[760px]:border-0 max-[760px]:px-0 max-[760px]:shadow-none sm:gap-4 sm:p-5">
           <div>
-            <h2 className="text-lg font-semibold sm:text-xl">{t('exam.create')}</h2>
+            <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('exam.create')}</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               {c.name} · {c.sub}
             </p>
@@ -66,7 +66,7 @@ export function ExamIntro({
                 }}
                 aria-label={t('exam.size')}
                 id="question-count"
-                className="grid grid-cols-3 gap-1 rounded-lg bg-secondary p-1 sm:grid-cols-5"
+                className="grid grid-cols-3 gap-1 rounded-xl bg-secondary p-1 sm:grid-cols-5"
               >
                 {[
                   { value: '10', label: '10' },
