@@ -26,6 +26,7 @@ for (const line of output.split('\n')) {
       summary,
     ) ||
     /^dist\/assets\/[\w.-]+\s+[\d.]+ kB(?:\s*│ gzip:\s*[\d.]+ kB)?$/.test(summary) ||
+    /^E2E_LAYOUT (320|390|393)(?: -?\d+){4}$/.test(summary) ||
     /^E2E_PAGE_ERROR (resize-observer|type-error|reference-error|abort-error|invalid-state|other)$/.test(
       summary,
     ) ||
