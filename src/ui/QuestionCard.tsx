@@ -416,7 +416,7 @@ export function Explanation({
         ref={content}
         className="flow-root"
       >
-        <div className="why rich min-w-0 text-sm leading-relaxed max-[760px]:text-base [overflow-wrap:anywhere] text-ink opacity-92 min-[1800px]:text-base [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
+        <div className="why rich min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere] text-ink opacity-92 max-[760px]:text-base min-[1800px]:text-base [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <b>{t('question.explanation')}</b>
             {switchLanguage && <ExplanationLanguageSelect />}
