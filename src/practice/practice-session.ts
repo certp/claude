@@ -1,8 +1,8 @@
 import type { PracticeMode, QuestionBank, LearnSession, ExamSession } from '#/catalog/types.ts';
-import { loadExam } from '#/exam/exam-session.ts';
-import { loadLearn } from '#/learn/learn-session.ts';
 import { createSessionStore, type SessionStore } from '#/core/session-store.ts';
 import { KEY, LS } from '#/core/storage.ts';
+import { loadExam } from '#/exam/exam-session.ts';
+import { loadLearn } from '#/learn/learn-session.ts';
 
 type PracticeSession =
   | { mode: 'learn'; store: SessionStore<LearnSession> }

@@ -15,13 +15,14 @@ import type {
   ExamSession,
 } from '#/catalog/types.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
-import { createPracticeSession } from './practice-session';
 import type { SessionStore } from '#/core/session-store.ts';
 import { ExamPage } from '#/exam/ExamPage.tsx';
 import { LearnPage } from '#/learn/LearnPage.tsx';
 import { MemoryProvider } from '#/memory/MemoryProvider.tsx';
 import { Button, buttonVariants } from '#/ui/components/button.tsx';
 import { StorageNoticeProvider } from '#/ui/StorageNotice.tsx';
+
+import { createPracticeSession } from './practice-session';
 
 export function PracticeStatus({ error, retry }: { error?: string; retry?: () => void }) {
   const { t } = useUiTranslation();

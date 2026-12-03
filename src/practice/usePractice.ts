@@ -1,9 +1,9 @@
 import { produce } from 'immer';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { toggleSel } from '#/catalog/question-format.ts';
 import type { ExamSession, LearnSession, QuestionBank } from '#/catalog/types.ts';
 import type { SessionAction } from '#/core/session-store.ts';
-import { toggleSel } from '#/catalog/question-format.ts';
 
 export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = false) {
   const onKey = useEffectEvent(handler);

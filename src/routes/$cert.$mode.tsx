@@ -4,6 +4,7 @@ import { certById } from '#/catalog/certificates.ts';
 import { isCertId, loadQuestionBank } from '#/catalog/question-bank.ts';
 import { translate } from '#/core/i18n.ts';
 import { PracticePage, PracticeStatus } from '#/practice/PracticePage.tsx';
+
 import { Route as rootRoute } from './__root';
 
 export const Route = createRoute({
