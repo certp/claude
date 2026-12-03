@@ -1,0 +1,1 @@
+- [#122] Enforce actual pull request numbers in changelog entries and automate compliant question syncs.

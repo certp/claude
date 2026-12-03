@@ -2,7 +2,7 @@
 
 ## Changelog / release
 
-- [ ] Normal PR: use a Conventional Commit title and add a matching `changelog/<patch|minor|major>-<name>.md` fragment; leave VERSION unchanged.
+- [ ] Normal PR: use a Conventional Commit title and add a matching `changelog/<patch|minor|major>-<name>.md` fragment using `- [#<actual PR number>] <summary>`; leave VERSION unchanged. If needed, open as draft and finalize the prefix before marking ready.
 - [ ] Release PR (instead): run `node scripts/check-version.ts prepare auto` to compute VERSION and aggregate all pending entries into CHANGELOG.md.
 - Breaking changes must use `!` in the PR title.
 
