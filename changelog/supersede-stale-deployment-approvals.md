@@ -1,1 +1,0 @@
-- Cancel superseded PR verification and preview approval runs, and replace outdated pending GitHub Pages deployments when a newer deployment is queued, without bypassing environment approval or cancelling release publication.
