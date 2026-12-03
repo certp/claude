@@ -1080,8 +1080,9 @@ async function selectLanguage(page: Page, trigger: Locator, name: string) {
 }
 
 // Pin a translated record rather than depending on the first available question or editorial wording.
-async function seedBilingualProfessionalRound(page: Page) {
-  const question = readAuditQuestions('ccap').find((q) => q.e && q.v.e);
+async function seedBilingualProfessionalRound(page: Page, longest = false) {
+  const translated = readAuditQuestions('ccap').filter((q) => q.e && q.v.e);
+  const question = longest ? translated.sort((a, b) => b.q.length - a.q.length)[0] : translated[0];
   assert.ok(question?.e && question.v.e);
   const en = resolveChoiceReferences(question.e.trim(), question.o);
   const vi = resolveChoiceReferences(question.v.e.trim(), question.o);
@@ -1302,6 +1303,66 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   await expect(stem).toHaveText(english);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
+
+for (const width of [390, 1366]) {
+  test(`checking an answer keeps the reading position and action mounted at ${width}px`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.setViewportSize({ width, height: 600 });
+    await page.context().addCookies([
+      { name: 'e2e-bank-test', value: randomUUID(), url: baseURL! },
+      { name: 'e2e-slow-pack', value: 'ccap-explanations-en', url: baseURL! },
+    ]);
+    await page.addInitScript(() => {
+      localStorage.setItem('ccprac.v1.lang', JSON.stringify('en'));
+      localStorage.setItem('ccprac.v1.uiLang', JSON.stringify('en'));
+    });
+    const translated = await seedBilingualProfessionalRound(page, true);
+    await page.goto(baseURL + 'ccap/learn/');
+    const choices = page.locator('#main-slot [data-opt]');
+    const check = page.locator('#btn-check');
+    await expect(choices.first()).toBeVisible();
+    for (let i = 0; i < (await choices.count()); i++) {
+      await choices.nth(i).click();
+      if (await check.isEnabled()) break;
+    }
+    await expect(check).toBeEnabled();
+    await check.evaluate((element) => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      element.focus({ preventScroll: true });
+    });
+    const original = await page.evaluateHandle(() =>
+      Array.from(
+        document.querySelectorAll(
+          '#main-slot .stats, #main-slot .qcard, #main-slot .qfoot, #main-slot [data-opt], #btn-check',
+        ),
+      ),
+    );
+    const scroll = await page.evaluateHandle(() => {
+      const state = { start: window.scrollY, minimum: window.scrollY };
+      window.addEventListener('scroll', () => {
+        state.minimum = Math.min(state.minimum, window.scrollY);
+      });
+
+      return state;
+    });
+    expect(await scroll.evaluate((state) => state.start)).toBeGreaterThan(0);
+    await check.press('Enter');
+    await expect(page.getByText('Loading explanation…', { exact: true })).toBeVisible();
+    await expect(check).toBeDisabled();
+    await expect(check).toBeFocused();
+    expect(await original.evaluate((nodes) => nodes.every((node) => node.isConnected))).toBe(true);
+    await expectExplanation(page.locator('#main-slot .why'), translated.en);
+    await expect(page.locator('#btn-next')).toBeFocused();
+    expect(await original.evaluate((nodes) => nodes.every((node) => node.isConnected))).toBe(true);
+    const { start, minimum } = await scroll.jsonValue();
+    // The memory tag can wrap on a narrow screen; never jump back to the stem.
+    expect(start - minimum).toBeLessThanOrEqual(32);
+    await original.dispose();
+    await scroll.dispose();
+  });
+}
 
 test('revealed explanations switch quickly between Vietnamese and English', async ({
   page,

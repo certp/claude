@@ -175,7 +175,12 @@ export function QuestionCard({
                   />
                 )}
                 {showResult && (chosen || correct) && (
-                  <span className="choice-flags mt-2 flex flex-wrap gap-1.5">
+                  <span
+                    className={
+                      'choice-flags mt-2 flex flex-wrap items-start gap-1.5' +
+                      (mode === 'learn' ? ' min-h-6 max-[360px]:min-h-12' : '')
+                    }
+                  >
                     {chosen && (
                       <span className="choice-flag chosen inline-flex rounded-md bg-primary-soft px-2 py-0.5 text-[11px] leading-normal font-bold text-primary">
                         {t('question.yourChoice')}
@@ -192,6 +197,12 @@ export function QuestionCard({
                       </span>
                     )}
                   </span>
+                )}
+                {mode === 'learn' && !(showResult && (chosen || correct)) && (
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 block min-h-6 max-[360px]:min-h-12"
+                  />
                 )}
               </div>
             </Toggle>

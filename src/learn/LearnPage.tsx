@@ -62,6 +62,7 @@ export function LearnPage({
     applyFilters,
     reset,
   } = model;
+  const resultReady = checked && !!q && hasSolution(q);
 
   return (
     <div aria-busy={pending}>
@@ -73,11 +74,12 @@ export function LearnPage({
           {t('learn.checking')}
         </p>
       )}
-      <div inert={pending}>
+      <div>
         <Topbar
           cert={cert}
           count={bank.qs.length}
           mode="learn"
+          inert={pending}
           actions={<LearnQuickActions model={model} />}
         >
           <LearnSettings model={model} />
@@ -88,6 +90,7 @@ export function LearnPage({
         >
           <QuestionMap
             items={items}
+            inert={pending}
             current={s.idx}
             onGo={go}
             open={mapOpen}
@@ -112,19 +115,12 @@ export function LearnPage({
               className={practiceMainClass + ' min-[901px]:gap-2'}
               id="main-slot"
             >
-              {gradesPending ? (
-                <p
-                  role="status"
-                  className="text-sm text-muted"
-                >
-                  {t('learn.loadingProgress')}
-                </p>
-              ) : (
-                <LearnProgressPanel
-                  bank={bank}
-                  model={model}
-                />
-              )}
+              <LearnProgressPanel
+                bank={bank}
+                model={model}
+                busy={pending}
+                gradesPending={gradesPending}
+              />
               {id && !q ? (
                 <Card
                   className={questionPanelClass}
@@ -152,6 +148,7 @@ export function LearnPage({
                 <>
                   <Card
                     ref={card}
+                    inert={pending}
                     className={questionPanelClass + ' scroll-mt-32 sm:scroll-mt-20'}
                   >
                     <QuestionCard
@@ -160,7 +157,7 @@ export function LearnPage({
                       selected={selected}
                       checked={checked}
                       mode="learn"
-                      showResult={checked}
+                      showResult={resultReady}
                       onSelect={select}
                       headerAction={
                         <LanguageSelect
@@ -197,6 +194,14 @@ export function LearnPage({
                           retry: retryQuestion,
                         }}
                       />
+                    ) : checked ? (
+                      <div className="mt-3.5 text-sm text-muted">
+                        {questionError ? (
+                          <QuestionLoadError retry={retryQuestion} />
+                        ) : (
+                          <p role="status">{t('loading.explanation')}</p>
+                        )}
+                      </div>
                     ) : (
                       q.m > 1 && (
                         <div className="hint mt-3.5 text-[13px] text-muted">
@@ -210,37 +215,40 @@ export function LearnPage({
                       variant="outline"
                       className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary"
                       id="btn-prev"
-                      disabled={s.idx === 0}
+                      disabled={pending || s.idx === 0}
                       onClick={() => go(s.idx - 1)}
                     >
                       <Icon name="arrowL" />
                       {t('exam.previous')}
                     </Button>
-                    {checked ? (
-                      <Button
-                        variant="default"
-                        className="btn primary min-h-11 flex-1 font-semibold sm:flex-none"
-                        id="btn-next"
-                        disabled={s.idx === n - 1}
-                        onClick={() => go(s.idx + 1)}
-                      >
-                        {t('exam.next')} <Icon name="arrowR" />
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="default"
-                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:flex-none sm:px-3"
-                        id="btn-check"
-                        disabled={pending || selected.length !== q.m}
-                        onClick={check}
-                      >
-                        <Icon name="check" />
-                        {pending ? t('learn.checkingShort') : t('learn.check')}{' '}
-                        <span className="kbd rounded-[5px] border border-current px-1.5 text-[11px] max-[760px]:hidden">
-                          Enter
-                        </span>
-                      </Button>
-                    )}
+                    <Button
+                      variant="default"
+                      className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal aria-disabled:border-muted aria-disabled:bg-secondary aria-disabled:text-gray-ink sm:flex-none sm:px-3"
+                      id={resultReady ? 'btn-next' : 'btn-check'}
+                      disabled={
+                        pending || (checked ? !resultReady || s.idx === n - 1 : selected.length !== q.m)
+                      }
+                      focusableWhenDisabled={pending || checked}
+                      aria-busy={pending || (checked && solutionLoading)}
+                      onClick={() => {
+                        if (resultReady) go(s.idx + 1);
+                        else check();
+                      }}
+                    >
+                      {resultReady ? (
+                        <>
+                          {t('exam.next')} <Icon name="arrowR" />
+                        </>
+                      ) : (
+                        <>
+                          <Icon name="check" />
+                          {pending || checked ? t('learn.checkingShort') : t('learn.check')}{' '}
+                          <span className="kbd rounded-[5px] border border-current px-1.5 text-[11px] max-[760px]:hidden">
+                            Enter
+                          </span>
+                        </>
+                      )}
+                    </Button>
                   </div>
                 </>
               )}

@@ -24,12 +24,14 @@ export function Topbar({
   mode,
   actions,
   children,
+  inert = false,
 }: {
   cert: Certificate;
   count: number;
   mode: PracticeMode;
   actions?: ReactNode;
   children?: ReactNode;
+  inert?: boolean;
 }) {
   const { t } = useUiTranslation();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -40,7 +42,10 @@ export function Topbar({
       open={settingsOpen}
       onOpenChange={setSettingsOpen}
     >
-      <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-surface/95 backdrop-blur-[10px]">
+      <header
+        className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-surface/95 backdrop-blur-[10px]"
+        inert={inert}
+      >
         <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 min-[1800px]:max-w-[1840px] min-[1800px]:px-6 sm:gap-3 sm:px-4">
           <Link
             className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary sm:size-9"
@@ -170,6 +175,7 @@ export function QuestionMap({
   open,
   setOpen,
   sheet = false,
+  inert = false,
 }: {
   items: { id?: string; cls?: string; flagged?: boolean }[];
   current?: number;
@@ -180,11 +186,13 @@ export function QuestionMap({
   open: boolean;
   setOpen: (open: boolean) => void;
   sheet?: boolean;
+  inert?: boolean;
 }) {
   const { t } = useUiTranslation();
 
   return (
     <aside
+      inert={inert}
       className={
         'panel side sticky top-[76px] flex max-h-[calc(100dvh_-_96px)] min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-3 max-[760px]:p-3 min-[901px]:max-[1023px]:top-[116px] min-[901px]:max-[1023px]:max-h-[calc(100dvh_-_136px)] lg:p-4 ' +
         (sheet

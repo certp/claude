@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { readQuestionDisplay } from './question-reader';
+import { hasSolution, readQuestionDisplay } from './question-reader';
 import type {
   DisplayLanguage,
   Answers,
@@ -36,9 +36,9 @@ export function useQuestionReader(
 ) {
   const [attempt, setAttempt] = useState(0);
   const solutionLanguage = reveal ? explanationLanguage : undefined;
-  const scope = JSON.stringify([id, reveal]);
+  const scope = JSON.stringify(id);
   const display = language;
-  const key = JSON.stringify([scope, display, solutionLanguage, attempt]);
+  const key = JSON.stringify([scope, reveal, display, solutionLanguage, attempt]);
   const [state, setState] = useState<QuestionReadState>();
   useEffect(() => {
     if (!id) return;
@@ -58,7 +58,10 @@ export function useQuestionReader(
       (error: Error) => {
         if (controller.signal.aborted) return;
         setState((previous) =>
-          previous?.bank === bank && previous.scope === scope && previous.value
+          previous?.bank === bank &&
+          previous.scope === scope &&
+          previous.value &&
+          (reveal || !hasSolution(previous.value))
             ? { ...previous, key, error }
             : { bank, key, scope, display, solutionLanguage, error },
         );
@@ -68,13 +71,20 @@ export function useQuestionReader(
     return () => controller.abort();
   }, [bank, id, reveal, language, solutionLanguage, key, scope, display]);
 
-  // Retain only the same question and reveal scope; never leak a revealed answer
-  // into an unrevealed view or retain content from a different question/bank.
-  const previous = id && state?.bank === bank && state.scope === scope ? state : undefined;
+  // An unrevealed view is safe to keep while its solution loads. Never reuse
+  // a revealed view for a hidden request or carry content across questions/banks.
+  const previous =
+    id &&
+    state?.bank === bank &&
+    state.scope === scope &&
+    (!state.value || reveal || !hasSolution(state.value))
+      ? state
+      : undefined;
   const current = previous?.key === key ? previous : undefined;
   const value = previous?.value;
   const changingQuestion = !!value && previous?.display !== display;
-  const changingSolution = !!value && reveal && previous?.solutionLanguage !== solutionLanguage;
+  const changingSolution =
+    !!value && reveal && (!hasSolution(value) || previous?.solutionLanguage !== solutionLanguage);
   const translationError = changingQuestion ? current?.error : undefined;
 
   return {

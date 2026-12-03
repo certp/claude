@@ -11,13 +11,35 @@ type ProgressModel = Pick<
   's' | 'st' | 'n' | 'setExamDeadline' | 'exit'
 >;
 
-export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model: ProgressModel }) {
+export function LearnProgressPanel({
+  bank,
+  model,
+  busy = false,
+  gradesPending = false,
+}: {
+  bank: QuestionBank;
+  model: ProgressModel;
+  busy?: boolean;
+  gradesPending?: boolean;
+}) {
   const { t } = useUiTranslation();
   const { s, st, n, setExamDeadline, exit } = model;
   const completed = st.ok + st.ko;
 
   return (
-    <section className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
+    <section
+      className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]"
+      inert={busy}
+      aria-busy={gradesPending}
+    >
+      {gradesPending && (
+        <p
+          className="sr-only"
+          role="status"
+        >
+          {t('learn.loadingProgress')}
+        </p>
+      )}
       <ExamDeadline
         deadline={s.examDeadline}
         onChange={setExamDeadline}
