@@ -1365,9 +1365,9 @@ test('explicit Vietnamese explanation with English UI and question loads only th
     nodes.forEach((node) => node.setAttribute('data-reveal-continuity', 'original'));
   });
   await check.click();
-  await expect.poll(() => page.evaluate(() => typeof Reflect.get(window, '__releaseReveal'))).toBe(
-    'function',
-  );
+  await expect
+    .poll(() => page.evaluate(() => typeof Reflect.get(window, '__releaseReveal')))
+    .toBe('function');
   await expect(check).toBeDisabled();
   await expect(page.locator('#main-slot .qcard .qtext')).toBeVisible();
   await expect(surfaces).toHaveCount(count);
