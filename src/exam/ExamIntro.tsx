@@ -42,11 +42,11 @@ export function ExamIntro({
 
   return (
     <div
-      className="layout single mx-auto grid max-w-[820px] grid-cols-[minmax(0,1fr)] items-start gap-5 p-5 max-[900px]:grid-cols-1 max-[900px]:p-3.5 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:px-2 max-[760px]:py-3 min-[1800px]:max-w-[1200px]"
+      className="layout single mx-auto grid max-w-[820px] grid-cols-[minmax(0,1fr)] items-start gap-5 p-5 max-lg:grid-cols-1 max-lg:p-3.5 max-md:grid-cols-[minmax(0,1fr)] max-md:gap-3 max-md:px-2 max-md:py-3 3xl:max-w-[1200px]"
       style={{ '--accent': c.accent } as CSSProperties}
     >
-      <main className="main flex min-w-0 flex-col gap-4 max-[760px]:gap-2.5">
-        <Card className="panel hero grid gap-3 rounded-2xl border border-border bg-card p-4 max-[760px]:shadow-none sm:gap-4 sm:p-5">
+      <main className="main flex min-w-0 flex-col gap-4 max-md:gap-2.5">
+        <Card className="panel hero grid gap-3 rounded-2xl border border-border bg-card p-4 max-md:shadow-none sm:gap-4 sm:p-5">
           <div>
             <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('exam.create')}</h2>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -55,9 +55,9 @@ export function ExamIntro({
           </div>
           <section
             id="exam-setup-summary"
-            className="grid min-w-0 gap-3 min-[1800px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] min-[1800px]:items-start min-[1800px]:gap-x-6"
+            className="grid min-w-0 gap-3 3xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] 3xl:items-start 3xl:gap-x-6"
           >
-            <fieldset className="grid min-w-0 gap-1.5 border-0 p-0 min-[1800px]:col-start-2 min-[1800px]:row-start-1">
+            <fieldset className="grid min-w-0 gap-1.5 border-0 p-0 3xl:col-start-2 3xl:row-start-1">
               <legend className="mb-1.5 text-sm font-semibold">{t('exam.size')}</legend>
               <ToggleGroup
                 value={[choice]}
@@ -91,7 +91,7 @@ export function ExamIntro({
                 ))}
               </ToggleGroup>
             </fieldset>
-            <div className="min-w-0 min-[1800px]:col-start-1 min-[1800px]:row-span-6 min-[1800px]:row-start-1">
+            <div className="min-w-0 3xl:col-start-1 3xl:row-span-6 3xl:row-start-1">
               <ExamDomainPicker
                 bank={bank}
                 domains={domains}
@@ -100,7 +100,7 @@ export function ExamIntro({
                 onChange={onDomainsChange}
               />
             </div>
-            <div className="min-w-0 min-[1800px]:col-start-2">
+            <div className="min-w-0 3xl:col-start-2">
               <LanguageSelect
                 id="exam-language-select"
                 kind="question"
@@ -109,7 +109,7 @@ export function ExamIntro({
                 disabled={pending}
               />
             </div>
-            <div className="flex items-center justify-between gap-2 text-xs min-[1800px]:col-start-2">
+            <div className="flex items-center justify-between gap-2 text-xs 3xl:col-start-2">
               <span className="text-muted-foreground">{t('exam.target')}</span>
               <span className="font-semibold tabular-nums">
                 {t('exam.correctCount', { count: passMark(n) })}
@@ -117,7 +117,7 @@ export function ExamIntro({
             </div>
             <p
               role="status"
-              className="text-xs text-muted-foreground min-[1800px]:col-start-2"
+              className="text-xs text-muted-foreground 3xl:col-start-2"
             >
               {!n
                 ? t('exam.chooseDomain')
@@ -127,7 +127,7 @@ export function ExamIntro({
                     ? t('exam.weighted')
                     : t('exam.custom')}
             </p>
-            <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-card px-4 py-2 min-[1800px]:col-start-2 sm:static sm:mx-0 sm:border-0 sm:p-0">
+            <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-card px-4 py-2 3xl:col-start-2 sm:static sm:mx-0 sm:border-0 sm:p-0">
               <Button
                 variant="default"
                 className="min-h-11 w-full font-semibold"
@@ -140,11 +140,11 @@ export function ExamIntro({
               </Button>
             </div>
             {c.id === 'ccap' && (
-              <p className="sub text-sm text-muted min-[1800px]:col-start-2">
+              <p className="sub text-sm text-muted 3xl:col-start-2">
                 {t('exam.disclaimer')}
               </p>
             )}
-            <details className="text-xs leading-relaxed text-muted-foreground min-[1800px]:col-start-2">
+            <details className="text-xs leading-relaxed text-muted-foreground 3xl:col-start-2">
               <summary className="cursor-pointer font-medium">{t('exam.scoringSources')}</summary>
               <div className="mt-2 grid gap-2">
                 <p className="sub text-sm text-muted">{t('exam.targetDisclaimer')}</p>

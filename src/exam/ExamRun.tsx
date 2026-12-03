@@ -139,11 +139,11 @@ export function ExamRun({
         )}
         <div
           inert={pending}
-          className="min-h-screen max-[1024px]:bg-workspace"
+          className="min-h-screen max-lg:bg-workspace"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
-          <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card/95 backdrop-blur-[10px] max-[760px]:bg-workspace-tint">
-            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
+          <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card/95 backdrop-blur-[10px] max-md:bg-workspace-tint">
+            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 3xl:max-w-[1840px] sm:gap-3 sm:px-6">
               <Link
                 id="btn-home"
                 to="/"
@@ -185,7 +185,7 @@ export function ExamRun({
                 {pending ? t('exam.grading') : t('exam.submit')}
               </Button>
             </div>
-            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
+            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs 3xl:max-w-[1840px] sm:gap-3 sm:px-6">
               <div className="grid min-w-0 flex-1 gap-1">
                 <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums">
                   <span className="font-semibold">
@@ -227,16 +227,16 @@ export function ExamRun({
               </Button>
             </div>
           </header>
-          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-[760px]:gap-2 max-[760px]:px-4 max-[760px]:py-3 min-[1024px]:grid-cols-[200px_minmax(0,1fr)] min-[1024px]:gap-4 min-[1024px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[1024px]:[&>.side]:top-[108px] min-[1024px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
+          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-md:gap-2 max-md:px-4 max-md:py-3 lg:max-2xl:grid-cols-[200px_minmax(0,1fr)] lg:max-2xl:gap-4 lg:max-2xl:p-4 2xl:max-3xl:grid-cols-[240px_minmax(0,1fr)_260px] 2xl:gap-6 2xl:p-6 3xl:max-w-[1840px] 3xl:grid-cols-[320px_minmax(0,1fr)_280px] lg:[&>.side]:top-[108px] lg:[&>.side]:max-h-[calc(100dvh_-_128px)]">
             {!mobile && navigator}
             <main
-              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-[1024px]:max-w-[900px] min-[1024px]:pb-0 min-[1800px]:max-w-[1240px]"
+              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-lg:max-w-[900px] lg:pb-0 3xl:max-w-[1240px]"
               id="main-slot"
             >
               {q ? (
                 <Card
                   ref={card}
-                  className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 max-[760px]:rounded-xl max-[760px]:p-3 max-[760px]:shadow-none min-[1536px]:p-6"
+                  className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 max-md:rounded-xl max-md:p-3 max-md:shadow-none 2xl:p-6"
                 >
                   <QuestionCard
                     question={q}
@@ -262,7 +262,7 @@ export function ExamRun({
               )}
               <nav
                 aria-label={t('exam.navigate')}
-                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[1024px]:sticky min-[1024px]:mt-2 min-[1024px]:grid-cols-2 min-[1024px]:rounded-xl min-[1024px]:border min-[1024px]:p-2"
+                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:mt-2 lg:grid-cols-2 lg:rounded-xl lg:border lg:p-2"
               >
                 <Button
                   variant="secondary"
@@ -279,7 +279,7 @@ export function ExamRun({
                     <Button
                       variant="secondary"
                       id="exam-map-open"
-                      className="min-h-11 px-2 min-[1024px]:hidden"
+                      className="min-h-11 px-2 lg:hidden"
                     >
                       <LayoutGrid className="size-4" />
                       {s.idx + 1}/{n}
@@ -300,7 +300,7 @@ export function ExamRun({
             <aside
               id="exam-desktop-overview"
               aria-label={t('exam.overview')}
-              className="sticky top-[108px] hidden max-h-[calc(100dvh-128px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm min-[1536px]:grid"
+              className="sticky top-[108px] hidden max-h-[calc(100dvh-128px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm 2xl:grid"
             >
               <div>
                 <h2 className="text-sm font-semibold">{t('exam.overview')}</h2>

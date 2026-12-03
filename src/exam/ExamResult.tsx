@@ -191,7 +191,7 @@ export function ExamResultContent({
           id="exam-result-summary"
           className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
         >
-          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm max-[1024px]:grid-cols-1 max-[1024px]:justify-items-center max-[1024px]:text-center max-[760px]:p-4 sm:p-5 2xl:grid-cols-1 2xl:justify-items-center max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
+          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm max-lg:grid-cols-1 max-lg:justify-items-center max-lg:text-center max-md:p-4 sm:p-5 2xl:grid-cols-1 2xl:justify-items-center max-md:[&_.actions]:justify-center [&_.sub]:mb-4 max-md:[&>div]:max-w-full max-md:[&>div]:min-w-0">
             <div className="relative size-32 sm:size-[152px] [&_svg]:size-full [&_svg]:-rotate-90">
               <svg
                 width="176"

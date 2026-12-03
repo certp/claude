@@ -29,14 +29,14 @@ export function PracticeStatus({ error, retry }: { error?: string; retry?: () =>
 
   return (
     <main
-      className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-[760px]:px-3.5 max-[760px]:py-6"
+      className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-md:px-3.5 max-md:py-6"
       role={failed ? 'alert' : 'status'}
       aria-live={failed ? undefined : 'polite'}
     >
       <h1 className="mt-4 mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
         {failed ? t('loading.bankError') : t('loading.bank')}
       </h1>
-      <p className="lead mb-10 max-w-[620px] text-[17px] text-muted max-[760px]:mb-6">
+      <p className="lead mb-10 max-w-[620px] text-[17px] text-muted max-md:mb-6">
         {failed ? t('loading.checkNetwork') : t('loading.wait')}
       </p>
       {failed && (

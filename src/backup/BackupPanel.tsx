@@ -154,12 +154,12 @@ export function BackupPanel() {
   }
 
   return (
-    <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm max-[760px]:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
+    <Card className="panel memory-data mt-6 flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm max-md:p-3 [&_.sub]:m-0 [&_.sub]:text-[13px] [&_h3]:text-base">
       <div>
         <h3>{t('backup.title')}</h3>
         <p className="sub text-sm text-muted">{t('backup.description')}</p>
       </div>
-      <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
+      <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-md:[&>button]:flex-1 max-md:[&>button]:whitespace-normal">
         <Button
           ref={exportButton}
           type="button"
@@ -241,7 +241,7 @@ export function BackupPanel() {
             </div>
           </div>
         )}
-        <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-[760px]:[&>button]:flex-1 max-[760px]:[&>button]:whitespace-normal">
+        <div className="actions flex flex-wrap items-center gap-2 empty:hidden max-md:[&>button]:flex-1 max-md:[&>button]:whitespace-normal">
           <Button
             type="button"
             variant="default"

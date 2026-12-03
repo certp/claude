@@ -84,7 +84,7 @@ function CopyAction({
       <Button
         variant="ghost"
         size="icon"
-        className="max-[760px]:size-11"
+        className="max-md:size-11"
         aria-label={label}
         title={feedback || label}
         data-copy-section={section}

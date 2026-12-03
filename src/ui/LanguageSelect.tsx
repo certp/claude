@@ -78,8 +78,8 @@ export function LanguageSelect(props: LanguageSelectProps) {
       >
         {shortStudy ? (
           <>
-            <SelectValue className="max-[760px]:hidden" />
-            <span className="min-[761px]:hidden">{shortLabel}</span>
+            <SelectValue className="max-md:hidden" />
+            <span className="md:hidden">{shortLabel}</span>
           </>
         ) : (
           <SelectValue />

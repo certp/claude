@@ -153,7 +153,7 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
   await page.goto(baseURL + 'ccaf/learn/');
   const panel = page.locator('#main-slot .stats');
   await expect(panel).toHaveCount(1);
-  for (const width of [320, 390, 393, 768, 834, 1023, 1024, 1194, 1366, 1920]) {
+  for (const width of [320, 390, 393, 767, 768, 834, 1023, 1024, 1194, 1366, 1920]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(panel.locator('#memory-overview')).toBeVisible();
     await expect
@@ -162,7 +162,7 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
     await expect
       .poll(async () => (await panel.boundingBox())?.height ?? Infinity)
       .toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
-    if (width >= 761 && width < 1024) {
+    if (width >= 768 && width < 1024) {
       await expect(page.locator('.side')).toHaveCount(0);
       await expect(panel.locator('#learn-filter')).toBeVisible();
       await expect(page.locator('#learn-map-open')).toBeVisible();
@@ -215,7 +215,7 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
       await expect(page.locator('.side #learn-filter')).toBeVisible();
       await expect(page.locator('#learn-map-open')).toHaveCount(0);
     }
-    if (width <= 760) {
+    if (width < 768) {
       const question = page.locator('#main-slot .qcard');
       await expect(question.locator('.qtext')).toBeVisible();
       const background = await question.evaluate(
@@ -397,7 +397,10 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await expect(previous).toHaveCSS('color', 'rgb(82, 82, 91)');
   await expect(previous).toHaveCSS('background-color', disabledBackground);
   await expect(check).toHaveCSS('color', 'rgb(109, 40, 217)');
-  await expect(check).toHaveCSS('background-color', await mixedThemeColor(page, '#6d28d9', 12, 'white'));
+  await expect(check).toHaveCSS(
+    'background-color',
+    await mixedThemeColor(page, '#6d28d9', 12, 'white'),
+  );
   for (const k of first.a) await page.locator('#main-slot [data-opt="' + k + '"]').click();
   await expect(check).toBeEnabled();
   await expect(check).toHaveCSS('color', 'rgb(250, 250, 250)');
@@ -629,7 +632,7 @@ test('submitted exam scrolls to the selected review question on mobile and deskt
   for (const width of [390, 1366]) {
     await page.setViewportSize({ width, height: 844 });
     for (const index of [0, 1, 0]) {
-      if (width < 900) await page.locator('.side .map-toggle').click();
+      if (width < 1024) await page.locator('.side .map-toggle').click();
       await page.locator('.side [data-go="' + index + '"]').click();
       await expect(questionNumber).toHaveText('Câu ' + (index + 1));
       await expect(questionNumber).toBeInViewport({ ratio: 1 });

@@ -10,14 +10,14 @@ export function MemoryTag({ cert, id, deadline }: { cert: string; id: string; de
   const empty = tag.right === 0 && tag.wrong === 0;
   if (tag.error)
     return (
-      <span className="memory-tag inline-flex flex-wrap items-center gap-1 rounded-lg border border-line bg-surface-alt px-2 py-1 text-xs font-semibold text-ink max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:p-0 max-[760px]:font-medium">
+      <span className="memory-tag inline-flex flex-wrap items-center gap-1 rounded-lg border border-line bg-surface-alt px-2 py-1 text-xs font-semibold text-ink max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:font-medium">
         {t('memory.statsError')}
       </span>
     );
   return (
     <span
       className={
-        'memory-tag inline-flex flex-wrap items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold text-ink max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:p-0 max-[760px]:font-medium ' +
+        'memory-tag inline-flex flex-wrap items-center gap-1 rounded-lg border px-2 py-1 text-xs font-semibold text-ink max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:font-medium ' +
         (tag.status === 'wrong'
           ? 'wrong border-bad bg-bad-soft'
           : tag.status === 'forgotten' || tag.status === 'stale'
@@ -30,7 +30,7 @@ export function MemoryTag({ cert, id, deadline }: { cert: string; id: string; de
     >
       {tag.label}
       <span
-        className={cn('inline-flex flex-wrap items-center gap-1', empty && 'max-[760px]:sr-only')}
+        className={cn('inline-flex flex-wrap items-center gap-1', empty && 'max-md:sr-only')}
       >
         ·{' '}
         <span className="memory-wrong text-bad">

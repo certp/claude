@@ -28,25 +28,25 @@ export function LearnProgressPanel({
   const completed = st.ok + st.ko;
 
   return (
-    <Card className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 max-[1024px]:grid-cols-[minmax(0,1fr)_auto_auto] max-[1024px]:items-center max-[1024px]:gap-x-1.5 max-[1024px]:border-0 max-[1024px]:bg-workspace max-[1024px]:px-0 max-[1024px]:py-0 max-[1024px]:shadow-none min-[761px]:max-[1024px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
-      <div className="col-start-1 row-start-1 min-w-0 max-[1024px]:col-start-2 max-[1024px]:row-start-2 min-[761px]:max-[1024px]:col-start-3 min-[761px]:max-[1024px]:row-start-1">
+    <Card className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 max-lg:grid-cols-[minmax(0,1fr)_auto_auto] max-lg:items-center max-lg:gap-x-1.5 max-lg:border-0 max-lg:bg-workspace max-lg:px-0 max-lg:py-0 max-lg:shadow-none md:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] laptop:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div className="col-start-1 row-start-1 min-w-0 max-lg:col-start-2 max-lg:row-start-2 md:max-lg:col-start-3 md:max-lg:row-start-1">
         <ExamDeadline
           deadline={s.examDeadline}
           onChange={setExamDeadline}
         />
       </div>
-      <div className="col-start-2 row-start-1 justify-self-end max-[1024px]:col-start-3 max-[1024px]:row-start-2 min-[761px]:max-[1024px]:col-start-4 min-[761px]:max-[1024px]:row-start-1 min-[1200px]:col-start-3">
+      <div className="col-start-2 row-start-1 justify-self-end max-lg:col-start-3 max-lg:row-start-2 md:max-lg:col-start-4 md:max-lg:row-start-1 laptop:col-start-3">
         <MemoryOverviewDialog
           bank={bank}
           deadline={s.examDeadline}
         />
       </div>
-      <div className="col-span-full row-start-1 flex min-w-0 items-center gap-3 px-1 min-[761px]:max-[1024px]:col-span-1 min-[761px]:max-[1024px]:col-start-1 min-[761px]:max-[1024px]:flex-col min-[761px]:max-[1024px]:items-stretch min-[761px]:max-[1024px]:gap-1 min-[1024px]:contents">
-        <div className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs min-[1200px]:col-span-1 min-[1200px]:col-start-2 min-[1200px]:row-start-1 min-[1200px]:min-h-8 min-[1200px]:gap-3">
-          <span className="font-semibold tabular-nums max-[1024px]:text-sm max-[1024px]:leading-4">
+      <div className="col-span-full row-start-1 flex min-w-0 items-center gap-3 px-1 md:max-lg:col-span-1 md:max-lg:col-start-1 md:max-lg:flex-col md:max-lg:items-stretch md:max-lg:gap-1 lg:contents">
+        <div className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs laptop:col-span-1 laptop:col-start-2 laptop:row-start-1 laptop:min-h-8 laptop:gap-3">
+          <span className="font-semibold tabular-nums max-lg:text-sm max-lg:leading-4">
             {t('learn.completed', { completed, total: n })}
           </span>
-          <div className="flex flex-wrap items-center gap-2 tabular-nums max-[1024px]:sr-only">
+          <div className="flex flex-wrap items-center gap-2 tabular-nums max-lg:sr-only">
             <span className="text-ok">{t('learn.correctCount', { count: st.ok })}</span>
             <span className="text-bad">{t('learn.incorrectCount', { count: st.ko })}</span>
             <span className="text-muted">{t('exam.remaining', { count: st.left })}</span>
@@ -62,9 +62,9 @@ export function LearnProgressPanel({
             incorrect: st.ko,
             left: st.left,
           })}
-          className="col-span-full min-w-0 flex-1 min-[761px]:max-[1024px]:w-full"
+          className="col-span-full min-w-0 flex-1 md:max-lg:w-full"
         >
-          <ProgressTrack className="flex h-1.5 max-[1024px]:h-2 max-[1024px]:bg-primary/15">
+          <ProgressTrack className="flex h-1.5 max-lg:h-2 max-lg:bg-primary/15">
             <div
               data-progress="correct"
               className="h-full shrink-0 bg-ok transition-[width] motion-reduce:transition-none"
@@ -79,7 +79,7 @@ export function LearnProgressPanel({
         </Progress>
       </div>
       {filter && (
-        <div className="col-start-1 row-start-2 min-w-0 min-[761px]:max-[1024px]:col-start-2 min-[761px]:max-[1024px]:row-start-1 min-[1024px]:hidden">
+        <div className="col-start-1 row-start-2 min-w-0 md:max-lg:col-start-2 md:max-lg:row-start-1 lg:hidden">
           {filter}
         </div>
       )}

@@ -79,7 +79,7 @@ export function LearnPage({
   return (
     <div
       aria-busy={pending}
-      className="max-[1024px]:min-h-screen max-[1024px]:bg-workspace"
+      className="max-lg:min-h-screen max-lg:bg-workspace"
     >
       {pending && (
         <p
@@ -120,11 +120,11 @@ export function LearnPage({
           <main
             className={
               practiceMainClass +
-              ' mx-auto w-full max-w-[1240px] max-[1024px]:max-w-[900px] min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1024px]:gap-2 min-[1800px]:max-w-[1440px]'
+              ' mx-auto w-full max-w-[1240px] max-lg:max-w-[900px] lg:col-start-2 lg:row-start-1 lg:gap-2 3xl:max-w-[1440px]'
             }
           >
             <div
-              className={practiceMainClass + ' min-[1024px]:gap-2'}
+              className={practiceMainClass + ' lg:gap-2'}
               id="main-slot"
             >
               {gradesPending ? (
@@ -228,17 +228,17 @@ export function LearnPage({
                       )
                     )}
                   </Card>
-                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[1024px]:flex-nowrap max-[1024px]:justify-start max-[1024px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-[1024px]:shadow-none max-[760px]:px-2">
+                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-lg:flex-nowrap max-lg:justify-start max-lg:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-lg:shadow-none max-md:px-2">
                     <Button
                       variant="secondary"
-                      className="btn min-h-11 px-3 font-semibold max-[1024px]:size-11 max-[1024px]:px-0"
+                      className="btn min-h-11 px-3 font-semibold max-lg:size-11 max-lg:px-0"
                       id="btn-prev"
                       aria-label={t('exam.previous')}
                       disabled={s.idx === 0}
                       onClick={() => go(s.idx - 1)}
                     >
                       <Icon name="arrowL" />
-                      <span className="max-[1024px]:sr-only">{t('exam.previous')}</span>
+                      <span className="max-lg:sr-only">{t('exam.previous')}</span>
                     </Button>
                     {compact && (
                       <QuestionDrawer
@@ -250,14 +250,14 @@ export function LearnPage({
                             <Button
                               variant="secondary"
                               id="learn-map-open"
-                              className="size-11 shrink-0 px-0 min-[761px]:size-auto min-[761px]:min-h-11 min-[761px]:px-3"
+                              className="size-11 shrink-0 px-0 md:size-auto md:min-h-11 md:px-3"
                               aria-label={t('common.questionList')}
                             >
                               <LayoutGrid
                                 className="size-5"
                                 aria-hidden="true"
                               />
-                              <span className="max-[760px]:sr-only">
+                              <span className="max-md:sr-only">
                                 {t('common.questionList')}
                               </span>
                             </Button>
@@ -281,7 +281,7 @@ export function LearnPage({
                     {resultReady ? (
                       <Button
                         variant="default"
-                        className="btn primary min-h-11 flex-1 font-semibold min-[761px]:flex-none min-[761px]:max-[1024px]:ml-auto"
+                        className="btn primary min-h-11 flex-1 font-semibold md:flex-none md:max-lg:ml-auto"
                         id="btn-next"
                         disabled={s.idx === n - 1}
                         onClick={() => go(s.idx + 1)}
@@ -291,7 +291,7 @@ export function LearnPage({
                     ) : (
                       <Button
                         variant="default"
-                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal min-[761px]:flex-none min-[761px]:max-[1024px]:ml-auto sm:px-3"
+                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal md:flex-none md:max-lg:ml-auto sm:px-3"
                         id="btn-check"
                         disabled={pending || checked || selected.length !== q.m}
                         onClick={check}
@@ -300,7 +300,7 @@ export function LearnPage({
                         {pending || (checked && !questionError)
                           ? t('learn.checkingShort')
                           : t('learn.check')}{' '}
-                        <span className="kbd rounded-[5px] border border-current px-1.5 text-[11px] max-[1024px]:hidden">
+                        <span className="kbd rounded-[5px] border border-current px-1.5 text-[11px] max-lg:hidden">
                           Enter
                         </span>
                       </Button>
@@ -338,7 +338,7 @@ function LearnQuickActions({ model, onAction }: { model: LearnModel; onAction?: 
     <>
       <Button
         variant="outline"
-        className="min-h-11 flex-1 px-2 max-[1024px]:justify-start min-[1024px]:min-h-9 sm:flex-none"
+        className="min-h-11 flex-1 px-2 max-lg:justify-start lg:min-h-9 sm:flex-none"
         id="btn-reshuffle"
         aria-label={priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         title={priorityOrder ? t('learn.shuffleAnswersHelp') : t('learn.shuffleHelp')}
@@ -351,13 +351,13 @@ function LearnQuickActions({ model, onAction }: { model: LearnModel; onAction?: 
           className="size-4"
           aria-hidden="true"
         />
-        <span className="min-[1024px]:max-[1199px]:sr-only">
+        <span className="lg:max-laptop:sr-only">
           {priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         </span>
       </Button>
       <Button
         variant={reveal ? 'default' : 'outline'}
-        className="min-h-11 flex-1 px-2 max-[760px]:justify-start sm:min-h-9 sm:flex-none"
+        className="min-h-11 flex-1 px-2 max-md:justify-start sm:min-h-9 sm:flex-none"
         id="btn-reveal"
         aria-pressed={reveal}
         aria-label={reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
@@ -378,13 +378,13 @@ function LearnQuickActions({ model, onAction }: { model: LearnModel; onAction?: 
             aria-hidden="true"
           />
         )}
-        <span className="min-[1024px]:max-[1199px]:sr-only">
+        <span className="lg:max-laptop:sr-only">
           {reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
         </span>
       </Button>
       <Button
         variant="outline"
-        className="min-h-11 flex-1 px-2 max-[760px]:justify-start sm:min-h-9 sm:flex-none"
+        className="min-h-11 flex-1 px-2 max-md:justify-start sm:min-h-9 sm:flex-none"
         id="btn-reset"
         aria-label={t('learn.newRound')}
         title={t('learn.newRoundHelp')}
@@ -398,7 +398,7 @@ function LearnQuickActions({ model, onAction }: { model: LearnModel; onAction?: 
           className="size-4"
           aria-hidden="true"
         />
-        <span className="min-[1024px]:max-[1199px]:sr-only">{t('learn.round')}</span>
+        <span className="lg:max-laptop:sr-only">{t('learn.round')}</span>
       </Button>
     </>
   );

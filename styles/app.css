@@ -2,12 +2,12 @@
 @source "../src";
 @source not "../questions";
 
-/* Compact settings on tablets and smaller desktop windows. */
-@custom-variant compact {
-  @media (min-width: 761px) and (max-width: 1199px),
-    (min-width: 761px) and (max-width: 1440px) and (any-pointer: coarse) {
-    @slot;
-  }
+/* Extend Tailwind's rem-based breakpoints; never mix units in responsive variants. */
+@theme {
+  --breakpoint-xs: 24.375rem;
+  --breakpoint-laptop: 75rem;
+  --breakpoint-desktop: 90rem;
+  --breakpoint-3xl: 112.5rem;
 }
 
 /* Application theme tokens. Component layout lives in JSX utility classes. */

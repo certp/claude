@@ -198,7 +198,7 @@ export function ExamReviewContent({
         >
           <Card
             ref={questionRef}
-            className="panel qcard scroll-mt-24 rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:rounded-xl max-[760px]:p-3 max-[760px]:shadow-none"
+            className="panel qcard scroll-mt-24 rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-md:rounded-xl max-md:p-3 max-md:shadow-none"
           >
             <QuestionCard
               question={question}
@@ -230,7 +230,7 @@ export function ExamReviewContent({
               <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
               {answerLetters(question, question.a)}
             </div>
-            <div className="feedback review-explain mt-6 rounded-xl border border-line bg-surface-alt p-4 max-[760px]:p-3 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
+            <div className="feedback review-explain mt-6 rounded-xl border border-line bg-surface-alt p-4 max-md:p-3 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
               <Explanation
                 question={question}
                 switchLanguage={switchLanguage}
@@ -240,7 +240,7 @@ export function ExamReviewContent({
               />
             </div>
           </Card>
-          <div className="review-pager flex flex-wrap items-center justify-between gap-3 [&_span]:text-center [&_span]:text-[13px] [&_span]:font-bold [&_span]:text-muted max-[760px]:[&>button]:flex-1">
+          <div className="review-pager flex flex-wrap items-center justify-between gap-3 [&_span]:text-center [&_span]:text-[13px] [&_span]:font-bold [&_span]:text-muted max-md:[&>button]:flex-1">
             <Button
               variant="outline"
               id="btn-review-prev"
