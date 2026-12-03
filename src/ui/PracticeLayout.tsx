@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 
 import type { Certificate, PracticeMode } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
@@ -18,6 +18,18 @@ import {
 import { Progress as ProgressBar } from './components/progress';
 import { Icon } from './Icon';
 
+const compactToolbarQuery = '(max-width: 760px)';
+
+function subscribeCompactToolbar(onChange: () => void) {
+  const query = window.matchMedia(compactToolbarQuery);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+function isCompactToolbar() {
+  return window.matchMedia(compactToolbarQuery).matches;
+}
+
 export function Topbar({
   cert,
   count,
@@ -33,6 +45,7 @@ export function Topbar({
 }) {
   const { t } = useUiTranslation();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const compact = useSyncExternalStore(subscribeCompactToolbar, isCompactToolbar, () => false);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
 
   return (
@@ -106,7 +119,7 @@ export function Topbar({
               }
             />
           )}
-          {actions && (
+          {actions && !compact && (
             <div className="order-last flex w-full items-center justify-end gap-1 min-[1024px]:order-none min-[1024px]:w-auto min-[1024px]:shrink-0">
               {actions}
             </div>
@@ -140,6 +153,7 @@ export function Topbar({
                   />
                 </div>
                 <div className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-5">
+                  {compact && actions && <div className="flex flex-wrap gap-2">{actions}</div>}
                   {children}
                 </div>
                 <div className="flex justify-end border-t border-border px-4 py-3 sm:px-5">
@@ -186,11 +200,11 @@ export function QuestionMap({
   return (
     <aside
       className={
-        'panel side sticky top-[76px] flex max-h-[calc(100dvh_-_96px)] min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-3 max-[760px]:p-3 min-[901px]:max-[1023px]:top-[116px] min-[901px]:max-[1023px]:max-h-[calc(100dvh_-_136px)] lg:p-4 ' +
+        'panel side sticky top-[76px] flex max-h-[calc(100dvh_-_96px)] min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm max-[900px]:static max-[900px]:max-h-none max-[760px]:gap-1 max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:p-0 max-[760px]:shadow-none min-[901px]:max-[1023px]:top-[116px] min-[901px]:max-[1023px]:max-h-[calc(100dvh_-_136px)] lg:p-4 ' +
         (sheet
           ? 'static! max-h-none! border-0 p-2 shadow-none [&_.map-toggle]:hidden! [&_[id=map-slot]]:max-h-none!'
           : open
-            ? 'map-open max-[900px]:pb-3'
+            ? 'map-open max-[900px]:pb-2'
             : 'max-[900px]:[&_[id=map-slot]]:hidden')
       }
     >
