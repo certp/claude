@@ -196,6 +196,7 @@
   "learn.checkError": "Unable to check answers. Please retry.",
   "memory.deadlineInvalid": "Choose a valid exam date and time in the future.",
   "memory.whenExam": "When is your exam?",
+  "memory.examShort": "Exam",
   "memory.examTime": "Exam date and time",
   "memory.deadlineHelp": "Select your exam date and time to forecast memory retention.",
   "common.delete": "Delete",
