@@ -37,6 +37,8 @@ test('copy current question and revealed explanation without inserting protected
   await expect(copyExplanation).toBeVisible();
   await copyExplanation.click();
   await expect(copyExplanation).toHaveAttribute('data-copy-status', 'copied');
+  await expect(card.locator('.why [aria-live="polite"]')).toHaveText(/.+/);
+  await expect(card.locator('.why').getByRole('status')).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('data-copy-length', /^[1-9]\d*$/);
   await expect(card.locator('[data-surface-status="loading"]')).toHaveCount(0);
   for (const surface of await card.locator('[data-surface-section]').all())

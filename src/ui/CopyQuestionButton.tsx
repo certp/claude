@@ -98,7 +98,8 @@ function CopyAction({
         />
       </Button>
       <span
-        role="status"
+        aria-live="polite"
+        aria-atomic="true"
         className="sr-only"
       >
         {feedback}
