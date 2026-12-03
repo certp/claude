@@ -198,7 +198,7 @@ export function ExamReviewContent({
         >
           <Card
             ref={questionRef}
-            className="panel qcard scroll-mt-24 rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:px-0 max-[760px]:py-3 max-[760px]:shadow-none"
+            className="panel qcard scroll-mt-24 rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:rounded-xl max-[760px]:p-3 max-[760px]:shadow-none"
           >
             <QuestionCard
               question={question}
