@@ -216,8 +216,8 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await assertNoBackup();
   assert.equal(
     await page.locator('.qtext').evaluate((el) => getComputedStyle(el).fontWeight),
-    '700',
-    'Question stem remains bold',
+    '500',
+    'Question stem uses the reading-first medium weight',
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#settings-toggle').waitFor({ state: 'visible' });
@@ -229,10 +229,11 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await page.locator('#header-actions').waitFor({ state: 'visible' });
   await page.getByRole('button', { name: 'Đóng cài đặt' }).click();
   await page.locator('#header-actions').waitFor({ state: 'hidden' });
-  await page.locator('.map-toggle').click();
-  await page.locator('#map-slot').waitFor({ state: 'visible' });
-  await page.locator('.map-toggle').click();
-  await page.locator('#map-slot').waitFor({ state: 'hidden' });
+  await page.locator('#learn-map-open').click();
+  await expect(page.getByRole('dialog').locator('#map-slot')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#map-slot')).toBeHidden();
+  await expect(page.locator('#learn-map-open')).toBeFocused();
   assert.ok(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     'Practice has no horizontal overflow on mobile',
