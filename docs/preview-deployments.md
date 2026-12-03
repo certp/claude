@@ -1,6 +1,6 @@
 # Vercel PR previews
 
-Production stays on GitHub Pages. GitHub Actions builds the private bank and sends only verified static output to Vercel. Trusted same-repository PRs can publish a protected preview after version and verification checks pass, independently of browser E2E. No Vercel Git integration or private submodule access is needed.
+Production stays on GitHub Pages. GitHub Actions builds the private bank and sends only verified static output to Vercel. Trusted same-repository PRs can publish a protected preview after changelog and verification checks pass, independently of browser E2E. No Vercel Git integration or private submodule access is needed.
 
 ## One-time setup
 
