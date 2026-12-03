@@ -335,8 +335,19 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   assert.deepEqual(snapshot.ans[next.id], [next.o[0].k]);
   await home();
   await enter('ccao');
+  const associate = page.locator('#app[data-cert-theme="ccao"]');
+  await expect(associate).toHaveCSS('background-color', 'rgb(248, 243, 240)');
+  await page.setViewportSize({ width: 393, height: 852 });
+  await expect(associate).toHaveCSS('background-color', 'rgb(248, 243, 240)');
+  await expect(associate.locator('.topbar-in')).toHaveCSS('background-color', 'rgb(241, 227, 220)');
+  await expect(associate.locator('.qcard')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.setViewportSize(originalViewport);
   await home();
   await enter('ccaf');
+  await expect(page.locator('#app[data-cert-theme="ccaf"]')).toHaveCSS(
+    'background-color',
+    'rgb(241, 243, 248)',
+  );
   assert.deepEqual(await stored(), snapshot);
   assert.equal(
     await page.locator('#main-slot [data-opt="' + next.o[0].k + '"]').getAttribute('aria-pressed'),

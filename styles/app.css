@@ -108,6 +108,14 @@
     --workspace: color-mix(in srgb, var(--primary) 3%, #f4f5fa);
     --workspace-tint: color-mix(in srgb, var(--primary) 8%, #edf0f7);
   }
+  [data-cert-theme='ccao'] {
+    --bg: #f8f3f0;
+    --workspace: #f8f3f0;
+    --workspace-tint: #f1e3dc;
+    --primary-soft: #f4eae7;
+    --surface-2: #f4eeea;
+    --line: #e5d7d0;
+  }
   h1,
   h2,
   h3 {

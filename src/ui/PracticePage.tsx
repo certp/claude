@@ -82,7 +82,7 @@ export function PracticePage({
           id="app"
           data-cert-theme={cert.id}
           style={{ '--primary': cert.accent } as CSSProperties}
-          className="min-h-screen max-[760px]:bg-workspace"
+          className="min-h-screen bg-background max-[760px]:bg-workspace"
         >
           {session.mode === 'learn' ? (
             <SessionBoundary<LearnSession> store={session.store}>
