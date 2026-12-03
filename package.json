@@ -12,7 +12,7 @@
     "predev": "npm run questions:prepare",
     "dev": "vp dev",
     "prebuild": "npm run questions:prepare -- --engine-only",
-    "build": "node scripts/build-static.ts",
+    "build": "node scripts/native-ci.ts build-static",
     "pretest": "npm run questions:prepare",
     "test": "vp test run",
     "lint": "vp lint --deny-warnings",

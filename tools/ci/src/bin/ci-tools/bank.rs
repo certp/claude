@@ -248,3 +248,13 @@ pub fn assert_build(directory: &Path, mode: &str) -> Result<()> {
     assert_bytes(&directory.join(SOURCE), format!("{mode}\n").as_bytes())?;
     assert_bytes(&directory.join(SEAL), build_digest(directory)?.as_bytes())
 }
+
+pub fn seal_build(directory: &Path, mode: &str) -> Result<()> {
+    require(
+        matches!(mode, "real" | "synthetic"),
+        "Unknown deployment source",
+    )?;
+    fs::write(directory.join(SOURCE), format!("{mode}\n"))?;
+    fs::write(directory.join(SEAL), build_digest(directory)?)?;
+    assert_build(directory, mode)
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -17,7 +17,6 @@ import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId } from '../src/catalog/types';
 import { isBuildVersion } from '../src/core/build-version.ts';
 import { deriveBuildMaterial } from './private/build-material.ts';
-import { questionSource, sealQuestionBuild } from './question-source.ts';
 
 const seed = process.env.QUESTION_BUILD_SEED ?? '';
 const material = deriveBuildMaterial(seed);
@@ -139,11 +138,6 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
     }
   }
   assert.equal(count, QUESTION_COUNTS[cert], 'Source bank inventory mismatch');
-  for (const mode of ['learn', 'exam']) {
-    const directory = join(output, cert, mode);
-    mkdirSync(directory, { recursive: true });
-    writeFileSync(join(directory, 'index.html'), html);
-  }
 }
 const published = readdirSync(join(output, 'banks'));
 assert.ok(
@@ -170,8 +164,3 @@ if (process.env.VITE_PREVIEW_PR) {
     );
   }
 }
-writeFileSync(join(output, 'version.txt'), buildId + '\n');
-writeFileSync(join(output, '.nojekyll'), '');
-writeFileSync(join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-sealQuestionBuild(output, questionSource());
-console.log('PASS: static SPA entry points, encrypted hashed question banks, no server output');
