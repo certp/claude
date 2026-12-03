@@ -42,6 +42,10 @@ jobs:
       - name: Validate workflows
         run: |
           docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
+      - name: Test question sync automation
+        run: |
+          bash -n scripts/sync-questions.sh scripts/test-sync-questions.sh
+          bash scripts/test-sync-questions.sh
       - name: Prepare private question bank
         run: npm run questions:prepare -- --engine-only
       - name: Install project dependencies

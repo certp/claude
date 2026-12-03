@@ -220,9 +220,11 @@ apply() {
   summary "Created $url"
 }
 
-case "$1" in
-  plan) plan ;;
-  verify-approval) verify_approval ;;
-  apply) apply "$2" ;;
-  *) fail 'Unknown question sync command.' ;;
-esac
+if [[ "$BASH_SOURCE" == "$0" ]]; then
+  case "$1" in
+    plan) plan ;;
+    verify-approval) verify_approval ;;
+    apply) apply "$2" ;;
+    *) fail 'Unknown question sync command.' ;;
+  esac
+fi

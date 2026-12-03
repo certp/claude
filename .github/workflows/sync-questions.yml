@@ -66,7 +66,7 @@ jobs:
         run: bash scripts/sync-questions.sh apply create
 
   update:
-    name: Approve and update PR #${{ needs.plan.outputs.pr_number }}
+    name: 'Approve and update PR #${{ needs.plan.outputs.pr_number }}'
     needs: plan
     if: needs.plan.outputs.mode == 'update'
     runs-on: ubuntu-latest
