@@ -60,7 +60,7 @@ for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
     for (const key of record.correctChoiceIds) {
       await card.locator('[data-opt="' + key + '"]').click();
     }
-    await card.locator('#btn-check').click();
+    await page.locator('#btn-check').click();
     await expect(card.locator('.feedback')).toHaveClass(/\bok\b/);
     await ready(card.locator('[data-surface-section="explanation"]'));
     await expect
