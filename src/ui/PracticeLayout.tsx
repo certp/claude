@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, MoreHorizontal, X } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useRef, useState, useSyncExternalStore } from 'react';
 
@@ -30,6 +30,10 @@ function isCompactToolbar() {
   return window.matchMedia(compactToolbarQuery).matches;
 }
 
+export function useCompactWorkspace() {
+  return useSyncExternalStore(subscribeCompactToolbar, isCompactToolbar, () => false);
+}
+
 export function Topbar({
   cert,
   count,
@@ -45,7 +49,7 @@ export function Topbar({
 }) {
   const { t } = useUiTranslation();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const compact = useSyncExternalStore(subscribeCompactToolbar, isCompactToolbar, () => false);
+  const compact = useCompactWorkspace();
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
 
   return (
@@ -53,10 +57,10 @@ export function Topbar({
       open={settingsOpen}
       onOpenChange={setSettingsOpen}
     >
-      <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-surface/95 backdrop-blur-[10px]">
-        <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 max-[760px]:flex-nowrap max-[760px]:gap-1 max-[760px]:px-2 min-[1800px]:max-w-[1840px] min-[1800px]:px-6 sm:gap-3 sm:px-4">
+      <header className="topbar sticky top-0 z-20 shrink-0 border-b border-line bg-card/95 backdrop-blur-[10px]">
+        <div className="topbar-in relative mx-auto flex max-w-[1760px] flex-wrap items-center gap-2 px-3 py-2 max-[760px]:flex-nowrap max-[760px]:gap-1 max-[760px]:px-3 min-[1800px]:max-w-[1840px] min-[1800px]:px-6 sm:gap-3 sm:px-4">
           <Link
-            className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary sm:size-9"
+            className="back grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink no-underline hover:border-primary hover:text-primary max-[760px]:border-transparent max-[760px]:bg-transparent sm:size-9"
             id="btn-home"
             title={t('common.chooseCert')}
             aria-label={t('common.backToCerts')}
@@ -69,10 +73,13 @@ export function Topbar({
             style={{ '--accent': cert.accent } as CSSProperties}
           >
             <div
-              className="badge grid h-9 min-w-0 shrink-0 place-items-center rounded-lg bg-accent px-2 text-[11px] font-bold whitespace-nowrap text-white max-[760px]:max-w-full max-[760px]:shrink max-[760px]:px-1.5"
+              className="badge grid h-9 min-w-0 shrink-0 place-items-center rounded-lg bg-accent px-2 text-[11px] font-bold whitespace-nowrap text-white max-[760px]:h-auto max-[760px]:max-w-full max-[760px]:shrink max-[760px]:justify-items-start max-[760px]:gap-0 max-[760px]:bg-transparent! max-[760px]:px-0 max-[760px]:text-sm max-[760px]:text-foreground"
               style={{ background: cert.accent }}
             >
               {cert.code}
+              <span className="hidden text-[11px] font-normal text-muted-foreground max-[760px]:block">
+                {cert.sub}
+              </span>
             </div>
             <div className="min-w-0">
               <b>{cert.name}</b>
@@ -102,7 +109,7 @@ export function Topbar({
             <DialogTrigger
               render={
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   className="mobile-toggle size-11 px-0 aria-expanded:border-primary aria-expanded:bg-primary aria-expanded:text-primary-foreground sm:size-auto sm:min-h-9 sm:px-3"
                   ref={settingsTriggerRef}
                   id="settings-toggle"
@@ -110,8 +117,8 @@ export function Topbar({
                   aria-label={t('common.options')}
                   title={t('common.options')}
                 >
-                  <SlidersHorizontal
-                    className="size-4"
+                  <MoreHorizontal
+                    className="size-5"
                     aria-hidden="true"
                   />
                   <span className="max-[760px]:sr-only">{t('common.settings')}</span>
@@ -154,7 +161,7 @@ export function Topbar({
                 </div>
                 <div className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:p-5">
                   {compact && actions && (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                       {actions(() => setSettingsOpen(false))}
                     </div>
                   )}
