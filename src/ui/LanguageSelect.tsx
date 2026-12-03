@@ -16,6 +16,7 @@ import {
 } from '../core/language';
 import { Field, FieldLabel } from './components/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/select';
+import { changeReadingView } from './reading-transition';
 
 type LanguageSelectProps = { id: string; disabled?: boolean; compact?: boolean } & (
   | {
@@ -60,11 +61,15 @@ export function LanguageSelect(props: LanguageSelectProps) {
       items={languageOptions}
       value={language}
       onValueChange={(value) => {
+        if (value === language) return;
         if (props.kind === 'explanation') {
-          if (isExplanationPreference(value)) props.onChange(value);
+          if (isExplanationPreference(value)) changeReadingView(() => props.onChange(value));
         } else if (props.kind === 'study') {
-          if (isStudyLanguage(value)) props.onChange(value);
-        } else if (isDisplayLanguage(value)) props.onChange(value);
+          if (isStudyLanguage(value)) changeReadingView(() => props.onChange(value));
+        } else if (isDisplayLanguage(value)) {
+          if (props.kind === 'ui') changeReadingView(() => props.onChange(value));
+          else props.onChange(value);
+        }
       }}
     >
       <SelectTrigger

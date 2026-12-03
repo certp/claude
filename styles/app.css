@@ -130,3 +130,13 @@
     @apply outline-2 outline-offset-2 outline-primary;
   }
 }
+
+/* Reading transitions are atomic swaps, not cross-fades or animated movement. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(root) {
+  display: none;
+}

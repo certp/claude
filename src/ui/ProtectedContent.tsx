@@ -174,7 +174,7 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
     window.addEventListener('resize', schedule);
     const dark = matchMedia('(prefers-color-scheme: dark)');
     dark.addEventListener('change', schedule);
-    schedule();
+    render();
 
     return () => {
       active = false;
@@ -204,7 +204,7 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
         height={1}
         role="img"
         aria-label={t('question.surfaceLabel')}
-        className="block w-full"
+        className="block h-0 w-full"
         style={{ visibility: hasPainted && status !== 'error' ? 'visible' : 'hidden' }}
       />
       {status === 'loading' && !hasPainted && (

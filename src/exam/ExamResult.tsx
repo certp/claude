@@ -19,6 +19,7 @@ import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
 import { QuestionMap } from '../ui/PracticeLayout';
 import { exSel } from './exam-session.ts';
+import { changeReadingView } from '../ui/reading-transition';
 import { ExamReview, type ReviewSelection } from './ExamReview';
 import { examReviewStatus, examReviewIds } from './review.ts';
 import { scoreExam, weakestDomains, displayScorePercent, passMark } from './scoring.ts';
@@ -155,8 +156,10 @@ export function ExamResultContent({
 
   function openReview(filter: ReviewFilter, id?: string) {
     const ids: string[] = examReviewIds(s.ids, s.ans, filter, grades);
-    setReview({ filter, id: id && ids.includes(id) ? id : ids[0] });
-    setMapOpen(false);
+    changeReadingView(() => {
+      setReview({ filter, id: id && ids.includes(id) ? id : ids[0] });
+      setMapOpen(false);
+    });
   }
 
   const items = s.ids.map((id) => {

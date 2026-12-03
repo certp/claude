@@ -44,10 +44,14 @@ export function QuestionFrame({ loading = false, children, ...props }: Props) {
   }, [loading]);
 
   return (
-    <Card {...props}>
+    <Card
+      data-reading-frame=""
+      {...props}
+    >
       <div
         ref={region}
         className="flow-root [overflow-anchor:none]"
+        data-reading-content=""
         aria-busy={loading}
       >
         <div
