@@ -58,7 +58,7 @@ export function QuestionCard({
 
   return (
     <>
-      <div className="qhead mb-4 flex items-start justify-between gap-3 max-[760px]:mb-3 max-[760px]:gap-2">
+      <div className="qhead mb-4 flex items-start justify-between gap-3 max-[760px]:mb-2 max-[760px]:items-center max-[760px]:gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-[13px] font-semibold text-muted max-[760px]:gap-1 min-[1800px]:text-sm">
           <Badge
             variant="secondary"
@@ -134,13 +134,13 @@ export function QuestionCard({
               <Rich
                 html={formatQuestionStem(q.translation.q)}
                 lang={q.translation.locale ?? 'vi'}
-                className="question-translation mt-3 border-l-2 border-border pl-3 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
+                className="question-translation mt-3 border-l-2 border-primary/30 pl-3 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
               />
             )}
           </>
         )}
       </div>
-      <div className={'opts grid gap-3 ' + (multi ? 'multi' : '')}>
+      <div className={'opts grid gap-2.5 ' + (multi ? 'multi' : '')}>
         {q.o.map((op, i) => {
           const correct = q.a?.includes(op.k) ?? false,
             chosen = selected.includes(op.k);
@@ -154,13 +154,13 @@ export function QuestionCard({
               ? 'sel'
               : 'default';
           const cls =
-            'opt group flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-base leading-relaxed transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:min-h-11 ' +
+            'opt group flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-base leading-relaxed transition-colors duration-150 disabled:cursor-default enabled:cursor-pointer max-[760px]:min-h-11 max-[760px]:py-2.5 max-[760px]:leading-normal ' +
             {
               right: 'right border-ok/60 bg-ok-soft',
               wrong: 'wrong border-bad/60 bg-bad-soft',
               sel: 'sel border-primary bg-primary-soft ring-1 ring-primary',
               default:
-                'border-line bg-surface enabled:hover:border-primary/70 enabled:hover:bg-primary-soft/40 max-[760px]:bg-workspace/60',
+                'border-line bg-surface enabled:hover:border-primary/70 enabled:hover:bg-primary-soft/40 max-[760px]:bg-workspace',
             }[state];
 
           return (
