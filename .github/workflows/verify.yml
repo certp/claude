@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# Supersede the entire old PR run, including jobs waiting for environment approval.
+# Keep main/release runs independent so publishing a release is never cancelled by a normal push.
+concurrency:
+  group: verify-run-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
     name: Verify
@@ -184,7 +190,7 @@ jobs:
       pull-requests: read
     concurrency:
       group: vercel-pr-${{ github.event.pull_request.number }}
-      cancel-in-progress: false
+      cancel-in-progress: true
     environment:
       name: Preview
       url: ${{ steps.publish.outputs.url }}
@@ -293,7 +299,7 @@ jobs:
     if: needs.verify.outputs.release_version != ''
     concurrency:
       group: github-pages-production
-      cancel-in-progress: false
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     permissions:
       contents: read
