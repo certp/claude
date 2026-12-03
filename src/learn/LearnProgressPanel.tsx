@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { QuestionBank } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
 import { ExamDeadline } from '../memory/ExamDeadline';
@@ -11,20 +13,28 @@ type ProgressModel = Pick<
   's' | 'st' | 'n' | 'setExamDeadline' | 'exit'
 >;
 
-export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model: ProgressModel }) {
+export function LearnProgressPanel({
+  bank,
+  model,
+  filter,
+}: {
+  bank: QuestionBank;
+  model: ProgressModel;
+  filter?: ReactNode;
+}) {
   const { t } = useUiTranslation();
   const { s, st, n, setExamDeadline, exit } = model;
   const completed = st.ok + st.ko;
 
   return (
-    <section className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 max-[760px]:grid-cols-[minmax(0,1fr)_auto_auto] max-[760px]:items-center max-[760px]:gap-x-1 max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:py-0 min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
-      <div className="min-w-0 max-[760px]:col-start-2 max-[760px]:row-start-1">
+    <section className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 max-[760px]:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto_auto] max-[760px]:items-center max-[760px]:gap-x-1 max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:py-0 min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div className="min-w-0 max-[760px]:col-start-3 max-[760px]:row-start-1">
         <ExamDeadline
           deadline={s.examDeadline}
           onChange={setExamDeadline}
         />
       </div>
-      <div className="col-start-2 row-start-1 justify-self-end max-[760px]:col-start-3 min-[1200px]:col-start-3">
+      <div className="col-start-2 row-start-1 justify-self-end max-[760px]:col-start-4 min-[1200px]:col-start-3">
         <MemoryOverviewDialog
           bank={bank}
           deadline={s.examDeadline}
@@ -40,6 +50,7 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
           <span className="text-muted">{t('exam.remaining', { count: st.left })}</span>
         </div>
       </div>
+      {filter && <div className="col-start-2 row-start-1 min-w-0">{filter}</div>}
       <Progress
         aria-label={t('learn.progress')}
         value={n ? (completed / n) * 100 : 0}
@@ -52,7 +63,7 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
         })}
         className="col-span-full"
       >
-        <ProgressTrack className="flex h-1.5">
+        <ProgressTrack className="flex h-1">
           <div
             data-progress="correct"
             className="h-full shrink-0 bg-ok transition-[width] motion-reduce:transition-none"
