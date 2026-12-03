@@ -28,7 +28,7 @@ export function LearnProgressPanel({
 
   return (
     <section className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 max-[760px]:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto_auto] max-[760px]:items-center max-[760px]:gap-x-1 max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:py-0 min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
-      <div className="min-w-0 max-[760px]:col-start-3 max-[760px]:row-start-1">
+      <div className="col-start-1 row-start-1 min-w-0 max-[760px]:col-start-3">
         <ExamDeadline
           deadline={s.examDeadline}
           onChange={setExamDeadline}
@@ -40,7 +40,7 @@ export function LearnProgressPanel({
           deadline={s.examDeadline}
         />
       </div>
-      <div className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs max-[760px]:col-span-1 max-[760px]:col-start-1 max-[760px]:row-start-1 min-[1200px]:col-span-1 min-[1200px]:col-start-2 min-[1200px]:row-start-1 min-[1200px]:min-h-8 min-[1200px]:gap-3">
+      <div className="col-span-full row-start-2 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs max-[760px]:col-span-1 max-[760px]:col-start-1 max-[760px]:row-start-1 min-[1200px]:col-span-1 min-[1200px]:col-start-2 min-[1200px]:row-start-1 min-[1200px]:min-h-8 min-[1200px]:gap-3">
         <span className="font-semibold tabular-nums">
           {t('learn.completed', { completed, total: n })}
         </span>
