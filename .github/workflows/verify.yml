@@ -51,6 +51,14 @@ jobs:
           cargo clippy --manifest-path tools/ci/Cargo.toml --all-targets --release --locked --offline -- -D warnings
           cargo build --manifest-path tools/ci/Cargo.toml --release --locked --offline --bins
           cargo test --manifest-path tools/ci/Cargo.toml --release --locked --offline
+      - name: Build and verify WebAssembly surface parser
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo fmt --manifest-path tools/surface-parser/Cargo.toml --check
+          cargo clippy --manifest-path tools/surface-parser/Cargo.toml --all-targets --release --locked --offline -- -D warnings
+          cargo test --manifest-path tools/surface-parser/Cargo.toml --release --locked --offline
+          cargo build --manifest-path tools/surface-parser/Cargo.toml --target wasm32-unknown-unknown --target-dir tools/ci/target --release --locked --offline
+          node --test tests/surface-parser.node-test.ts
       - name: Require changelog or dedicated release PR
         if: github.event_name == 'pull_request'
         env:
@@ -68,6 +76,7 @@ jobs:
           path: |
             tools/ci/target/release/release-policy
             tools/ci/target/release/ci-tools
+            tools/ci/target/wasm32-unknown-unknown/release/surface_parser.wasm
           if-no-files-found: error
           retention-days: 1
 
@@ -108,7 +117,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: native-ci-tools
-          path: tools/ci/target/release
+          path: tools/ci/target
       - name: Enable native CI tools
         run: chmod +x tools/ci/target/release/release-policy tools/ci/target/release/ci-tools
       - name: Fetch only the pinned engine and assembler (never the private corpus)
@@ -219,7 +228,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: native-ci-tools
-          path: tools/ci/target/release
+          path: tools/ci/target
       - name: Enable native CI tools
         run: chmod +x tools/ci/target/release/release-policy tools/ci/target/release/ci-tools
       - name: Detect explicit release
@@ -290,7 +299,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: native-ci-tools
-          path: tools/ci/target/release
+          path: tools/ci/target
       - name: Enable native CI tools
         run: chmod +x tools/ci/target/release/release-policy tools/ci/target/release/ci-tools
       - name: Prepare private question bank
@@ -340,7 +349,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: native-ci-tools
-          path: tools/ci/target/release
+          path: tools/ci/target
       - name: Enable native CI tools
         run: chmod +x tools/ci/target/release/release-policy tools/ci/target/release/ci-tools
       - name: Prepare private question bank
@@ -425,7 +434,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: native-ci-tools
-          path: tools/ci/target/release
+          path: tools/ci/target
       - name: Enable native CI tools
         if: steps.guard.outputs.ready == 'true'
         run: chmod +x tools/ci/target/release/release-policy tools/ci/target/release/ci-tools

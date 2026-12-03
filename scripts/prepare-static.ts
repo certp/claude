@@ -30,6 +30,7 @@ assert.ok(!existsSync(join(output, 'data')), 'Raw question banks must not be pub
 // GitHub Pages has no SPA rewrite support. Copy only the built HTML shell,
 // not the assets, for each supported browser-history URL.
 const chunks = readdirSync(join(output, 'assets'));
+assert.equal(chunks.filter((name) => /^surface_parser-[\\w-]+\\.wasm$/.test(name)).length, 1, 'Expected one hashed surface parser');
 const files = readdirSync(output, { recursive: true, withFileTypes: true }).filter((entry) =>
   entry.isFile(),
 );

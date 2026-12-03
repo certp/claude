@@ -222,3 +222,14 @@ Answer choices keep their displayed A/B/C/D labels even after grading. Authored 
 ### Protected visual rendering (Phase 4 draft)
 
 React retains layout, navigation, controls and grading state. Production question reads return a presentation descriptor with no stem, choice text, explanations or tips. A Worker renders each requested section using OffscreenCanvas and transfers an RGBA pixel buffer; React draws it, clears the temporary buffer and releases old surfaces on unmount. Container width, device pixel ratio, typography and theme changes trigger reflow; selection alone does not. No implicit HTML fallback is provided. The engine still uses JavaScript for decryption and layout, so garbage collection is not secure memory zeroization. This is an anti-DOM-scraping prototype, not protection against screenshots, OCR, runtime interception or memory inspection. Rich HTML is converted to text runs (paragraphs, lists, inline styles, code and table cell separators); exact HTML/CSS fidelity and accessible text mode require separate review before release. WASM/zeroization are not implemented in this PR.
+
+### Rust/WASM surface parser
+
+Build the browser parser once after preparing the native CI tools:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --manifest-path tools/surface-parser/Cargo.toml --target wasm32-unknown-unknown --target-dir tools/ci/target --release --locked --offline
+```
+
+The question worker lazily initializes a separately hashed WASM asset before reading rendered/copy content. Rust parses UTF-16 rich text; JavaScript retains browser font metrics, grapheme segmentation, layout, Canvas rendering and Web Crypto. The parser has no third-party dependencies. CI compiles once and shares the WASM artifact with all browser jobs. The synthetic microbenchmark measures the complete host/WASM boundary; timing is informational, not a flaky gate. Test-only TypeScript reference verifies parity. Live WASM buffers are cleared after each call, not a guarantee against memory dumps.
