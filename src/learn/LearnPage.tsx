@@ -1,4 +1,4 @@
-import { Eye, EyeOff, ListOrdered, RefreshCw, Shuffle } from 'lucide-react';
+import { Eye, EyeOff, LayoutGrid, ListOrdered, RefreshCw, Shuffle } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { hasSolution } from '../catalog/question-reader';
@@ -11,12 +11,15 @@ import { MemoryTag } from '../memory/MemoryTag';
 import { learnLayoutClass, practiceMainClass, questionPanelClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
+import { DrawerContent, DrawerTitle, DrawerTrigger } from '../ui/components/drawer';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { LanguageSelect } from '../ui/LanguageSelect';
-import { Topbar, QuestionMap } from '../ui/PracticeLayout';
+import { Topbar, QuestionMap, useCompactWorkspace } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
+import { QuestionDrawer } from '../ui/QuestionDrawer';
+import { QuestionFrame } from '../ui/QuestionFrame';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
 import { LearnFilterDialog } from './LearnFilterDialog';
@@ -63,9 +66,22 @@ export function LearnPage({
     reset,
   } = model;
   const resultReady = checked && q !== null && hasSolution(q);
+  const compact = useCompactWorkspace();
+  const filter = (
+    <LearnFilterDialog
+      bank={bank}
+      domains={selectedDomains(bank, s)}
+      memoryFilters={selectedMemoryFilters(s)}
+      deadline={s.examDeadline}
+      onApply={applyFilters}
+    />
+  );
 
   return (
-    <div aria-busy={pending}>
+    <div
+      aria-busy={pending}
+      className="max-lg:min-h-screen max-lg:bg-workspace"
+    >
       {pending && (
         <p
           role="status"
@@ -79,7 +95,12 @@ export function LearnPage({
           cert={cert}
           count={bank.qs.length}
           mode="learn"
-          actions={<LearnQuickActions model={model} />}
+          actions={(onAction) => (
+            <LearnQuickActions
+              model={model}
+              onAction={onAction}
+            />
+          )}
         >
           <LearnSettings model={model} />
         </Topbar>
@@ -87,30 +108,24 @@ export function LearnPage({
           className={learnLayoutClass}
           style={{ '--accent': cert.accent } as CSSProperties}
         >
-          <QuestionMap
-            items={items}
-            current={s.idx}
-            onGo={go}
-            open={mapOpen}
-            setOpen={setMapOpen}
-            header={
-              <LearnFilterDialog
-                bank={bank}
-                domains={selectedDomains(bank, s)}
-                memoryFilters={selectedMemoryFilters(s)}
-                deadline={s.examDeadline}
-                onApply={applyFilters}
-              />
-            }
-          />
+          {!compact && (
+            <QuestionMap
+              items={items}
+              current={s.idx}
+              onGo={go}
+              open={mapOpen}
+              setOpen={setMapOpen}
+              header={filter}
+            />
+          )}
           <main
             className={
               practiceMainClass +
-              ' mx-auto w-full max-w-[1240px] min-[901px]:gap-2 min-[1800px]:max-w-[1440px]'
+              ' mx-auto w-full max-w-[1240px] max-lg:max-w-[900px] lg:col-start-2 lg:row-start-1 lg:gap-2 3xl:max-w-[1440px]'
             }
           >
             <div
-              className={practiceMainClass + ' min-[901px]:gap-2'}
+              className={practiceMainClass + ' lg:gap-2'}
               id="main-slot"
             >
               {gradesPending ? (
@@ -124,20 +139,10 @@ export function LearnPage({
                 <LearnProgressPanel
                   bank={bank}
                   model={model}
+                  filter={compact ? filter : undefined}
                 />
               )}
-              {id && !q ? (
-                <Card
-                  className={questionPanelClass}
-                  role={questionError ? 'alert' : 'status'}
-                >
-                  {questionError ? (
-                    <QuestionLoadError retry={retryQuestion} />
-                  ) : (
-                    t('loading.question')
-                  )}
-                </Card>
-              ) : !q ? (
+              {!id ? (
                 <Card className={questionPanelClass}>
                   <h3>{t('learn.noQuestions')}</h3>
                   <p className="sub text-sm text-muted">{t('learn.changeFilter')}</p>
@@ -151,83 +156,133 @@ export function LearnPage({
                 </Card>
               ) : (
                 <>
-                  <Card
+                  <QuestionFrame
                     ref={card}
-                    className={questionPanelClass + ' scroll-mt-32 sm:scroll-mt-20'}
+                    className={questionPanelClass + ' scroll-mt-20'}
+                    loading={(!q && !questionError) || questionLoading || solutionLoading}
                   >
-                    <QuestionCard
-                      question={q}
-                      number={s.idx + 1}
-                      selected={selected}
-                      checked={checked}
-                      mode="learn"
-                      showResult={resultReady}
-                      onSelect={select}
-                      headerAction={
-                        <LanguageSelect
-                          id="question-language-select"
-                          kind="study"
-                          language={model.language}
-                          onChange={model.setLanguage}
-                          compact
-                        />
-                      }
-                      memoryTag={
-                        <MemoryTag
-                          cert={cert.id}
-                          id={id}
-                          deadline={s.examDeadline}
-                        />
-                      }
-                    />
-                    {(questionLoading || translationError) && (
+                    {!q ? (
                       <QuestionLoadError
-                        loading={questionLoading}
                         retry={retryQuestion}
+                        loading={!questionError}
                       />
-                    )}
-                    {checked && hasSolution(q) ? (
-                      <Feedback
-                        question={q}
-                        selected={selected}
-                        reveal={reveal}
-                        explanationOptions={{
-                          switchLanguage: true,
-                          loading: solutionLoading,
-                          error: questionError,
-                          retry: retryQuestion,
-                        }}
-                      />
-                    ) : checked ? (
-                      <div className="mt-3.5 text-sm text-muted">
-                        <QuestionLoadError
-                          loading={!questionError}
-                          retry={retryQuestion}
-                        />
-                      </div>
                     ) : (
-                      q.m > 1 && (
-                        <div className="hint mt-3.5 text-[13px] text-muted">
-                          {t('learn.selectedCount', { selected: selected.length, total: q.m })}
-                        </div>
-                      )
+                      <>
+                        <QuestionCard
+                          question={q}
+                          number={s.idx + 1}
+                          selected={selected}
+                          checked={checked}
+                          mode="learn"
+                          showResult={resultReady}
+                          onSelect={select}
+                          headerAction={
+                            <LanguageSelect
+                              id="question-language-select"
+                              kind="study"
+                              language={model.language}
+                              onChange={model.setLanguage}
+                              compact
+                            />
+                          }
+                          memoryTag={
+                            <MemoryTag
+                              cert={cert.id}
+                              id={id}
+                              deadline={s.examDeadline}
+                            />
+                          }
+                        />
+                        {questionLoading && (
+                          <span
+                            className="sr-only"
+                            role="status"
+                          >
+                            {t('loading.question')}
+                          </span>
+                        )}
+                        {translationError && <QuestionLoadError retry={retryQuestion} />}
+                        {checked && hasSolution(q) ? (
+                          <Feedback
+                            question={q}
+                            selected={selected}
+                            reveal={reveal}
+                            explanationOptions={{
+                              switchLanguage: true,
+                              loading: solutionLoading,
+                              error: questionError,
+                              retry: retryQuestion,
+                            }}
+                          />
+                        ) : checked ? (
+                          <div className="mt-3.5 text-sm text-muted">
+                            <QuestionLoadError
+                              loading={!questionError}
+                              retry={retryQuestion}
+                            />
+                          </div>
+                        ) : (
+                          q.m > 1 && (
+                            <div className="hint mt-3.5 text-[13px] text-muted">
+                              {t('learn.selectedCount', { selected: selected.length, total: q.m })}
+                            </div>
+                          )
+                        )}
+                      </>
                     )}
-                  </Card>
-                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
+                  </QuestionFrame>
+                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-lg:flex-nowrap max-lg:justify-start max-lg:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-lg:shadow-none max-md:px-2">
                     <Button
-                      variant="outline"
-                      className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary"
+                      variant="secondary"
+                      className="btn min-h-11 px-3 font-semibold max-lg:size-11 max-lg:px-0"
                       id="btn-prev"
+                      aria-label={t('exam.previous')}
                       disabled={s.idx === 0}
                       onClick={() => go(s.idx - 1)}
                     >
                       <Icon name="arrowL" />
-                      {t('exam.previous')}
+                      <span className="max-lg:sr-only">{t('exam.previous')}</span>
                     </Button>
+                    {compact && (
+                      <QuestionDrawer
+                        open={mapOpen}
+                        onOpenChange={setMapOpen}
+                      >
+                        <DrawerTrigger
+                          render={
+                            <Button
+                              variant="secondary"
+                              id="learn-map-open"
+                              className="size-11 shrink-0 px-0 md:size-auto md:min-h-11 md:px-3"
+                              aria-label={t('common.questionList')}
+                            >
+                              <LayoutGrid
+                                className="size-5"
+                                aria-hidden="true"
+                              />
+                              <span className="max-md:sr-only">{t('common.questionList')}</span>
+                            </Button>
+                          }
+                        />
+                        <DrawerContent aria-describedby={undefined}>
+                          <DrawerTitle className="px-2 py-3 pr-12 text-base font-semibold">
+                            {t('common.questionList')}
+                          </DrawerTitle>
+                          <QuestionMap
+                            items={items}
+                            current={s.idx}
+                            onGo={go}
+                            open={mapOpen}
+                            setOpen={setMapOpen}
+                            drawer
+                          />
+                        </DrawerContent>
+                      </QuestionDrawer>
+                    )}
                     {resultReady ? (
                       <Button
                         variant="default"
-                        className="btn primary min-h-11 flex-1 font-semibold sm:flex-none"
+                        className="btn primary min-h-11 flex-1 font-semibold md:flex-none md:max-lg:ml-auto"
                         id="btn-next"
                         disabled={s.idx === n - 1}
                         onClick={() => go(s.idx + 1)}
@@ -237,16 +292,16 @@ export function LearnPage({
                     ) : (
                       <Button
                         variant="default"
-                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:flex-none sm:px-3"
+                        className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:px-3 md:flex-none md:max-lg:ml-auto"
                         id="btn-check"
-                        disabled={pending || checked || selected.length !== q.m}
+                        disabled={pending || !q || checked || selected.length !== q.m}
                         onClick={check}
                       >
                         <Icon name="check" />
                         {pending || (checked && !questionError)
                           ? t('learn.checkingShort')
                           : t('learn.check')}{' '}
-                        <span className="kbd rounded-[5px] border border-current px-1.5 text-[11px] max-[760px]:hidden">
+                        <span className="kbd rounded-[5px] border border-current px-1.5 text-[11px] max-lg:hidden">
                           Enter
                         </span>
                       </Button>
@@ -275,7 +330,7 @@ export function LearnPage({
 
 type LearnModel = ReturnType<typeof useLearnSession>;
 
-function LearnQuickActions({ model }: { model: LearnModel }) {
+function LearnQuickActions({ model, onAction }: { model: LearnModel; onAction?: () => void }) {
   const { t } = useUiTranslation();
   const { s, reveal, setReveal, reorder, setConfirmReset, reset } = model;
   const priorityOrder = hasPriorityFilter(selectedMemoryFilters(s));
@@ -284,28 +339,32 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
     <>
       <Button
         variant="outline"
-        className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
+        className="min-h-11 flex-1 px-2 max-lg:justify-start sm:flex-none lg:min-h-9"
         id="btn-reshuffle"
         aria-label={priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         title={priorityOrder ? t('learn.shuffleAnswersHelp') : t('learn.shuffleHelp')}
-        onClick={() => reorder(true, {}, true)}
+        onClick={() => {
+          onAction?.();
+          reorder(true, {}, true);
+        }}
       >
         <Shuffle
           className="size-4"
           aria-hidden="true"
         />
-        <span className="max-[399px]:sr-only">
+        <span className="lg:max-laptop:sr-only">
           {priorityOrder ? t('learn.shuffleAnswers') : t('learn.shuffle')}
         </span>
       </Button>
       <Button
         variant={reveal ? 'default' : 'outline'}
-        className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
+        className="min-h-11 flex-1 px-2 max-md:justify-start sm:min-h-9 sm:flex-none"
         id="btn-reveal"
         aria-pressed={reveal}
         aria-label={reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
         title={reveal ? t('learn.hideAnswers') : t('learn.showHelp')}
         onClick={() => {
+          onAction?.();
           setReveal(!reveal);
         }}
       >
@@ -320,17 +379,18 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
             aria-hidden="true"
           />
         )}
-        <span className="max-[399px]:sr-only">
+        <span className="lg:max-laptop:sr-only">
           {reveal ? t('learn.hideAnswers') : t('learn.showAnswers')}
         </span>
       </Button>
       <Button
         variant="outline"
-        className="min-h-11 flex-1 px-2 sm:min-h-9 sm:flex-none"
+        className="min-h-11 flex-1 px-2 max-md:justify-start sm:min-h-9 sm:flex-none"
         id="btn-reset"
         aria-label={t('learn.newRound')}
         title={t('learn.newRoundHelp')}
         onClick={() => {
+          onAction?.();
           if (Object.keys(s.checked).length || Object.keys(s.ans).length) setConfirmReset(true);
           else reset();
         }}
@@ -339,7 +399,7 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
           className="size-4"
           aria-hidden="true"
         />
-        <span className="max-[1023px]:sr-only">{t('learn.round')}</span>
+        <span className="lg:max-laptop:sr-only">{t('learn.round')}</span>
       </Button>
     </>
   );

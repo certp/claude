@@ -18,10 +18,10 @@ import { displayedQuestion } from '../core/question-session.ts';
 import { useExplanationLanguage, useStudyQuestionLanguage } from '../core/useLanguagePreference';
 import { MemoryTag } from '../memory/MemoryTag';
 import { Button } from '../ui/components/button';
-import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
 import { LanguageSelect } from '../ui/LanguageSelect';
 import { QuestionCard, Explanation } from '../ui/QuestionCard';
+import { QuestionFrame } from '../ui/QuestionFrame';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { exSel } from './exam-session.ts';
 import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
@@ -172,75 +172,81 @@ export function ExamReviewContent({
         aria-label={t('exam.filter')}
       >
         {filters.map(([value, label]) => (
-          <button
+          <Button
             key={value}
-            type="button"
-            className="review-filter cursor-pointer rounded-full border border-line bg-surface px-3 py-2 text-[13px] font-bold text-muted hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-sm max-[760px]:min-h-11"
+            variant={filter === value ? 'default' : 'secondary'}
+            className="review-filter px-3 text-[13px] font-semibold"
             data-review-filter={value}
             aria-pressed={filter === value}
             onClick={() => onReview(value)}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
-      {id && !question ? (
-        <div className="min-h-[calc(100dvh-6rem)] text-sm text-muted">
-          <QuestionLoadError
-            retry={retryQuestion}
-            loading={!questionError}
-          />
-        </div>
-      ) : question ? (
+      {id ? (
         <div
           className="rv group/review"
           data-status={status}
         >
-          <Card
+          <QuestionFrame
             ref={questionRef}
-            className="panel qcard scroll-mt-24 rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-[760px]:p-4"
+            className="panel qcard scroll-mt-24 rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-md:rounded-xl max-md:p-3 max-md:shadow-none"
+            loading={(!question && !questionError) || questionLoading || solutionLoading}
           >
-            <QuestionCard
-              question={question}
-              number={session.ids.indexOf(id) + 1}
-              selected={selected}
-              mode="review"
-              headerAction={headerAction}
-              showResult
-              status={status}
-              memoryTag={
-                memoryTagFor ? (
-                  memoryTagFor(id)
-                ) : (
-                  <MemoryTag
-                    cert={cert.id}
-                    id={id}
-                  />
-                )
-              }
-            />
-            {(questionLoading || translationError) && (
+            {!question ? (
               <QuestionLoadError
-                loading={questionLoading}
                 retry={retryQuestion}
+                loading={!questionError}
               />
+            ) : (
+              <>
+                <QuestionCard
+                  question={question}
+                  number={session.ids.indexOf(id) + 1}
+                  selected={selected}
+                  mode="review"
+                  headerAction={headerAction}
+                  showResult
+                  status={status}
+                  memoryTag={
+                    memoryTagFor ? (
+                      memoryTagFor(id)
+                    ) : (
+                      <MemoryTag
+                        cert={cert.id}
+                        id={id}
+                      />
+                    )
+                  }
+                />
+                {questionLoading && (
+                  <span
+                    className="sr-only"
+                    role="status"
+                  >
+                    {t('loading.question')}
+                  </span>
+                )}
+                {translationError && <QuestionLoadError retry={retryQuestion} />}
+                <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted">
+                  <b>{t('exam.selected')}</b> {answerLetters(question, selected)} ·{' '}
+                  <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
+                  {answerLetters(question, question.a)}
+                </div>
+                <div className="feedback review-explain mt-6 rounded-xl border border-line bg-surface-alt p-4 max-md:p-3 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
+                  <Explanation
+                    question={question}
+                    switchLanguage={switchLanguage}
+                    loading={solutionLoading}
+                    error={questionError}
+                    retry={retryQuestion}
+                  />
+                </div>
+              </>
             )}
-            <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted">
-              <b>{t('exam.selected')}</b> {answerLetters(question, selected)} ·{' '}
-              <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}
-              {answerLetters(question, question.a)}
-            </div>
-            <div className="feedback review-explain mt-5 rounded-[14px] border border-line bg-surface-alt px-4 py-4 [&_h4]:mb-1.5 [&_h4]:text-[15px] [&_h4]:font-bold">
-              <Explanation
-                question={question}
-                switchLanguage={switchLanguage}
-                loading={solutionLoading}
-                error={questionError}
-                retry={retryQuestion}
-              />
-            </div>
-          </Card>
-          <div className="review-pager flex flex-wrap items-center justify-between gap-3 [&_span]:text-center [&_span]:text-[13px] [&_span]:font-bold [&_span]:text-muted max-[760px]:[&>button]:flex-1">
+          </QuestionFrame>
+          <div className="review-pager flex flex-wrap items-center justify-between gap-3 [&_span]:text-center [&_span]:text-[13px] [&_span]:font-bold [&_span]:text-muted max-md:[&>button]:flex-1">
             <Button
               variant="outline"
               id="btn-review-prev"

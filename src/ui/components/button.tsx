@@ -4,17 +4,20 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../utils';
 
 const buttonVariants = cva(
-  'inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 max-[760px]:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-100 max-md:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'border border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
-        outline: 'border border-border bg-background text-foreground shadow-xs hover:bg-secondary',
+        default:
+          'border border-transparent bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-primary-soft disabled:text-primary',
+        outline:
+          'border border-border bg-card text-foreground hover:bg-secondary disabled:border-transparent disabled:bg-secondary disabled:text-gray-ink',
         secondary:
-          'border border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
+          'border border-transparent bg-secondary text-secondary-foreground hover:bg-primary-soft disabled:bg-secondary disabled:text-gray-ink',
         destructive:
-          'border border-transparent bg-destructive text-bad-foreground hover:bg-destructive/90',
-        ghost: 'border border-transparent hover:bg-secondary hover:text-foreground',
+          'border border-transparent bg-destructive text-bad-foreground hover:bg-destructive/90 disabled:bg-bad-soft disabled:text-bad',
+        ghost:
+          'border border-transparent hover:bg-secondary hover:text-foreground disabled:bg-transparent disabled:text-gray-ink',
       },
       size: {
         default: 'px-4 py-2',

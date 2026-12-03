@@ -18,6 +18,7 @@ import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
 import { QuestionMap } from '../ui/PracticeLayout';
+import { changeReadingView } from '../ui/reading-transition';
 import { exSel } from './exam-session.ts';
 import { ExamReview, type ReviewSelection } from './ExamReview';
 import { examReviewStatus, examReviewIds } from './review.ts';
@@ -29,7 +30,7 @@ function DomainScores({ report }: { report: ExamReport }) {
 
   return (
     <Card
-      className="panel domain-scoreboard flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5 [&_.sub]:text-[13px] [&_h3]:text-[19px]"
+      className="panel domain-scoreboard flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:p-5 [&_.sub]:text-[13px] [&_h3]:text-[19px]"
       aria-labelledby="domain-score-heading"
     >
       <div>
@@ -41,7 +42,7 @@ function DomainScores({ report }: { report: ExamReport }) {
           .filter((d) => d.total > 0)
           .map((d) => (
             <div
-              className="domain-score flex min-w-0 flex-col gap-2 rounded-lg border border-line p-3 [&_small]:text-xs [&_small]:text-muted"
+              className="domain-score flex min-w-0 flex-col gap-2 rounded-lg bg-secondary/50 p-3 [&_small]:text-xs [&_small]:text-muted"
               key={d.id}
             >
               <div className="domain-heading flex items-start justify-between gap-3 [&_b]:text-sm">
@@ -155,8 +156,10 @@ export function ExamResultContent({
 
   function openReview(filter: ReviewFilter, id?: string) {
     const ids: string[] = examReviewIds(s.ids, s.ans, filter, grades);
-    setReview({ filter, id: id && ids.includes(id) ? id : ids[0] });
-    setMapOpen(false);
+    changeReadingView(() => {
+      setReview({ filter, id: id && ids.includes(id) ? id : ids[0] });
+      setMapOpen(false);
+    });
   }
 
   const items = s.ids.map((id) => {
@@ -191,7 +194,7 @@ export function ExamResultContent({
           id="exam-result-summary"
           className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
         >
-          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm max-[900px]:grid-cols-1 max-[900px]:justify-items-center max-[900px]:text-center max-[760px]:p-4 sm:p-5 2xl:grid-cols-1 2xl:justify-items-center max-[760px]:[&_.actions]:justify-center [&_.sub]:mb-4 max-[760px]:[&>div]:max-w-full max-[760px]:[&>div]:min-w-0">
+          <Card className="panel result grid grid-cols-[auto_1fr] items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm max-lg:grid-cols-1 max-lg:justify-items-center max-lg:text-center max-md:p-4 sm:p-5 2xl:grid-cols-1 2xl:justify-items-center max-md:[&_.actions]:justify-center [&_.sub]:mb-4 max-md:[&>div]:max-w-full max-md:[&>div]:min-w-0">
             <div className="relative size-32 sm:size-[152px] [&_svg]:size-full [&_svg]:-rotate-90">
               <svg
                 width="176"
@@ -263,14 +266,14 @@ export function ExamResultContent({
                 ].map(({ label, value, color }) => (
                   <div
                     key={label}
-                    className="kpi min-w-0 rounded-lg border border-border bg-surface-alt p-2.5 text-center"
+                    className="kpi min-w-0 rounded-lg bg-secondary p-2.5 text-center"
                   >
                     <p className={'text-lg font-semibold tabular-nums ' + color}>{value}</p>
                     <p className="text-xs text-muted-foreground">{label}</p>
                   </div>
                 ))}
               </div>
-              <div className="actions grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
+              <div className="actions grid grid-cols-1 gap-2 empty:hidden sm:grid-cols-2">
                 <Button
                   variant={wrongIds.length ? 'outline' : 'default'}
                   id="btn-review-all"

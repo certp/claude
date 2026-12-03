@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { DisplayLanguage, StudyLanguage } from '../catalog/types';
 import { i18n } from '../core/i18n';
 import {
+  bilingualLocale,
   bilingualStudyLanguage,
   DISPLAY_LOCALES,
   isDisplayLanguage,
@@ -15,6 +16,7 @@ import {
 } from '../core/language';
 import { Field, FieldLabel } from './components/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/select';
+import { changeReadingView } from './reading-transition';
 
 type LanguageSelectProps = { id: string; disabled?: boolean; compact?: boolean } & (
   | {
@@ -48,25 +50,45 @@ export function LanguageSelect(props: LanguageSelectProps) {
         }))
       : []),
   ];
+  const translatedLocale = bilingualLocale(language);
+  const shortLabel = translatedLocale
+    ? `${ORIGINAL_LOCALE.toUpperCase()} + ${translatedLocale.toUpperCase()}`
+    : language.toUpperCase();
+  const shortStudy = compact && kind === 'study';
   const control = (
     <Select
       disabled={disabled}
       items={languageOptions}
       value={language}
       onValueChange={(value) => {
+        if (value === language) return;
         if (props.kind === 'explanation') {
-          if (isExplanationPreference(value)) props.onChange(value);
+          if (isExplanationPreference(value)) changeReadingView(() => props.onChange(value));
         } else if (props.kind === 'study') {
-          if (isStudyLanguage(value)) props.onChange(value);
-        } else if (isDisplayLanguage(value)) props.onChange(value);
+          if (isStudyLanguage(value)) changeReadingView(() => props.onChange(value));
+        } else if (isDisplayLanguage(value)) {
+          if (props.kind === 'ui') changeReadingView(() => props.onChange(value));
+          else props.onChange(value);
+        }
       }}
     >
       <SelectTrigger
         id={id}
         aria-label={compact ? label : undefined}
-        className={compact ? 'w-auto max-w-[50vw] shrink-0 px-2' : undefined}
+        className={
+          compact
+            ? 'w-auto max-w-[50vw] shrink-0 border-transparent bg-secondary px-2 shadow-none'
+            : undefined
+        }
       >
-        <SelectValue />
+        {shortStudy ? (
+          <>
+            <SelectValue className="max-md:hidden" />
+            <span className="md:hidden">{shortLabel}</span>
+          </>
+        ) : (
+          <SelectValue />
+        )}
       </SelectTrigger>
       <SelectContent
         align={compact ? 'end' : 'start'}

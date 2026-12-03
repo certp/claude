@@ -238,7 +238,10 @@ jobs:
           APP_BASE: /
           QUESTION_BANK_ORIGIN: ''
           VITE_PREVIEW_PR: ${{ github.event.pull_request.number }}
+          VITE_PREVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
+          VITE_PREVIEW_COMMIT="$(git rev-parse HEAD)"
+          export VITE_PREVIEW_COMMIT
           node scripts/run-private-check.ts npm run build
           mkdir -p .vercel/output
           mv dist .vercel/output/static

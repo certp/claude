@@ -36,14 +36,15 @@ export function MemoryOverviewDialog({
             aria-controls="memory-overview-dialog"
             variant="outline"
             size="sm"
-            className="gap-1 px-2"
+            className="gap-1.5 px-2 max-lg:min-h-11 max-lg:min-w-11 max-lg:bg-card"
+            title={t('memory.statistics')}
             aria-label={t('memory.statistics')}
           >
             <ChartNoAxesCombined
               className="size-4"
               aria-hidden="true"
             />
-            <span className="max-[359px]:sr-only">{t('memory.statsShort')}</span>
+            <span className="max-xs:sr-only">{t('memory.statsShort')}</span>
           </Button>
         }
       />
@@ -53,7 +54,7 @@ export function MemoryOverviewDialog({
         showCloseButton={false}
         className="max-w-[760px] gap-0 overflow-hidden rounded-2xl p-0"
       >
-        <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 grid-rows-[auto_minmax(0,1fr)]">
+        <div className="grid max-h-[calc(100dvh_-_34px)] min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)]">
           <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             <div className="min-w-0">
               <DialogTitle className="text-base font-semibold">
@@ -76,7 +77,7 @@ export function MemoryOverviewDialog({
               }
             />
           </div>
-          <div className="grid min-h-0 gap-3 overflow-y-auto overscroll-contain bg-background p-3 sm:gap-4 sm:p-4">
+          <div className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-3 overflow-y-auto overscroll-contain bg-background p-3 sm:gap-4 sm:p-4">
             {open && (
               <Suspense fallback={<p role="status">{t('memory.loadingCharts')}</p>}>
                 <Overview

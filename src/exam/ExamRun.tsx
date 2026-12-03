@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { produce } from 'immer';
 import { Bookmark, Eraser, LayoutGrid, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import type {
   Certificate,
@@ -18,27 +18,16 @@ import { useQuestionLanguage } from '../core/useLanguagePreference';
 import { fmtTime } from '../core/utils.ts';
 import { segmentClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
-import { Card } from '../ui/components/card';
-import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetTitle } from '../ui/components/sheet';
+import { DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '../ui/components/drawer';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { QuestionMap, Progress } from '../ui/PracticeLayout';
+import { QuestionMap, Progress, useCompactWorkspace } from '../ui/PracticeLayout';
 import { QuestionCard } from '../ui/QuestionCard';
+import { QuestionDrawer } from '../ui/QuestionDrawer';
+import { QuestionFrame } from '../ui/QuestionFrame';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { useKeyboard, useQuestionNavigation } from '../ui/usePractice';
 import { examProgress, exSel } from './exam-session.ts';
-
-const mobileQuery = '(max-width: 900px)';
-
-function subscribeMobile(onChange: () => void) {
-  const query = window.matchMedia(mobileQuery);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-function isMobile() {
-  return window.matchMedia(mobileQuery).matches;
-}
 
 function Timer({ start }: { start: number }) {
   const [elapsed, setElapsed] = useState(() => fmtTime((Date.now() - start) / 1000));
@@ -77,7 +66,7 @@ export function ExamRun({
   const [preferredLanguage] = useQuestionLanguage();
   const language = s.language ?? preferredLanguage;
   const [confirm, setConfirm] = useState(false);
-  const mobile = useSyncExternalStore(subscribeMobile, isMobile, () => false);
+  const mobile = useCompactWorkspace();
   const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update);
   const id = s.ids[s.idx],
     n = s.ids.length;
@@ -130,12 +119,12 @@ export function ExamRun({
       mode="run"
       open={mapOpen}
       setOpen={setMapOpen}
-      sheet={mobile}
+      drawer={mobile}
     />
   );
 
   return (
-    <Sheet
+    <QuestionDrawer
       open={mobile && mapOpen}
       onOpenChange={setMapOpen}
     >
@@ -150,11 +139,11 @@ export function ExamRun({
         )}
         <div
           inert={pending}
-          className="min-h-screen"
+          className="min-h-screen max-lg:bg-workspace"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
-          <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card shadow-sm">
-            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
+          <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card/95 backdrop-blur-[10px] max-md:bg-workspace-tint">
+            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 sm:gap-3 sm:px-6 3xl:max-w-[1840px]">
               <Link
                 id="btn-home"
                 to="/"
@@ -196,7 +185,7 @@ export function ExamRun({
                 {pending ? t('exam.grading') : t('exam.submit')}
               </Button>
             </div>
-            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
+            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs sm:gap-3 sm:px-6 3xl:max-w-[1840px]">
               <div className="grid min-w-0 flex-1 gap-1">
                 <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums">
                   <span className="font-semibold">
@@ -219,7 +208,7 @@ export function ExamRun({
                 className={
                   marked
                     ? 'size-11 border-warn bg-warn text-warn-foreground hover:bg-warn hover:text-warn-foreground sm:size-9'
-                    : 'size-11 border-muted text-foreground sm:size-9'
+                    : 'size-11 sm:size-9'
                 }
               >
                 <Bookmark className={marked ? 'size-4 fill-current' : 'size-4'} />
@@ -230,7 +219,7 @@ export function ExamRun({
                 size="icon"
                 aria-label={t('exam.clearSelection')}
                 title={t('exam.clearSelection')}
-                className="size-11 border-muted text-foreground disabled:bg-secondary disabled:text-gray-ink disabled:opacity-100 sm:size-9"
+                className="size-11 sm:size-9"
                 disabled={!selected.length}
                 onClick={clearAnswer}
               >
@@ -238,46 +227,49 @@ export function ExamRun({
               </Button>
             </div>
           </header>
-          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 min-[901px]:grid-cols-[200px_minmax(0,1fr)] min-[901px]:gap-4 min-[901px]:p-4 min-[1536px]:grid-cols-[240px_minmax(0,1fr)_260px] min-[1536px]:gap-6 min-[1536px]:p-6 min-[1800px]:max-w-[1840px] min-[1800px]:grid-cols-[320px_minmax(0,1fr)_280px] min-[901px]:[&>.side]:top-[108px] min-[901px]:[&>.side]:max-h-[calc(100dvh_-_128px)]">
+          <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-md:gap-2 max-md:px-4 max-md:py-3 lg:max-2xl:grid-cols-[200px_minmax(0,1fr)] lg:max-2xl:gap-4 lg:max-2xl:p-4 2xl:gap-6 2xl:p-6 2xl:max-3xl:grid-cols-[240px_minmax(0,1fr)_260px] 3xl:max-w-[1840px] 3xl:grid-cols-[320px_minmax(0,1fr)_280px] lg:[&>.side]:top-[108px] lg:[&>.side]:max-h-[calc(100dvh_-_128px)]">
             {!mobile && navigator}
             <main
-              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 min-[901px]:pb-0 min-[1800px]:max-w-[1240px]"
+              className="mx-auto w-full max-w-[1120px] min-w-0 pb-24 max-lg:max-w-[900px] lg:pb-0 3xl:max-w-[1240px]"
               id="main-slot"
             >
-              {q ? (
-                <Card
-                  ref={card}
-                  className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 min-[1536px]:p-6"
-                >
-                  <QuestionCard
-                    question={q}
-                    number={s.idx + 1}
-                    selected={selected}
-                    mode="exam"
-                    onSelect={select}
+              <QuestionFrame
+                ref={card}
+                className="panel qcard min-w-0 scroll-mt-32 rounded-2xl p-4 max-md:rounded-xl max-md:p-3 max-md:shadow-none 2xl:p-6"
+                loading={!q && !error}
+              >
+                {q ? (
+                  <>
+                    <QuestionCard
+                      question={q}
+                      number={s.idx + 1}
+                      selected={selected}
+                      mode="exam"
+                      onSelect={select}
+                    />
+                    {q.m > 1 && (
+                      <p
+                        className="mt-2 text-xs text-muted-foreground tabular-nums"
+                        role="status"
+                      >
+                        {t('exam.selectedCount', { selected: selected.length, total: q.m })}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <QuestionLoadError
+                    retry={retry}
+                    loading={!error}
                   />
-                  {q.m > 1 && (
-                    <p
-                      className="mt-2 text-xs text-muted-foreground tabular-nums"
-                      role="status"
-                    >
-                      {t('exam.selectedCount', { selected: selected.length, total: q.m })}
-                    </p>
-                  )}
-                </Card>
-              ) : (
-                <QuestionLoadError
-                  retry={retry}
-                  loading={!error}
-                />
-              )}
+                )}
+              </QuestionFrame>
               <nav
                 aria-label={t('exam.navigate')}
-                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] min-[901px]:sticky min-[901px]:mt-2 min-[901px]:grid-cols-2 min-[901px]:rounded-xl min-[901px]:border min-[901px]:p-2 [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100"
+                className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 items-center gap-2 border-t border-border bg-card px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:sticky lg:mt-2 lg:grid-cols-2 lg:rounded-xl lg:border lg:p-2"
               >
                 <Button
-                  variant="outline"
-                  className="btn min-h-11 border-muted bg-card px-2 font-semibold"
+                  variant="secondary"
+                  className="btn min-h-11 px-2 font-semibold"
                   id="btn-prev"
                   disabled={s.idx === 0}
                   onClick={() => go(s.idx - 1)}
@@ -285,12 +277,12 @@ export function ExamRun({
                   <Icon name="arrowL" />
                   {t('exam.previousShort')}
                 </Button>
-                <SheetTrigger
+                <DrawerTrigger
                   render={
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       id="exam-map-open"
-                      className="min-h-11 border-muted px-2 min-[901px]:hidden"
+                      className="min-h-11 px-2 lg:hidden"
                     >
                       <LayoutGrid className="size-4" />
                       {s.idx + 1}/{n}
@@ -311,7 +303,7 @@ export function ExamRun({
             <aside
               id="exam-desktop-overview"
               aria-label={t('exam.overview')}
-              className="sticky top-[108px] hidden max-h-[calc(100dvh-128px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm min-[1536px]:grid"
+              className="sticky top-[108px] hidden max-h-[calc(100dvh-128px)] min-w-0 gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-sm 2xl:grid"
             >
               <div>
                 <h2 className="text-sm font-semibold">{t('exam.overview')}</h2>
@@ -362,17 +354,18 @@ export function ExamRun({
             </aside>
           </div>
           {mobile && (
-            <SheetContent
+            <DrawerContent
               aria-describedby={undefined}
               showCloseButton={false}
             >
               <div className="mb-2 flex items-center justify-between gap-2 px-2">
-                <SheetTitle className="font-semibold">{t('exam.navigation')}</SheetTitle>
-                <SheetClose
+                <DrawerTitle className="font-semibold">{t('exam.navigation')}</DrawerTitle>
+                <DrawerClose
                   render={
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="size-11"
                       aria-label={t('exam.closeQuestions')}
                     >
                       <X className="size-5" />
@@ -403,7 +396,7 @@ export function ExamRun({
                 </Button>
               </div>
               {mapOpen && navigator}
-            </SheetContent>
+            </DrawerContent>
           )}
           {confirm && (
             <ConfirmDialog
@@ -427,6 +420,6 @@ export function ExamRun({
           )}
         </div>
       </div>
-    </Sheet>
+    </QuestionDrawer>
   );
 }
