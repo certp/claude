@@ -140,11 +140,12 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
   for (const width of [320, 390, 1366, 1920]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(panel.locator('#memory-overview')).toBeVisible();
-    expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
-      true,
-    );
-    const bounds = await panel.boundingBox();
-    expect(bounds?.height).toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
+    await expect
+      .poll(() => panel.evaluate((element) => element.scrollWidth <= element.clientWidth))
+      .toBe(true);
+    await expect
+      .poll(async () => (await panel.boundingBox())?.height ?? Infinity)
+      .toBeLessThanOrEqual(width >= 1200 ? 62 : 100);
   }
 });
 
@@ -852,7 +853,8 @@ test('combined multi-select filters preserve progress and apply union within eac
   ]) {
     await page.setViewportSize(viewport);
     const mobile = viewport.width <= 760;
-    await expectNavigatorCount(snapshot.order.length, mobile);
+    const initialOrder = (await stored()).order;
+    await expectNavigatorCount(initialOrder.length, mobile);
     await trigger.click();
     await expect(popup).toBeVisible();
     await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
@@ -873,12 +875,13 @@ test('combined multi-select filters preserve progress and apply union within eac
       'aria-pressed',
       'true',
     );
-    assert.deepEqual((await stored()).order, snapshot.order);
+    assert.deepEqual((await stored()).order, initialOrder);
     await popup.getByRole('button', { name: 'Áp dụng' }).click();
     const expectedIds = questions
       .filter((question) => selectedTopics.includes(question.topic) && question.id !== first.id)
       .map((question) => question.id);
 
+    await expect.poll(async () => (await stored()).order).toEqual(expectedIds);
     const filtered = await stored();
 
     assert.deepEqual(filtered.domains, selectedTopics);
