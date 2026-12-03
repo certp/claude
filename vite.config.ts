@@ -8,7 +8,9 @@ import { obfuscateQuestionWorker } from './scripts/obfuscate-question-worker';
 import { deriveBuildMaterial } from './scripts/private/build-material';
 import { protectedQuestionBankPlugin } from './scripts/protect-question-bank';
 import { questionIdsPlugin } from './scripts/question-ids-plugin';
+import { questionSource } from './scripts/question-source';
 
+if (process.env.QUESTION_BANK_SOURCE === 'synthetic') questionSource();
 const base = process.env.APP_BASE || '/';
 const material = deriveBuildMaterial(process.env.QUESTION_BUILD_SEED ?? '0'.repeat(64));
 

@@ -4,7 +4,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { assertDeployable, questionSource, SOURCE_FILE } from '../scripts/question-source.ts';
+import {
+  assertDeployable,
+  assertQuestionBuild,
+  assertSyntheticAggregates,
+  questionSource,
+  sealQuestionBuild,
+  SOURCE_FILE,
+} from '../scripts/question-source.ts';
 import { generateSyntheticBank, syntheticQuestion } from '../scripts/synthetic-bank.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
@@ -53,8 +60,10 @@ test('generation and provenance fail closed', () => {
     assert.throws(() => assertDeployable(root));
     writeFileSync(join(root, SOURCE_FILE), 'unknown\n');
     assert.throws(() => assertDeployable(root));
-    writeFileSync(join(root, SOURCE_FILE), 'real\n');
+    sealQuestionBuild(root, 'real');
     assertDeployable(root);
+    writeFileSync(join(root, 'unexpected.txt'), 'changed');
+    assert.throws(() => assertDeployable(root));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -65,6 +74,39 @@ test('generation never overwrites an existing corpus or build', () => {
   try {
     mkdirSync(join(root, 'questions/data'), { recursive: true });
     assert.throws(() => generateSyntheticBank(root));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('synthetic diagnostics reject modified records, stale aggregates and mixed build artifacts', () => {
+  const root = mkdtempSync(join(tmpdir(), 'synthetic-provenance-'));
+  try {
+    generateSyntheticBank(root);
+    const path = join(root, 'questions/data/ccaf/synthetic-ccaf-0001.json');
+    const original = readFileSync(path, 'utf8');
+    const record = JSON.parse(original);
+    record.questions.en.stem = 'Unverified content';
+    writeFileSync(path, JSON.stringify(record) + '\n');
+    assert.throws(() => questionSource(root, 'synthetic'));
+    writeFileSync(path, original);
+    mkdirSync(join(root, 'data'));
+    for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {
+      const qs = Array.from({ length: count }, (_, index) => syntheticQuestion(cert as CertId, index));
+      writeFileSync(join(root, 'data', cert + '.json'), JSON.stringify({ qs }) + '\n');
+    }
+    assertSyntheticAggregates(root, true);
+    writeFileSync(join(root, 'data/ccaf.json'), JSON.stringify({ qs: [record] }));
+    assert.throws(() => questionSource(root, 'synthetic'));
+    assert.throws(() => assertSyntheticAggregates(root, true));
+    const dist = join(root, 'dist');
+    mkdirSync(dist);
+    writeFileSync(join(dist, 'index.html'), 'synthetic fixture');
+    sealQuestionBuild(dist, 'synthetic');
+    assertQuestionBuild(dist, 'synthetic');
+    assert.throws(() => assertDeployable(dist));
+    writeFileSync(join(dist, 'index.html'), 'unverified artifact');
+    assert.throws(() => assertQuestionBuild(dist, 'synthetic'));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

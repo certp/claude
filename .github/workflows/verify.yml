@@ -79,14 +79,37 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build protected synthetic application
         run: node scripts/run-private-check.ts npm run build
+      - name: Prepare verified aggregate fixtures
+        run: node scripts/run-private-check.ts npm run questions:prepare
       - name: Run synthetic Vitest regression suites
         if: matrix.browser == 'chromium'
         run: npm test
-      - name: Prepare aggregate fixtures for browser tests
-        run: npm run questions:prepare
       - name: Run browser regressions with full diagnostics
         run: >
           npm run test:e2e -- --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
+      - name: Exercise controlled synthetic diagnostic failure
+        if: matrix.browser == 'chromium'
+        env:
+          E2E_DIAGNOSTICS_PROBE: '1'
+        run: |
+          set -eu
+          mkdir -p diagnostic-probe
+          status=0
+          npm run test:e2e -- --project=chromium --output=diagnostic-probe/results > diagnostic-probe/stdout.log 2>&1 || status=$?
+          cat diagnostic-probe/stdout.log
+          test "$status" -eq 1
+          grep -q 'SYNTHETIC_DIAGNOSTICS_PROBE_READY' diagnostic-probe/stdout.log
+          grep -q 'SYNTHETIC_DIAGNOSTICS_EXPECTED_FAILURE' diagnostic-probe/stdout.log
+          test -n "$(find diagnostic-probe/results -name '*.png' -size +0c -print -quit)"
+          test -n "$(find diagnostic-probe/results -name 'trace.zip' -size +0c -print -quit)"
+      - name: Upload verified synthetic diagnostic probe
+        if: matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-diagnostic-probe
+          path: diagnostic-probe/
+          if-no-files-found: error
+          retention-days: 3
       - name: Upload synthetic browser failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v4

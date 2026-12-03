@@ -1,1 +1,1 @@
-- Add deterministic synthetic question banks, full synthetic regression tests and focused private-bank smoke checks, with isolated diagnostics that do not expose private question content.
+- Add deterministic synthetic question banks, verified source and build provenance, observable regression tests with a controlled failure probe, and focused private-bank smoke checks without exposing private question content.

@@ -1,26 +1,35 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 import { defineConfig, devices } from '@playwright/test';
 
-import { questionSource, SOURCE_FILE } from './scripts/question-source.ts';
+import {
+  assertQuestionBuild,
+  assertSyntheticAggregates,
+  questionSource,
+} from './scripts/question-source.ts';
 
 const base = process.env.APP_BASE || '/';
-const synthetic = process.env.QUESTION_BANK_SOURCE === 'synthetic';
+const source = questionSource();
+const synthetic = source === 'synthetic';
+const smoke = process.env.E2E_SMOKE === '1';
+const probe = process.env.E2E_DIAGNOSTICS_PROBE === '1';
+assert.ok(!probe || (synthetic && !smoke), 'Diagnostics probe requires synthetic mode');
 const port = synthetic ? 4174 : 4173;
 const url = 'http://127.0.0.1:' + port + base;
-if (synthetic) {
-  questionSource();
-  assert.equal(readFileSync('dist/' + SOURCE_FILE, 'utf8'), 'synthetic\n');
-}
+assertQuestionBuild('dist', source);
+if (synthetic) assertSyntheticAggregates(undefined, true);
 const diagnostics = synthetic;
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: synthetic
-    ? '**/*.spec.ts'
-    : ['**/private-bank-smoke.spec.ts', '**/protected-content-parity.spec.ts'],
-  testIgnore: synthetic ? '**/private-bank-smoke.spec.ts' : [],
+  testMatch: probe
+    ? '**/diagnostics-probe.spec.ts'
+    : smoke
+      ? '**/private-bank-smoke.spec.ts'
+      : synthetic
+        ? '**/*.spec.ts'
+        : ['**/private-bank-smoke.spec.ts', '**/protected-content-parity.spec.ts'],
+  testIgnore: probe || smoke ? [] : ['**/diagnostics-probe.spec.ts', ...(synthetic ? ['**/private-bank-smoke.spec.ts'] : [])],
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

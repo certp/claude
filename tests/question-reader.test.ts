@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test, vi } from 'vite-plus/test';
 
 import { protectQuestionBank } from '../scripts/protect-question-bank';
+import { syntheticQuestion } from '../scripts/synthetic-records.ts';
 import {
   memoryMultilingualSource,
   openProtectedBank,
@@ -213,4 +214,32 @@ test('bilingual display requests only current question and joins Vietnamese by c
   assert.equal(hidden.e, undefined);
   assert.equal(hidden.tip, undefined);
   await assert.rejects(readQuestionDisplay(reader, '2', false, signal, 'bilingual'));
+});
+
+test('isolated synthetic stress, unavailable renditions and absent explanations round-trip safely', async () => {
+  const base = syntheticQuestion('ccaf', 3);
+  const stress: QuestionRecord = {
+    ...base,
+    questions: {
+      en: { ...base.questions.en, stem: base.questions.en.stem.repeat(40) },
+    },
+    explanations: {},
+  };
+  const { bank, chunks } = protectQuestionBank([stress], 'ccaf', origin, mask);
+  const source = await openProtectedBank(bank, 'ccaf', origin, mask, async (name) =>
+    chunks.get(name)!,
+  );
+  assert.deepEqual(await source.read(stress.id), stress);
+  for (const reader of [
+    memoryQuestionReader(memoryMultilingualSource([stress])),
+    memoryQuestionReader(source),
+  ]) {
+    const revealed = await reader.get(stress.id, true, undefined, 'en', 'vi');
+    assert.equal(revealed.q, stress.questions.en.stem);
+    assert.equal(revealed.e, undefined);
+    assert.equal(revealed.missingExplanation, true);
+    await assert.rejects(reader.get(stress.id, false, undefined, 'vi'), /unavailable/);
+    assert.equal((await reader.grade({ [stress.id]: ['invalid-choice'] }))[stress.id], false);
+    assert.equal((await reader.grade({ [stress.id]: stress.correctChoiceIds }))[stress.id], true);
+  }
 });
