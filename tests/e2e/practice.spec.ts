@@ -171,6 +171,7 @@ test('learning progress stays compact on desktop and mobile', async ({ page, bas
         .poll(async () => {
           const progress = await track.boundingBox();
           const action = await filter.boundingBox();
+
           return !!progress && !!action && progress.y + progress.height <= action.y;
         })
         .toBe(true);
