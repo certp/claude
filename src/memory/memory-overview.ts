@@ -1,5 +1,6 @@
 import { domainLabel } from '#/catalog/certificates.ts';
 import type { QuestionBank } from '#/catalog/types.ts';
+
 import {
   blankMemoryStats,
   examReadiness,

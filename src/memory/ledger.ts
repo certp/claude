@@ -1,4 +1,5 @@
 import type { CertId } from '#/catalog/types.ts';
+
 import type { MemoryEvent, MemoryLedger, PackedMemoryLedger } from './types';
 /* BEGIN MEMORY STATS */
 const MEMORY_KEY = 'ccprac.memory.v1';

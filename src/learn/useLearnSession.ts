@@ -10,8 +10,9 @@ import { KEY } from '#/core/storage.ts';
 import { useExplanationLanguage, useStudyQuestionLanguage } from '#/core/useLanguagePreference.ts';
 import { useSessionOperation } from '#/core/useSessionOperation.ts';
 import { useMemoryFilterOptions, useMemoryNow } from '#/memory/useMemory.ts';
-import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 import { useKeyboard, useQuestionNavigation } from '#/practice/usePractice.ts';
+import { useStorageNotice } from '#/ui/StorageNotice.tsx';
+
 import {
   changeExamDeadline,
   checkAnswer,

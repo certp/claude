@@ -3,13 +3,13 @@ import type { Certificate, ReadableQuestionBank } from '#/catalog/types.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
 import { MemoryTag } from '#/memory/MemoryTag.tsx';
 import { questionPanelClass } from '#/practice/classes.ts';
+import { Feedback } from '#/practice/question/Feedback.tsx';
+import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
+import { QuestionLoadError } from '#/practice/question/QuestionLoadError.tsx';
 import { Button } from '#/ui/components/button.tsx';
 import { Card } from '#/ui/components/card.tsx';
 import { Icon } from '#/ui/Icon.tsx';
 import { LanguageSelect } from '#/ui/LanguageSelect.tsx';
-import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
-import { QuestionLoadError } from '#/practice/question/QuestionLoadError.tsx';
-import { Feedback } from '#/practice/question/Feedback.tsx';
 
 import { LearnProgressPanel } from './LearnProgressPanel';
 import type { useLearnSession } from './useLearnSession';

@@ -1,4 +1,5 @@
 import type { CertId } from '#/catalog/types.ts';
+
 import { validMemoryTime } from './ledger';
 import { blankMemoryStats, examReadiness, memoryStatus, type MemoryStats } from './statistics';
 
