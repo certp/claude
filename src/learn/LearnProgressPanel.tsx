@@ -17,22 +17,24 @@ export function LearnProgressPanel({ bank, model }: { bank: QuestionBank; model:
   const completed = st.ok + st.ko;
 
   return (
-    <section className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
-      <ExamDeadline
-        deadline={s.examDeadline}
-        onChange={setExamDeadline}
-      />
-      <div className="col-start-2 row-start-1 justify-self-end min-[1200px]:col-start-3">
+    <section className="stats grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-2.5 py-1.5 max-[760px]:grid-cols-[minmax(0,1fr)_auto_auto] max-[760px]:items-center max-[760px]:gap-x-1 max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:px-0 max-[760px]:py-0 min-[1200px]:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div className="min-w-0 max-[760px]:col-start-2 max-[760px]:row-start-1">
+        <ExamDeadline
+          deadline={s.examDeadline}
+          onChange={setExamDeadline}
+        />
+      </div>
+      <div className="col-start-2 row-start-1 justify-self-end max-[760px]:col-start-3 min-[1200px]:col-start-3">
         <MemoryOverviewDialog
           bank={bank}
           deadline={s.examDeadline}
         />
       </div>
-      <div className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs min-[1200px]:col-span-1 min-[1200px]:col-start-2 min-[1200px]:row-start-1 min-[1200px]:min-h-8 min-[1200px]:gap-3">
+      <div className="col-span-full flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs max-[760px]:col-span-1 max-[760px]:col-start-1 max-[760px]:row-start-1 min-[1200px]:col-span-1 min-[1200px]:col-start-2 min-[1200px]:row-start-1 min-[1200px]:min-h-8 min-[1200px]:gap-3">
         <span className="font-semibold tabular-nums">
           {t('learn.completed', { completed, total: n })}
         </span>
-        <div className="flex flex-wrap items-center gap-2 tabular-nums">
+        <div className="flex flex-wrap items-center gap-2 tabular-nums max-[760px]:sr-only">
           <span className="text-ok">{t('learn.correctCount', { count: st.ok })}</span>
           <span className="text-bad">{t('learn.incorrectCount', { count: st.ko })}</span>
           <span className="text-muted">{t('exam.remaining', { count: st.left })}</span>
