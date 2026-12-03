@@ -4,6 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vite-plus/test';
 
+import { formatQuestionStem, resolveChoiceReferences } from '#/catalog/question-format.ts';
 import { displayedQuestion } from '#/core/question-session.ts';
 import { same } from '#/core/utils.ts';
 import { ExamReviewContent } from '#/exam/ExamReview.tsx';
@@ -12,11 +13,11 @@ import {
   examReviewIds as idsForGrades,
   answerLetters,
 } from '#/exam/review.ts';
-import { formatQuestionStem, resolveChoiceReferences } from '#/catalog/question-format.ts';
-import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
-import { Feedback } from '#/practice/question/Feedback.tsx';
 import { AnswerTip } from '#/practice/question/AnswerTip.tsx';
 import { Explanation } from '#/practice/question/Explanation.tsx';
+import { Feedback } from '#/practice/question/Feedback.tsx';
+import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
+
 import { readAuditQuestions } from './source-bank.ts';
 
 const render = (component, props) => renderToStaticMarkup(React.createElement(component, props));

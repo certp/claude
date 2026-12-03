@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 
 import { test, vi } from 'vite-plus/test';
 
-import { protectQuestionBank } from '../scripts/protect-question-bank';
 import {
   memoryMultilingualSource,
   openProtectedBank,
@@ -17,6 +16,8 @@ import {
 import { createWorkerTransport } from '#/catalog/question-worker-client.ts';
 import { wire } from '#/catalog/question-worker-protocol.ts';
 import type { QuestionReader } from '#/catalog/types.ts';
+
+import { protectQuestionBank } from '../scripts/protect-question-bank';
 
 const origin = 'https://example.com';
 const mask = Buffer.alloc(32, 7).toString('base64');

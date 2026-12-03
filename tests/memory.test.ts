@@ -31,11 +31,7 @@ import {
   compactMemoryLedger,
 } from '#/memory/ledger.ts';
 import { memoryOverview } from '#/memory/memory-overview.ts';
-import {
-  effectiveMemoryFilter,
-  learnPool,
-  memoryFilterOptions,
-} from '#/memory/memory-view.ts';
+import { effectiveMemoryFilter, learnPool, memoryFilterOptions } from '#/memory/memory-view.ts';
 import {
   buildMemoryIndex,
   memoryStatus,
