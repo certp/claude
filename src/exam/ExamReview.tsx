@@ -5,7 +5,7 @@ import { hasSolution, requireGrade } from '../catalog/question-reader';
 import type {
   Certificate,
   ReadableQuestionBank,
-  Question,
+  RevealedQuestion,
   ExamResultSession,
   ExamReport,
   ReviewFilter,
@@ -136,7 +136,7 @@ export function ExamReviewContent({
 }: Omit<ReviewProps, 'bank' | 'activeId'> & {
   reviewedIds: string[];
   id: string;
-  question: Question | null;
+  question: RevealedQuestion | null;
   questionError?: Error;
   solutionLoading?: boolean;
   retryQuestion?: () => void;

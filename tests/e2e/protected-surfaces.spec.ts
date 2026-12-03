@@ -1,0 +1,148 @@
+import { expect, test, type Locator } from '@playwright/test';
+
+async function ready(surface: Locator) {
+  await expect(surface).toHaveAttribute('data-surface-status', 'ready');
+  await expect(surface).toHaveText('');
+  const bitmap = surface.locator('canvas');
+  await expect(bitmap).toBeVisible();
+  let reason = 'not-ready';
+  try {
+    await expect
+      .poll(async () => {
+        reason = await surface.evaluate((host) => {
+        const canvas = host.querySelector('canvas');
+          if (!canvas || host.getAttribute('data-surface-status') !== 'ready') return 'not-ready';
+          const width = Math.floor(host.getBoundingClientRect().width);
+          if (Number(canvas.dataset.renderWidth) !== Math.min(width, 4096)) return 'stale-width';
+          const context = canvas.getContext('2d');
+          if (!context || !canvas.width || !canvas.height) return 'missing-context';
+          const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) return 'ready';
+
+          return 'blank-pixels';
+        });
+
+        return reason;
+      })
+      .toBe('ready');
+  } catch (error) {
+    console.log('SURFACE diagnostic ' + reason);
+    throw error;
+  }
+}
+
+async function readyCard(card: Locator) {
+  const surfaces = card.locator('[data-surface-section]');
+  await expect(surfaces.first()).toBeVisible();
+  await expect(card.locator('[data-surface-status="loading"]')).toHaveCount(0);
+  await expect(card.locator('[data-surface-status="error"]')).toHaveCount(0);
+  for (const surface of await surfaces.all()) await ready(surface);
+}
+
+for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
+  test(
+    cert + ' production surfaces show pixels and survive responsive layout',
+    async ({ page, baseURL }) => {
+      await page.goto(baseURL + cert + '/learn/');
+      const card = page.locator('#main-slot .qcard');
+      await readyCard(card);
+      const stem = card.locator('[data-surface-section="stem"]');
+      const choice = card.locator('[data-opt]').first();
+      await expect(choice.locator('[data-surface-section="choice"]')).toHaveText('');
+      const desktop = await stem
+        .locator('canvas')
+        .evaluate((canvas: HTMLCanvasElement) => canvas.width);
+      await page.setViewportSize({ width: 320, height: 740 });
+      await expect
+        .poll(() => stem.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.width))
+        .toBeLessThan(desktop);
+      await readyCard(card);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      await choice.click();
+      await expect(choice).toHaveAttribute('aria-pressed', 'true');
+      await readyCard(card);
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await readyCard(card);
+      const check = page.locator('#btn-check');
+      for (const option of (await card.locator('[data-opt]').all()).slice(1)) {
+        if (await check.isEnabled()) break;
+        await option.click();
+      }
+      await check.click();
+      await page.locator('#btn-next').click();
+      await expect(card.locator('.qnum')).toHaveText(/2$/);
+      await readyCard(card);
+      await page.locator('#btn-prev').click();
+      await expect(card.locator('.qnum')).toHaveText(/1$/);
+      await readyCard(card);
+      await page.reload();
+      await readyCard(card);
+      await expect(page.locator('#main-slot [data-opt]').first()).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    },
+  );
+}
+
+test('learn reveal and exam review render protected solutions and preserve controls', async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(baseURL + 'ccap/learn/');
+  const card = page.locator('#main-slot .qcard');
+  await readyCard(card);
+  const check = page.locator('#btn-check');
+  for (const choice of await card.locator('[data-opt]').all()) {
+    await choice.click();
+    if (await check.isEnabled()) break;
+  }
+  await check.click();
+  await expect(card.locator('.feedback')).toBeVisible();
+  await readyCard(card);
+  await ready(card.locator('[data-surface-section="explanation"]'));
+  await expect(card.locator('[data-opt]').first()).toBeDisabled();
+
+  await page.goto(baseURL + 'ccaf/exam/');
+  await page.locator('[data-exam-size="10"]').click();
+  await page.locator('#btn-start').click();
+  await readyCard(card);
+  await expect(card.locator('[data-surface-section="explanation"]')).toHaveCount(0);
+  await card.locator('[data-opt]').first().click();
+  await page.locator('#btn-submit').click();
+  await page.locator('#modal-root [data-x="1"]').click();
+  await expect(page.locator('#btn-retake')).toBeVisible();
+  await page.locator('#btn-review-all').click();
+  const review = page.locator('#exam-review .qcard');
+  await readyCard(review);
+  await expect(review.locator('[data-opt]').first()).toBeDisabled();
+  await page.locator('#btn-review-next').click();
+  await readyCard(review);
+});
+
+test('resize and navigation churn settles on the current rendered question', async ({
+  page,
+  baseURL,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.name));
+  await page.goto(baseURL + 'ccaf/learn/');
+  const card = page.locator('#main-slot .qcard');
+  await readyCard(card);
+  const check = page.locator('#btn-check');
+  for (const option of await card.locator('[data-opt]').all()) {
+    await option.click();
+    if (await check.isEnabled()) break;
+  }
+  await check.click();
+  await page.locator('#btn-next').click();
+  await expect(card.locator('.qnum')).toHaveText(/2$/);
+  for (const width of [320, 1024, 375, 1440, 390, 1366])
+    await page.setViewportSize({ width, height: 844 });
+  await page.locator('#btn-prev').click();
+  await expect(card.locator('.qnum')).toHaveText(/1$/);
+  await readyCard(card);
+  expect(errors.length).toBe(0);
+});

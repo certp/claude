@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { produce } from 'immer';
 import { Bookmark, Eraser, LayoutGrid, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
@@ -92,21 +93,21 @@ export function ExamRun({
   function toggleFlag() {
     update((state) => {
       if (state.phase !== 'run') return null;
-      const flags = state.flagged ?? [];
-
-      return {
-        ...state,
-        flagged: flags.includes(id) ? flags.filter((item) => item !== id) : [...flags, id],
-      };
+      return produce(state, (draft) => {
+        const flags = (draft.flagged ??= []);
+        const index = flags.indexOf(id);
+        if (index < 0) flags.push(id);
+        else flags.splice(index, 1);
+      });
     });
   }
 
   function clearAnswer() {
     update((state) => {
       if (state.phase !== 'run') return null;
-      const ans = { ...state.ans };
-      delete ans[id];
-      return { ...state, ans };
+      return produce(state, (draft) => {
+        delete draft.ans[id];
+      });
     });
   }
 

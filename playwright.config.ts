@@ -15,11 +15,11 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['./tests/e2e/timing-reporter.ts']] : [['list']],
   use: {
     baseURL: url,
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    trace: process.env.CI ? 'off' : 'retain-on-failure',
+    screenshot: process.env.CI ? 'off' : 'only-on-failure',
     actionTimeout: 10_000,
     navigationTimeout: 15_000,
-    video: process.env.E2E_VIDEO === '1' ? 'retain-on-failure' : 'off',
+    video: !process.env.CI && process.env.E2E_VIDEO === '1' ? 'retain-on-failure' : 'off',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

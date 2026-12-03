@@ -342,5 +342,9 @@
   "language.switchQuestion": "Chuyển đề thi sang {{language}}",
   "language.switchExplanation": "Chuyển giải thích sang {{language}}",
   "loading.explanation": "Đang tải giải thích…",
-  "loading.explanationError": "Không thể tải giải thích. Hãy kiểm tra kết nối rồi thử lại."
+  "loading.explanationError": "Không thể tải giải thích. Hãy kiểm tra kết nối rồi thử lại.",
+  "question.surfaceLoading": "Đang hiển thị nội dung…",
+  "question.surfaceError": "Không thể hiển thị nội dung được bảo vệ.",
+  "question.surfaceRetry": "Thử lại",
+  "question.surfaceLabel": "Nội dung hiển thị được bảo vệ"
 }

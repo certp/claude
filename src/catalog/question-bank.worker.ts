@@ -5,6 +5,8 @@ import {
   type QuestionRecord,
 } from './protected-question-bank';
 import { gradeQuestions, readQuestionView, type QuestionSource } from './question-reader';
+import { isSurfaceFrame, releaseSurfaceFrame } from './question-surface';
+import { describeQuestion, renderQuestionSurface } from './question-surface.worker';
 import { wire, type WireMessage } from './question-worker-protocol';
 import type { WorkerRequest, WorkerResponse, WorkerValue } from './question-worker-protocol';
 import type { CertId } from './types';
@@ -58,7 +60,9 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
     return bank.metadata;
   }
   if (request.operation === 'question') {
-    return readQuestionView(
+    if (!request.presentation && !import.meta.env.DEV)
+      throw new Error('Text reads are not supported');
+    const view = await readQuestionView(
       bank,
       request.id,
       request.reveal,
@@ -66,6 +70,17 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
       request.language ?? 'en',
       request.explanationLanguage,
     );
+    signal.throwIfAborted();
+    if (request.presentation === 'presentation')
+      return describeQuestion(
+        view,
+        request.cert,
+        request.language ?? 'en',
+        request.explanationLanguage,
+      );
+    if (request.presentation) return renderQuestionSurface(view, request.presentation);
+
+    return view;
   }
 
   return gradeQuestions(bank, request.answers, signal);
@@ -73,7 +88,7 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
 
 const scope = globalThis as unknown as {
   onmessage: (event: MessageEvent<WireMessage>) => void;
-  postMessage: (response: WorkerResponse) => void;
+  postMessage: (response: WorkerResponse, transfer?: Transferable[]) => void;
 };
 scope.onmessage = ({ data: encoded }) => {
   let data;
@@ -91,7 +106,13 @@ scope.onmessage = ({ data: encoded }) => {
   void handle(data, controller.signal)
     .then(
       (value) => {
-        if (!controller.signal.aborted) scope.postMessage({ requestId: data.requestId, value });
+        if (controller.signal.aborted) {
+          if (isSurfaceFrame(value)) releaseSurfaceFrame(value);
+          return;
+        }
+        if (isSurfaceFrame(value))
+          scope.postMessage({ requestId: data.requestId, value }, [value.pixels.buffer]);
+        else scope.postMessage({ requestId: data.requestId, value });
       },
       () => {
         if (!controller.signal.aborted)

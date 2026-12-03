@@ -23,6 +23,9 @@ for (const line of output.split('\n')) {
       summary,
     ) ||
     /^dist\/assets\/[\w.-]+\s+[\d.]+ kB(?:\s*│ gzip:\s*[\d.]+ kB)?$/.test(summary) ||
+    /^SURFACE diagnostic (not-ready|stale-width|missing-context|blank-pixels)$/.test(summary) ||
+    /^SURFACE parity (ccaf|ccao|ccdf|ccap) sections=\d+ mismatches=\d+$/.test(summary) ||
+    /^SURFACE corpus (ccaf|ccao|ccdf|ccap) questions=\d+ sections=\d+$/.test(summary) ||
     /^PHASE3 worker bytes=\d+$/.test(summary) ||
     /^BANK7 (ccaf|ccao|ccap|ccdf) manifest=\d+(?: (?:core|(?:questions|explanations)-[a-z0-9-]+)=\d+)+$/.test(
       summary,
@@ -39,7 +42,15 @@ for (const line of output.split('\n')) {
   for (const match of line.matchAll(
     /(?:^|[\s(/])((?:src|tests|scripts)\/[\w./$-]+\.tsx?)(?::(\d+)(?::(\d+))?|\((\d+),(\d+)\))/g,
   )) {
-    locations.add(match[1] + ':' + (match[2] ?? match[4]) + ':' + (match[3] ?? match[5] ?? '1'));
+    const code = line.match(/\berror (TS\d{4}):/)?.[1];
+    locations.add(
+      match[1] +
+        ':' +
+        (match[2] ?? match[4]) +
+        ':' +
+        (match[3] ?? match[5] ?? '1') +
+        (code ? ' ' + code : ''),
+    );
   }
 }
 if (result.status !== 0) {

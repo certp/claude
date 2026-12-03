@@ -38,6 +38,28 @@ const events = [
 const v1 = { ...api.emptyMemoryLedger(), events };
 const expected = api.validateMemoryLedger(v1).events;
 
+async function surfacePixels(surface: Locator) {
+  await expect(surface).toHaveAttribute('data-surface-status', 'ready');
+  await expect
+    .poll(() =>
+      surface.evaluate((host) => {
+        const canvas = host.querySelector('canvas');
+        const width = Math.floor(host.getBoundingClientRect().width);
+
+        return !!canvas && Number(canvas.dataset.renderWidth) === Math.min(width, 4096);
+      }),
+    )
+    .toBe(true);
+  await expect(surface).toHaveText('');
+
+  return surface.locator('canvas').evaluate(async (canvas: HTMLCanvasElement) => {
+    const pixels = new TextEncoder().encode(canvas.toDataURL());
+    const digest = await crypto.subtle.digest('SHA-256', pixels);
+
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  });
+}
+
 function productionPractice(page: Page) {
   const assertNoBackup = async () => {
     assert.equal(await page.locator('.memory-data, #memory-export, #memory-import').count(), 0);
@@ -888,7 +910,14 @@ test('protected practice reads questions through a dedicated worker without reve
     Worker.prototype.postMessage = function (...args: Parameters<Worker['postMessage']>) {
       if (!observed.has(this)) {
         observed.add(this);
-        this.addEventListener('message', (event) => messages.push(event.data));
+        this.addEventListener('message', (event) => {
+          const value = event.data.value;
+          messages.push(
+            value?.pixels instanceof Uint8ClampedArray
+              ? { value: { pixels: true, width: value.width, height: value.height } }
+              : event.data,
+          );
+        });
       }
       requests.push(args[0]);
       Reflect.apply(original, this, args);
@@ -898,6 +927,10 @@ test('protected practice reads questions through a dedicated worker without reve
   await page.goto(baseURL + 'ccaf/learn/');
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   expect(workers.some((url) => url.includes('question-bank.worker'))).toBe(true);
+  await expect(page.locator('[data-surface-section="stem"]')).toHaveAttribute(
+    'data-surface-status',
+    'ready',
+  );
   const requests = await page.evaluate(() => Reflect.get(window, '__questionWorkerRequests'));
   expect(requests.length).toBeGreaterThanOrEqual(2);
   expect(
@@ -913,10 +946,28 @@ test('protected practice reads questions through a dedicated worker without reve
       (item: Record<string, unknown>) => !('q' in item) && !('a' in item) && !('e' in item),
     ),
   ).toBe(true);
-  const question = messages.find((message: { value?: { q?: string } }) => message.value?.q);
+  const question = messages.find(
+    (message: { value?: { kind?: string } }) => message.value?.kind === 'protected',
+  );
   expect(question.value.a).toBeUndefined();
+  expect(question.value.q).toBeUndefined();
   expect(question.value.e).toBeUndefined();
   expect(question.value.tip).toBeUndefined();
+  expect(question.value.o.every((choice: Record<string, unknown>) => !('h' in choice))).toBe(true);
+  expect(messages.some((message: { value?: { pixels?: boolean } }) => message.value?.pixels)).toBe(
+    true,
+  );
+  const stem = page.locator('[data-surface-section="stem"]');
+  await expect(stem).toHaveText('');
+  const initial = await stem
+    .locator('canvas')
+    .evaluate((element: HTMLCanvasElement) => element.width);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect
+    .poll(() => stem.locator('canvas').evaluate((element: HTMLCanvasElement) => element.width))
+    .not.toBe(initial);
+  await expect(stem).toHaveAttribute('data-surface-status', 'ready');
+  await expect(stem).toHaveText('');
 });
 
 test('Full HD learning workspace uses its width without sacrificing reading or navigation', async ({
@@ -1098,19 +1149,18 @@ async function seedBilingualProfessionalRound(page: Page) {
       }),
     );
   }, question.id);
-
-  return { en, vi };
 }
 
-async function expectExplanation(explanation: Locator, html: string) {
-  const expected = await explanation.page().evaluate((value) => {
-    const element = document.createElement('div');
-    element.innerHTML = value;
+function stemPixels(stem: Locator, language: 'en' | 'vi') {
+  return surfacePixels(
+    stem.locator(`[data-surface-section="stem"][data-surface-language="${language}"]`),
+  );
+}
 
-    return element.innerHTML;
-  }, html);
-  await expect(explanation.locator(':scope > div')).toHaveCount(2);
-  await expect(explanation.locator(':scope > div').nth(1)).toHaveJSProperty('innerHTML', expected);
+function explanationPixels(explanation: Locator, language: 'en' | 'vi') {
+  return surfacePixels(
+    explanation.locator(`[data-surface-section="explanation"][data-surface-language="${language}"]`),
+  );
 }
 
 test('question and interface languages change independently', async ({ page, baseURL }) => {
@@ -1135,11 +1185,11 @@ test('question and interface languages change independently', async ({ page, bas
       .sort();
   }
 
-  const translated = await seedBilingualProfessionalRound(page);
+  await seedBilingualProfessionalRound(page);
   await page.goto(baseURL + 'ccap/learn/');
   const stem = page.locator('#main-slot .qtext');
   await expect(stem).toBeVisible();
-  const vietnamese = await stem.innerText();
+  const vietnamese = await stemPixels(stem, 'vi');
   expect(await requestedPacks()).toEqual(['core', 'questions-vi']);
   await expect(page.locator('#btn-peek')).toHaveCount(0);
   const questionToggle = page.locator('#main-slot .qcard .qhead #question-language-toggle');
@@ -1149,23 +1199,23 @@ test('question and interface languages change independently', async ({ page, bas
   await page.keyboard.press('Escape');
   await expect(questionToggle).toHaveText('Tiếng Việt');
   await expect(page.locator('.topbar #question-language-toggle')).toHaveCount(0);
-  await expect(stem).not.toHaveText(vietnamese);
+  await expect.poll(() => stemPixels(stem, 'en')).not.toBe(vietnamese);
   await expect(stem).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.locator('#btn-check')).toContainText('Kiểm tra đáp án');
-  await expect(stem.locator(':scope > div')).toHaveCount(1);
+  await expect(stem.locator('[data-surface-section="stem"]')).toHaveCount(1);
   expect(await requestedPacks()).toEqual(['core', 'questions-en', 'questions-vi']);
-  const english = await stem.innerText();
+  const english = await stemPixels(stem, 'en');
   await page.locator('#settings-toggle').click();
   await page.locator('#language-select').click();
   await page.getByRole('option', { name: 'English + Tiếng Việt', exact: true }).click();
   await page.keyboard.press('Escape');
-  await expect(stem.locator('[lang="en"]')).toHaveText(english);
-  await expect(stem.locator('.question-translation')).toHaveText(vietnamese);
+  await expect.poll(() => stemPixels(stem, 'en')).toBe(english);
+  await surfacePixels(stem.locator('.question-translation[lang="vi"]'));
   await expect(stem.locator('.question-translation')).toHaveCSS('font-style', 'italic');
   await expect(stem.locator('.question-translation')).toHaveCSS('font-size', '14px');
   const bilingualChoices = page.locator('#main-slot [data-opt]');
-  await expect(bilingualChoices.first().locator('.choice-translation')).toBeVisible();
+  await surfacePixels(bilingualChoices.first().locator('.choice-translation[lang="vi"]'));
   await expect(bilingualChoices.first().locator('.choice-translation')).toHaveCSS(
     'font-style',
     'italic',
@@ -1176,7 +1226,8 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
   await questionToggle.click();
   await expect(questionToggle).toHaveText('Song ngữ');
-  await expect(stem).toHaveText(vietnamese);
+  await expect(stem.locator('[data-surface-section="stem"]')).toHaveCount(1);
+  await expect.poll(() => stemPixels(stem, 'vi')).toBe(vietnamese);
   await questionToggle.click();
   await expect(stem.locator('.question-translation')).toBeVisible();
   await expect(selectedChoice).toHaveAttribute('data-opt', selectedKey!);
@@ -1185,15 +1236,18 @@ test('question and interface languages change independently', async ({ page, bas
   await page.locator('#language-select').click();
   await page.getByRole('option', { name: 'English', exact: true }).click();
   await page.keyboard.press('Escape');
-  await expect(stem).toHaveText(english);
+  await expect(stem.locator('[data-surface-section="stem"]')).toHaveCount(1);
+  await expect.poll(() => stemPixels(stem, 'en')).toBe(english);
   await questionToggle.click();
   await expect(questionToggle).toHaveText('English');
-  await expect(stem).toHaveText(vietnamese);
+  await expect(stem.locator('[data-surface-section="stem"]')).toHaveCount(1);
+  await expect.poll(() => stemPixels(stem, 'vi')).toBe(vietnamese);
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   expect(await page.evaluate(() => localStorage.getItem('ccprac.v1.lang'))).toBe('"en"');
   await questionToggle.click();
   await expect(questionToggle).toHaveText('Tiếng Việt');
-  await expect(stem).toHaveText(english);
+  await expect(stem.locator('[data-surface-section="stem"]')).toHaveCount(1);
+  await expect.poll(() => stemPixels(stem, 'en')).toBe(english);
   const choices = page.locator('#main-slot [data-opt]');
   const check = page.locator('#btn-check');
   await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
@@ -1204,7 +1258,7 @@ test('question and interface languages change independently', async ({ page, bas
   }
   await check.click();
   const explanation = page.locator('#main-slot .why');
-  await expectExplanation(explanation, translated.vi);
+  const vietnameseExplanation = await explanationPixels(explanation, 'vi');
   expect(await requestedPacks()).toEqual([
     'core',
     'explanations-vi',
@@ -1216,8 +1270,9 @@ test('question and interface languages change independently', async ({ page, bas
   await chooseEnglish(page, ui, 'Ngôn ngữ giao diện');
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expectExplanation(explanation, translated.en);
-  await expect(stem).toHaveText(english);
+  await expect.poll(() => explanationPixels(explanation, 'en')).not.toBe(vietnameseExplanation);
+  await expect(stem.locator('[data-surface-section="stem"]')).toHaveCount(1);
+  await expect.poll(() => stemPixels(stem, 'en')).toBe(english);
   expect(await requestedPacks()).toEqual([
     'core',
     'explanations-en',
@@ -1266,7 +1321,7 @@ test('explicit Vietnamese explanation with English UI and question loads only th
     localStorage.setItem('ccprac.v1.uiLang', JSON.stringify('en'));
     localStorage.setItem('ccprac.v1.explanationLang', JSON.stringify('vi'));
   });
-  const translated = await seedBilingualProfessionalRound(page);
+  await seedBilingualProfessionalRound(page);
   await page.goto(baseURL + 'ccap/learn/');
   const stem = page.locator('#main-slot .qtext');
   await expect(stem).toBeVisible();
@@ -1274,7 +1329,7 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   await page.locator('#settings-toggle').click();
   await expect(page.locator('#explanation-language-select')).toContainText('Tiếng Việt');
   await page.keyboard.press('Escape');
-  const english = await stem.innerText();
+  const english = await stemPixels(stem, 'en');
   const choices = page.locator('#main-slot [data-opt]');
   const check = page.locator('#btn-check');
   for (let i = 0; i < (await choices.count()); i++) {
@@ -1283,8 +1338,8 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   }
   await check.click();
   const explanation = page.locator('#main-slot .why');
-  await expectExplanation(explanation, translated.vi);
-  await expect(stem).toHaveText(english);
+  await explanationPixels(explanation, 'vi');
+  await expect.poll(() => stemPixels(stem, 'en')).toBe(english);
   const response = await page.request.get(baseURL + '__e2e_bank_requests');
   expect(response.ok()).toBe(true);
   const paths = (await response.json()) as string[];
@@ -1302,14 +1357,16 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   await expect(stem).toHaveCSS('font-size', '16px');
   await expect(choices.first()).toHaveCSS('font-size', '16px');
   await expect(explanation).toHaveCSS('font-size', '16px');
+  const resizedStem = await stemPixels(stem, 'en');
+  const vietnameseExplanation = await explanationPixels(explanation, 'vi');
   const toggle = page.locator('#explanation-language-toggle');
   await expect(toggle).toContainText('English');
   await toggle.click();
-  await expectExplanation(explanation, translated.en);
+  await expect.poll(() => explanationPixels(explanation, 'en')).not.toBe(vietnameseExplanation);
   await expect(toggle).toContainText('Tiếng Việt');
   await toggle.click();
-  await expectExplanation(explanation, translated.vi);
-  await expect(stem).toHaveText(english);
+  await expect.poll(() => explanationPixels(explanation, 'vi')).toBe(vietnameseExplanation);
+  await expect.poll(() => stemPixels(stem, 'en')).toBe(resizedStem);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
@@ -1326,11 +1383,11 @@ test('revealed explanations switch quickly between Vietnamese and English', asyn
     localStorage.setItem('ccprac.v1.lang', JSON.stringify('en'));
     localStorage.setItem('ccprac.v1.uiLang', JSON.stringify('vi'));
   });
-  const translated = await seedBilingualProfessionalRound(page);
+  await seedBilingualProfessionalRound(page);
   await page.goto(baseURL + 'ccap/learn/');
   const stem = page.locator('#main-slot .qtext');
   await expect(stem).toBeVisible();
-  const original = await stem.innerText();
+  const original = await stemPixels(stem, 'en');
   const choices = page.locator('#main-slot [data-opt]');
   const check = page.locator('#btn-check');
   for (let i = 0; i < (await choices.count()); i++) {
@@ -1341,7 +1398,7 @@ test('revealed explanations switch quickly between Vietnamese and English', asyn
   await expect(toggle).toHaveCount(0);
   await check.click();
   const explanation = page.locator('#main-slot .why');
-  await expectExplanation(explanation, translated.vi);
+  const vietnamese = await explanationPixels(explanation, 'vi');
   await expect(toggle).toContainText('English');
   await toggle.evaluate((element) => {
     window.scrollBy({ top: element.getBoundingClientRect().top - 180, behavior: 'instant' });
@@ -1357,19 +1414,19 @@ test('revealed explanations switch quickly between Vietnamese and English', asyn
   const before = await geometry();
   await toggle.click();
   await expect(explanation.getByRole('status')).toHaveText('Đang tải giải thích…');
-  await expect(explanation.locator(':scope > div')).toHaveCount(1);
+  await expect(explanation.locator('[data-surface-section="explanation"]')).toHaveCount(0);
   const loading = await geometry();
   expect(Math.abs(loading.top - before.top)).toBeLessThanOrEqual(2);
   expect(Math.abs(loading.scrollY - before.scrollY)).toBeLessThanOrEqual(2);
   expect(loading.height).toBeGreaterThanOrEqual(before.height - 2);
-  await expectExplanation(explanation, translated.en);
+  await expect.poll(() => explanationPixels(explanation, 'en')).not.toBe(vietnamese);
   await expect(toggle).toBeInViewport();
   expect(Math.abs((await geometry()).top - before.top)).toBeLessThanOrEqual(2);
-  await expect(stem).toHaveText(original);
+  await expect.poll(() => stemPixels(stem, 'en')).toBe(original);
   await expect(toggle).toContainText('Tiếng Việt');
   await toggle.click();
-  await expectExplanation(explanation, translated.vi);
-  await expect(stem).toHaveText(original);
+  await expect.poll(() => explanationPixels(explanation, 'vi')).toBe(vietnamese);
+  await expect.poll(() => stemPixels(stem, 'en')).toBe(original);
   const response = await page.request.get(baseURL + '__e2e_bank_requests');
   expect(response.ok()).toBe(true);
   const paths = (await response.json()) as string[];
@@ -1405,6 +1462,7 @@ test('exam review explanation language change does not scroll to question header
   const explanation = review.locator('.why');
   const toggle = review.locator('#explanation-language-toggle');
   await expect(toggle).toContainText('English');
+  await explanationPixels(explanation, 'vi');
   await toggle.evaluate((element) => {
     window.scrollBy({ top: element.getBoundingClientRect().top - 180, behavior: 'instant' });
   });
@@ -1424,8 +1482,16 @@ test('exam review explanation language change does not scroll to question header
   expect(Math.abs(loading.top - before.top)).toBeLessThanOrEqual(2);
   expect(Math.abs(loading.scrollY - before.scrollY)).toBeLessThanOrEqual(2);
   expect(loading.height).toBeGreaterThanOrEqual(before.height - 2);
+  await explanationPixels(explanation, 'en');
   await expect(explanation.getByRole('status')).toHaveCount(0);
   await expect(toggle).toBeInViewport();
   expect(Math.abs((await geometry()).top - before.top)).toBeLessThanOrEqual(2);
   await expect(review.locator('.qnum')).toHaveText(number);
+  await review.locator('#review-language-select').click();
+  await page.getByRole('option', { name: 'English + Tiếng Việt', exact: true }).click();
+  const stem = review.locator('.qtext');
+  await stemPixels(stem, 'en');
+  await stemPixels(stem, 'vi');
+  await expect(stem.locator('.question-translation')).toHaveCSS('font-style', 'italic');
+  await surfacePixels(review.locator('[data-opt]').first().locator('.choice-translation'));
 });

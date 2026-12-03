@@ -1,3 +1,4 @@
+import { produce } from 'immer';
 import { useEffect, useMemo, useState } from 'react';
 
 import { requireGrade } from '../catalog/question-reader';
@@ -93,9 +94,13 @@ export function useLearnSession(
   function applyFilters(domains: string[], memoryFilters: string[]) {
     if (
       update((state) => {
-        const next = { ...state, domains, memoryFilters };
-        delete next.topic;
-        delete next.memoryFilter;
+        const next = produce(state, (draft) => {
+          draft.domains = domains;
+          draft.memoryFilters = memoryFilters;
+          delete draft.topic;
+          delete draft.memoryFilter;
+        });
+
         return changeOrder(bank, next, state.shuffle, true);
       })
     ) {

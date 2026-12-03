@@ -1,26 +1,68 @@
 import { useEffect, useState } from 'react';
 
-import { readQuestionDisplay } from './question-reader';
+import { hasSolution } from './question-reader';
+import type { QuestionPresentation } from './question-surface';
+import { describeWorkerQuestion } from './question-worker-client';
 import type {
   DisplayLanguage,
   Answers,
   QuestionGrades,
-  QuestionView,
   ReadableQuestionBank,
   StudyLanguage,
 } from './types';
 
 type ReadState<T> = { bank: ReadableQuestionBank; key: string; value?: T; error?: Error };
 
-type QuestionReadState = ReadState<QuestionView> & { scope: string };
+type QuestionReadState = ReadState<QuestionPresentation> & { scope: string };
 
-function withoutExplanation(question: QuestionView): QuestionView {
-  const visible = { ...question };
-  delete visible.e;
-  delete visible.tip;
-  delete visible.missingExplanation;
+function withoutExplanation(question: QuestionPresentation): QuestionPresentation {
+  return { ...question, hasExplanation: false, tipInfo: undefined, missingExplanation: undefined };
+}
 
-  return visible;
+async function readProtectedDisplay(
+  bank: ReadableQuestionBank,
+  id: string,
+  reveal: boolean,
+  language: StudyLanguage,
+  explanationLanguage: DisplayLanguage | undefined,
+  signal: AbortSignal,
+): Promise<QuestionPresentation> {
+  const primaryLanguage = language === 'bilingual' ? 'en' : language;
+  const primary = await describeWorkerQuestion(
+    bank.cert,
+    id,
+    reveal,
+    primaryLanguage,
+    explanationLanguage,
+    signal,
+  );
+  signal.throwIfAborted();
+  if (
+    primary.kind !== 'protected' ||
+    primary.id !== id ||
+    primary.language !== primaryLanguage ||
+    hasSolution(primary) !== reveal
+  ) {
+    throw new Error('Invalid question response');
+  }
+  if (language !== 'bilingual') return primary;
+  const secondary = await describeWorkerQuestion(bank.cert, id, false, 'vi', undefined, signal);
+  signal.throwIfAborted();
+  const keys = new Set(secondary.o.map(({ k }) => k));
+  if (
+    secondary.kind !== 'protected' ||
+    secondary.id !== id ||
+    secondary.language !== 'vi' ||
+    hasSolution(secondary) ||
+    secondary.m !== primary.m ||
+    secondary.o.length !== primary.o.length ||
+    keys.size !== primary.o.length ||
+    primary.o.some(({ k }) => !keys.has(k))
+  ) {
+    throw new Error('Invalid question translation');
+  }
+
+  return { ...primary, bilingual: true };
 }
 
 export function useQuestionReader(
@@ -38,13 +80,13 @@ export function useQuestionReader(
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    void readQuestionDisplay(
-      bank.reader,
+    void readProtectedDisplay(
+      bank,
       id,
       reveal,
-      controller.signal,
       language,
       solutionLanguage,
+      controller.signal,
     ).then(
       (value) => {
         if (controller.signal.aborted) return;
