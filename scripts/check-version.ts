@@ -27,7 +27,11 @@ function releaseChangelog(previous: string, version: string, notes: string[]) {
   assert.ok(previous.startsWith('# Changelog\n'), 'Invalid CHANGELOG.md header');
 
   return (
-    '# Changelog\n\n## ' + version + '\n\n' + notes.join('\n') + '\n' +
+    '# Changelog\n\n## ' +
+    version +
+    '\n\n' +
+    notes.join('\n') +
+    '\n' +
     previous.slice('# Changelog\n'.length)
   );
 }
@@ -50,7 +54,10 @@ function check(base: string, head: string) {
     const entries = changed.filter((path) => fragmentPattern.test(path));
     assert.ok(entries.length > 0, 'Add a changelog/<unique-name>.md entry');
     for (const path of entries) {
-      assert.ok(!pending.includes(path), 'Do not edit or delete an existing changelog entry: ' + path);
+      assert.ok(
+        !pending.includes(path),
+        'Do not edit or delete an existing changelog entry: ' + path,
+      );
       note(git(['show', head + ':' + path]));
     }
 
@@ -59,7 +66,9 @@ function check(base: string, head: string) {
 
   assert.ok(isVersionIncrease(before, after), 'VERSION must increase: ' + before + ' -> ' + after);
   assert.ok(
-    changed.every((path) => path === 'VERSION' || path === 'CHANGELOG.md' || pending.includes(path)),
+    changed.every(
+      (path) => path === 'VERSION' || path === 'CHANGELOG.md' || pending.includes(path),
+    ),
     'Release PRs may only change VERSION, CHANGELOG.md and consume pending changelog entries',
   );
   assert.deepEqual(fragments(head), [], 'Release PR must consume every pending changelog entry');
