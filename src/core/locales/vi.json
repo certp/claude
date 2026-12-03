@@ -196,6 +196,7 @@
   "learn.checkError": "Không thể kiểm tra đáp án. Hãy thử lại.",
   "memory.deadlineInvalid": "Hãy chọn ngày giờ thi hợp lệ trong tương lai.",
   "memory.whenExam": "Thi khi nào?",
+  "memory.examShort": "Lịch thi",
   "memory.examTime": "Thời điểm thi",
   "memory.deadlineHelp": "Chọn ngày giờ thi để dự báo mức độ ghi nhớ.",
   "common.delete": "Xóa",
