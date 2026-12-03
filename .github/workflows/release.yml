@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
 
 concurrency:
   group: prepare-release-pr
@@ -28,7 +29,6 @@ jobs:
           node-version-file: .node-version
       - name: Prepare release pull request
         env:
-          # A PAT (or GitHub App token) is required so generated PR events trigger Verify.
-          # Never silently fall back to the workflow's GITHUB_TOKEN.
-          GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || secrets.QUESTION_SYNC_TOKEN }}
+          # Bot-created PR workflows require a maintainer's approval.
+          GH_TOKEN: ${{ github.token }}
         run: bash scripts/prepare-release-pr.sh

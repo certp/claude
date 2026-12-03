@@ -17,7 +17,7 @@ if ! grep -E '^changelog/[a-z0-9][a-z0-9-]*\.md$' <<< "$tracked" >/dev/null; the
   summary 'No pending changelog entries; no release PR created.'
   exit 0
 fi
-[[ -n "${GH_TOKEN:-}" ]] || die 'Configure RELEASE_PR_TOKEN (or QUESTION_SYNC_TOKEN) with parent-repository write access; GITHUB_TOKEN is not used.'
+[[ -n "${GH_TOKEN:-}" ]] || die 'Missing GitHub Actions token.'
 
 repo=${GITHUB_REPOSITORY:?Missing GITHUB_REPOSITORY}
 next=$(node scripts/check-version.ts next)
@@ -132,4 +132,4 @@ else
 fi
 
 summary "Release PR: $url"
-summary "Version: v$next. Manual review and merge required."
+summary "Version: v$next. Approve pending PR workflows if required, then review and merge manually."
