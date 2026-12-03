@@ -52,12 +52,16 @@ test('every normalized explanation resolves against every rotation of its option
         let references: RegExpMatchArray[] = [];
         if (cert === 'ccap') {
           assert.ok(explanation, 'Professional explanation must contain HTML');
-          assert.match(
-            explanation,
-            locale === 'en'
-              ? /not (?:been )?independently verified/
-              : /chưa được (?:kiểm chứng|xác minh) độc lập/,
-          );
+          // Legacy source-derived explanations retain their provenance disclaimer.
+          // Independently rewritten mini-lessons use the skill's four heading sections.
+          if (!explanation.includes('<h3>')) {
+            assert.match(
+              explanation,
+              locale === 'en'
+                ? /not (?:been )?independently verified/
+                : /chưa được (?:kiểm chứng|xác minh) độc lập/,
+            );
+          }
           // Support both legacy paragraph labels and the skill's heading markup.
           // Section order and stable choice coverage matter, not translated heading wording.
           const sections = explanation

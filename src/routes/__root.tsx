@@ -11,7 +11,13 @@ export const Route = createRootRoute({
       <Outlet />
       <footer className="mt-auto px-4 py-3 text-center text-xs text-muted-foreground">
         v{import.meta.env.VITE_APP_BUILD_ID?.split('+')[0] ?? 'dev'}
-        {import.meta.env.VITE_PREVIEW_PR && ` · Preview #${import.meta.env.VITE_PREVIEW_PR}`}
+        {import.meta.env.VITE_PREVIEW_PR && (
+          <span
+            title={`PR head: ${import.meta.env.VITE_PREVIEW_HEAD} · Built commit: ${import.meta.env.VITE_PREVIEW_COMMIT}`}
+          >
+            {` · Preview #${import.meta.env.VITE_PREVIEW_PR} · ${import.meta.env.VITE_PREVIEW_HEAD?.slice(0, 7)}`}
+          </span>
+        )}
       </footer>
     </div>
   ),
@@ -22,7 +28,7 @@ function NotFound() {
   const { t } = useUiTranslation();
 
   return (
-    <main className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-[760px]:px-3.5 max-[760px]:py-6">
+    <main className="home mx-auto max-w-[1100px] px-5 pt-[clamp(32px,7vw,88px)] pb-14 max-md:px-3.5 max-md:py-6">
       <h1 className="mt-4 mb-3 text-[clamp(30px,5vw,50px)] tracking-tight">
         {t('route.notFound')}
       </h1>

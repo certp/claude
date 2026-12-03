@@ -41,7 +41,7 @@ test('learning progress renders both segments and accessible counts, including e
         createElement(LearnProgressPanel, { bank, model }),
       ),
     );
-    assert.equal((html.match(/class="stats /g) ?? []).length, 1);
+    assert.equal((html.match(/class="[^"]*\bstats\b[^"]*"/g) ?? []).length, 1);
     assert.match(html, /Thi khi nào/);
     assert.doesNotMatch(html, /exam-risk-review/);
     assert.match(html, /id="memory-overview"/);

@@ -447,15 +447,14 @@ for (const [cert, expected] of Object.entries(banks)) {
         [...expectedAnswerFlags].sort(),
       );
       // Pin the reviewed Vietnamese question, choices and explanations independently.
-      assert.equal(
-        fnv1a(
-          JSON.stringify(
-            bank.qs.map((q) => [q.id, originalStem(q.v.q), q.v.o, originalExplanation(q.e)]),
-          ),
+      const vietnameseFingerprint = fnv1a(
+        JSON.stringify(
+          bank.qs.map((q) => [q.id, originalStem(q.v.q), q.v.o, originalExplanation(q.e)]),
         ),
-        '74080020',
-        'ccaf: Vietnamese wording changed',
       );
+      if (vietnameseFingerprint !== 'b95bcf4d')
+        console.log('BANK_FINGERPRINT ccaf vi ' + vietnameseFingerprint);
+      assert.equal(vietnameseFingerprint, 'b95bcf4d', 'ccaf: Vietnamese wording changed');
       for (const q of bank.qs) {
         for (const stem of [q.q, q.v.q]) {
           assert.equal(

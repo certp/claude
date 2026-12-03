@@ -13,7 +13,7 @@ const CERTS: Certificate[] = [
     code: 'CCAO-F',
     name: 'Claude Certified Associate',
     sub: 'Foundations',
-    accent: '#334155',
+    accent: '#a34d35',
     desc: 'cert.ccao.description',
   },
   {
@@ -29,7 +29,7 @@ const CERTS: Certificate[] = [
     code: 'CCAR-P',
     name: 'Claude Certified Architect',
     sub: 'Professional',
-    accent: '#1d4ed8',
+    accent: '#4f46e5',
     desc: 'cert.ccap.description',
   },
 ];
