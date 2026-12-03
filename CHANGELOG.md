@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0
+
+- Add direct mouse and touch selection, highlighting and selective clipboard copy to protected Canvas questions, choices and explanations without adding a mode switch or changing answer activation.
+- Sync the question bank to revision 127fdbf34295a60a1e4aafa6a846278ecd55a8ca.
+- Publish stable releases and GitHub Pages deployments only after an explicit version bump.
+- Improve responsive practice layouts, certificate themes, shared buttons, snap drawer navigation, reading transitions and preview revision identification.
+- Cancel superseded PR verification and preview approval runs, and replace outdated pending GitHub Pages deployments when a newer deployment is queued, without bypassing environment approval or cancelling release publication.
+- Add deterministic, idempotent English/Vietnamese/Japanese synthetic question banks for regression testing and PR previews, with varied fictional scenarios, verified provenance, controlled failure diagnostics and focused private smoke checks; production remains real questions only.
+
 ## Earlier deployments
 
 Versions before the release workflow migration were deployed directly from main; no historical entries have been reconstructed.

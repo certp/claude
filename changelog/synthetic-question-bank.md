@@ -1,1 +1,0 @@
-- Add deterministic, idempotent English/Vietnamese/Japanese synthetic question banks for regression testing and PR previews, with varied fictional scenarios, verified provenance, controlled failure diagnostics and focused private smoke checks; production remains real questions only.

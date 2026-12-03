@@ -1,1 +1,0 @@
-- Improve responsive practice layouts, certificate themes, shared buttons, snap drawer navigation, reading transitions and preview revision identification.

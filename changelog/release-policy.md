@@ -1,1 +1,0 @@
-- Publish stable releases and GitHub Pages deployments only after an explicit version bump.
