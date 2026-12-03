@@ -2,6 +2,11 @@ name: Sync latest question release
 
 on:
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Existing PR number (leave empty to create a separate PR)'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -13,7 +18,7 @@ concurrency:
 
 jobs:
   sync:
-    name: Open or refresh question release PR
+    name: Sync question release
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -54,14 +59,50 @@ jobs:
           git check-ref-format "refs/tags/$tag"
           printf 'tag=%s\nrevision=%s\n' "$tag" "$revision" >> "$GITHUB_OUTPUT"
 
-      - name: Stage pinned revision and patch version
-        id: changes
+      - name: Resolve optional existing pull request
+        id: target
         env:
-          REVISION: ${{ steps.release.outputs.revision }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
         shell: bash
         run: |
           set -euo pipefail
-          read -r mode type previous_revision _ <<< "$(git ls-tree HEAD -- questions)"
+          base_sha=$(git rev-parse HEAD)
+          printf 'base_sha=%s\n' "$base_sha" >> "$GITHUB_OUTPUT"
+          if [[ -z "$PR_NUMBER" ]]; then
+            exit 0
+          fi
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Invalid PR number."; exit 1; }
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          if ! jq -e --arg repo "$GITHUB_REPOSITORY" --arg base "$BASE_BRANCH" \
+            --arg sha "$base_sha" '.state == "open" and .head.repo.full_name == $repo and
+              .base.repo.full_name == $repo and .base.ref == $base and .base.sha == $sha and
+              .head.ref != $base' <<< "$pr" >/dev/null; then
+            echo "::error::Select an open same-repository PR targeting the current default branch. Retry if the base moved."
+            exit 1
+          fi
+          head_ref=$(jq -r '.head.ref' <<< "$pr")
+          head_sha=$(jq -r '.head.sha' <<< "$pr")
+          git check-ref-format "refs/heads/$head_ref"
+          [[ "$head_sha" =~ ^[0-9a-f]{40}$ ]]
+          gh auth setup-git
+          git fetch --no-tags origin "refs/heads/$head_ref"
+          [[ "$(git rev-parse FETCH_HEAD)" == "$head_sha" ]] || { echo "::error::PR head moved; retry."; exit 1; }
+          # Read the PR tree without checking out or executing any PR-controlled files.
+          git read-tree "$head_sha"
+          printf 'number=%s\nhead_ref=%s\nhead_sha=%s\n' "$PR_NUMBER" "$head_ref" "$head_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Stage pinned revision and version
+        id: changes
+        env:
+          REVISION: ${{ steps.release.outputs.revision }}
+          TARGET_SHA: ${{ steps.target.outputs.head_sha || steps.target.outputs.base_sha }}
+          BASE_SHA: ${{ steps.target.outputs.base_sha }}
+          TARGET_PR: ${{ steps.target.outputs.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r mode type previous_revision _ <<< "$(git ls-tree "$TARGET_SHA" -- questions)"
           [[ "$mode" == 160000 && "$type" == commit ]]
           if [[ "$previous_revision" == "$REVISION" ]]; then
             echo "Question bank already matches the latest release." >> "$GITHUB_STEP_SUMMARY"
@@ -69,15 +110,131 @@ jobs:
             exit 0
           fi
 
-          previous=$(cat VERSION)
-          [[ "$previous" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-          IFS=. read -r major minor patch <<< "$previous"
-          next="$major.$minor.$((patch + 1))"
-          printf '%s\n' "$next" > VERSION
+          previous=$(git show "$TARGET_SHA:VERSION")
+          base_version=$(git show "$BASE_SHA:VERSION")
+          version_pattern='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)
+          printf 'changed=true\nprevious=%s\nnext=%s\nprevious_revision=%s\n' \
+            "$previous" "$next" "$previous_revision" >> "$GITHUB_OUTPUT"
 
-          # Stage only the gitlink; never download or print private question content.
+      - name: Update existing pull request
+        if: steps.changes.outputs.changed == 'true' && steps.target.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ secrets.QUESTION_SYNC_TOKEN || github.token }}
+          PR_NUMBER: ${{ steps.target.outputs.number }}
+          HEAD_REF: ${{ steps.target.outputs.head_ref }}
+          HEAD_SHA: ${{ steps.target.outputs.head_sha }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          NEXT_VERSION: ${{ steps.changes.outputs.next }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          if ! jq -e --arg repo "$GITHUB_REPOSITORY" --arg ref "$HEAD_REF" \
+            --arg sha "$HEAD_SHA" --arg base "$BASE_BRANCH" \
+            '.state == "open" and .head.repo.full_name == $repo and .head.ref == $ref and
+              .head.sha == $sha and .base.repo.full_name == $repo and .base.ref == $base' \
+            <<< "$pr" >/dev/null; then
+            echo "::error::PR changed during sync; retry."
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          # Create a child of the exact validated PR head; never rewrite its history.
+          commit=$(git commit-tree "$(git write-tree)" -p "$HEAD_SHA" -m "chore: sync question bank $RELEASE_TAG")
+          remote_ref="refs/heads/$HEAD_REF"
+          # The lease prevents even a concurrent rollback from changing the target.
+          git push --force-with-lease="$remote_ref:$HEAD_SHA" origin "$commit:$remote_ref"
+          printf 'Updated PR #%s to question release %s (app VERSION %s).\n' \
+            "$PR_NUMBER" "$RELEASE_TAG" "$NEXT_VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or refresh pull request
+        if: steps.changes.outputs.changed == 'true' && steps.target.outputs.number == ''
+        env:
+          # An optional parent-repository write token lets PR CI run without bot approval.
+          GH_TOKEN: ${{ secrets.QUESTION_SYNC_TOKEN || github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          REVISION: ${{ steps.release.outputs.revision }}
+          PREVIOUS_REVISION: ${{ steps.changes.outputs.previous_revision }}
+          PREVIOUS_VERSION: ${{ steps.changes.outputs.previous }}
+          NEXT_VERSION: ${{ steps.changes.outputs.next }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+
+          base_sha=$(git rev-parse HEAD)
+          desired_tree=$(git write-tree)
+          remote_ref="refs/heads/$SYNC_BRANCH"
+          remote_sha=$(git ls-remote --heads origin "$remote_ref" | cut -f1)
+          push_required=true
+          if [[ -n "$remote_sha" ]]; then
+            git fetch --no-tags origin "$remote_ref"
+            if [[ "$(git rev-parse 'FETCH_HEAD^{tree}')" == "$desired_tree" &&
+                  "$(git rev-parse 'FETCH_HEAD^')" == "$base_sha" ]]; then
+              push_required=false
+            fi
+          fi
+
+          # Only this dedicated automation branch may be rewritten. Never push to main.
+          if [[ "$push_required" == true ]]; then
+            commit=$(git commit-tree "$desired_tree" -p "$base_sha" -m "chore: sync question bank $RELEASE_TAG")
+            git push --force-with-lease="$remote_ref:$remote_sha" origin "$commit:$remote_ref"
+          fi
+
+          title="chore: sync question bank $RELEASE_TAG"
+          body_file=$(mktemp)
+          cat > "$body_file" <<EOF
+          ## Summary
+
+          Update the pinned private question-bank submodule to release \`$RELEASE_TAG\`.
+          - Previous revision: \`$PREVIOUS_REVISION\`
+          - New revision: \`$REVISION\`
+
+          ## Version bump
+
+          - Previous version: $PREVIOUS_VERSION
+          - New version: $NEXT_VERSION
+          - Bump type: patch
+          - Reason: refresh the published question-bank dependency.
+
+          ## Verification
+
+          - [x] Root VERSION is strictly greater than the checked-out base version.
+          - [ ] Existing PR verification and E2E checks pass.
+          - [x] UI design changes: not applicable.
+
+          Generated by the manually dispatched question release sync workflow. The automation branch is managed by this workflow.
+          EOF
+
+          number=$(gh pr list --repo "$GITHUB_REPOSITORY" --base "$BASE_BRANCH" \
+            --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [[ -z "$number" ]]; then
+            url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE_BRANCH" \
+              --head "$SYNC_BRANCH" --title "$title" --body-file "$body_file")
+          else
+            url=$(gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" \
+              -f "title=$title" -f "body=$(cat "$body_file")" --jq '.html_url')
+          fi
+          printf 'Question release PR: %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+
+          [[ "$previous" =~ $version_pattern && "$base_version" =~ $version_pattern ]]
+          next="$previous"
+          # Preserve an existing PR's valid SemVer bump, including major/minor changes.
+          if [[ -z "$TARGET_PR" || "$previous" == "$base_version" ||
+                "$(printf '%s\n' "$previous" "$base_version" | sort -V | tail -1)" == "$base_version" ]]; then
+            IFS=. read -r major minor patch <<< "$base_version"
+            next="$major.$minor.$((patch + 1))"
+          fi
+
+          # Stage only metadata; never download or print private question content.
           git update-index --cacheinfo "160000,$REVISION,questions"
-          git add -- VERSION
+          if [[ "$next" != "$previous" ]]; then
+            version_blob=$(printf '%s\n' "$next" | git hash-object -w --stdin)
+            git update-index --cacheinfo "100644,$version_blob,VERSION"
+          fi
           printf 'changed=true\nprevious=%s\nnext=%s\nprevious_revision=%s\n' \
             "$previous" "$next" "$previous_revision" >> "$GITHUB_OUTPUT"
 
