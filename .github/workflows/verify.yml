@@ -372,20 +372,7 @@ jobs:
             [[ "$next" =~ ^[0-9]+$ && "$cursor" != "&until=$next" ]]
             cursor="&until=$next"
           done
-          sort -u "$candidates" | while IFS=    name: Deploy GitHub Pages
-    needs: [verify, e2e]
-    if: github.event_name != 'pull_request' && github.event_name != 'schedule' && !inputs.cleanup_pr && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
-\t' read -r id pr; do
+          sort -u "$candidates" | while IFS="$(printf '\t')" read -r id pr; do
             [[ "$id" =~ ^dpl_[a-zA-Z0-9]+$ && "$pr" =~ ^[1-9][0-9]*$ ]]
             state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq '.state')
             [[ "$state" == closed ]] || continue
