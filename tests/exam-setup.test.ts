@@ -4,10 +4,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vite-plus/test';
 
-import { BLUEPRINTS, certById } from '../src/catalog/certificates';
-import type { ExamIntroSession, QuestionBank } from '../src/catalog/types';
-import { startExam } from '../src/exam/exam-actions';
-import { ExamIntro } from '../src/exam/ExamIntro';
+import { BLUEPRINTS, certById } from '#/catalog/certificates.ts';
+import type { ExamIntroSession, QuestionBank } from '#/catalog/types.ts';
+import { startExam } from '#/exam/exam-actions.ts';
+import { ExamIntro } from '#/exam/ExamIntro.tsx';
 
 const questions = [...Array<string>(35).fill('d1'), ...Array<string>(4).fill('d2')].map(
   (topic, i) => ({

@@ -4,20 +4,20 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vite-plus/test';
 
-import { certById } from '../src/catalog/certificates.ts';
-import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import { memoryMultilingualSource } from '../src/catalog/protected-question-bank.ts';
-import { gradeQuestions } from '../src/catalog/question-reader';
-import { validTopic, topicIds, topicOptions } from '../src/catalog/selectors.ts';
-import { KEY } from '../src/core/storage.ts';
-import { ExamResultContent } from '../src/exam/ExamResult.tsx';
-import { examSelection } from '../src/exam/sampling.ts';
+import { certById } from '#/catalog/certificates.ts';
+import { BLUEPRINTS } from '#/catalog/certificates.ts';
+import { memoryMultilingualSource } from '#/catalog/protected-question-bank.ts';
+import { gradeQuestions } from '#/catalog/question-reader.ts';
+import { validTopic, topicIds, topicOptions } from '#/catalog/selectors.ts';
+import { KEY } from '#/core/storage.ts';
+import { ExamResultContent } from '#/exam/ExamResult.tsx';
+import { examSelection } from '#/exam/sampling.ts';
 import {
   scoreExam as reportForGrades,
   weakestDomains,
   displayScorePercent,
   passMark,
-} from '../src/exam/scoring.ts';
+} from '#/exam/scoring.ts';
 import { createAuditBank, readAuditQuestions, readRecords } from './source-bank.ts';
 
 async function scoreExam(bank, ids, answers) {

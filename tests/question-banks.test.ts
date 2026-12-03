@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import { test } from 'vite-plus/test';
 
-import { loadSourceQuestionBank } from '../src/catalog/question-bank.ts';
-import { formatQuestionStem } from '../src/ui/question-card.ts';
+import { loadSourceQuestionBank } from '#/catalog/question-bank.ts';
+import { formatQuestionStem } from '#/catalog/question-format.ts';
 import { readAuditQuestions, readRecords } from './source-bank.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

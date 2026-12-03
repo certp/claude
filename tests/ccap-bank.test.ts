@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import { loadSourceQuestionBank } from '../src/catalog/question-bank.ts';
-import { MEMORY_CERTS } from '../src/memory/ledger.ts';
-import { resolveChoiceReferences } from '../src/ui/question-card.ts';
+import { BLUEPRINTS } from '#/catalog/certificates.ts';
+import { loadSourceQuestionBank } from '#/catalog/question-bank.ts';
+import { MEMORY_CERTS } from '#/memory/ledger.ts';
+import { resolveChoiceReferences } from '#/catalog/question-format.ts';
 import { auditQuestion, createAuditBank } from './source-bank.ts';
 
 test('Professional practice bank preserves source IDs, choice keys and domain membership', async () => {

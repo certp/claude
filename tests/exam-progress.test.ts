@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import type { ExamRunSession, Question, QuestionBank } from '../src/catalog/types';
-import { examProgress } from '../src/exam/exam-session';
+import type { ExamRunSession, Question, QuestionBank } from '#/catalog/types.ts';
+import { examProgress } from '#/exam/exam-session.ts';
 
 const questions: Question[] = [
   {
