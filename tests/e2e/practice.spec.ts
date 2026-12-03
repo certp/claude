@@ -360,12 +360,27 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   await expect(handle).toBeVisible();
   await expect.poll(async () => (await drawer.boundingBox())?.y ?? 0).toBeGreaterThan(200);
   await expect.poll(async () => (await drawer.boundingBox())?.y ?? Infinity).toBeLessThan(450);
+  // The opening transition can enter the expected range before the handle stops moving.
+  // Wait for the actual snap point and a stable pointer target, especially on Firefox.
+  await expect
+    .poll(() =>
+      drawer.evaluate((element) => element.getAnimations().every((a) => a.playState !== 'running')),
+    )
+    .toBe(true);
+  await handle.hover();
   const bounds = await handle.boundingBox();
   assert.ok(bounds);
-  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(bounds.x + bounds.width / 2, 32, { steps: 12 });
-  await page.mouse.up();
+  try {
+    await page.mouse.move(x, (y + 32) / 2, { steps: 6 });
+    await expect(drawer).toHaveAttribute('data-swiping', '');
+    await page.mouse.move(x, 32, { steps: 6 });
+  } finally {
+    await page.mouse.up();
+  }
   await expect(drawer).toHaveAttribute('data-expanded', '');
   await expect.poll(async () => (await drawer.boundingBox())?.y ?? Infinity).toBeLessThan(40);
   await page.keyboard.press('Escape');
