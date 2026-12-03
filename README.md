@@ -56,17 +56,18 @@ For production, run `npm run build`; the static site is emitted to `dist`. Set `
 
 ## Release version
 
-The root `VERSION` file is the single stable SemVer release version (`MAJOR.MINOR.PATCH`). Normal PRs (including documentation, CI and question sync) must add a unique `changelog/<name>.md` file containing one Markdown bullet; do not change VERSION or existing release notes. Keep private question content out of release notes. CI checks the PR merge result against its target commit.
+The root `VERSION` file is the single stable SemVer release version (`MAJOR.MINOR.PATCH`). Normal PRs (including documentation, CI and question sync) must use a Conventional Commit PR title (squash-merge policy) and add a unique `changelog/<patch|minor|major>-<name>.md` file containing one Markdown bullet; do not change VERSION or existing release notes. Commitlint checks the PR title, including title edits; use `!` in the title for breaking changes, not only a body footer. `feat:` maps to minor, any allowed type with `!` maps to major, and all other allowed types (`fix`, `perf`, `refactor`, `docs`, `ci`, `chore`, `build`, `style`, `test`, `revert`) map to patch. Every new fragment must match its PR title. The existing untyped fragments at migration are explicitly grandfathered; no new untyped fragments are allowed. Keep private question content out of release notes. CI checks the PR merge result against its target commit.
 
 When the accumulated changes are stable, start a dedicated release branch from up-to-date main and run:
 
 ```sh
-node scripts/check-version.ts prepare 0.10.0
+next=$(node scripts/check-version.ts next)
+node scripts/check-version.ts prepare auto
 git add VERSION CHANGELOG.md changelog
-git commit -m "chore: release v0.10.0"
+git commit -m "chore: release v$next"
 ```
 
-Choose major for breaking changes, minor for features, patch for fixes. Open a release PR containing only these generated changes; regenerate against updated main if new entries merge first. The example version is illustrative. CI verifies that all pending entries are consumed, release history is preserved and VERSION strictly increases. Require Verify, Synthetic E2E and Private smoke checks and up-to-date branches on main; remove any obsolete standalone version-bump requirement.
+The highest pending bump wins (major > minor > patch), including on the 0.x series. An empty pending queue fails rather than releasing. `prepare <version>` is also supported but rejects anything other than the computed version. Open a release PR containing only these generated changes; regenerate against updated main if new entries merge first. CI verifies the exact computed VERSION, consumes all pending entries and preserves release history. Keep the required Verify check on main and do not bypass it; squash using the validated PR title. Require Verify, Synthetic E2E and Private smoke checks and up-to-date branches on main; remove any obsolete standalone version-bump requirement.
 
 Only a main push with a verified VERSION increase builds production, creates the matching `vMAJOR.MINOR.PATCH` tag and GitHub Release after CI passes, then deploys Pages from that same commit. Normal main pushes and manual verification never deploy production. Re-run the original release workflow on failure; do not bump again or move a published tag. Finish one release before merging the next. If a newer VERSION has already merged, an older run skips Pages deployment. Vercel PR previews use synthetic questions only.
 
