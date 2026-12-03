@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -27,7 +27,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
+      - name: Commitlint squash PR title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$PR_TITLE" | npm exec --yes --package=@commitlint/cli@19.8.1 -- commitlint --config .github/commitlint.config.cjs
       - run: npm run test:synthetic-fixtures
+      - run: node --test tests/release-policy.node-test.ts
 
   synthetic-e2e:
     name: Synthetic E2E (${{ matrix.browser }}, ${{ matrix.shard }})
@@ -127,8 +135,9 @@ jobs:
 
   verify:
     name: Verify
+    needs: synthetic-fixtures
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     concurrency:
       group: verify-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -139,6 +148,9 @@ jobs:
       contents: read
       pages: read
     steps:
+      - name: Require public policy and fixture checks
+        if: needs.synthetic-fixtures.result != 'success'
+        run: exit 1
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -153,6 +165,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: node scripts/check-version.ts check "$BASE_SHA" "$(git rev-parse HEAD)"
       - name: Detect explicit release
         id: release

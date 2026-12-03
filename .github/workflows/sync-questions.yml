@@ -72,7 +72,7 @@ jobs:
           # Stage only the gitlink and release metadata; never read private questions.
           git update-index --cacheinfo "160000,$REVISION,questions"
           mkdir -p changelog
-          fragment="changelog/question-sync-$REVISION.md"
+          fragment="changelog/patch-question-sync-$REVISION.md"
           printf -- '- Sync the question bank to revision %s.\n' "$REVISION" > "$fragment"
           git add -- "$fragment"
           printf 'changed=true\nprevious_revision=%s\n' "$previous_revision" >> "$GITHUB_OUTPUT"

@@ -23,7 +23,19 @@ test('normal PRs require new notes and release PRs consume all pending notes', (
     return git('rev-parse', 'HEAD');
   };
 
-  const run = (...args: string[]) => spawnSync(process.execPath, [script, ...args], { cwd });
+  const run = (...args: string[]) =>
+    spawnSync(process.execPath, [script, ...args], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, PR_TITLE: 'feat: fixture change', PR_NUMBER: '123' },
+    });
+
+  const checkFix = (base: string, head: string) =>
+    spawnSync(process.execPath, [script, 'check', base, head], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, PR_TITLE: 'fix: fixture change', PR_NUMBER: '124' },
+    });
 
   try {
     git('init', '-q');
@@ -39,19 +51,21 @@ test('normal PRs require new notes and release PRs consume all pending notes', (
     const noNote = commit();
     assert.notEqual(run('check', base, noNote).status, 0);
 
-    write('changelog/feature.md', '- New feature.\n');
+    write('changelog/minor-feature.md', '- [#123] New feature.\n');
     const feature = commit();
-    assert.equal(run('check', base, feature).status, 0);
+    const featureCheck = run('check', base, feature);
+    assert.equal(featureCheck.status, 0, featureCheck.stderr);
 
-    write('changelog/feature.md', '- Modified previous entry.\n');
-    write('changelog/fix.md', '- Fix a bug.\n');
+    write('changelog/minor-feature.md', '- [#123] Modified previous entry.\n');
+    write('changelog/patch-fix.md', '- [#124] Fix a bug.\n');
     const rewritten = commit();
-    assert.notEqual(run('check', feature, rewritten).status, 0);
+    assert.notEqual(checkFix(feature, rewritten).status, 0);
 
     git('reset', '--hard', feature);
-    write('changelog/fix.md', '- Fix a bug.\n');
+    write('changelog/patch-fix.md', '- [#124] Fix a bug.\n');
     const pending = commit();
-    assert.equal(run('check', feature, pending).status, 0);
+    const fixCheck = checkFix(feature, pending);
+    assert.equal(fixCheck.status, 0, fixCheck.stderr);
 
     write('VERSION', '0.10.0\n');
     const premature = commit();
@@ -62,7 +76,7 @@ test('normal PRs require new notes and release PRs consume all pending notes', (
     const release = commit();
     assert.equal(run('check', pending, release).status, 0);
     const changelog = readFileSync(join(cwd, 'CHANGELOG.md'), 'utf8');
-    assert.match(changelog, /## 0\.10\.0\n\n- New feature\.\n- Fix a bug\./);
+    assert.match(changelog, /## 0\.10\.0\n\n- \[#123\] New feature\.\n- \[#124\] Fix a bug\./);
     assert.match(changelog, /## 0\.9\.1\n\n- Previous release\./);
 
     write('feature.txt', 'another feature');

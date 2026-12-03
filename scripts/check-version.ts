@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 
-import { isReleaseVersion, isVersionIncrease } from '../src/core/semver.ts';
+import { isReleaseVersion } from '../src/core/semver.ts';
+import { bumpFromTitle, fragmentBump, nextReleaseVersion } from './release-bump.ts';
 
 const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' });
 
@@ -51,20 +52,30 @@ function check(base: string, head: string) {
       !hasHistory || !changed.includes('CHANGELOG.md'),
       'Only release PRs may edit CHANGELOG.md',
     );
-    const entries = changed.filter((path) => fragmentPattern.test(path));
-    assert.ok(entries.length > 0, 'Add a changelog/<unique-name>.md entry');
-    for (const path of entries) {
+    for (const path of pending) {
       assert.ok(
-        !pending.includes(path),
+        !changed.includes(path),
         'Do not edit or delete an existing changelog entry: ' + path,
       );
+    }
+    const entries = changed.filter(
+      (path) => path.startsWith('changelog/') && path !== 'changelog/README.md',
+    );
+    assert.ok(entries.length > 0, 'Add a changelog/<unique-name>.md entry');
+    const title = process.env.PR_TITLE;
+    const expected = title === undefined ? undefined : bumpFromTitle(title);
+    for (const path of entries) {
+      const bump = fragmentBump(path);
+      if (expected !== undefined) {
+        assert.equal(bump, expected, 'Changelog bump must match PR title: ' + path);
+      }
       note(git(['show', head + ':' + path]));
     }
 
     return;
   }
 
-  assert.ok(isVersionIncrease(before, after), 'VERSION must increase: ' + before + ' -> ' + after);
+  assert.equal(after, nextReleaseVersion(before, pending), 'VERSION must match the required bump');
   assert.ok(
     changed.every(
       (path) => path === 'VERSION' || path === 'CHANGELOG.md' || pending.includes(path),
@@ -83,13 +94,18 @@ function check(base: string, head: string) {
   );
 }
 
-function prepare(version: string) {
-  const previous = readFileSync('VERSION', 'utf8').trim();
-  assert.ok(isVersionIncrease(previous, version), 'VERSION must increase');
-  const pending = readdirSync('changelog')
+function pendingFiles() {
+  return readdirSync('changelog')
     .map((name) => 'changelog/' + name)
     .filter((path) => fragmentPattern.test(path))
     .sort();
+}
+
+function prepare(requested: string) {
+  const previous = readFileSync('VERSION', 'utf8').trim();
+  const pending = pendingFiles();
+  const version = nextReleaseVersion(previous, pending);
+  assert.ok(requested === 'auto' || requested === version, 'Expected VERSION ' + version);
   const next = releaseChangelog(
     readFileSync('CHANGELOG.md', 'utf8'),
     version,
@@ -101,10 +117,14 @@ function prepare(version: string) {
 }
 
 const [command, first, second] = process.argv.slice(2);
-if (command === 'prepare' && first) {
-  prepare(first);
+if (command === 'next' && !first) {
+  console.log(nextReleaseVersion(readFileSync('VERSION', 'utf8').trim(), pendingFiles()));
+} else if (command === 'prepare' && !second) {
+  prepare(first ?? 'auto');
 } else if (command === 'check' && first && second) {
   check(first, second);
 } else {
-  throw new Error('Usage: check-version.ts check <base SHA> <head SHA> | prepare <version>');
+  throw new Error(
+    'Usage: check-version.ts check <base SHA> <head SHA> | next | prepare [auto|version]',
+  );
 }

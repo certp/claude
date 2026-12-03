@@ -2,9 +2,9 @@
 
 ## Changelog / release
 
-- [ ] Normal PR: add a unique `changelog/<name>.md` fragment; leave VERSION unchanged.
-- [ ] Release PR (instead): prepare the new VERSION and aggregate all pending entries into CHANGELOG.md.
-- If releasing, explain the SemVer bump:
+- [ ] Normal PR: use a Conventional Commit title and add a matching `changelog/<patch|minor|major>-<name>.md` fragment; leave VERSION unchanged.
+- [ ] Release PR (instead): run `node scripts/check-version.ts prepare auto` to compute VERSION and aggregate all pending entries into CHANGELOG.md.
+- Breaking changes must use `!` in the PR title.
 
 ## Verification
 

@@ -1,0 +1,1 @@
+- [#120] Enforce Conventional Commit PR titles and compute the next release version from validated changelog bump types.
