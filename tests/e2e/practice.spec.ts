@@ -1130,12 +1130,18 @@ async function chooseEnglish(page: Page, trigger: Locator, label: string, count 
 }
 
 // Pin a translated record rather than depending on the first available question or editorial wording.
-async function seedBilingualProfessionalRound(page: Page) {
+function bilingualProfessionalQuestion() {
   const question = readAuditQuestions('ccap').find((q) => q.e && q.v.e);
   assert.ok(question?.e && question.v.e);
   const en = resolveChoiceReferences(question.e.trim(), question.o);
   const vi = resolveChoiceReferences(question.v.e.trim(), question.o);
   assert.ok(en && vi && en !== vi);
+
+  return question;
+}
+
+async function seedBilingualProfessionalRound(page: Page) {
+  const question = bilingualProfessionalQuestion();
   await page.addInitScript((id) => {
     localStorage.setItem(
       'ccprac.v1.ccap.learn',
@@ -1151,6 +1157,20 @@ async function seedBilingualProfessionalRound(page: Page) {
       }),
     );
   }, question.id);
+}
+
+async function chooseStudyLanguage(page: Page, trigger: Locator, target: 'en' | 'bilingual') {
+  await trigger.focus();
+  await trigger.press('ArrowDown');
+  const option = page.getByRole('option', {
+    name: target === 'en' ? 'English' : 'English + Tiếng Việt',
+    exact: true,
+  });
+  await expect(option).toBeVisible();
+  await page.keyboard.press(target === 'en' ? 'Home' : 'End');
+  await expect(option).toBeFocused();
+  await option.press('Enter');
+  await expect(option).toBeHidden();
 }
 
 function stemPixels(stem: Locator, language: 'en' | 'vi') {
@@ -1211,8 +1231,7 @@ test('question and interface languages change independently', async ({ page, bas
   expect(await requestedPacks()).toEqual(['core', 'questions-en', 'questions-vi']);
   const english = await stemPixels(stem, 'en');
   await page.locator('#settings-toggle').click();
-  await page.locator('#language-select').click();
-  await page.getByRole('option', { name: 'English + Tiếng Việt', exact: true }).click();
+  await chooseStudyLanguage(page, page.locator('#language-select'), 'bilingual');
   await page.keyboard.press('Escape');
   await expect.poll(() => stemPixels(stem, 'en')).toBe(english);
   await surfacePixels(stem.locator('.question-translation[lang="vi"]'));
@@ -1237,8 +1256,7 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(selectedChoice).toHaveAttribute('data-opt', selectedKey!);
   await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#settings-toggle').click();
-  await page.locator('#language-select').click();
-  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await chooseStudyLanguage(page, page.locator('#language-select'), 'en');
   await page.keyboard.press('Escape');
   await expect(stem.locator('[data-surface-section="stem"]')).toHaveCount(1);
   await expect.poll(() => stemPixels(stem, 'en')).toBe(english);
@@ -1494,9 +1512,30 @@ test('exam review explanation language change does not scroll to question header
     { name: 'e2e-bank-test', value: randomUUID(), url: baseURL! },
     { name: 'e2e-slow-pack', value: 'ccap-explanations-en', url: baseURL! },
   ]);
+  const first = bilingualProfessionalQuestion();
+  const ids = [
+    first.id,
+    ...readAuditQuestions('ccap')
+      .filter((q) => q.id !== first.id)
+      .slice(0, 9)
+      .map((q) => q.id),
+  ];
+  await page.addInitScript((ids) => {
+    localStorage.setItem(
+      'ccprac.v1.ccap.exam',
+      JSON.stringify({
+        phase: 'run',
+        language: 'vi',
+        ids,
+        idx: 0,
+        ans: {},
+        size: '10',
+        start: Date.now(),
+        optionOrders: null,
+      }),
+    );
+  }, ids);
   await page.goto(baseURL + 'ccap/exam/');
-  await page.locator('[data-exam-size="10"]').click();
-  await page.locator('#btn-start').click();
   await expect(page.locator('#main-slot .qcard')).toBeVisible();
   await page.locator('#main-slot [data-opt]').first().click();
   await page.locator('#btn-submit').click();
@@ -1531,8 +1570,7 @@ test('exam review explanation language change does not scroll to question header
   await expect(toggle).toBeInViewport();
   expect(Math.abs((await geometry()).top - before.top)).toBeLessThanOrEqual(2);
   await expect(review.locator('.qnum')).toHaveText(number);
-  await review.locator('#review-language-select').click();
-  await page.getByRole('option', { name: 'English + Tiếng Việt', exact: true }).click();
+  await chooseStudyLanguage(page, review.locator('#review-language-select'), 'bilingual');
   const stem = review.locator('.qtext');
   await stemPixels(stem, 'en');
   await stemPixels(stem, 'vi');
