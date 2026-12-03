@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -16,6 +16,13 @@ const { PR, EXPECTED_HEAD, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
 assert.ok(token && project && org && PR && EXPECTED_HEAD && GITHUB_OUTPUT && GITHUB_STEP_SUMMARY);
 const client = createClient(token, project, org);
 await client.validateProject();
+const settings = await client.request(`/v9/projects/${project}`);
+assert.ok(
+  ['all', 'preview', 'prod_deployment_urls_and_all_previews', 'all_except_custom_domains'].includes(
+    settings?.ssoProtection?.deploymentType,
+  ),
+  'Vercel Authentication must protect previews',
+);
 
 function cli(args: string[], cwd = process.cwd()) {
   return execFileSync('npx', ['--yes', 'vercel@48.12.1', ...args, '--token', token!], {
@@ -97,6 +104,21 @@ const deployment = await client.request(`/v13/deployments/${new URL(url).hostnam
 if (!deployment || deployment.target === 'production' || deployment.readyState !== 'READY') {
   cli(['remove', url, '--yes']);
   throw new Error('Expected a ready preview deployment');
+}
+try {
+  const realPack = readdirSync('.vercel/output/static/banks').find((name) => name.startsWith('ccaf-'));
+  assert.ok(realPack, 'Expected real encrypted preview pack');
+  for (const path of ['/', '/banks/' + realPack]) {
+    const response = await fetch(url + path, { redirect: 'manual', signal: AbortSignal.timeout(30_000) });
+    const location = response.headers.get('location');
+    const authRedirect = response.status >= 300 && response.status < 400 && location &&
+      new URL(location, url).hostname === 'vercel.com';
+    await response.body?.cancel();
+    assert.ok(response.status === 401 || response.status === 403 || authRedirect, 'Preview access protection could not be verified');
+  }
+} catch {
+  cli(['remove', url, '--yes']);
+  throw new Error('Preview failed anonymous access protection check');
 }
 if (!currentPr()) {
   cli(['remove', url, '--yes']);

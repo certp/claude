@@ -343,6 +343,10 @@ jobs:
             echo "::error::Disconnect the Vercel Git integration; GitHub Actions owns deployment."
             exit 1
           fi
+          if ! jq -e '.ssoProtection.deploymentType | IN("all", "preview", "prod_deployment_urls_and_all_previews", "all_except_custom_domains")' <<< "$project" >/dev/null; then
+            echo "::error::Vercel Authentication must protect previews before deploying real questions."
+            exit 1
+          fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: steps.guard.outputs.ready == 'true'

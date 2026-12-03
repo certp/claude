@@ -1,7 +1,9 @@
+import { PREVIEW_BANK, SYNTHETIC_CERT } from '../catalog/bank-profile';
 import type { CertId, PracticeMode, Language, StudyLanguage } from '../catalog/types';
 import {
   EXPLANATION_LANGUAGE_KEY,
   contentLocales,
+  contentLanguageKey,
   scopedStudyLanguage,
   isDisplayLanguage,
   isUiLanguage,
@@ -15,6 +17,9 @@ import type { BackupStorage, MemoryEvent } from '../memory/types';
 type JsonRecord = Record<string, unknown>;
 type BackupSessions = Partial<Record<CertId, Partial<Record<PracticeMode, JsonRecord>>>>;
 const modesList: PracticeMode[] = ['learn', 'exam'];
+
+const isScopedExplanation = (value: unknown) =>
+  isExplanationPreference(value) && (value === 'auto' || contentLocales().includes(value));
 
 const isLanguage = (value: unknown): value is Language | StudyLanguage =>
   value === 'both' ||
@@ -231,7 +236,11 @@ function backupSnapshot(storage: BackupStorage) {
   const uiLang = backupRead(storage, UI_LANGUAGE_KEY);
   if (uiLang !== null && !isUiLanguage(uiLang)) throw backupError();
   const explanationLang = backupRead(storage, EXPLANATION_LANGUAGE_KEY);
-  if (explanationLang !== null && !isExplanationPreference(explanationLang)) throw backupError();
+  if (explanationLang !== null && !isScopedExplanation(explanationLang)) throw backupError();
+  const syntheticLang = PREVIEW_BANK ? backupRead(storage, contentLanguageKey(BACKUP_LANG_KEY, SYNTHETIC_CERT)) : null;
+  const syntheticExplanationLang = PREVIEW_BANK ? backupRead(storage, contentLanguageKey(EXPLANATION_LANGUAGE_KEY, SYNTHETIC_CERT)) : null;
+  if (syntheticLang !== null && !isStudyLanguage(syntheticLang)) throw backupError();
+  if (syntheticExplanationLang !== null && !isExplanationPreference(syntheticExplanationLang)) throw backupError();
 
   return {
     sessions,
@@ -239,6 +248,8 @@ function backupSnapshot(storage: BackupStorage) {
       ...(lang === null ? {} : { lang: normalizeStudyLanguage(lang) }),
       ...(uiLang === null ? {} : { uiLang }),
       ...(explanationLang === null ? {} : { explanationLang }),
+      ...(syntheticLang === null ? {} : { syntheticLang: normalizeStudyLanguage(syntheticLang) }),
+      ...(syntheticExplanationLang === null ? {} : { syntheticExplanationLang }),
     },
     pending,
   };
@@ -253,11 +264,13 @@ function backupValidate(value: unknown) {
     !backupObject(value.settings) ||
     Object.keys(value.sessions).some((cert) => !MEMORY_CERTS.includes(cert as CertId)) ||
     Object.keys(value.settings).some(
-      (key) => !['lang', 'uiLang', 'explanationLang', 'theme'].includes(key),
+      (key) => !['lang', 'uiLang', 'explanationLang', 'theme', ...(PREVIEW_BANK ? ['syntheticLang', 'syntheticExplanationLang'] : [])].includes(key),
     ) ||
     (backupOwn(value.settings, 'uiLang') && !isUiLanguage(value.settings.uiLang)) ||
     (backupOwn(value.settings, 'explanationLang') &&
-      !isExplanationPreference(value.settings.explanationLang)) ||
+      !isScopedExplanation(value.settings.explanationLang)) ||
+    (backupOwn(value.settings, 'syntheticLang') && !isStudyLanguage(value.settings.syntheticLang)) ||
+    (backupOwn(value.settings, 'syntheticExplanationLang') && !isExplanationPreference(value.settings.syntheticExplanationLang)) ||
     (backupOwn(value.settings, 'lang') && !isLanguage(value.settings.lang))
   )
     throw backupError();
@@ -290,9 +303,11 @@ function backupValidate(value: unknown) {
     settings: {
       ...(isLanguage(lang) ? { lang: normalizeStudyLanguage(lang) } : {}),
       ...(isUiLanguage(value.settings.uiLang) ? { uiLang: value.settings.uiLang } : {}),
-      ...(isExplanationPreference(value.settings.explanationLang)
+      ...(isScopedExplanation(value.settings.explanationLang)
         ? { explanationLang: value.settings.explanationLang }
         : {}),
+      ...(PREVIEW_BANK && isStudyLanguage(value.settings.syntheticLang) ? { syntheticLang: normalizeStudyLanguage(value.settings.syntheticLang) } : {}),
+      ...(PREVIEW_BANK && isExplanationPreference(value.settings.syntheticExplanationLang) ? { syntheticExplanationLang: value.settings.syntheticExplanationLang } : {}),
     },
     memory,
   };
@@ -379,6 +394,8 @@ function memoryImportText(text: string, policy = 'keep', storage: BackupStorage 
     ['lang', BACKUP_LANG_KEY],
     ['uiLang', UI_LANGUAGE_KEY],
     ['explanationLang', EXPLANATION_LANGUAGE_KEY],
+    ['syntheticLang', contentLanguageKey(BACKUP_LANG_KEY, SYNTHETIC_CERT)],
+    ['syntheticExplanationLang', contentLanguageKey(EXPLANATION_LANGUAGE_KEY, SYNTHETIC_CERT)],
   ] as const) {
     if (!backupOwn(incoming.settings, setting)) continue;
     if (!backupOwn(local.settings, setting) || policy === 'restore') {

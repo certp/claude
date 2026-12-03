@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { memoryExportText, memoryImportText } from '../../src/backup/backup-service.ts';
 import { syntheticQuestion } from '../../scripts/synthetic-records.ts';
 import { validateMemoryLedger } from '../../src/memory/ledger.ts';
 
@@ -82,4 +83,27 @@ test('mixed preview retains four real tracks and isolates Japanese fake progress
   );
   expect(session.ids.every((id: string) => id.startsWith('synthetic-synthetic-'))).toBe(true);
   expect(session.language).toBe('ja');
+});
+
+test('preview backup round-trips fake sessions and separate language settings', () => {
+  const values = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value); },
+    removeItem: (key: string) => { values.delete(key); },
+  };
+  const id = syntheticQuestion('synthetic', 0).id;
+  storage.setItem('ccprac.v1.lang', '"en"');
+  storage.setItem('ccprac.v1.lang.synthetic', '"bilingual:ja"');
+  storage.setItem('ccprac.v1.explanationLang.synthetic', '"ja"');
+  storage.setItem('ccprac.v1.synthetic.learn', JSON.stringify({
+    order: [id], idx: 0, ans: {}, checked: {}, shuffle: false, optionOrders: null,
+  }));
+  const { text } = memoryExportText(storage);
+  values.clear();
+  memoryImportText(text, 'restore', storage);
+  expect(storage.getItem('ccprac.v1.lang')).toBe('"en"');
+  expect(storage.getItem('ccprac.v1.lang.synthetic')).toBe('"bilingual:ja"');
+  expect(storage.getItem('ccprac.v1.explanationLang.synthetic')).toBe('"ja"');
+  expect(JSON.parse(storage.getItem('ccprac.v1.synthetic.learn')!).order).toEqual([id]);
 });
