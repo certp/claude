@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -16,7 +16,7 @@ const walk = (dir: string): string[] =>
   });
 
 const modules = walk(join(root, 'src')).filter((path) =>
-  /(?:catalog\/(?:certificates|selectors|question-reader|protected-question-bank)|core\/(?:language|question-session|router|session-store|session-operation|storage|utils)|exam\/(?:exam-actions|exam-session|review|sampling|scoring)|learn\/(?:learn-actions|learn-session)|memory\/(?:history|ledger|memory-view|session-journal|statistics)|backup\/backup-service|ui\/question-card)\.ts$/.test(
+  /(?:catalog\/(?:certificates|selectors|question-reader|protected-question-bank|question-format)|core\/(?:language|question-session|router|session-store|session-operation|storage|utils)|exam\/(?:exam-actions|exam-session|review|sampling|scoring)|learn\/(?:learn-actions|learn-session)|memory\/(?:history|ledger|memory-view|session-journal|statistics)|backup\/backup-service)\.ts$/.test(
     path,
   ),
 );
@@ -45,6 +45,7 @@ test('domain modules parse, import and form an acyclic dependency graph', async 
       )
         return [];
       const name = statement.moduleSpecifier.text;
+      if (name.startsWith('#/')) return [resolve(root, 'src', name.slice(2))];
       if (!name.startsWith('.')) return [];
       return [resolve(dirname(path), name.endsWith('.ts') ? name : name + '.ts')];
     });
@@ -144,7 +145,7 @@ test('session and memory rendering use reactive snapshots rather than mirrored s
     assert.doesNotMatch(source, /\b(?:LS\.(?:get|set)|localStorage\.)/, relative(root, path));
     assert.doesNotMatch(source, /\bcurrent\.current\b/, relative(root, path));
   }
-  const practice = readFileSync(join(root, 'src/ui/PracticePage.tsx'), 'utf8');
+  const practice = readFileSync(join(root, 'src/practice/PracticePage.tsx'), 'utf8');
   assert.doesNotMatch(practice, /react\/set-state-in-effect/);
   const tag = readFileSync(join(root, 'src/memory/MemoryTag.tsx'), 'utf8');
   assert.match(tag, /useMemoryStats\(/);
@@ -211,11 +212,60 @@ test('native package imports and TypeScript 7 are the only alias/compiler config
     if (path.includes('/private/')) continue;
     const ast = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
     for (const statement of ast.statements) {
-      if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier))
+      if (
+        (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) ||
+        !statement.moduleSpecifier ||
+        !ts.isStringLiteral(statement.moduleSpecifier)
+      )
         continue;
       const specifier = statement.moduleSpecifier.text;
-      assert.ok(!specifier.startsWith('@/'), relative(root, path));
-      if (specifier.startsWith('#/')) assert.match(specifier, /\.tsx?$/, relative(root, path));
+      const source = relative(root, path).replaceAll('\\', '/');
+      assert.ok(!specifier.startsWith('@/'), source);
+      if (specifier.startsWith('.')) {
+        const target = relative(root, resolve(dirname(path), specifier)).replaceAll('\\', '/');
+        if (target.startsWith('src/')) {
+          assert.equal(target.split('/')[1], source.split('/')[1], source + ': ' + specifier);
+        }
+      }
+      if (!specifier.startsWith('#/')) continue;
+      assert.match(specifier, /\.tsx?$/, source);
+      assert.ok(existsSync(resolve(root, 'src', specifier.slice(2))), source + ': ' + specifier);
+      const owner = source.split('/')[1];
+      const dependency = specifier.split('/')[1];
+      if (ts.isImportDeclaration(statement) && statement.importClause?.isTypeOnly) continue;
+      if (ts.isExportDeclaration(statement) && statement.isTypeOnly) continue;
+      if (source.startsWith('src/ui/components/')) {
+        assert.equal(dependency, 'ui', source + ': design-system primitive imports a feature');
+      }
+      if (owner === 'catalog') {
+        assert.ok(['catalog', 'core'].includes(dependency), source + ': catalog imports UI/workflow');
+      }
+      if (owner === 'core') {
+        assert.ok(
+          ['catalog', 'core', 'ui'].includes(dependency),
+          source + ': runtime service imports a feature',
+        );
+      }
     }
   }
+});
+
+test('practice components and session composition have a single domain owner', () => {
+  for (const name of [
+    'PracticePage.tsx',
+    'PracticeLayout.tsx',
+    'QuestionCard.tsx',
+    'ProtectedContent.tsx',
+    'QuestionLoadError.tsx',
+    'question-card.ts',
+    'usePractice.ts',
+    'classes.ts',
+    'practice',
+    'question',
+  ]) {
+    assert.ok(!existsSync(join(root, 'src/ui', name)), 'Legacy practice entrypoint: ' + name);
+  }
+  assert.ok(!existsSync(join(root, 'src/core/practice-session.ts')));
+  assert.ok(existsSync(join(root, 'src/practice/PracticePage.tsx')));
+  assert.ok(existsSync(join(root, 'src/catalog/question-format.ts')));
 });

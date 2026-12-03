@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { createSessionStore } from '../src/core/session-store';
+import { createSessionStore } from '#/core/session-store.ts';
 
 test('session store initializes outside render, publishes once and uses the latest snapshot', () => {
   let loads = 0;

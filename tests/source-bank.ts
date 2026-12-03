@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
-import type { QuestionRecord } from '../src/catalog/protected-question-bank.ts';
-import type { Question } from '../src/catalog/types';
+import type { QuestionRecord } from '#/catalog/protected-question-bank.ts';
+import type { Question } from '#/catalog/types.ts';
 
 // A test-only projection for frozen v6 editorial fingerprints. No production reader uses it.
 export function auditQuestion(record: QuestionRecord, explanationLocale: 'en' | 'vi' = 'vi') {

@@ -52,9 +52,7 @@ export function ExamRunHeader({
           <p className="truncate text-xs font-semibold text-foreground">
             {cert.code} · {t('exam.mock')}
           </p>
-          <p className="hidden truncate text-xs text-muted-foreground sm:block">
-            {cert.name}
-          </p>
+          <p className="hidden truncate text-xs text-muted-foreground sm:block">{cert.name}</p>
         </div>
         <div className="hidden gap-1 rounded-lg bg-secondary p-1 sm:flex">
           {['learn', 'exam'].map((mode) => (
@@ -84,12 +82,8 @@ export function ExamRunHeader({
       <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs min-[1800px]:max-w-[1840px] sm:gap-3 sm:px-6">
         <div className="grid min-w-0 flex-1 gap-1">
           <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums">
-            <span className="font-semibold">
-              {t('exam.progress', { answered, total: n })}
-            </span>
-            <span className="text-muted-foreground">
-              {t('exam.remaining', { count: left })}
-            </span>
+            <span className="font-semibold">{t('exam.progress', { answered, total: n })}</span>
+            <span className="text-muted-foreground">{t('exam.remaining', { count: left })}</span>
           </div>
           <Progress value={(answered / n) * 100} />
         </div>

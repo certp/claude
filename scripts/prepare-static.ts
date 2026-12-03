@@ -12,10 +12,10 @@ import {
   type QuestionRecord,
   openProtectedBank,
   type ProtectedQuestionBank,
-} from '../src/catalog/protected-question-bank.ts';
-import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
-import type { CertId } from '../src/catalog/types';
-import { isBuildVersion } from '../src/core/build-version.ts';
+} from '#/catalog/protected-question-bank.ts';
+import { QUESTION_COUNTS } from '#/catalog/question-counts.ts';
+import type { CertId } from '#/catalog/types.ts';
+import { isBuildVersion } from '#/core/build-version.ts';
 import { deriveBuildMaterial } from './private/build-material.ts';
 
 const seed = process.env.QUESTION_BUILD_SEED ?? '';

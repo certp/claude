@@ -67,11 +67,7 @@ export function LearnQuestionPanel({
           className={questionPanelClass}
           role={questionError ? 'alert' : 'status'}
         >
-          {questionError ? (
-            <QuestionLoadError retry={retryQuestion} />
-          ) : (
-            t('loading.question')
-          )}
+          {questionError ? <QuestionLoadError retry={retryQuestion} /> : t('loading.question')}
         </Card>
       ) : !q ? (
         <Card className={questionPanelClass}>

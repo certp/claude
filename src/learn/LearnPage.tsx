@@ -27,8 +27,17 @@ export function LearnPage({
 }) {
   const { t } = useUiTranslation();
   const model = useLearnSession(bank, s, store);
-  const { pending, items, confirmReset, setConfirmReset, mapOpen, setMapOpen, go, applyFilters, reset } =
-    model;
+  const {
+    pending,
+    items,
+    confirmReset,
+    setConfirmReset,
+    mapOpen,
+    setMapOpen,
+    go,
+    applyFilters,
+    reset,
+  } = model;
 
   return (
     <div aria-busy={pending}>
