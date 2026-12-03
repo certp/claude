@@ -32,9 +32,7 @@ test('explanation copy resolves shuffled references and requires reveal', () => 
   assert.throws(() =>
     copyQuestionContent({ ...fixture, a: undefined }, { copy: 'explanation', order }),
   );
-  assert.throws(() =>
-    copyQuestionContent({ ...fixture, e: '' }, { copy: 'explanation', order }),
-  );
+  assert.throws(() => copyQuestionContent({ ...fixture, e: '' }, { copy: 'explanation', order }));
   assert.throws(() => copyQuestionContent(fixture, { copy: 'question', order: ['a', 'a'] }));
 });
 
@@ -51,7 +49,16 @@ test('copy wire requests enforce reveal scope and preserve the existing randomiz
   } as const;
   assert.deepEqual(codec.decode(codec.encode(request)), request);
   assert.throws(() =>
-    codec.decode([202, 1, 'ccaf', 'synthetic', false, 'en', undefined, { copy: 'explanation', order }]),
+    codec.decode([
+      202,
+      1,
+      'ccaf',
+      'synthetic',
+      false,
+      'en',
+      undefined,
+      { copy: 'explanation', order },
+    ]),
   );
   assert.throws(() =>
     codec.decode([202, 1, 'ccaf', 'synthetic', true, 'en', undefined, { copy: 'question', order }]),

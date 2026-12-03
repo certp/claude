@@ -7,8 +7,8 @@ import { useExplanationLanguage } from '../core/useLanguagePreference';
 import { L, same } from '../core/utils.ts';
 import { Button } from './components/button';
 import { Toggle } from './components/toggle-group';
-import { LanguageSelect } from './LanguageSelect';
 import { CopyQuestionButton } from './CopyQuestionButton';
+import { LanguageSelect } from './LanguageSelect';
 import { ProtectedContent } from './ProtectedContent';
 import { formatQuestionStem, resolveChoiceReferences } from './question-card.ts';
 

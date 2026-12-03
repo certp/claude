@@ -1,6 +1,11 @@
-import { formatQuestionStem, resolveChoiceReferences } from '../ui/question-card';
-import type { CopyRequest, QuestionPresentation, SurfaceFrame, SurfaceRequest } from './question-surface';
 import { L } from '../core/utils';
+import { formatQuestionStem, resolveChoiceReferences } from '../ui/question-card';
+import type {
+  CopyRequest,
+  QuestionPresentation,
+  SurfaceFrame,
+  SurfaceRequest,
+} from './question-surface';
 import type { CertId, DisplayLanguage, QuestionView } from './types';
 
 export function describeQuestion(

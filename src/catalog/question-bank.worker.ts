@@ -6,7 +6,11 @@ import {
 } from './protected-question-bank';
 import { gradeQuestions, readQuestionView, type QuestionSource } from './question-reader';
 import { isCopyRequest, isSurfaceFrame, releaseSurfaceFrame } from './question-surface';
-import { copyQuestionContent, describeQuestion, renderQuestionSurface } from './question-surface.worker';
+import {
+  copyQuestionContent,
+  describeQuestion,
+  renderQuestionSurface,
+} from './question-surface.worker';
 import { wire, type WireMessage } from './question-worker-protocol';
 import type { WorkerRequest, WorkerResponse, WorkerValue } from './question-worker-protocol';
 import type { CertId } from './types';
@@ -78,8 +82,7 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
         request.language ?? 'en',
         request.explanationLanguage,
       );
-    if (isCopyRequest(request.presentation))
-      return copyQuestionContent(view, request.presentation);
+    if (isCopyRequest(request.presentation)) return copyQuestionContent(view, request.presentation);
     if (request.presentation) return renderQuestionSurface(view, request.presentation);
 
     return view;
