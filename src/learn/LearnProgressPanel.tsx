@@ -50,7 +50,7 @@ export function LearnProgressPanel({
           <span className="text-muted">{t('exam.remaining', { count: st.left })}</span>
         </div>
       </div>
-      {filter && <div className="col-start-2 row-start-1 min-w-0">{filter}</div>}
+      {filter && <div className="col-start-2 row-start-1 min-w-0 min-[761px]:hidden">{filter}</div>}
       <Progress
         aria-label={t('learn.progress')}
         value={n ? (completed / n) * 100 : 0}
