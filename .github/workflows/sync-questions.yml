@@ -4,151 +4,61 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 concurrency:
   group: sync-question-release
   cancel-in-progress: false
 
+env:
+  BASE_BRANCH: ${{ github.event.repository.default_branch }}
+  SYNC_BRANCH: automation/sync-question-release
+  APPROVAL_ENV: question-sync-approval
+
 jobs:
-  sync:
-    name: Open or refresh question release PR
+  plan:
+    name: Check latest question release
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      BASE_BRANCH: ${{ github.event.repository.default_branch }}
-      SYNC_BRANCH: automation/sync-question-release
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      plan: ${{ steps.plan.outputs.plan }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.sha }}
           persist-credentials: false
           submodules: false
-
-      - name: Resolve latest published release
-        id: release
+      - name: Plan exact question release update
+        id: plan
         env:
-          GH_TOKEN: ${{ secrets.QUESTION_BANK_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag=$(gh api repos/certp/questions/releases/latest --jq '.tag_name')
-          [[ -n "$tag" ]] || { echo "::error::Latest release has no tag."; exit 1; }
-          encoded_tag=$(jq -rn --arg tag "$tag" '$tag | @uri')
-          object=$(gh api "repos/certp/questions/git/ref/tags/$encoded_tag" --jq '.object')
-          # Lightweight tags point directly to commits; annotated tags must be peeled.
-          for ((depth = 0; depth < 16; depth++)); do
-            type=$(jq -r '.type' <<< "$object")
-            revision=$(jq -r '.sha' <<< "$object")
-            [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || exit 1
-            if [[ "$type" == commit ]]; then
-              break
-            fi
-            [[ "$type" == tag ]] || { echo "::error::Release tag does not reference a commit."; exit 1; }
-            object=$(gh api "repos/certp/questions/git/tags/$revision" --jq '.object')
-          done
-          [[ "$type" == commit ]] || { echo "::error::Unable to resolve release tag."; exit 1; }
-          # Git ref names cannot contain newlines; reject invalid metadata before exporting.
-          git check-ref-format "refs/tags/$tag"
-          printf 'tag=%s\nrevision=%s\n' "$tag" "$revision" >> "$GITHUB_OUTPUT"
+          GH_TOKEN: ${{ github.token }}
+          QUESTION_BANK_TOKEN: ${{ secrets.QUESTION_BANK_TOKEN }}
+        run: bash scripts/sync-questions.sh plan create
 
-      - name: Stage pinned revision and patch version
-        id: changes
+  create:
+    name: Create question release PR
+    needs: plan
+    if: needs.plan.outputs.mode == 'create'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          submodules: false
+      - name: Create PR
         env:
-          REVISION: ${{ steps.release.outputs.revision }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          read -r mode type previous_revision _ <<< "$(git ls-tree HEAD -- questions)"
-          [[ "$mode" == 160000 && "$type" == commit ]]
-          if [[ "$previous_revision" == "$REVISION" ]]; then
-            echo "Question bank already matches the latest release." >> "$GITHUB_STEP_SUMMARY"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          previous=$(cat VERSION)
-          [[ "$previous" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-          IFS=. read -r major minor patch <<< "$previous"
-          next="$major.$minor.$((patch + 1))"
-          printf '%s\n' "$next" > VERSION
-
-          # Stage only the gitlink; never download or print private question content.
-          git update-index --cacheinfo "160000,$REVISION,questions"
-          git add -- VERSION
-          printf 'changed=true\nprevious=%s\nnext=%s\nprevious_revision=%s\n' \
-            "$previous" "$next" "$previous_revision" >> "$GITHUB_OUTPUT"
-
-      - name: Open or refresh pull request
-        if: steps.changes.outputs.changed == 'true'
-        env:
-          # An optional parent-repository write token lets PR CI run without bot approval.
           GH_TOKEN: ${{ secrets.QUESTION_SYNC_TOKEN || github.token }}
-          RELEASE_TAG: ${{ steps.release.outputs.tag }}
-          REVISION: ${{ steps.release.outputs.revision }}
-          PREVIOUS_REVISION: ${{ steps.changes.outputs.previous_revision }}
-          PREVIOUS_VERSION: ${{ steps.changes.outputs.previous }}
-          NEXT_VERSION: ${{ steps.changes.outputs.next }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          gh auth setup-git
-
-          base_sha=$(git rev-parse HEAD)
-          desired_tree=$(git write-tree)
-          remote_ref="refs/heads/$SYNC_BRANCH"
-          remote_sha=$(git ls-remote --heads origin "$remote_ref" | cut -f1)
-          push_required=true
-          if [[ -n "$remote_sha" ]]; then
-            git fetch --no-tags origin "$remote_ref"
-            if [[ "$(git rev-parse 'FETCH_HEAD^{tree}')" == "$desired_tree" &&
-                  "$(git rev-parse 'FETCH_HEAD^')" == "$base_sha" ]]; then
-              push_required=false
-            fi
-          fi
-
-          # Only this dedicated automation branch may be rewritten. Never push to main.
-          if [[ "$push_required" == true ]]; then
-            git commit -m "chore: sync question bank $RELEASE_TAG"
-            git push --force-with-lease="$remote_ref:$remote_sha" origin "HEAD:$remote_ref"
-          fi
-
-          title="chore: sync question bank $RELEASE_TAG"
-          body_file=$(mktemp)
-          cat > "$body_file" <<EOF
-          ## Summary
-
-          Update the pinned private question-bank submodule to release \`$RELEASE_TAG\`.
-          - Previous revision: \`$PREVIOUS_REVISION\`
-          - New revision: \`$REVISION\`
-
-          ## Version bump
-
-          - Previous version: $PREVIOUS_VERSION
-          - New version: $NEXT_VERSION
-          - Bump type: patch
-          - Reason: refresh the published question-bank dependency.
-
-          ## Verification
-
-          - [x] Root VERSION is strictly greater than the checked-out base version.
-          - [ ] Existing PR verification and E2E checks pass.
-          - [x] UI design changes: not applicable.
-
-          Generated by the manually dispatched question release sync workflow. The automation branch is managed by this workflow.
-          EOF
-
-          number=$(gh pr list --repo "$GITHUB_REPOSITORY" --base "$BASE_BRANCH" \
-            --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number // empty')
-          if [[ -z "$number" ]]; then
-            url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE_BRANCH" \
-              --head "$SYNC_BRANCH" --title "$title" --body-file "$body_file")
-          else
-            url=$(gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" \
-              -f "title=$title" -f "body=$(cat "$body_file")" --jq '.html_url')
-          fi
-          printf 'Question release PR: %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+          PLAN: ${{ needs.plan.outputs.plan }}
+        run: bash scripts/sync-questions.sh apply create

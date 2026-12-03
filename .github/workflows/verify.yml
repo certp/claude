@@ -11,6 +11,75 @@ permissions:
   contents: read
 
 jobs:
+  question-sync-plan:
+    name: Check latest question release
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      BASE_BRANCH: ${{ github.event.repository.default_branch }}
+      SYNC_BRANCH: automation/sync-question-release
+      APPROVAL_ENV: question-sync-approval
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      plan: ${{ steps.plan.outputs.plan }}
+    steps:
+      # Use only the base revision, not files supplied by the PR.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          submodules: false
+      - name: Check question revision in this PR
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUESTION_BANK_TOKEN: ${{ secrets.QUESTION_BANK_TOKEN }}
+        run: |
+          # The first PR introducing this script cannot run it from its old base.
+          if [[ ! -f scripts/sync-questions.sh ]]; then
+            echo 'Question sync becomes available after the base includes the sync script.'
+            echo 'mode=noop' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          bash scripts/sync-questions.sh plan update
+
+  question-sync:
+    name: Bump question release
+    needs: question-sync-plan
+    if: needs.question-sync-plan.outputs.mode == 'update'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: question-sync-approval
+      url: ${{ github.event.pull_request.html_url }}
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: read
+    env:
+      BASE_BRANCH: ${{ github.event.repository.default_branch }}
+      SYNC_BRANCH: automation/sync-question-release
+      APPROVAL_ENV: question-sync-approval
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          submodules: false
+      - name: Verify recorded environment approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/sync-questions.sh verify-approval
+      - name: Append release update to this PR
+        env:
+          GH_TOKEN: ${{ secrets.QUESTION_SYNC_TOKEN || github.token }}
+          PLAN: ${{ needs.question-sync-plan.outputs.plan }}
+        run: bash scripts/sync-questions.sh apply update
+
   verify:
     name: Verify
     # Fork PRs cannot access the private question bank. Never use pull_request_target.
@@ -42,6 +111,10 @@ jobs:
       - name: Validate workflows
         run: |
           docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -color
+      - name: Test question sync automation
+        run: |
+          bash -n scripts/sync-questions.sh scripts/test-sync-questions.sh
+          bash scripts/test-sync-questions.sh
       - name: Prepare private question bank
         run: npm run questions:prepare -- --engine-only
       - name: Install project dependencies
