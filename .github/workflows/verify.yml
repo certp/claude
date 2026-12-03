@@ -42,6 +42,8 @@ jobs:
       - name: Validate workflows
         run: |
           docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+      - name: Test GitHub preview deployment tracking
+        run: bash scripts/vercel/github-deployment.test.sh
       - name: Prepare private question bank
         run: npm run questions:prepare -- --engine-only
       - name: Install project dependencies

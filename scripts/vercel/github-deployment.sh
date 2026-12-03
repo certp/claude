@@ -26,7 +26,8 @@ case "${1:-}" in
     [[ "$EXPECTED_HEAD" =~ ^[0-9a-f]{40}$ ]]
     [[ "$PREVIEW_URL" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
     environment="preview-pr-$PR"
-    [[ "$(pr_state "$PR")" == "open $EXPECTED_HEAD" ]] || exit 0
+    state=$(pr_state "$PR")
+    [[ "$state" == "open $EXPECTED_HEAD" ]] || exit 0
     # Associate the deployment with the actual PR head, not the synthetic merge ref.
     # The existing Verify job is the gate; do not request GitHub's auto-merge.
     deployment=$(jq -n --arg ref "$EXPECTED_HEAD" --arg env "$environment" \
