@@ -7,7 +7,7 @@ import { useExplanationLanguage } from '../core/useLanguagePreference';
 import { L, same } from '../core/utils.ts';
 import { Button } from './components/button';
 import { Toggle } from './components/toggle-group';
-import { LanguageToggle } from './LanguageSelect';
+import { LanguageSelect } from './LanguageSelect';
 import { ProtectedContent } from './ProtectedContent';
 import { formatQuestionStem, resolveChoiceReferences } from './question-card.ts';
 
@@ -110,11 +110,11 @@ export function QuestionCard({
               question={q}
               section="stem"
             />
-            {q.bilingual && (
+            {q.translationLocale && (
               <ProtectedContent
-                question={{ ...q, language: 'vi' }}
+                question={{ ...q, language: q.translationLocale }}
                 section="stem"
-                className="question-translation mt-1 text-sm font-normal text-muted italic"
+                className="question-translation mt-1 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
               />
             )}
           </>
@@ -127,8 +127,8 @@ export function QuestionCard({
             {q.translation && (
               <Rich
                 html={formatQuestionStem(q.translation.q)}
-                lang="vi"
-                className="question-translation mt-1 text-sm font-normal text-muted italic"
+                lang={q.translation.locale ?? 'vi'}
+                className="question-translation mt-1 text-sm font-normal text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
               />
             )}
           </>
@@ -190,12 +190,12 @@ export function QuestionCard({
                       section="choice"
                       choiceKey={op.k}
                     />
-                    {q.bilingual && (
+                    {q.translationLocale && (
                       <ProtectedContent
-                        question={{ ...q, language: 'vi' }}
+                        question={{ ...q, language: q.translationLocale }}
                         section="choice"
                         choiceKey={op.k}
-                        className="choice-translation mt-1 text-sm text-muted italic"
+                        className="choice-translation mt-1 text-sm text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
                       />
                     )}
                   </>
@@ -208,8 +208,8 @@ export function QuestionCard({
                     {q.translation && (
                       <Rich
                         html={q.translation.choices[op.k]}
-                        lang="vi"
-                        className="choice-translation mt-1 text-sm text-muted italic"
+                        lang={q.translation.locale ?? 'vi'}
+                        className="choice-translation mt-1 text-sm text-muted min-[1800px]:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
                       />
                     )}
                   </>
@@ -318,15 +318,16 @@ type ExplanationOptions = {
   retry?: () => void;
 };
 
-function ExplanationLanguageToggle() {
-  const [language, , setPreference] = useExplanationLanguage();
-  const target = language === 'en' ? 'vi' : 'en';
+function ExplanationLanguageSelect() {
+  const [, preference, setPreference] = useExplanationLanguage();
 
   return (
-    <LanguageToggle
+    <LanguageSelect
+      id="explanation-language-select"
       kind="explanation"
-      target={target}
-      onClick={() => setPreference(target)}
+      language={preference}
+      onChange={setPreference}
+      compact
     />
   );
 }
@@ -416,7 +417,7 @@ export function Explanation({
         <div className="why rich min-w-0 text-sm leading-relaxed [overflow-wrap:anywhere] text-ink opacity-92 min-[1800px]:text-base [&_a]:text-primary [&_a]:underline [&_ol]:my-[.4em] [&_ol]:mb-[.8em] [&_ol]:list-decimal [&_ol]:pl-[1.4em] [&_p]:mb-[.75em] [&_p:last-child]:mb-0 [&_pre]:max-w-full [&_pre]:overflow-auto [&_pre]:rounded-[10px] [&_pre]:bg-surface-alt [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:my-[.4em] [&_ul]:mb-[.8em] [&_ul]:list-disc [&_ul]:pl-[1.4em]">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <b>{t('question.explanation')}</b>
-            {switchLanguage && <ExplanationLanguageToggle />}
+            {switchLanguage && <ExplanationLanguageSelect />}
           </div>
           {loading ? (
             <p role="status">{t('loading.explanation')}</p>

@@ -5,7 +5,7 @@ import { hasSolution } from '../catalog/question-reader';
 import type { Certificate, ReadableQuestionBank, LearnSession } from '../catalog/types';
 import { useUiTranslation } from '../core/i18n';
 import type { SessionStore } from '../core/session-store';
-import { useExplanationLanguage, useUiLanguage } from '../core/useLanguagePreference';
+import { useUiLanguage } from '../core/useLanguagePreference';
 import { hasPriorityFilter } from '../memory/memory-view';
 import { MemoryTag } from '../memory/MemoryTag';
 import { learnLayoutClass, practiceMainClass, questionPanelClass } from '../ui/classes';
@@ -14,7 +14,7 @@ import { Card } from '../ui/components/card';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { LanguageSelect, LanguageToggle } from '../ui/LanguageSelect';
+import { LanguageSelect } from '../ui/LanguageSelect';
 import { Topbar, QuestionMap } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
@@ -40,6 +40,8 @@ export function LearnPage({
     q,
     questionError,
     solutionLoading,
+    questionLoading,
+    translationError,
     retryQuestion,
     id,
     n,
@@ -162,13 +164,13 @@ export function LearnPage({
                       showResult={resultReady}
                       onSelect={select}
                       headerAction={
-                        model.canSwitchQuestionLanguage && (
-                          <LanguageToggle
-                            kind="question"
-                            target={model.targetQuestionLanguage}
-                            onClick={model.switchQuestionLanguage}
-                          />
-                        )
+                        <LanguageSelect
+                          id="question-language-select"
+                          kind="study"
+                          language={model.language}
+                          onChange={model.setLanguage}
+                          compact
+                        />
                       }
                       memoryTag={
                         <MemoryTag
@@ -178,6 +180,12 @@ export function LearnPage({
                         />
                       }
                     />
+                    {(questionLoading || translationError) && (
+                      <QuestionLoadError
+                        loading={questionLoading}
+                        retry={retryQuestion}
+                      />
+                    )}
                     {checked && hasSolution(q) ? (
                       <Feedback
                         question={q}
@@ -339,9 +347,8 @@ function LearnQuickActions({ model }: { model: LearnModel }) {
 
 function LearnSettings({ model }: { model: LearnModel }) {
   const { t } = useUiTranslation();
-  const { s, language, setLanguage, reorder } = model;
+  const { s, reorder } = model;
   const [uiLanguage, setUiLanguage] = useUiLanguage();
-  const [, explanationPreference, setExplanationPreference] = useExplanationLanguage();
 
   return (
     <>
@@ -351,18 +358,6 @@ function LearnSettings({ model }: { model: LearnModel }) {
           kind="ui"
           language={uiLanguage}
           onChange={setUiLanguage}
-        />
-        <LanguageSelect
-          id="language-select"
-          kind="study"
-          language={language}
-          onChange={setLanguage}
-        />
-        <LanguageSelect
-          id="explanation-language-select"
-          kind="explanation"
-          language={explanationPreference}
-          onChange={setExplanationPreference}
         />
         <div className="grid gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">{t('learn.order')}</span>

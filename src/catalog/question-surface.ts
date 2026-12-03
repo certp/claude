@@ -4,7 +4,7 @@ export type QuestionPresentation = QuestionMetadata & {
   kind: 'protected';
   cert: CertId;
   language: DisplayLanguage;
-  bilingual?: true;
+  translationLocale?: DisplayLanguage;
   explanationLanguage?: DisplayLanguage;
   qualityFlags?: string[];
   a?: string[];

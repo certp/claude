@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { bilingualLocale, examLanguage } from '../core/language';
 import { hasSolution } from './question-reader';
 import type { QuestionPresentation } from './question-surface';
 import { describeWorkerQuestion } from './question-worker-client';
@@ -13,7 +14,11 @@ import type {
 
 type ReadState<T> = { bank: ReadableQuestionBank; key: string; value?: T; error?: Error };
 
-type QuestionReadState = ReadState<QuestionPresentation> & { scope: string };
+type QuestionReadState = ReadState<QuestionPresentation> & {
+  scope: string;
+  display: StudyLanguage;
+  solutionLanguage?: DisplayLanguage;
+};
 
 function withoutExplanation(question: QuestionPresentation): QuestionPresentation {
   return { ...question, hasExplanation: false, tipInfo: undefined, missingExplanation: undefined };
@@ -27,7 +32,7 @@ async function readProtectedDisplay(
   explanationLanguage: DisplayLanguage | undefined,
   signal: AbortSignal,
 ): Promise<QuestionPresentation> {
-  const primaryLanguage = language === 'bilingual' ? 'en' : language;
+  const primaryLanguage = examLanguage(language);
   const primary = await describeWorkerQuestion(
     bank.cert,
     id,
@@ -45,14 +50,22 @@ async function readProtectedDisplay(
   ) {
     throw new Error('Invalid question response');
   }
-  if (language !== 'bilingual') return primary;
-  const secondary = await describeWorkerQuestion(bank.cert, id, false, 'vi', undefined, signal);
+  const translationLocale = bilingualLocale(language);
+  if (!translationLocale) return primary;
+  const secondary = await describeWorkerQuestion(
+    bank.cert,
+    id,
+    false,
+    translationLocale,
+    undefined,
+    signal,
+  );
   signal.throwIfAborted();
   const keys = new Set(secondary.o.map(({ k }) => k));
   if (
     secondary.kind !== 'protected' ||
     secondary.id !== id ||
-    secondary.language !== 'vi' ||
+    secondary.language !== translationLocale ||
     hasSolution(secondary) ||
     secondary.m !== primary.m ||
     secondary.o.length !== primary.o.length ||
@@ -62,7 +75,7 @@ async function readProtectedDisplay(
     throw new Error('Invalid question translation');
   }
 
-  return { ...primary, bilingual: true };
+  return { ...primary, translationLocale };
 }
 
 export function useQuestionReader(
@@ -74,8 +87,8 @@ export function useQuestionReader(
 ) {
   const [attempt, setAttempt] = useState(0);
   const solutionLanguage = reveal ? explanationLanguage : undefined;
-  const scope = JSON.stringify([id, language]);
-  const key = JSON.stringify([scope, reveal, solutionLanguage, attempt]);
+  const scope = JSON.stringify(id);
+  const key = JSON.stringify([scope, reveal, language, solutionLanguage, attempt]);
   const [state, setState] = useState<QuestionReadState>();
   useEffect(() => {
     if (!id) return;
@@ -83,38 +96,45 @@ export function useQuestionReader(
     void readProtectedDisplay(bank, id, reveal, language, solutionLanguage, controller.signal).then(
       (value) => {
         if (controller.signal.aborted) return;
-        setState({ bank, key, scope, value });
+        setState({ bank, key, scope, display: language, solutionLanguage, value });
       },
       (error: Error) => {
         if (controller.signal.aborted) return;
-        setState((previous) => ({
-          bank,
-          key,
-          scope,
-          error,
-          value:
-            reveal && previous?.bank === bank && previous.scope === scope && previous.value
-              ? withoutExplanation(previous.value)
-              : undefined,
-        }));
+        setState((previous) =>
+          previous?.bank === bank &&
+          previous.scope === scope &&
+          previous.value &&
+          (reveal || !hasSolution(previous.value))
+            ? { ...previous, key, error }
+            : { bank, key, scope, display: language, solutionLanguage, error },
+        );
       },
     );
 
     return () => controller.abort();
   }, [bank, id, reveal, language, solutionLanguage, key, scope]);
-  const current = id && state?.bank === bank && state.key === key ? state : undefined;
-  // Keep the same question and its mounted surfaces while revealing the answer or
-  // changing the solution locale. Never reuse a revealed view for a hidden request.
-  // Never render an old explanation or tip while the requested locale is loading.
+
+  // Keep mounted surfaces for the same question during reveal and language changes.
+  // Never reuse revealed answer keys for a hidden request.
   const previous =
-    !current && reveal && id && state?.bank === bank && state.scope === scope && state.value
-      ? withoutExplanation(state.value)
+    id &&
+    state?.bank === bank &&
+    state.scope === scope &&
+    (!state.value || reveal || !hasSolution(state.value))
+      ? state
       : undefined;
+  const current = previous?.key === key ? previous : undefined;
+  const value = previous?.value;
+  const changingQuestion = !!value && previous?.display !== language;
+  const changingSolution =
+    !!value && reveal && (!hasSolution(value) || previous?.solutionLanguage !== solutionLanguage);
 
   return {
-    question: current?.value ?? previous ?? null,
-    error: current?.error,
-    solutionLoading: previous !== undefined,
+    question: value && changingSolution ? withoutExplanation(value) : (value ?? null),
+    error: !value || changingSolution ? current?.error : undefined,
+    questionLoading: changingQuestion && !current,
+    translationError: changingQuestion ? current?.error : undefined,
+    solutionLoading: changingSolution && !current,
     retry: () => setAttempt((value) => value + 1),
   };
 }

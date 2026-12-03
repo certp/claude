@@ -30,7 +30,7 @@ export function useLearnSession(
 ) {
   const report = useStorageNotice();
   const { update, run, pending } = useSessionOperation(store, KEY(bank.cert, 'learn'));
-  const languageModel = useStudyQuestionLanguage();
+  const [language, setLanguage] = useStudyQuestionLanguage();
   const [explanationLanguage] = useExplanationLanguage();
   const [reveal, setReveal] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -44,8 +44,10 @@ export function useLearnSession(
     question: rawQuestion,
     error: questionError,
     solutionLoading,
+    questionLoading,
+    translationError,
     retry: retryQuestion,
-  } = useQuestionReader(bank, id, checked, languageModel.questionLanguage, explanationLanguage);
+  } = useQuestionReader(bank, id, checked, language, explanationLanguage);
   const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
   const grades = useQuestionGrades(
     bank,
@@ -154,6 +156,8 @@ export function useLearnSession(
     q,
     questionError,
     solutionLoading,
+    questionLoading,
+    translationError,
     retryQuestion,
     id,
     n,
@@ -163,7 +167,8 @@ export function useLearnSession(
     gradesPending: grades === null,
     st,
     items,
-    ...languageModel,
+    language,
+    setLanguage,
     reveal,
     setReveal,
     confirmReset,
