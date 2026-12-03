@@ -130,7 +130,11 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
             retry = 0;
             setState({ key, status: 'ready' });
           } catch {
-            if (active && !controller.signal.aborted) setState({ key, status: 'error' });
+            if (active && !controller.signal.aborted) {
+              target.width = 0;
+              target.height = 0;
+              setState({ key, status: 'error' });
+            }
           } finally {
             releaseSurfaceFrame(frame);
           }
@@ -141,6 +145,8 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
             signature = '';
             schedule();
           } else {
+            target.width = 0;
+            target.height = 0;
             setState({ key, status: 'error' });
           }
         },

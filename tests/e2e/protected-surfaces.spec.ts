@@ -131,6 +131,9 @@ test('resize and navigation churn settles on the current rendered question', asy
   await page.goto(baseURL + 'ccaf/learn/');
   const card = page.locator('#main-slot .qcard');
   await readyCard(card);
+  const frame = await card.elementHandle();
+  const footer = await page.locator('.qfoot').elementHandle();
+  const previousCanvas = await card.locator('[data-surface-section="stem"] canvas').elementHandle();
   const check = page.locator('#btn-check');
   for (const option of await card.locator('[data-opt]').all()) {
     await option.click();
@@ -139,6 +142,9 @@ test('resize and navigation churn settles on the current rendered question', asy
   await check.click();
   await page.locator('#btn-next').click();
   await expect(card.locator('.qnum')).toHaveText(/2$/);
+  expect(await frame?.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await footer?.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await previousCanvas?.evaluate((element) => element.isConnected)).toBe(false);
   for (const width of [320, 1024, 375, 1440, 390, 1366])
     await page.setViewportSize({ width, height: 844 });
   await page.locator('#btn-prev').click();

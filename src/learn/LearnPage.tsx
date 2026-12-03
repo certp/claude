@@ -159,7 +159,7 @@ export function LearnPage({
                   <QuestionFrame
                     ref={card}
                     className={questionPanelClass + ' scroll-mt-20'}
-                    loading={!q && !questionError || questionLoading || solutionLoading}
+                    loading={(!q && !questionError) || questionLoading || solutionLoading}
                   >
                     {!q ? (
                       <QuestionLoadError retry={retryQuestion} loading={!questionError} />

@@ -18,7 +18,6 @@ import { useQuestionLanguage } from '../core/useLanguagePreference';
 import { fmtTime } from '../core/utils.ts';
 import { segmentClass } from '../ui/classes';
 import { Button } from '../ui/components/button';
-import { Card } from '../ui/components/card';
 import { DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '../ui/components/drawer';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';

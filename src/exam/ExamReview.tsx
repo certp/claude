@@ -192,7 +192,7 @@ export function ExamReviewContent({
           <QuestionFrame
             ref={questionRef}
             className="panel qcard scroll-mt-24 rounded-2xl border border-border bg-card p-[clamp(16px,2.5vw,26px)] shadow-sm max-md:rounded-xl max-md:p-3 max-md:shadow-none"
-            loading={!question && !questionError || questionLoading || solutionLoading}
+            loading={(!question && !questionError) || questionLoading || solutionLoading}
           >
             {!question ? (
               <QuestionLoadError retry={retryQuestion} loading={!questionError} />

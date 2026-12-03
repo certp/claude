@@ -1410,11 +1410,16 @@ test('question and interface languages change independently', async ({ page, bas
   const stem = page.locator('#main-slot .qtext');
   await expect(stem).toBeVisible();
   const vietnamese = await stemPixels(stem, 'vi');
+  const canvas = await stem.locator('canvas').elementHandle();
+  const questionCard = await page.locator('#main-slot .qcard').elementHandle();
+
   expect(await requestedPacks()).toEqual(['core', 'questions-vi']);
   await expect(page.locator('#btn-peek')).toHaveCount(0);
   const language = page.locator('#main-slot .qcard .qhead #question-language-select');
   await chooseEnglish(page, language, 'Ngôn ngữ đề thi', 3);
   await expect.poll(() => stemPixels(stem, 'en')).not.toBe(vietnamese);
+  expect(await canvas?.evaluate((element) => element.isConnected)).toBe(true);
+  expect(await questionCard?.evaluate((element) => element.isConnected)).toBe(true);
   await expect(stem).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.locator('#btn-check')).toContainText('Kiểm tra đáp án');
