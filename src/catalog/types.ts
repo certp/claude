@@ -27,7 +27,7 @@ export type QuestionContent = {
   o: Choice[];
   m: number;
   qualityFlags?: string[];
-  translation?: { q: string; choices: Record<string, string> };
+  translation?: { q: string; choices: Record<string, string>; locale?: DisplayLanguage };
 };
 
 export type QuestionSolution = {

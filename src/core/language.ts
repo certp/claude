@@ -40,3 +40,24 @@ export function resolveExplanationLanguage(
 ): DisplayLanguage {
   return isDisplayLanguage(value) ? value : uiLanguage;
 }
+
+// Reading mode is independent of the interface and the translation locale.
+// The legacy persisted study preference remains the adapter for EN/VI.
+export const ORIGINAL_LOCALE = 'en';
+export type TranslationLocale = Exclude<DisplayLanguage, typeof ORIGINAL_LOCALE>;
+export const TRANSLATION_LOCALES: readonly TranslationLocale[] = ['vi'];
+export type ReadingMode = 'original' | 'bilingual' | 'translation';
+
+export function readingMode(language: StudyLanguage): ReadingMode {
+  if (language === 'bilingual') return 'bilingual';
+
+  return language === ORIGINAL_LOCALE ? 'original' : 'translation';
+}
+
+export function studyLanguage(mode: ReadingMode, locale: TranslationLocale): StudyLanguage {
+  return mode === 'original' ? ORIGINAL_LOCALE : mode === 'bilingual' ? 'bilingual' : locale;
+}
+
+export function toggleReadingMode(mode: ReadingMode, assisted: Exclude<ReadingMode, 'original'>) {
+  return mode === 'original' ? assisted : 'original';
+}

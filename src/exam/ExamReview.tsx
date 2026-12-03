@@ -22,7 +22,7 @@ import { MemoryTag } from '../memory/MemoryTag';
 import { Button } from '../ui/components/button';
 import { Card } from '../ui/components/card';
 import { Icon } from '../ui/Icon';
-import { LanguageSelect, LanguageToggle } from '../ui/LanguageSelect';
+import { LanguageAssistance, LanguageSelect } from '../ui/LanguageSelect';
 import { QuestionCard, Explanation } from '../ui/QuestionCard';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
 import { exSel } from './exam-session.ts';
@@ -64,8 +64,17 @@ export function ExamReview({
     question: rawQuestion,
     error,
     solutionLoading,
+    questionLoading,
+    translationError,
     retry,
-  } = useQuestionReader(bank, id, true, languageModel.questionLanguage, explanationLanguage);
+  } = useQuestionReader(
+    bank,
+    id,
+    true,
+    languageModel.questionLanguage,
+    explanationLanguage,
+    languageModel.translationLocale,
+  );
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
   const ready = !id || rawQuestion?.id === id;
@@ -87,17 +96,14 @@ export function ExamReview({
     <ExamReviewContent
       {...props}
       filter={filter}
-      language={languageModel.language}
-      onLanguageChange={languageModel.setLanguage}
       headerAction={
-        languageModel.canSwitchQuestionLanguage && (
-          <LanguageToggle
-            kind="question"
-            target={languageModel.targetQuestionLanguage}
-            onClick={languageModel.switchQuestionLanguage}
-          />
-        )
+        <LanguageAssistance
+          model={languageModel}
+          loading={questionLoading}
+        />
       }
+      questionLoading={questionLoading}
+      translationError={translationError}
       explanationPreference={explanationPreference}
       onExplanationChange={setExplanationPreference}
       sectionRef={sectionRef}
@@ -125,6 +131,8 @@ export function ExamReviewContent({
   id,
   question,
   questionError,
+  questionLoading,
+  translationError,
   solutionLoading,
   retryQuestion,
   grades,
@@ -138,6 +146,8 @@ export function ExamReviewContent({
   id: string;
   question: Question | null;
   questionError?: Error;
+  questionLoading?: boolean;
+  translationError?: Error;
   solutionLoading?: boolean;
   retryQuestion?: () => void;
   language?: StudyLanguage;
@@ -243,6 +253,12 @@ export function ExamReviewContent({
                 )
               }
             />
+            {(questionLoading || translationError) && (
+              <QuestionLoadError
+                loading={questionLoading}
+                retry={retryQuestion}
+              />
+            )}
             <div className="hint review-answer mt-3.5 text-[13px] leading-[1.8] text-muted">
               <b>{t('exam.selected')}</b> {answerLetters(question, selected)} ·{' '}
               <b className="answer-right text-ok">{t('question.rightColon')}</b>{' '}

@@ -12,6 +12,12 @@ import {
   isExplanationPreference,
   normalizeLanguage,
   normalizeStudyLanguage,
+  readingMode,
+  studyLanguage,
+  toggleReadingMode,
+  TRANSLATION_LOCALES,
+  type ReadingMode,
+  type TranslationLocale,
   resolveExplanationLanguage,
   type ExplanationPreference,
 } from './language';
@@ -53,18 +59,39 @@ export function useQuestionLanguage() {
 
 export function useStudyQuestionLanguage() {
   const [language, setPreferredLanguage] = useQuestionPreference();
-  const [uiLanguage] = useUiLanguage();
-  const [useUi, setUseUi] = useState(false);
+  const preferredMode = readingMode(language);
+  const [override, setOverride] = useState<{
+    preference: StudyLanguage;
+    mode: ReadingMode;
+    assisted: Exclude<ReadingMode, 'original'>;
+  }>();
+  const [translationLocale, setTranslationLocale] = useState<TranslationLocale>(
+    TRANSLATION_LOCALES[0],
+  );
+  const active = override?.preference === language ? override : undefined;
+  const mode = active?.mode ?? preferredMode;
+  const assisted =
+    active?.assisted ?? (preferredMode === 'translation' ? 'translation' : 'bilingual');
+
+  function setMode(next: ReadingMode) {
+    setOverride({
+      preference: language,
+      mode: next,
+      assisted: next === 'original' ? assisted : next,
+    });
+  }
 
   return {
     language,
-    questionLanguage: useUi ? uiLanguage : language,
-    targetQuestionLanguage: useUi ? language : uiLanguage,
-    canSwitchQuestionLanguage: language !== uiLanguage,
-    switchQuestionLanguage: () => setUseUi((value) => !value),
+    mode,
+    translationLocale,
+    setTranslationLocale,
+    setMode,
+    questionLanguage: studyLanguage(mode, translationLocale),
+    switchQuestionLanguage: () => setMode(toggleReadingMode(mode, assisted)),
     setLanguage: (next: StudyLanguage) => {
       setPreferredLanguage(next);
-      setUseUi(false);
+      setOverride(undefined);
     },
   };
 }

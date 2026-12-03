@@ -14,7 +14,7 @@ import { Card } from '../ui/components/card';
 import { ToggleGroup, ToggleGroupItem } from '../ui/components/toggle-group';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
-import { LanguageSelect, LanguageToggle } from '../ui/LanguageSelect';
+import { LanguageAssistance, LanguageSelect } from '../ui/LanguageSelect';
 import { Topbar, QuestionMap } from '../ui/PracticeLayout';
 import { QuestionCard, Feedback } from '../ui/QuestionCard';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
@@ -40,6 +40,8 @@ export function LearnPage({
     q,
     questionError,
     solutionLoading,
+    questionLoading,
+    translationError,
     retryQuestion,
     id,
     n,
@@ -161,13 +163,10 @@ export function LearnPage({
                       showResult={checked}
                       onSelect={select}
                       headerAction={
-                        model.canSwitchQuestionLanguage && (
-                          <LanguageToggle
-                            kind="question"
-                            target={model.targetQuestionLanguage}
-                            onClick={model.switchQuestionLanguage}
-                          />
-                        )
+                        <LanguageAssistance
+                          model={model}
+                          loading={questionLoading}
+                        />
                       }
                       memoryTag={
                         <MemoryTag
@@ -177,6 +176,12 @@ export function LearnPage({
                         />
                       }
                     />
+                    {(questionLoading || translationError) && (
+                      <QuestionLoadError
+                        loading={questionLoading}
+                        retry={retryQuestion}
+                      />
+                    )}
                     {checked && hasSolution(q) ? (
                       <Feedback
                         question={q}

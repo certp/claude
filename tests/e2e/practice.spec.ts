@@ -1143,11 +1143,11 @@ test('question and interface languages change independently', async ({ page, bas
   expect(await requestedPacks()).toEqual(['core', 'questions-vi']);
   await expect(page.locator('#btn-peek')).toHaveCount(0);
   const questionToggle = page.locator('#main-slot .qcard .qhead #question-language-toggle');
-  await expect(questionToggle).toHaveCount(0);
+  await expect(questionToggle).toHaveText('VI');
   await page.locator('#settings-toggle').click();
   await chooseEnglish(page, page.locator('#language-select'), 'Ngôn ngữ đề thi', 3);
   await page.keyboard.press('Escape');
-  await expect(questionToggle).toHaveText('Tiếng Việt');
+  await expect(questionToggle).toHaveText('EN');
   await expect(page.locator('.topbar #question-language-toggle')).toHaveCount(0);
   await expect(stem).not.toHaveText(vietnamese);
   await expect(stem).toBeVisible();
@@ -1163,7 +1163,10 @@ test('question and interface languages change independently', async ({ page, bas
   await expect(stem.locator('[lang="en"]')).toHaveText(english);
   await expect(stem.locator('.question-translation')).toHaveText(vietnamese);
   await expect(stem.locator('.question-translation')).toHaveCSS('font-style', 'italic');
-  await expect(stem.locator('.question-translation')).toHaveCSS('font-size', '14px');
+  await expect(stem.locator('.question-translation')).toHaveCSS(
+    'font-size',
+    (page.viewportSize()?.width ?? 0) >= 1800 ? '16px' : '14px',
+  );
   const bilingualChoices = page.locator('#main-slot [data-opt]');
   await expect(bilingualChoices.first().locator('.choice-translation')).toBeVisible();
   await expect(bilingualChoices.first().locator('.choice-translation')).toHaveCSS(
@@ -1175,10 +1178,17 @@ test('question and interface languages change independently', async ({ page, bas
   await selectedChoice.click();
   await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
   await questionToggle.click();
-  await expect(questionToggle).toHaveText('Song ngữ');
-  await expect(stem).toHaveText(vietnamese);
+  await expect(questionToggle).toHaveText('EN');
+  await expect(stem).toHaveText(english);
   await questionToggle.click();
   await expect(stem.locator('.question-translation')).toBeVisible();
+  await page.locator('#question-reading-mode').click();
+  await page.getByRole('option', { name: 'Chỉ bản dịch · VI' }).click();
+  await expect(stem).toHaveText(vietnamese);
+  await questionToggle.click();
+  await expect(stem).toHaveText(english);
+  await questionToggle.click();
+  await expect(stem).toHaveText(vietnamese);
   await expect(selectedChoice).toHaveAttribute('data-opt', selectedKey!);
   await expect(selectedChoice).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#settings-toggle').click();
@@ -1187,12 +1197,12 @@ test('question and interface languages change independently', async ({ page, bas
   await page.keyboard.press('Escape');
   await expect(stem).toHaveText(english);
   await questionToggle.click();
-  await expect(questionToggle).toHaveText('English');
-  await expect(stem).toHaveText(vietnamese);
+  await expect(questionToggle).toHaveText('EN + VI');
+  await expect(stem.locator('.question-translation')).toHaveText(vietnamese);
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   expect(await page.evaluate(() => localStorage.getItem('ccprac.v1.lang'))).toBe('"en"');
   await questionToggle.click();
-  await expect(questionToggle).toHaveText('Tiếng Việt');
+  await expect(questionToggle).toHaveText('EN');
   await expect(stem).toHaveText(english);
   const choices = page.locator('#main-slot [data-opt]');
   const check = page.locator('#btn-check');

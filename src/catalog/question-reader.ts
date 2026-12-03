@@ -1,3 +1,4 @@
+import { ORIGINAL_LOCALE, TRANSLATION_LOCALES, type TranslationLocale } from '../core/language';
 import { same } from '../core/utils.ts';
 import type {
   Answers,
@@ -55,12 +56,13 @@ export async function readQuestionDisplay(
   signal: AbortSignal,
   language: StudyLanguage,
   explanationLanguage?: DisplayLanguage,
+  translationLocale: TranslationLocale = TRANSLATION_LOCALES[0],
 ): Promise<QuestionView> {
   const primary = await reader.get(
     id,
     reveal,
     signal,
-    language === 'bilingual' ? 'en' : language,
+    language === 'bilingual' ? ORIGINAL_LOCALE : language,
     explanationLanguage,
   );
   signal.throwIfAborted();
@@ -69,7 +71,7 @@ export async function readQuestionDisplay(
   }
   if (language !== 'bilingual') return primary;
 
-  const secondary = await reader.get(id, false, signal, 'vi');
+  const secondary = await reader.get(id, false, signal, translationLocale);
   signal.throwIfAborted();
   const choices = Object.fromEntries(secondary.o.map(({ k, h }) => [k, h]));
   if (
@@ -83,7 +85,7 @@ export async function readQuestionDisplay(
     throw new Error('Invalid question translation');
   }
 
-  return { ...primary, translation: { q: secondary.q, choices } };
+  return { ...primary, translation: { q: secondary.q, choices, locale: translationLocale } };
 }
 
 export async function gradeQuestions(

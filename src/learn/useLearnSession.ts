@@ -43,8 +43,17 @@ export function useLearnSession(
     question: rawQuestion,
     error: questionError,
     solutionLoading,
+    questionLoading,
+    translationError,
     retry: retryQuestion,
-  } = useQuestionReader(bank, id, checked, languageModel.questionLanguage, explanationLanguage);
+  } = useQuestionReader(
+    bank,
+    id,
+    checked,
+    languageModel.questionLanguage,
+    explanationLanguage,
+    languageModel.translationLocale,
+  );
   const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
   const grades = useQuestionGrades(
     bank,
@@ -148,6 +157,8 @@ export function useLearnSession(
     q,
     questionError,
     solutionLoading,
+    questionLoading,
+    translationError,
     retryQuestion,
     id,
     n,
