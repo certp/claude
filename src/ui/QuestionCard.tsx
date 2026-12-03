@@ -145,22 +145,22 @@ export function QuestionCard({
       </div>
       {mode !== 'exam' && q.qualityFlags?.length ? (
         <div className="mb-3 flex flex-wrap items-center gap-2">
-      {mode !== 'exam' && q.qualityFlags?.includes('content') && (
-        <span
-          className="quality-tag content inline-flex max-w-full items-center rounded-full bg-warn-soft px-2.5 py-1 text-xs leading-normal font-bold text-warn"
-          title={t('question.contentWarning')}
-        >
-          {t('question.contentFlag')}
-        </span>
-      )}
-      {mode !== 'exam' && q.qualityFlags?.includes('answer') && (
-        <span
-          className="quality-tag answer inline-flex max-w-full items-center rounded-full bg-bad-soft px-2.5 py-1 text-xs leading-normal font-bold text-bad"
-          title={t('question.answerWarning')}
-        >
-          {t('question.answerFlag')}
-        </span>
-      )}
+          {q.qualityFlags.includes('content') && (
+            <span
+              className="quality-tag content inline-flex max-w-full items-center rounded-full bg-warn-soft px-2.5 py-1 text-xs leading-normal font-bold text-warn"
+              title={t('question.contentWarning')}
+            >
+              {t('question.contentFlag')}
+            </span>
+          )}
+          {q.qualityFlags.includes('answer') && (
+            <span
+              className="quality-tag answer inline-flex max-w-full items-center rounded-full bg-bad-soft px-2.5 py-1 text-xs leading-normal font-bold text-bad"
+              title={t('question.answerWarning')}
+            >
+              {t('question.answerFlag')}
+            </span>
+          )}
         </div>
       ) : null}
       <div className={'opts grid gap-2.5 ' + (multi ? 'multi' : '')}>
