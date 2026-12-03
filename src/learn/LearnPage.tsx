@@ -227,7 +227,7 @@ export function LearnPage({
                       )
                     )}
                   </Card>
-                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[760px]:flex-nowrap max-[760px]:rounded-none max-[760px]:border-x-0 max-[760px]:px-0 max-[760px]:shadow-none max-[760px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
+                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-[760px]:flex-nowrap max-[760px]:rounded-none max-[760px]:border-x-0 max-[760px]:px-0 max-[760px]:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-[760px]:shadow-none [&>button:disabled]:border-muted [&>button:disabled]:bg-secondary [&>button:disabled]:text-gray-ink [&>button:disabled]:opacity-100">
                     <Button
                       variant="outline"
                       className="btn min-h-11 border-muted bg-card px-3 font-semibold hover:bg-secondary max-[760px]:size-11 max-[760px]:px-0"
