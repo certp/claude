@@ -21,11 +21,11 @@ jobs:
     name: Verify synthetic fixtures
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
       - name: Commitlint squash PR title
@@ -50,32 +50,32 @@ jobs:
     name: Synthetic E2E (${{ matrix.browser }}, ${{ matrix.shard }})
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     needs: synthetic-fixtures
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Keep the image version aligned with @playwright/test in package.json.
     container:
-      image: mcr.microsoft.com/playwright:v1.57.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-resolute
       options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
       matrix:
         include:
-          - browser: chromium
-            shard: '1/1'
-          - browser: firefox
+          - browser: chromium-firefox
             shard: '1/1'
           - browser: webkit
             shard: '1/2'
           - browser: webkit
             shard: '2/2'
     env:
+      PLAYWRIGHT_CI_WORKERS: ${{ vars.PLAYWRIGHT_CI_WORKERS }}
       QUESTION_BANK_SOURCE: synthetic
       QUESTION_BANK_ORIGIN: http://127.0.0.1:4174
       APP_BASE: /claude/
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: npm
@@ -105,28 +105,73 @@ jobs:
       - name: Prepare verified aggregate fixtures
         run: node scripts/run-private-check.ts npm run questions:prepare
       - name: Run synthetic Vitest regression suites
-        if: matrix.browser == 'chromium'
+        if: matrix.browser == 'chromium-firefox'
         run: npm test
+      - name: Report runner capacity
+        run: |
+          node -e 'const os = require("node:os"); console.log(JSON.stringify({ availableParallelism: os.availableParallelism(), totalMemoryMiB: Math.round(os.totalmem() / 1048576) }))'
+          for path in /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max; do
+            if test -r "$path"; then printf '%s: ' "$path"; cat "$path"; fi
+          done
       - name: Run browser regressions with full diagnostics
-        run: >
-          npm run test:e2e -- --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}
+          E2E_SHARD: ${{ matrix.shard }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$E2E_BROWSER" == webkit ]]; then
+            # Match exact title suffixes and verify coverage for the weighted partitions.
+            pattern=$(node --input-type=module -e '
+              import { readFileSync } from "node:fs";
+              const titles = readFileSync("tests/e2e/webkit-shard-1.txt", "utf8")
+                .split("\n").filter(line => line && !line.startsWith("#"))
+                .map(line => line.split(" > ").at(-1));
+              if (!titles.length || new Set(titles).size !== titles.length) process.exit(1);
+              console.log("(?:" + titles.map(title => RegExp.escape(title)).join("|") + ")$");
+            ')
+            selected=$(grep -c '^[^#[:space:]]' tests/e2e/webkit-shard-1.txt)
+            inventory=$(npm run test:e2e -- --project=webkit --list --reporter=list)
+            total=$(printf '%s\n' "$inventory" | sed -nE 's/^Total: ([0-9]+) tests? in .*$/\1/p')
+            test -n "$total"
+            test "$total" -gt "$selected"
+            if [[ "$E2E_SHARD" == 1/2 ]]; then
+              filter=--grep
+              expected=$selected
+            else
+              filter=--grep-invert
+              expected=$((total - selected))
+            fi
+            npm run test:e2e -- --project=webkit "$filter" "$pattern" | tee "$RUNNER_TEMP/webkit-timing.log"
+            actual=$(awk '/^E2E_TIMING webkit / { print $3 }' "$RUNNER_TEMP/webkit-timing.log" | sort -u | wc -l)
+            if [[ "$actual" -ne "$expected" ]]; then
+              echo "::error::WebKit partition expected $expected tests but observed $actual"
+              exit 1
+            fi
+          else
+            npm run test:e2e -- --project=chromium --project=firefox
+          fi
       - name: Exercise controlled synthetic diagnostic failure
-        if: matrix.browser == 'chromium'
+        if: matrix.browser == 'chromium-firefox'
         env:
           E2E_DIAGNOSTICS_PROBE: '1'
+        shell: bash
         run: |
-          set -eu
+          set -euo pipefail
           mkdir -p diagnostic-probe
           status=0
-          npm run test:e2e -- --project=chromium --output=diagnostic-probe/results > diagnostic-probe/stdout.log 2>&1 || status=$?
-          cat diagnostic-probe/stdout.log
+          npm run test:e2e -- --project=chromium --workers=1 --output=diagnostic-probe/results 2>&1 | tee diagnostic-probe/stdout.log || status=$?
+          if grep -Eq 'Test timeout of|TimeoutError' diagnostic-probe/stdout.log; then
+            echo "::error::Diagnostic probe timed out instead of failing cleanly"
+            exit 1
+          fi
           test "$status" -eq 1
-          grep -q 'SYNTHETIC_DIAGNOSTICS_PROBE_READY' diagnostic-probe/stdout.log
+          grep -qx 'SYNTHETIC_DIAGNOSTICS_PROBE_READY' diagnostic-probe/stdout.log
           grep -q 'SYNTHETIC_DIAGNOSTICS_EXPECTED_FAILURE' diagnostic-probe/stdout.log
           test -n "$(find diagnostic-probe/results -name '*.png' -size +0c -print -quit)"
           test -n "$(find diagnostic-probe/results -name 'trace.zip' -size +0c -print -quit)"
       - name: Upload verified synthetic diagnostic probe
-        if: matrix.browser == 'chromium'
+        if: matrix.browser == 'chromium-firefox'
         uses: actions/upload-artifact@v4
         with:
           name: synthetic-diagnostic-probe
@@ -160,13 +205,13 @@ jobs:
       - name: Require public policy and fixture checks
         if: needs.synthetic-fixtures.result != 'success'
         run: exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           submodules: true
           token: ${{ secrets.QUESTION_BANK_TOKEN }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: npm
@@ -225,12 +270,12 @@ jobs:
       contents: read
       pages: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
           token: ${{ secrets.QUESTION_BANK_TOKEN }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: npm
@@ -254,29 +299,26 @@ jobs:
           path: dist
 
   e2e:
-    name: Private smoke (${{ matrix.browser }})
+    name: Private smoke (all browsers)
     needs: verify
     concurrency:
-      group: private-smoke-${{ github.event.pull_request.number || github.ref }}-${{ matrix.browser }}
+      group: private-smoke-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    # Keep this image in sync with the exact @playwright/test version in package.json.
-    # Preinstalled browsers avoid installer hangs after the Node runtime upgrade.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Keep the image version aligned with @playwright/test in package.json.
     container:
-      image: mcr.microsoft.com/playwright:v1.57.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-resolute
       options: --user 1001 --ipc=host
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, firefox, webkit]
+    env:
+      PLAYWRIGHT_CI_WORKERS: ${{ vars.PLAYWRIGHT_CI_WORKERS }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
           token: ${{ secrets.QUESTION_BANK_TOKEN }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: npm
@@ -295,9 +337,8 @@ jobs:
           APP_BASE: /claude/
         run: >
           node scripts/run-private-check.ts npm run test:e2e --
-          --project=${{ matrix.browser }} private-bank-smoke
+          --project=chromium --project=firefox --project=webkit private-bank-smoke
       - name: Verify real-corpus HTML parity against native DOM
-        if: matrix.browser == 'chromium'
         env:
           APP_BASE: /claude/
         run: >-
@@ -349,11 +390,11 @@ jobs:
             exit 1
           fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.guard.outputs.ready == 'true'
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.guard.outputs.ready == 'true'
         with:
           node-version-file: .node-version
@@ -416,7 +457,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false

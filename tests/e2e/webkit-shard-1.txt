@@ -1,0 +1,24 @@
+# WebKit weighted partition (mean of runs 47161868743 and 47162407313).
+# Exact test-title suffixes are extracted for --grep; shard 2 runs --grep-invert.
+tests/e2e/build-version.spec.ts > prompts for a new deployment and reloads only on request
+tests/e2e/memory-chart-touch.spec.ts > memory charts keep tooltips without a gray touch cursor on mobile
+tests/e2e/practice.spec.ts > Full HD learning workspace uses its width without sacrificing reading or navigation
+tests/e2e/practice.spec.ts > a missing bank manifest can recover by reloading the current build
+tests/e2e/practice.spec.ts > a missing language pack can retry without leaving learning
+tests/e2e/practice.spec.ts > all static routes support direct navigation, refresh and browser history
+tests/e2e/practice.spec.ts > exam preparation pins question locale independently of interface changes
+tests/e2e/practice.spec.ts > exam review explanation language change does not scroll to question header
+tests/e2e/practice.spec.ts > explicit Vietnamese explanation with English UI and question loads only three packs
+tests/e2e/practice.spec.ts > learning progress stays compact on desktop and mobile
+tests/e2e/practice.spec.ts > production dashboard, learning and persisted progress
+tests/e2e/practice.spec.ts > production full backup restore, exam resume, submission and review
+tests/e2e/practice.spec.ts > question and interface languages change independently
+tests/e2e/practice.spec.ts > revealed explanations switch quickly between Vietnamese and English
+tests/e2e/practice.spec.ts > shadcn settings and Select restore focus and preserve nested modal scroll lock
+tests/e2e/protected-content-parity.spec.ts > ccap protected renderer preserves the source HTML text against native DOM parsing
+tests/e2e/protected-surfaces.spec.ts > ccao production surfaces show pixels and survive responsive layout
+tests/e2e/protected-surfaces.spec.ts > ccdf production surfaces show pixels and survive responsive layout
+tests/e2e/protected-surfaces.spec.ts > cold reading frames cannot accept an answer until all pixels are ready
+tests/e2e/question-copy.spec.ts > copy current question and revealed explanation without inserting protected text in DOM
+tests/e2e/text-selection-touch.spec.ts > native browser touch sequences distinguish long press, handle drag and scrolling
+tests/e2e/text-selection-touch.spec.ts > touch taps keep ordinary answer and deselect behavior without a selection mode
