@@ -272,7 +272,6 @@ export function layoutTextRuns(
 export type SurfaceRenderOptions = {
   cacheMetrics?: boolean;
   readFrequently?: boolean;
-  copyReadback?: boolean;
 };
 
 export function renderQuestionSurface(
@@ -398,25 +397,7 @@ export function renderQuestionSurface(
   layout.fragments.length = 0;
 
   // Synchronous readback avoids relying on cross-thread ImageBitmap/GPU ownership.
-  let pixels: SurfaceFrame['pixels'];
-  if (options.copyReadback) {
-    // Experimental: preserve the normal text rasterizer and read from a CPU-backed copy.
-    const copy = new OffscreenCanvas(pixelWidth, pixelHeight);
-    try {
-      const reader = copy.getContext('2d', { willReadFrequently: true });
-      if (!reader) throw new Error('Canvas readback context unavailable');
-      reader.globalCompositeOperation = 'copy';
-      reader.drawImage(canvas, 0, 0);
-      pixels = reader.getImageData(0, 0, pixelWidth, pixelHeight).data;
-    } finally {
-      copy.width = 0;
-      copy.height = 0;
-      canvas.width = 0;
-      canvas.height = 0;
-    }
-  } else {
-    pixels = context.getImageData(0, 0, pixelWidth, pixelHeight).data;
-  }
+  const pixels = context.getImageData(0, 0, pixelWidth, pixelHeight).data;
   canvas.width = 0;
   canvas.height = 0;
   profile?.('readback', performance.now() - start);

@@ -11,6 +11,7 @@ import {
 import type { QuestionView } from '../../src/catalog/types';
 import { referenceRichTextRuns } from '../fixtures/reference-rich-text';
 import { pixelDifference } from './pixel-difference';
+import { verifyReadbackMatrix } from './readback-matrix';
 
 const samples = [
   '<p>Which synthetic operation is correct? &amp; <b>Check the result.</b></p>',
@@ -66,11 +67,6 @@ const variants: Variant[] = [
   },
   { name: 'combined', parse: richTextRuns, options: { cacheMetrics: true, readFrequently: true } },
   { name: 'typescriptCache', parse: referenceRichTextRuns, options: { cacheMetrics: true } },
-  {
-    name: 'copyReadback',
-    parse: richTextRuns,
-    options: { cacheMetrics: true, copyReadback: true },
-  },
 ];
 
 function renderBatch(variant: Variant, instrumented = false) {
@@ -234,6 +230,9 @@ function benchmark(bytes: ArrayBuffer) {
   );
   const cacheFailed =
     comparisons.cache.metrics.measureCalls >= comparisons.wasm.metrics.measureCalls;
+  stage = 'visual-matrix';
+  activeVariant = 'combined';
+  const matrix = verifyReadbackMatrix(samples);
 
   return {
     samples: scenarios.length,
@@ -244,6 +243,8 @@ function benchmark(bytes: ArrayBuffer) {
     wasmMedianMs: comparisons.wasm.medianMs,
     metrics: comparisons.cache.metrics,
     comparisons,
+    matrix,
+    ...(matrix.cacheMismatches ? { error: 'expanded-cache-parity-mismatch' } : {}),
     ...(parityFailed ? { error: 'surface-parity-mismatch' } : {}),
     ...(cacheFailed ? { error: 'measurement-cache-ineffective' } : {}),
   };

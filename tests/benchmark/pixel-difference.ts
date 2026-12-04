@@ -13,6 +13,7 @@ export function pixelDifference(
   let missingInk = 0;
   let addedInk = 0;
   let alphaError = 0;
+  let maxAlphaError = 0;
   let compositeError = 0;
   let maxCompositeError = 0;
   let strongInkUnion = 0;
@@ -29,7 +30,9 @@ export function pixelDifference(
     if (a >= 128 && b >= 128) strongInkIntersection++;
     if (a && !b) missingInk++;
     if (b && !a) addedInk++;
-    alphaError += Math.abs(a - b);
+    const alphaDelta = Math.abs(a - b);
+    alphaError += alphaDelta;
+    maxAlphaError = Math.max(maxAlphaError, alphaDelta);
     const x = (index / 4) % width;
     const y = Math.floor(index / 4 / width);
     if (a) {
@@ -64,6 +67,7 @@ export function pixelDifference(
     addedInk,
     different,
     alphaError,
+    maxAlphaError,
     compositeError,
     maxCompositeError,
     boundsEqual: before.every((value, index) => value === after[index]),

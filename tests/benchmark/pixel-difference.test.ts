@@ -22,10 +22,12 @@ test('visual comparison distinguishes alpha changes from color changes', () => {
   const alpha = pixelDifference(reference, lighter, 1);
   const color = pixelDifference(reference, colored, 1);
   assert.equal(alpha.alphaError, 20);
+  assert.equal(alpha.maxAlphaError, 20);
   assert.equal(alpha.maxCompositeError, 20);
   assert.equal(alpha.strongInkIntersection, 1);
   assert.equal(alpha.boundsEqual, true);
   assert.equal(color.alphaError, 0);
+  assert.equal(color.maxAlphaError, 0);
   assert.equal(color.maxCompositeError, 200);
   assert.equal(pixelDifference(reference, reference, 1).different, 0);
 });
