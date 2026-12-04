@@ -92,7 +92,7 @@ export function copyQuestionContent(view: QuestionView, request: CopyRequest): s
     const source = contentRuns(view, request)
       .map((run) => run.text)
       .join('');
-    const boundaries = new Intl.Segmenter().segment(source);
+    const boundaries = graphemes().segment(source);
     const { start, end } = request;
     if (
       !Number.isSafeInteger(start) ||
@@ -122,6 +122,18 @@ export function copyQuestionContent(view: QuestionView, request: CopyRequest): s
   ].join('\n\n');
 }
 
+// Segmenter instances contain locale rules, not previously segmented question text.
+let graphemeSegmenter: Intl.Segmenter | undefined;
+let wordSegmenter: Intl.Segmenter | undefined;
+
+function graphemes() {
+  return (graphemeSegmenter ??= new Intl.Segmenter());
+}
+
+function words() {
+  return (wordSegmenter ??= new Intl.Segmenter(undefined, { granularity: 'word' }));
+}
+
 type Fragment = {
   text: string;
   font: string;
@@ -137,12 +149,13 @@ export function textGeometry(
   height: number,
   measure: (text: string, font: string) => number,
 ): GlyphBox[] {
-  const graphemes = new Intl.Segmenter();
-  const words = new Intl.Segmenter(undefined, { granularity: 'word' }).segment(source);
+  const segments = words().segment(source);
+  const grapheme = graphemes();
+  let previousWord: Intl.SegmentData | undefined;
   const result: GlyphBox[] = [];
   for (const fragment of fragments) {
     let left = 0;
-    for (const { segment, index } of graphemes.segment(fragment.text)) {
+    for (const { segment, index } of grapheme.segment(fragment.text)) {
       const start =
         index === 0 && fragment.leadingSpace !== undefined
           ? fragment.leadingSpace
@@ -151,7 +164,13 @@ export function textGeometry(
         index === 0 && fragment.leadingSpace !== undefined
           ? fragment.start
           : start + segment.length;
-      const word = words.containing(start);
+      if (
+        !previousWord ||
+        start < previousWord.index ||
+        start >= previousWord.index + previousWord.segment.length
+      )
+        previousWord = segments.containing(start);
+      const word = previousWord;
       const right = Math.max(
         left,
         measure(fragment.text.slice(0, index + segment.length), fragment.font),
@@ -225,8 +244,7 @@ export function layoutTextRuns(
         continue;
       }
       // Long code tokens and unbroken words wrap at grapheme boundaries.
-      const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-      for (const { segment, index } of segmenter.segment(part)) {
+      for (const { segment, index } of graphemes().segment(part)) {
         const advance = measure(segment, font);
         if (x > 0 && x + advance > width) {
           x = 0;
@@ -251,11 +269,17 @@ export function layoutTextRuns(
   return { fragments, height: Math.ceil(height) };
 }
 
+export type SurfaceRenderOptions = {
+  cacheMetrics?: boolean;
+  readFrequently?: boolean;
+};
+
 export function renderQuestionSurface(
   view: QuestionView,
   request: SurfaceRequest,
   profile?: SurfaceProfiler,
   parse: typeof richTextRuns = richTextRuns,
+  options: SurfaceRenderOptions = {},
 ): SurfaceFrame {
   const { width, dpr, fontSize, lineHeight, fontWeight, fontFamily, color, order } = request;
   if (
@@ -284,7 +308,7 @@ export function renderQuestionSurface(
   )
     throw new Error('Invalid surface layout');
   const canvas = new OffscreenCanvas(1, 1);
-  const context = canvas.getContext('2d');
+  const context = canvas.getContext('2d', { willReadFrequently: options.readFrequently ?? false });
   if (!context) throw new Error('Canvas context unavailable');
   let start = profile ? performance.now() : 0;
   const runs = contentRuns(view, request, parse, profile);
@@ -293,11 +317,39 @@ export function renderQuestionSurface(
     start = performance.now();
   }
 
-  const measure = (text: string, font: string) => {
-    profile?.('measureCalls', 1);
-    context.font = font;
+  // Cache exact full-string metrics (never approximate grapheme widths by addition).
+  // Bound the cache to this render; do not retain question text between requests.
+  const cache = new Map<string, Map<string, number>>();
+  const cacheMetrics = options.cacheMetrics !== false;
+  let entries = 0;
+  let currentFont: string | undefined;
 
-    return context.measureText(text).width;
+  const setFont = (font: string) => {
+    if (!cacheMetrics || currentFont !== font) {
+      context.font = font;
+      currentFont = font;
+      profile?.('fontAssignments', 1);
+    }
+  };
+
+  const measure = (text: string, font: string) => {
+    const eligible = cacheMetrics && text.length <= 256;
+    const widths = eligible ? cache.get(font) : undefined;
+    const cached = widths?.get(text);
+    if (cached !== undefined) {
+      profile?.('measureHits', 1);
+      return cached;
+    }
+    profile?.('measureCalls', 1);
+    setFont(font);
+    const measured = context.measureText(text).width;
+    if (eligible && entries < 2048) {
+      if (widths) widths.set(text, measured);
+      else cache.set(font, new Map([[text, measured]]));
+      entries++;
+    }
+
+    return measured;
   };
 
   const layout = layoutTextRuns(runs, request, measure);
@@ -311,11 +363,13 @@ export function renderQuestionSurface(
     throw new Error('Protected surface exceeds pixel budget');
   canvas.width = pixelWidth;
   canvas.height = pixelHeight;
+  // Resizing resets the Canvas state, including the assigned font.
+  currentFont = undefined;
   context.scale(dpr, dpr);
   context.fillStyle = color;
   context.textBaseline = 'top';
   for (const fragment of layout.fragments) {
-    context.font = fragment.font;
+    setFont(fragment.font);
     context.fillText(fragment.text, fragment.x, fragment.y + (lineHeight - fontSize) / 2);
   }
   if (profile) {
@@ -330,6 +384,7 @@ export function renderQuestionSurface(
     start = performance.now();
   }
   // Drop references to transient strings; JavaScript GC does not guarantee zeroization.
+  cache.clear();
   runs.length = 0;
   layout.fragments.length = 0;
 

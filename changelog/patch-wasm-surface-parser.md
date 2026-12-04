@@ -1,1 +1,1 @@
-- [#127] Move worker rich-text parsing and entity decoding to Rust WebAssembly with a worker-local hashed asset, UTF-16 parity coverage, buffer cleanup and synthetic runtime benchmarks in Node and all three browser workers.
+- [#127] Move worker rich-text parsing to Rust WebAssembly, reduce redundant Canvas measurements and font assignments with render-local caches, and benchmark parser, renderer and readback variants in all three browser workers with parity checks.

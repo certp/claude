@@ -206,7 +206,7 @@ test('renderer scales backing pixels and returns only pixel data', () => {
     getImageData: (_x: number, _y: number, width: number, height: number) => ({
       data: new Uint8ClampedArray(width * height * 4),
     }),
-    measureText: (text: string) => ({ width: text.length * 8 }),
+    measureText: vi.fn((text: string) => ({ width: text.length * 8 })),
   };
   class FakeCanvas {
     width = 0;
@@ -234,6 +234,21 @@ test('renderer scales backing pixels and returns only pixel data', () => {
     assert.deepEqual(scale.mock.calls, [[2, 2]]);
     assert.ok(fillText.mock.calls.length > 0);
     assert.ok(fillText.mock.calls.every(([, x, y]) => x >= 0 && y >= 0 && y < frame.height));
+
+    const repeated = { ...fixture, q: '<p>repeat repeat repeat repeat repeat repeat</p>' };
+    const selectable = { ...request, selectable: true };
+    context.measureText.mockClear();
+    const baseline = renderQuestionSurface(repeated, selectable, undefined, undefined, {
+      cacheMetrics: false,
+    });
+    const baselineCalls = context.measureText.mock.calls.length;
+    context.measureText.mockClear();
+    const optimized = renderQuestionSurface(repeated, selectable);
+    assert.deepEqual(optimized, baseline);
+    assert.ok(context.measureText.mock.calls.length < baselineCalls);
+    context.measureText.mockClear();
+    renderQuestionSurface(repeated, selectable);
+    assert.equal(context.measureText.mock.calls.length > 0, true);
   } finally {
     vi.unstubAllGlobals();
   }

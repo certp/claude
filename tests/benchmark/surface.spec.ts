@@ -67,5 +67,8 @@ test('profile synthetic surface rendering in a browser worker', async ({ page, b
     expect(Number.isFinite(metrics[key])).toBe(true);
   }
   expect(metrics.metrics).toHaveProperty('measureCalls');
+  expect(metrics.comparisons).toHaveProperty('cache');
+  expect(metrics.comparisons).toHaveProperty('readFrequently');
+  expect(metrics.comparisons).toHaveProperty('combined');
   console.log('SURFACE_BROWSER_BENCH ' + browserName + ' ' + JSON.stringify(metrics));
 });
