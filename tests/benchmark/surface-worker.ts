@@ -13,7 +13,7 @@ import { referenceRichTextRuns } from '../fixtures/reference-rich-text';
 import { adaptiveReadback } from './adaptive-readback';
 import { pixelDifference } from './pixel-difference';
 import { verifyReadbackMatrix } from './readback-matrix';
-import { createReadbackQualifier } from './readback-qualifier';
+import { normalizePremultiplied } from './normalize-premultiplied';
 
 const samples = [
   '<p>Which synthetic operation is correct? &amp; <b>Check the result.</b></p>',
@@ -71,6 +71,7 @@ const variants: Variant[] = [
   { name: 'combined', parse: richTextRuns, options: { cacheMetrics: true, readFrequently: true } },
   { name: 'typescriptCache', parse: referenceRichTextRuns, options: { cacheMetrics: true } },
   { name: 'adaptive', parse: richTextRuns, options: { cacheMetrics: true }, adaptive: true },
+  { name: 'cropped', parse: richTextRuns, options: { cropReadback: true } },
 ];
 
 function renderOptions(variant: Variant, request: SurfaceRequest) {
@@ -105,7 +106,6 @@ function renderBatch(variant: Variant, instrumented = false) {
 }
 
 function mixedBenchmark() {
-  const qualifier = createReadbackQualifier();
   const mixed = scenarios.map(({ view, request }, index) => ({
     view,
     request: {
@@ -114,27 +114,26 @@ function mixedBenchmark() {
       color: ['#111', '#fafafa', '#171717', 'rgba(35, 120, 180, 0.72)'][index % 4],
     },
   }));
-  const modes = ['cache', 'adaptive', 'qualified'] as const;
+  const modes = ['cache', 'adaptive', 'normalized', 'cropped'] as const;
   const times: Record<(typeof modes)[number], number[]> = {
     cache: [],
     adaptive: [],
-    qualified: [],
+    normalized: [],
+    cropped: [],
   };
-  const coldStart = performance.now();
-  const eligible = mixed.filter(({ request }) => qualifier.accepts(request)).length;
-  const coldProbeMs = performance.now() - coldStart;
+  const eligible = mixed.filter(({ request }) => adaptiveReadback(request)).length;
   for (let round = 0; round < 10; round++) {
     for (let offset = 0; offset < modes.length; offset++) {
       const mode = modes[(round + offset) % modes.length];
       for (const { view, request } of mixed) {
         const start = performance.now();
         const readFrequently =
-          mode === 'adaptive'
-            ? adaptiveReadback(request)
-            : mode === 'qualified' && qualifier.accepts(request);
+          (mode === 'adaptive' || mode === 'normalized') && adaptiveReadback(request);
         const frame = renderQuestionSurface(view, request, undefined, richTextRuns, {
           readFrequently,
+          cropReadback: mode === 'cropped',
         });
+        if (mode === 'normalized' && readFrequently) normalizePremultiplied(frame.pixels);
         releaseSurfaceFrame(frame);
         times[mode].push(performance.now() - start);
       }
@@ -145,8 +144,6 @@ function mixedBenchmark() {
     surfaces: mixed.length,
     rounds: 10,
     eligible,
-    coldProbeMs,
-    qualification: qualifier.stats(),
     latency: Object.fromEntries(
       modes.map((mode) => {
         const sorted = [...times[mode]].sort((a, b) => a - b);
@@ -310,7 +307,7 @@ function benchmark(bytes: ArrayBuffer) {
   activeVariant = 'combined';
   const matrix = verifyReadbackMatrix(samples);
   stage = 'mixed-workload';
-  activeVariant = 'qualified';
+  activeVariant = 'normalized';
   const mixed = mixedBenchmark();
 
   return {

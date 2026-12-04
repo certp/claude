@@ -272,6 +272,7 @@ export function layoutTextRuns(
 export type SurfaceRenderOptions = {
   cacheMetrics?: boolean;
   readFrequently?: boolean;
+  cropReadback?: boolean;
 };
 
 export function renderQuestionSurface(
@@ -376,8 +377,17 @@ export function renderQuestionSurface(
   context.scale(dpr, dpr);
   context.fillStyle = color;
   context.textBaseline = 'top';
+  let inkRight = 0;
   for (const fragment of layout.fragments) {
     setFont(fragment.font);
+    if (options.cropReadback && inkRight < width) {
+      const right = context.measureText(fragment.text).actualBoundingBoxRight;
+      profile?.('boundsMeasureCalls', 1);
+      // Keep the full drawing surface and a conservative rasterization margin.
+      inkRight = Number.isFinite(right)
+        ? Math.max(inkRight, fragment.x + right + fontSize)
+        : width;
+    }
     context.fillText(fragment.text, fragment.x, fragment.y + (lineHeight - fontSize) / 2);
   }
   if (profile) {
@@ -397,7 +407,23 @@ export function renderQuestionSurface(
   layout.fragments.length = 0;
 
   // Synchronous readback avoids relying on cross-thread ImageBitmap/GPU ownership.
-  const pixels = context.getImageData(0, 0, pixelWidth, pixelHeight).data;
+  const readWidth = options.cropReadback
+    ? Math.min(pixelWidth, Math.max(1, Math.ceil(inkRight * dpr)))
+    : pixelWidth;
+  // Avoid a second allocation for small savings. Keep the existing frame contract.
+  const cropped = readWidth <= pixelWidth * 0.75;
+  const actualWidth = cropped ? readWidth : pixelWidth;
+  const data = context.getImageData(0, 0, actualWidth, pixelHeight).data;
+  let pixels = data;
+  if (cropped) {
+    pixels = new Uint8ClampedArray(pixelWidth * pixelHeight * 4);
+    for (let row = 0; row < pixelHeight; row++) {
+      const start = row * actualWidth * 4;
+      pixels.set(data.subarray(start, start + actualWidth * 4), row * pixelWidth * 4);
+    }
+    data.fill(0);
+  }
+  profile?.('readbackBytes', actualWidth * pixelHeight * 4);
   canvas.width = 0;
   canvas.height = 0;
   profile?.('readback', performance.now() - start);
