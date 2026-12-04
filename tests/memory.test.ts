@@ -1023,16 +1023,19 @@ test('due and focus filters reflect new history and retain checked answers when 
 
 test('retrying one incorrect answer preserves its history and records the next submission once', () => {
   vi.stubGlobal('localStorage', new Storage());
-  const bank = { cert: 'ccaf', byId: { 1: { m: 1, a: ['a'] } } };
-  const initial = { order: ['1'], idx: 0, ans: { 1: ['b'] }, checked: {} };
+  const bank = { cert: 'ccaf', byId: { 1: { m: 2, a: ['a', 'b'] } } };
+  const initial = { order: ['1'], idx: 0, ans: { 1: ['a'] }, checked: {} };
+  assert.equal(checkAnswer(bank, { ...initial, ans: {} }, false), null);
+  assert.equal(readMemoryLedger().events.length, 0);
   const wrong = checkAnswer(bank, initial, false);
+  assert.ok(wrong);
   const history = readMemoryLedger().events;
   const retry = retryCurrentQuestion(wrong, '1', false);
   assert.ok(retry);
   assert.deepEqual(readMemoryLedger().events, history);
   assert.deepEqual(retry.ans, {});
   assert.deepEqual(retry.checked, {});
-  const right = checkAnswer(bank, { ...retry, ans: { 1: ['a'] } }, true);
+  const right = checkAnswer(bank, { ...retry, ans: { 1: ['a', 'b'] } }, true);
   assert.ok(right);
   assert.equal(readMemoryLedger().events.length, 2);
   assert.deepEqual(

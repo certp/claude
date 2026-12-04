@@ -84,7 +84,7 @@ export function useLearnSession(
   }
 
   function check() {
-    if (!q || checked || selected.length !== q.m) return;
+    if (!q || checked || !selected.length) return;
     void run(async (snapshot, signal) => {
       const activeId = snapshot.order[snapshot.idx];
       const result = await bank.reader.grade({ [activeId]: snapshot.ans[activeId] || [] }, signal);

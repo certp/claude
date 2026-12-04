@@ -289,8 +289,8 @@ export function LearnPage({
                     )}
                     {showRetry && (
                       <Button
-                        variant="outline"
-                        className="min-h-11 px-2 font-semibold max-md:order-first max-md:w-full sm:px-3 md:max-lg:ml-auto"
+                        variant="tinted"
+                        className="min-h-11 px-2 font-semibold max-md:order-first max-md:w-full sm:px-3 md:ml-auto"
                         id="btn-retry-question"
                         onClick={retryCurrent}
                       >
@@ -319,7 +319,7 @@ export function LearnPage({
                         variant="default"
                         className="btn primary min-h-11 min-w-0 flex-1 px-2 font-semibold whitespace-normal sm:px-3 md:flex-none md:max-lg:ml-auto"
                         id="btn-check"
-                        disabled={pending || !q || checked || selected.length !== q.m}
+                        disabled={pending || !q || checked || !selected.length}
                         onClick={check}
                       >
                         <Icon name="check" />

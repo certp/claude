@@ -14,6 +14,8 @@ const buttonVariants = cva(
           'border border-border bg-card text-foreground hover:bg-secondary disabled:border-transparent disabled:bg-secondary disabled:text-gray-ink',
         secondary:
           'border border-transparent bg-secondary text-secondary-foreground hover:bg-primary-soft disabled:bg-secondary disabled:text-gray-ink',
+        tinted:
+          'border border-primary/40 bg-primary-soft text-primary hover:bg-primary/15 disabled:border-transparent disabled:bg-secondary disabled:text-gray-ink',
         destructive:
           'border border-transparent bg-destructive text-bad-foreground hover:bg-destructive/90 disabled:bg-bad-soft disabled:text-bad',
         ghost:
