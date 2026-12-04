@@ -58,7 +58,11 @@ export function createReadbackQualifier() {
               candidate.pixels.length === reference.pixels.length &&
               JSON.stringify(candidate.geometry) === JSON.stringify(reference.geometry)
             ) {
-              const diff = pixelDifference(reference.pixels, candidate.pixels, reference.pixelWidth);
+              const diff = pixelDifference(
+                reference.pixels,
+                candidate.pixels,
+                reference.pixelWidth,
+              );
               // Keep a guard band below the matrix limits; do not fit the thresholds to its cases.
               qualified =
                 diff.boundsEqual &&
