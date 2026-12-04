@@ -1,4 +1,4 @@
-import { LayoutGrid } from 'lucide-react';
+import { LayoutGrid, RotateCcw } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { hasSolution } from '#/catalog/question-reader.ts';
@@ -61,10 +61,13 @@ export function LearnPage({
     go,
     select,
     check,
+    canRetryCurrent,
+    retryCurrent,
     applyFilters,
     reset,
   } = model;
   const resultReady = checked && q !== null && hasSolution(q);
+  const showRetry = resultReady && canRetryCurrent;
   const compact = useCompactWorkspace();
   const filter = (
     <LearnFilterDialog
@@ -231,7 +234,12 @@ export function LearnPage({
                       </>
                     )}
                   </QuestionFrame>
-                  <div className="qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-lg:flex-nowrap max-lg:justify-start max-lg:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-lg:shadow-none max-md:px-2">
+                  <div
+                    className={
+                      'qfoot sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm max-lg:justify-start max-lg:pb-[max(0.5rem,env(safe-area-inset-bottom))] max-lg:shadow-none max-md:px-2 ' +
+                      (showRetry ? 'md:max-lg:flex-nowrap' : 'max-lg:flex-nowrap')
+                    }
+                  >
                     <Button
                       variant="secondary"
                       className="btn min-h-11 px-3 font-semibold max-lg:size-11 max-lg:px-0"
@@ -279,10 +287,27 @@ export function LearnPage({
                         </DrawerContent>
                       </QuestionDrawer>
                     )}
+                    {showRetry && (
+                      <Button
+                        variant="outline"
+                        className="min-h-11 px-2 font-semibold max-md:order-first max-md:w-full sm:px-3 md:max-lg:ml-auto"
+                        id="btn-retry-question"
+                        onClick={retryCurrent}
+                      >
+                        <RotateCcw
+                          className="size-4"
+                          aria-hidden="true"
+                        />
+                        {t('learn.retryQuestion')}
+                      </Button>
+                    )}
                     {resultReady ? (
                       <Button
                         variant="default"
-                        className="btn primary min-h-11 flex-1 font-semibold md:flex-none md:max-lg:ml-auto"
+                        className={
+                          'btn primary min-h-11 flex-1 font-semibold md:flex-none' +
+                          (showRetry ? '' : ' md:max-lg:ml-auto')
+                        }
                         id="btn-next"
                         disabled={s.idx === n - 1}
                         onClick={() => go(s.idx + 1)}

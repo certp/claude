@@ -208,20 +208,34 @@ export function applyLearningFilters(
   return changeOrder(bank, { ...round, domains, memoryFilters }, round.shuffle, true);
 }
 
+function clearLearningAnswers(session: LearnSession, ids: Set<string>): LearnSession {
+  return {
+    ...session,
+    ans: Object.fromEntries(Object.entries(session.ans).filter(([id]) => !ids.has(id))),
+    checked: Object.fromEntries(Object.entries(session.checked).filter(([id]) => !ids.has(id))),
+  };
+}
+
+export function retryCurrentQuestion(
+  session: LearnSession,
+  id: string,
+  correct: boolean,
+): LearnSession | null {
+  if (correct || session.order[session.idx] !== id || !session.checked[id]) return null;
+  return clearLearningAnswers(session, new Set([id]));
+}
+
 export function retryWrong(session: LearnSession, grades: QuestionGrades): LearnSession {
   const s = session;
   const wrong = s.order.filter((id) => s.checked[id] && !requireGrade(grades, id));
   if (!wrong.length) return s;
-  const retried = new Set(wrong);
 
   return {
-    ...s,
+    ...clearLearningAnswers(s, new Set(wrong)),
     ...(!s.retry ? { fullOrder: s.order.slice() } : {}),
     retry: true,
     order: wrong,
     idx: 0,
-    ans: Object.fromEntries(Object.entries(s.ans).filter(([id]) => !retried.has(id))),
-    checked: Object.fromEntries(Object.entries(s.checked).filter(([id]) => !retried.has(id))),
   };
 }
 
