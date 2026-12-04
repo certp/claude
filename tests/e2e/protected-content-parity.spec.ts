@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 import { richTextRuns } from '../../src/catalog/question-surface.worker';
 import { formatQuestionStem, resolveChoiceReferences } from '../../src/ui/question-card';
-import { readRecords } from '../source-bank';
 import { referenceRichTextRuns } from '../fixtures/reference-rich-text.ts';
+import { readRecords } from '../source-bank';
 import '../fixtures/init-surface-parser.ts';
 
 for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {

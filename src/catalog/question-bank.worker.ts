@@ -1,5 +1,4 @@
 import wasmUrl from '../../tools/ci/target/wasm32-unknown-unknown/release/surface_parser.wasm?url&no-inline';
-
 import {
   memoryMultilingualSource,
   openProtectedBank,

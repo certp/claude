@@ -31,11 +31,12 @@ export function richTextRuns(html: string): TextRun[] {
     const outputPointer = wasm.run();
     const output = new Uint16Array(wasm.memory.buffer, outputPointer, wasm.output_length());
     const runs: TextRun[] = [];
-    for (let offset = 0; offset < output.length; ) {
+    for (let offset = 0; offset < output.length;) {
       const flags = output[offset++];
       const length = output[offset++] + output[offset++] * 65536;
       const end = offset + length;
-      if (!Number.isSafeInteger(end) || end > output.length || length === 0) throw new Error('Invalid surface parser output');
+      if (!Number.isSafeInteger(end) || end > output.length || length === 0)
+        throw new Error('Invalid surface parser output');
       let text = '';
       while (offset < end) {
         const next = Math.min(end, offset + 8192);

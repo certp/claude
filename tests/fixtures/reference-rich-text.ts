@@ -39,8 +39,6 @@ function decodeEntities(text: string) {
   });
 }
 
-
-
 // The input is curated rich HTML, not an executable document. Preserve the supported
 // inline styles, paragraph breaks, lists and table cell boundaries without creating DOM.
 export function referenceRichTextRuns(html: string): TextRun[] {

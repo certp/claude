@@ -29,6 +29,7 @@ test('WASM parser preserves complete runs including Unicode and malformed markup
 test('synthetic microbenchmark includes host/wasm transfer and output decoding', () => {
   const iterations = 300;
   const workload = samples.slice(1);
+
   const measure = (parse: typeof richTextRuns) => {
     const start = performance.now();
     let count = 0;
@@ -38,6 +39,7 @@ test('synthetic microbenchmark includes host/wasm transfer and output decoding',
 
     return { duration: performance.now() - start, count };
   };
+
   measure(referenceRichTextRuns);
   measure(richTextRuns);
   const ts: number[] = [];
