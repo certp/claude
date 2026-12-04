@@ -160,6 +160,12 @@ jobs:
       - name: Run WebKit shard with full diagnostics
         if: matrix.browser == 'webkit'
         run: npm run test:e2e -- --project=webkit --shard=${{ matrix.shard }}
+      - name: Profile synthetic surface worker (Chromium and Firefox)
+        if: matrix.browser == 'chromium-firefox'
+        run: npx playwright test --config playwright.surface-benchmark.config.ts --project=chromium --project=firefox
+      - name: Profile synthetic surface worker (WebKit)
+        if: matrix.browser == 'webkit' && matrix.shard == '1/2'
+        run: npx playwright test --config playwright.surface-benchmark.config.ts --project=webkit
       - name: Exercise controlled synthetic diagnostic failure
         if: matrix.browser == 'chromium-firefox'
         env:

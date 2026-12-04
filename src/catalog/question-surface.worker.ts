@@ -7,7 +7,7 @@ import type {
   SurfaceFrame,
   SurfaceRequest,
 } from './question-surface';
-import { richTextRuns, type TextRun } from './surface-parser';
+import { richTextRuns, type SurfaceProfiler, type TextRun } from './surface-parser';
 import type { CertId, DisplayLanguage, QuestionView } from './types';
 
 export { richTextRuns } from './surface-parser';
@@ -46,19 +46,21 @@ export function describeQuestion(
 export function contentRuns(
   view: QuestionView,
   request: Pick<SurfaceRequest, 'section' | 'order' | 'choiceKey'>,
+  parse: typeof richTextRuns = richTextRuns,
+  profile?: SurfaceProfiler,
 ): TextRun[] {
-  if (request.section === 'stem') return richTextRuns(formatQuestionStem(view.q));
+  if (request.section === 'stem') return parse(formatQuestionStem(view.q), profile);
   if (request.section === 'choice') {
     const choice = view.o.find(({ k }) => k === request.choiceKey);
     if (!choice) throw new Error('Unknown choice');
-    return richTextRuns(choice.h);
+    return parse(choice.h, profile);
   }
   if (!view.a) throw new Error('Solution not revealed');
   if (request.section === 'explanation') {
     const options = request.order.map((k) => ({ k }));
     const resolved = resolveChoiceReferences(view.e ?? '', options);
     if (resolved === null) throw new Error('Invalid choice references');
-    return richTextRuns(resolved);
+    return parse(resolved, profile);
   }
   if (request.section === 'tip') return [{ text: view.tip?.text ?? '' }];
   if (request.section === 'contrast') return [{ text: view.tip?.contrast ?? '' }];
@@ -249,7 +251,12 @@ export function layoutTextRuns(
   return { fragments, height: Math.ceil(height) };
 }
 
-export function renderQuestionSurface(view: QuestionView, request: SurfaceRequest): SurfaceFrame {
+export function renderQuestionSurface(
+  view: QuestionView,
+  request: SurfaceRequest,
+  profile?: SurfaceProfiler,
+  parse: typeof richTextRuns = richTextRuns,
+): SurfaceFrame {
   const { width, dpr, fontSize, lineHeight, fontWeight, fontFamily, color, order } = request;
   if (
     !Number.isFinite(width) ||
@@ -279,11 +286,25 @@ export function renderQuestionSurface(view: QuestionView, request: SurfaceReques
   const canvas = new OffscreenCanvas(1, 1);
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas context unavailable');
-  const runs = contentRuns(view, request);
-  const layout = layoutTextRuns(runs, request, (text, font) => {
+  let start = profile ? performance.now() : 0;
+  const runs = contentRuns(view, request, parse, profile);
+  if (profile) {
+    profile('content', performance.now() - start);
+    start = performance.now();
+  }
+
+  const measure = (text: string, font: string) => {
+    profile?.('measureCalls', 1);
     context.font = font;
+
     return context.measureText(text).width;
-  });
+  };
+
+  const layout = layoutTextRuns(runs, request, measure);
+  if (profile) {
+    profile('layout', performance.now() - start);
+    start = performance.now();
+  }
   const pixelWidth = Math.ceil(width * dpr);
   const pixelHeight = Math.ceil(layout.height * dpr);
   if (pixelHeight > 16384 || pixelWidth * pixelHeight > 16_777_216)
@@ -297,17 +318,22 @@ export function renderQuestionSurface(view: QuestionView, request: SurfaceReques
     context.font = fragment.font;
     context.fillText(fragment.text, fragment.x, fragment.y + (lineHeight - fontSize) / 2);
   }
+  if (profile) {
+    profile('draw', performance.now() - start);
+    start = performance.now();
+  }
   const geometry = request.selectable
     ? textGeometry(
         layout.fragments,
         runs.map((run) => run.text).join(''),
         lineHeight,
-        (text, font) => {
-          context.font = font;
-          return context.measureText(text).width;
-        },
+        measure,
       )
     : undefined;
+  if (profile) {
+    profile('geometry', performance.now() - start);
+    start = performance.now();
+  }
   // Drop references to transient strings; JavaScript GC does not guarantee zeroization.
   runs.length = 0;
   layout.fragments.length = 0;
@@ -316,6 +342,7 @@ export function renderQuestionSurface(view: QuestionView, request: SurfaceReques
   const pixels = context.getImageData(0, 0, pixelWidth, pixelHeight).data;
   canvas.width = 0;
   canvas.height = 0;
+  profile?.('readback', performance.now() - start);
 
   return {
     pixels,
