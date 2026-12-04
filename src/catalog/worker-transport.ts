@@ -5,7 +5,6 @@ import {
   type WorkerResponse,
   type WorkerValue,
 } from './question-worker-protocol';
-
 import { createSurfaceConcurrency, type SurfaceConcurrency } from './surface-concurrency';
 
 const REQUEST_TIMEOUT = 30_000;
