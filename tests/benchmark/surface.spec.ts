@@ -72,4 +72,6 @@ test('profile synthetic surface rendering in a browser worker', async ({ page, b
   expect(metrics.comparisons).toHaveProperty('cache');
   expect(metrics.comparisons).toHaveProperty('readFrequently');
   expect(metrics.comparisons).toHaveProperty('combined');
+  expect(metrics.comparisons).toHaveProperty('typescriptCache');
+  expect(metrics.comparisons).toHaveProperty('copyReadback');
 });

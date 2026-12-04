@@ -10,6 +10,7 @@ import {
 } from '../../src/catalog/surface-parser';
 import type { QuestionView } from '../../src/catalog/types';
 import { referenceRichTextRuns } from '../fixtures/reference-rich-text';
+import { pixelDifference } from './pixel-difference';
 
 const samples = [
   '<p>Which synthetic operation is correct? &amp; <b>Check the result.</b></p>',
@@ -64,6 +65,8 @@ const variants: Variant[] = [
     options: { cacheMetrics: false, readFrequently: true },
   },
   { name: 'combined', parse: richTextRuns, options: { cacheMetrics: true, readFrequently: true } },
+  { name: 'typescriptCache', parse: referenceRichTextRuns, options: { cacheMetrics: true } },
+  { name: 'copyReadback', parse: richTextRuns, options: { cacheMetrics: true, copyReadback: true } },
 ];
 
 function renderBatch(variant: Variant, instrumented = false) {
@@ -113,6 +116,25 @@ function benchmark(bytes: ArrayBuffer) {
   // may rasterize differently, so the readback hint remains experimental.
   stage = 'parity';
   const parity = Object.fromEntries(variants.map(({ name }) => [name, { geometry: 0, pixels: 0 }]));
+  const visual = Object.fromEntries(
+    variants.map(({ name }) => [
+      name,
+      {
+        inkUnion: 0,
+        inkIntersection: 0,
+        strongInkUnion: 0,
+        strongInkIntersection: 0,
+        missingInk: 0,
+        addedInk: 0,
+        different: 0,
+        alphaError: 0,
+        compositeError: 0,
+        maxCompositeError: 0,
+        boundsMismatches: 0,
+        sizeMismatches: 0,
+      },
+    ]),
+  );
   for (const { view, request } of scenarios) {
     activeVariant = 'wasm';
     const reference = renderQuestionSurface(
@@ -138,6 +160,27 @@ function benchmark(bytes: ArrayBuffer) {
         frame.pixels.some((value, index) => value !== reference.pixels[index])
       )
         parity[variant.name].pixels++;
+      const aggregate = visual[variant.name];
+      if (
+        frame.pixelWidth === reference.pixelWidth &&
+        frame.pixelHeight === reference.pixelHeight &&
+        frame.pixels.length === reference.pixels.length
+      ) {
+        const diff = pixelDifference(reference.pixels, frame.pixels, reference.pixelWidth);
+        aggregate.inkUnion += diff.inkUnion;
+        aggregate.inkIntersection += diff.inkIntersection;
+        aggregate.strongInkUnion += diff.strongInkUnion;
+        aggregate.strongInkIntersection += diff.strongInkIntersection;
+        aggregate.missingInk += diff.missingInk;
+        aggregate.addedInk += diff.addedInk;
+        aggregate.different += diff.different;
+        aggregate.alphaError += diff.alphaError;
+        aggregate.compositeError += diff.compositeError;
+        aggregate.maxCompositeError = Math.max(aggregate.maxCompositeError, diff.maxCompositeError);
+        if (!diff.boundsEqual) aggregate.boundsMismatches++;
+      } else {
+        aggregate.sizeMismatches++;
+      }
       releaseSurfaceFrame(frame);
     }
     releaseSurfaceFrame(reference);
@@ -148,7 +191,9 @@ function benchmark(bytes: ArrayBuffer) {
     parity.cache.geometry ||
     parity.cache.pixels ||
     parity.typescript.geometry ||
-    parity.typescript.pixels;
+    parity.typescript.pixels ||
+    parity.typescriptCache.geometry ||
+    parity.typescriptCache.pixels;
   stage = 'timing';
 
   const timings = Object.fromEntries(variants.map(({ name }) => [name, [] as number[]]));
@@ -174,7 +219,12 @@ function benchmark(bytes: ArrayBuffer) {
 
       return [
         variant.name,
-        { medianMs: median(timings[variant.name]), metrics, parity: parity[variant.name] },
+        {
+          medianMs: median(timings[variant.name]),
+          metrics,
+          parity: parity[variant.name],
+          visual: visual[variant.name],
+        },
       ];
     }),
   );

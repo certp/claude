@@ -272,6 +272,7 @@ export function layoutTextRuns(
 export type SurfaceRenderOptions = {
   cacheMetrics?: boolean;
   readFrequently?: boolean;
+  copyReadback?: boolean;
 };
 
 export function renderQuestionSurface(
@@ -323,11 +324,13 @@ export function renderQuestionSurface(
   const cacheMetrics = options.cacheMetrics !== false;
   let entries = 0;
   let currentFont: string | undefined;
+  let resolvedFont = '';
 
   const setFont = (font: string) => {
     if (!cacheMetrics || currentFont !== font) {
       context.font = font;
       currentFont = font;
+      if (cacheMetrics) resolvedFont = context.font;
       profile?.('fontAssignments', 1);
     }
   };
@@ -337,7 +340,7 @@ export function renderQuestionSurface(
     // A browser can ignore an invalid font assignment. Cache by the actual font,
     // so such requests cannot reuse metrics measured with a different fallback.
     const eligible = cacheMetrics && text.length <= 256;
-    const actualFont = eligible ? context.font : '';
+    const actualFont = eligible ? resolvedFont : '';
     const widths = eligible ? cache.get(actualFont) : undefined;
     const cached = widths?.get(text);
     if (cached !== undefined) {
@@ -395,7 +398,25 @@ export function renderQuestionSurface(
   layout.fragments.length = 0;
 
   // Synchronous readback avoids relying on cross-thread ImageBitmap/GPU ownership.
-  const pixels = context.getImageData(0, 0, pixelWidth, pixelHeight).data;
+  let pixels: SurfaceFrame['pixels'];
+  if (options.copyReadback) {
+    // Experimental: preserve the normal text rasterizer and read from a CPU-backed copy.
+    const copy = new OffscreenCanvas(pixelWidth, pixelHeight);
+    try {
+      const reader = copy.getContext('2d', { willReadFrequently: true });
+      if (!reader) throw new Error('Canvas readback context unavailable');
+      reader.globalCompositeOperation = 'copy';
+      reader.drawImage(canvas, 0, 0);
+      pixels = reader.getImageData(0, 0, pixelWidth, pixelHeight).data;
+    } finally {
+      copy.width = 0;
+      copy.height = 0;
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  } else {
+    pixels = context.getImageData(0, 0, pixelWidth, pixelHeight).data;
+  }
   canvas.width = 0;
   canvas.height = 0;
   profile?.('readback', performance.now() - start);

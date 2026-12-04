@@ -1,1 +1,1 @@
-- [#127] Move worker rich-text parsing to Rust WebAssembly, reduce redundant Canvas measurements and font assignments with render-local caches, and benchmark parser, renderer and readback variants in all three browser workers with parity checks.
+- [#127] Move worker rich-text parsing to Rust WebAssembly, reduce redundant Canvas measurements and font assignments with render-local caches, and benchmark parser, renderer and readback variants in all three browser workers with exact parity and synthetic visual difference metrics.
