@@ -30,14 +30,13 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
   }, [disabled]);
 }
 
-export function useQuestionNavigation(actions: QuestionActions, onNavigate?: () => void) {
+export function useQuestionNavigation(actions: QuestionActions) {
   const [mapOpen, setMapOpen] = useState(false);
   const card = useRef<HTMLElement>(null);
 
   function go(idx: number) {
     changeReadingView(() => {
       if (!actions.navigate(idx)) return;
-      onNavigate?.();
       setMapOpen(false);
       if (window.matchMedia(compactWorkspaceQuery).matches)
         card.current?.scrollIntoView({ block: 'start' });

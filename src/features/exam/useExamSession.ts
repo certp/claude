@@ -32,13 +32,15 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
   }
 
   return {
-    ...createQuestionActions(bank, update),
     pending,
-    clearAnswer: (id: string) => {
-      update((state) => clearExamAnswer(state, id));
-    },
-    toggleFlag: (id: string) => {
-      update((state) => toggleExamFlag(state, id));
+    questions: {
+      ...createQuestionActions(bank, update),
+      clearAnswer: (id: string) => {
+        update((state) => clearExamAnswer(state, id));
+      },
+      toggleFlag: (id: string) => {
+        update((state) => toggleExamFlag(state, id));
+      },
     },
     setDomains,
     setSize,
