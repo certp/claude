@@ -1,13 +1,18 @@
-import { produce } from 'immer';
-
 import type { ExamSession, ReadableQuestionBank } from '#/catalog/types.ts';
 import type { SessionAction, SessionStore } from '#/core/session-store.ts';
 import { KEY } from '#/core/storage.ts';
 import { useQuestionLanguage } from '#/core/useLanguagePreference.ts';
 import { useSessionOperation } from '#/core/useSessionOperation.ts';
+import { createQuestionActions } from '#/practice/question-actions.ts';
 import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 
 import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts';
+import {
+  changeExamDomains,
+  changeExamSize,
+  clearExamAnswer,
+  toggleExamFlag,
+} from './exam-session-model.ts';
 
 export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<ExamSession>) {
   const report = useStorageNotice();
@@ -19,22 +24,24 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
   }
 
   function setDomains(domains: string[]) {
-    update((state) => {
-      if (state.phase !== 'intro') return null;
-      return produce(state, (draft) => {
-        draft.domains = domains;
-        delete draft.topic;
-      });
-    });
+    update((state) => changeExamDomains(state, domains));
   }
 
   function setSize(size: string) {
-    update((state) => (state.phase === 'intro' ? { ...state, size } : null));
+    update((state) => changeExamSize(state, size));
   }
 
   return {
-    update,
     pending,
+    questions: {
+      ...createQuestionActions(bank, update),
+      clearAnswer: (id: string) => {
+        update((state) => clearExamAnswer(state, id));
+      },
+      toggleFlag: (id: string) => {
+        update((state) => toggleExamFlag(state, id));
+      },
+    },
     setDomains,
     setSize,
     start: () => {

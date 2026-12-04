@@ -194,8 +194,8 @@ function backupSession(value: unknown, cert: string, mode: string) {
     pending = validateMemoryLedger({ ...emptyMemoryLedger(), events: value.memoryPending }).events;
     if (pending.some((e) => e.cert !== cert || e.mode !== mode)) throw backupError();
   }
-  const session = { ...value };
-  delete session.memoryPending;
+  const { memoryPending: _pending, ...session } = value;
+
   return { session, pending };
 }
 

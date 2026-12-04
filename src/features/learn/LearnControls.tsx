@@ -33,7 +33,7 @@ export function LearnQuickActions({
         title={priorityOrder ? t('learn.shuffleAnswersHelp') : t('learn.shuffleHelp')}
         onClick={() => {
           onAction?.();
-          reorder(true, {}, true);
+          reorder(true, true);
         }}
       >
         <Shuffle

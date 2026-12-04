@@ -39,3 +39,9 @@ Application contexts use React 19 provider shorthand and use(Context); preserve 
 Keep the generated private engine paths intact. Preserve worker-only protected rendering, session persistence, focus, scroll, responsive behavior and language semantics. Follow the protected rendering release gate and the [code review skill](../.agents/skills/code-review/SKILL.md).
 
 Large screens compose extracted question feedback, explanations, question map, learning controls, exam timer and domain scores. Keep session and selection ownership in their existing parents; preserve DOM structure and protected-content behavior during decomposition.
+
+## React-first session state
+
+Learning and exam transition modules expose named functions taking plain session snapshots. Custom hooks orchestrate UI events, worker calls and application services. Deterministic transitions return immutable next snapshots; time-dependent question selection, randomness, storage recovery and journal writes run only at event/application boundaries. These operations are not React reducers. React subscribes to the existing external store via useSyncExternalStore; do not add a second useState/useReducer source for the same session. Use pure reducers when local state has complex transitions, and compose function components instead of introducing class wrappers. Preserve the existing serialized format and legacy fields when resuming older rounds.
+
+The session-owner hook binds named actions to the single store and passes them to view components. The shared question navigation hook owns only navigation UI, refs, protected reading transitions and scrolling; the named question actions resolve the latest snapshot inside the session operation. ExamRun composes useExamRun for view-local state and keyboard interaction, preserving its mount/unmount lifetime across exam phases. Generic update is internal to session hooks and action binding, not a presentation prop.

@@ -45,8 +45,12 @@ export default defineConfig({
       'playwright-report/**',
       '.vite/**',
     ],
-    jsPlugins: [{ name: 'stylistic', specifier: '@stylistic/eslint-plugin' }],
+    jsPlugins: [
+      { name: 'stylistic', specifier: '@stylistic/eslint-plugin' },
+      { name: 'certp', specifier: './.github/lint/no-delete.mjs' },
+    ],
     rules: {
+      'certp/no-delete-operator': 'error',
       'react/rules-of-hooks': 'error',
       'stylistic/padding-line-between-statements': [
         'error',

@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+
+import { test } from 'vite-plus/test';
+
+import type { ExamRunSession, LearnSession } from '#/catalog/types.ts';
+import {
+  changeExamDomains,
+  changeExamSize,
+  clearExamAnswer,
+  toggleExamFlag,
+} from '#/exam/exam-session-model.ts';
+import { exitRetry, retryWrong } from '#/learn/learning-round.ts';
+
+test('learning retry and exit are immutable named transitions', () => {
+  const initial: LearnSession = {
+    shuffle: false,
+    order: ['1', '2'],
+    idx: 1,
+    ans: { 1: ['A'], 2: ['B'] },
+    checked: { 1: true, 2: true },
+  };
+  const snapshot = structuredClone(initial);
+  const retry = retryWrong(initial, { 1: false, 2: true });
+  assert.deepEqual(initial, snapshot);
+  assert.deepEqual(retryWrong(initial, { 1: false, 2: true }), retry);
+  assert.deepEqual(retry.order, ['1']);
+  assert.deepEqual(retry.ans, { 2: ['B'] });
+  assert.deepEqual(retry.checked, { 2: true });
+  const resumed = exitRetry(retry);
+  assert.deepEqual(resumed.order, initial.order);
+  assert.equal(Object.hasOwn(resumed, 'fullOrder'), false);
+  assert.deepEqual(JSON.parse(JSON.stringify(resumed)), resumed);
+});
+
+test('exam model guards phases and preserves original snapshots', () => {
+  const intro = { phase: 'intro' as const, topic: 'old', size: '10' };
+  assert.deepEqual(changeExamDomains(intro, ['d1']), {
+    phase: 'intro',
+    size: '10',
+    domains: ['d1'],
+  });
+  assert.equal(clearExamAnswer(intro, '1'), null);
+  assert.equal(toggleExamFlag(intro, '1'), null);
+  const run: ExamRunSession = {
+    phase: 'run',
+    ids: ['1', '2'],
+    idx: 0,
+    start: 1,
+    ans: { 1: ['A'], 2: ['B'] },
+    flagged: ['1'],
+  };
+  const snapshot = structuredClone(run);
+  assert.equal(changeExamSize(run, '20'), null);
+  const cleared = clearExamAnswer(run, '1');
+  assert.ok(cleared?.phase === 'run');
+  assert.deepEqual(cleared.ans, { 2: ['B'] });
+  assert.deepEqual(clearExamAnswer(run, '1'), cleared);
+  assert.deepEqual(toggleExamFlag(run, '1'), { ...run, flagged: [] });
+  assert.deepEqual(run, snapshot);
+});

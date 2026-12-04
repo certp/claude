@@ -1,94 +1,63 @@
-import { produce } from 'immer';
 import { LayoutGrid, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { useState } from 'react';
 
-import type {
-  Certificate,
-  ReadableQuestionBank,
-  ExamRunSession,
-  ExamSession,
-} from '#/catalog/types.ts';
-import { useQuestionReader } from '#/catalog/useQuestionReader.ts';
+import type { Certificate, ReadableQuestionBank, ExamRunSession } from '#/catalog/types.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
-import { displayedQuestion } from '#/core/question-session.ts';
-import type { SessionAction } from '#/core/session-store.ts';
-import { useQuestionLanguage } from '#/core/useLanguagePreference.ts';
-import { QuestionMap, Progress, useCompactWorkspace } from '#/practice/PracticeLayout.tsx';
+import { QuestionMap, Progress } from '#/practice/PracticeLayout.tsx';
 import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
 import { QuestionFrame } from '#/practice/question/QuestionFrame.tsx';
 import { QuestionLoadError } from '#/practice/question/QuestionLoadError.tsx';
 import { QuestionDrawer } from '#/practice/QuestionDrawer.tsx';
-import { useKeyboard, useQuestionNavigation } from '#/practice/usePractice.ts';
 import { Button } from '#/ui/components/button.tsx';
 import { DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '#/ui/components/drawer.tsx';
 import { ConfirmDialog } from '#/ui/ConfirmDialog.tsx';
 import { Icon } from '#/ui/Icon.tsx';
 
-import { examProgress, exSel } from './exam-session.ts';
 import { ExamRunHeader } from './ExamRunHeader';
+import { useExamRun, type ExamRunActions } from './useExamRun';
 
 export function ExamRun({
   cert,
   bank,
   session: s,
-  update,
+  actions,
   onSubmit,
   pending,
 }: {
   cert: Certificate;
   bank: ReadableQuestionBank;
   session: ExamRunSession;
-  update: (action: SessionAction<ExamSession>) => boolean;
+  actions: ExamRunActions;
   onSubmit: () => void;
   pending: boolean;
 }) {
   const { t } = useUiTranslation();
-  const [preferredLanguage] = useQuestionLanguage();
-  const language = s.language ?? preferredLanguage;
-  const [confirm, setConfirm] = useState(false);
-  const mobile = useCompactWorkspace();
-  const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update);
-  const id = s.ids[s.idx],
-    n = s.ids.length;
-  const { question: rawQuestion, error, retry } = useQuestionReader(bank, id, false, language);
-  const q = rawQuestion ? displayedQuestion(rawQuestion, s) : null;
-  const selected = exSel(s, id);
-  const flagged = s.flagged ?? [];
-  const marked = flagged.includes(id);
-  const { items, answered, partial, left } = examProgress(bank, s);
-  const nextUnanswered = items.findIndex((item, index) => index !== s.idx && item.cls !== 'done');
-  const nextFlagged = items.findIndex((item, index) => index !== s.idx && item.flagged);
-
-  function toggleFlag() {
-    update((state) => {
-      if (state.phase !== 'run') return null;
-      return produce(state, (draft) => {
-        const flags = (draft.flagged ??= []);
-        const index = flags.indexOf(id);
-        if (index < 0) flags.push(id);
-        else flags.splice(index, 1);
-      });
-    });
-  }
-
-  function clearAnswer() {
-    update((state) => {
-      if (state.phase !== 'run') return null;
-      return produce(state, (draft) => {
-        delete draft.ans[id];
-      });
-    });
-  }
-
-  useKeyboard(
-    (e) => {
-      if (e.key === 'ArrowRight') go(s.idx + 1);
-      else if (e.key === 'ArrowLeft') go(s.idx - 1);
-      else if (/^[1-9]$/.test(e.key) && q?.o[+e.key - 1]) select(q.o[+e.key - 1].k);
-    },
-    pending || confirm || (mobile && mapOpen),
-  );
+  const {
+    confirm,
+    setConfirm,
+    mobile,
+    mapOpen,
+    setMapOpen,
+    card,
+    go,
+    select,
+    id,
+    n,
+    q,
+    error,
+    retry,
+    selected,
+    flagged,
+    marked,
+    items,
+    answered,
+    partial,
+    left,
+    nextUnanswered,
+    nextFlagged,
+    toggleFlag,
+    clearAnswer,
+  } = useExamRun(bank, s, actions, pending);
   const navigator = (
     <QuestionMap
       items={items}

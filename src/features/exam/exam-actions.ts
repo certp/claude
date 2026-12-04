@@ -1,5 +1,4 @@
 import { requireGrade } from '#/catalog/question-reader.ts';
-import { examCount } from '#/catalog/selectors.ts';
 import type {
   CertId,
   DisplayLanguage,
@@ -10,38 +9,25 @@ import type {
   ExamIntroSession,
   ExamResultSession,
 } from '#/catalog/types.ts';
-import { optionOrders } from '#/core/question-session.ts';
 import { KEY } from '#/core/storage.ts';
 import { memoryEvent } from '#/memory/history.ts';
 import type { ReportStorageError } from '#/memory/session-journal.ts';
 import { ensureMemorySession, saveMemoryTransition } from '#/memory/session-journal.ts';
 
+import {
+  createExamAttempt,
+  createExamIntro,
+  createExamRetry,
+  finishExamAttempt,
+} from './exam-session-model.ts';
 import { exSel } from './exam-session.ts';
-import { examSelection, scopedExamIds, retryExamIds } from './sampling.ts';
 
 export function startExam(
   bank: QuestionBank,
   session: ExamSession,
   language?: DisplayLanguage,
 ): ExamRunSession | null {
-  const cert = bank.cert;
-  const scope = examSelection(bank, session.domains, session.topic);
-  const size = session.size || 'OFFICIAL';
-  const count = examCount(size, scope.total, cert);
-  if (!count) return null;
-  const ids = scopedExamIds(cert, count, scope);
-
-  return {
-    domains: scope.domains,
-    size,
-    phase: 'run',
-    ...(language ? { language } : {}),
-    ids,
-    ans: {},
-    idx: 0,
-    start: Date.now(),
-    optionOrders: optionOrders(ids, bank),
-  };
+  return createExamAttempt(session, bank, language);
 }
 
 export function retryExam(
@@ -54,20 +40,8 @@ export function retryExam(
   if (session.phase !== 'result' || !session.wrong?.length) return null;
   const clean = ensureMemorySession(KEY(cert, 'exam'), session, report);
   if (!clean) return null;
-  const ids = retryExamIds(bank, clean.wrong);
 
-  return {
-    domains: clean.domains,
-    size: clean.size || '10',
-    phase: 'run',
-    ...(language ? { language } : {}),
-    ids,
-    ans: {},
-    idx: 0,
-    start: Date.now(),
-    practice: true,
-    optionOrders: optionOrders(ids, bank),
-  };
+  return createExamRetry(clean, bank, language);
 }
 
 export function retakeExam(
@@ -77,7 +51,7 @@ export function retakeExam(
 ): ExamIntroSession | null {
   const clean = ensureMemorySession(KEY(cert, 'exam'), session, report);
   if (!clean) return null;
-  return { phase: 'intro', domains: clean.domains, size: clean.size || 'OFFICIAL' };
+  return createExamIntro(clean);
 }
 
 export function submitExam(
@@ -92,22 +66,15 @@ export function submitExam(
   const key = KEY(cert, 'exam'),
     clean = ensureMemorySession(key, session, report);
   if (!clean) return null;
-  const wrong = clean.ids.filter((id) => !requireGrade(grades, id));
-  const end = Math.max(clean.start, submittedAt),
-    next: ExamResultSession = {
-      ...clean,
-      phase: 'result',
-      end,
-      correct: clean.ids.length - wrong.length,
-      wrong,
-    };
+  const next = finishExamAttempt(clean, grades, submittedAt);
+  if (!next) return null;
 
   return saveMemoryTransition(
     key,
     next,
     clean.ids
       .filter((id) => exSel(clean, id).length > 0)
-      .map((id) => memoryEvent(cert, id, requireGrade(grades, id), 'exam', end)),
+      .map((id) => memoryEvent(cert, id, requireGrade(grades, id), 'exam', next.end)),
     report,
   );
 }

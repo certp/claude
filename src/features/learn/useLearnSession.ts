@@ -1,4 +1,3 @@
-import { produce } from 'immer';
 import { useEffect, useMemo, useState } from 'react';
 
 import { hasSolution, requireGrade } from '#/catalog/question-reader.ts';
@@ -10,6 +9,7 @@ import { KEY } from '#/core/storage.ts';
 import { useExplanationLanguage, useStudyQuestionLanguage } from '#/core/useLanguagePreference.ts';
 import { useSessionOperation } from '#/core/useSessionOperation.ts';
 import { useMemoryFilterOptions, useMemoryNow } from '#/memory/useMemory.ts';
+import { createQuestionActions } from '#/practice/question-actions.ts';
 import { useKeyboard, useQuestionNavigation } from '#/practice/usePractice.ts';
 import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 
@@ -23,6 +23,7 @@ import {
   exitRetry,
 } from './learn-actions.ts';
 import { selectedDomains } from './learn-session';
+import { applyLearningFilters } from './learning-round.ts';
 
 export function useLearnSession(
   bank: ReadableQuestionBank,
@@ -35,7 +36,8 @@ export function useLearnSession(
   const [explanationLanguage] = useExplanationLanguage();
   const [reveal, setReveal] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update, reveal);
+  const navigation = useQuestionNavigation(createQuestionActions(bank, update, reveal));
+  const { mapOpen, setMapOpen, card, go, select } = navigation;
   const questions = bank.byId,
     n = s.order.length;
   const id = s.order[s.idx];
@@ -89,24 +91,13 @@ export function useLearnSession(
     }, 'learn.checkError');
   }
 
-  function reorder(rnd: boolean, patch: Partial<LearnSession> = {}, force = false) {
-    update((state) => changeOrder(bank, { ...state, ...patch }, rnd, force));
+  function reorder(rnd: boolean, force = false) {
+    update((state) => changeOrder(bank, state, rnd, force));
     setMapOpen(false);
   }
 
   function applyFilters(domains: string[], memoryFilters: string[]) {
-    if (
-      update((state) => {
-        const next = produce(state, (draft) => {
-          draft.domains = domains;
-          draft.memoryFilters = memoryFilters;
-          delete draft.topic;
-          delete draft.memoryFilter;
-        });
-
-        return changeOrder(bank, next, state.shuffle, true);
-      })
-    ) {
+    if (update((state) => applyLearningFilters(bank, state, domains, memoryFilters))) {
       setReveal(false);
       setMapOpen(false);
     }
