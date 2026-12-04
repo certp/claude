@@ -32,10 +32,23 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
+      # Closed stacked PRs can use this workflow before the Rust tools reach main.
+      # Always execute cleanup code from the trusted default branch, not the PR.
       - name: Set up pinned Rust toolchain
+        if: hashFiles('tools/ci/Cargo.toml') != ''
         run: rustup toolchain install
       - name: Build native CI tools
+        if: hashFiles('tools/ci/Cargo.toml') != ''
         run: |
           cargo fetch --manifest-path tools/ci/Cargo.toml --locked
           cargo build --manifest-path tools/ci/Cargo.toml --release --locked --offline --bin ci-tools
-      - run: tools/ci/target/release/ci-tools vercel-cleanup
+      - name: Run native preview cleanup
+        if: hashFiles('tools/ci/Cargo.toml') != ''
+        run: tools/ci/target/release/ci-tools vercel-cleanup
+      - uses: actions/setup-node@v7
+        if: hashFiles('tools/ci/Cargo.toml') == ''
+        with:
+          node-version-file: .node-version
+      - name: Run default-branch preview cleanup before Rust migration lands
+        if: hashFiles('tools/ci/Cargo.toml') == ''
+        run: node scripts/vercel/cleanup.ts
