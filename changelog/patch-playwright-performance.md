@@ -1,1 +1,0 @@
-- [#118] Optimize Playwright CI with a shared Chromium/Firefox synthetic job, two native WebKit shards, a consolidated private smoke job, configurable CI workers and privacy-safe performance summaries; reject diagnostic probe timeouts, upgrade Playwright to 1.65.2 with its matching Ubuntu 26.04 container, and update checkout and setup-node to v7 on ubuntu-latest.

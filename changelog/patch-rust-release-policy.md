@@ -1,1 +1,0 @@
-- [#126] Migrate release policy, synthetic fixtures, question-bank materialization, private diagnostics filtering, static build orchestration, deployment seals and preview lifecycle to Rust 1.100.1; reuse native binaries across CI and retain private-engine adapters and safety regression coverage.

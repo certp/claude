@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.2
+
+- [#118] Optimize Playwright CI with a shared Chromium/Firefox synthetic job, two native WebKit shards, a consolidated private smoke job, configurable CI workers and privacy-safe performance summaries; reject diagnostic probe timeouts, upgrade Playwright to 1.65.2 with its matching Ubuntu 26.04 container, and update checkout and setup-node to v7 on ubuntu-latest.
+- [#128] Sync question bank v7.3.12 with clearer bilingual Associate Foundations explanations.
+- [#126] Migrate release policy, synthetic fixtures, question-bank materialization, private diagnostics filtering, static build orchestration, deployment seals and preview lifecycle to Rust 1.100.1; reuse native binaries across CI and retain private-engine adapters and safety regression coverage.
+- [#126] Include worker optimization from PR #127: Move rich-text parsing to Rust WebAssembly with explicit live-buffer cleanup; reuse segmenters and exact per-render Canvas metrics. Enable cancellation-aware adaptive surface dispatch (8 to 2), guard missing cancellation acknowledgements, and preserve review scroll position. Retain cross-browser exact pixel/geometry parity and renderer/orchestration benchmarks; retire unsuccessful readback experiments.
+
 ## 0.10.1
 
 - [#122] Enforce actual pull request numbers in changelog entries and automate compliant question syncs.
