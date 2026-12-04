@@ -139,3 +139,31 @@ test('selection offsets survive collapsed whitespace across inline runs', () => 
     assert.ok(boxes.every((box) => box.start >= 0 && box.end <= source.length));
   }
 });
+
+test('paragraph geometry follows source breaks rather than wrapped lines', () => {
+  const paragraphs = ['One e\u0301 Việt and two. Another sentence.', 'Second 日本語 paragraph.'];
+  const runs = richTextRuns('<p>' + paragraphs[0] + '</p><p>' + paragraphs[1] + '</p>');
+  const source = runs.map((run) => run.text).join('');
+
+  const measure = (text: string) => Array.from(text).length * 8;
+
+  for (const width of [32, 240]) {
+    const { fragments } = layoutTextRuns(runs, { ...request, width }, measure);
+    const boxes = textGeometry(fragments, source, 24, measure);
+    for (const paragraph of paragraphs) {
+      const start = source.indexOf(paragraph);
+      const end = start + paragraph.length;
+      const members = boxes.filter((box) => box.start >= start && box.end <= end);
+      assert.ok(members.length > 0);
+      for (const box of members) assert.deepEqual(box.paragraph, { start, end });
+      if (width === 32) assert.ok(rangeBoxes(boxes, { start, end }).length > 1);
+      assert.equal(
+        copyQuestionContent(
+          { ...fixture, q: '<p>' + paragraphs[0] + '</p><p>' + paragraphs[1] + '</p>' },
+          { copy: 'selection', section: 'stem', order: ['a'], start, end },
+        ),
+        paragraph,
+      );
+    }
+  }
+});

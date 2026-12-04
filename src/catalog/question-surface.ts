@@ -38,6 +38,7 @@ export type GlyphBox = TextRange & {
   width: number;
   height: number;
   word: TextRange;
+  paragraph: TextRange;
 };
 
 export type SurfaceFrame = {

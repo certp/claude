@@ -1,5 +1,5 @@
 import { Check, Copy, Highlighter, X } from 'lucide-react';
-import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -15,6 +15,8 @@ import { useUiTranslation } from '#/core/i18n.ts';
 import { writeProtectedClipboard } from '#/ui/clipboard.ts';
 import { Button } from '#/ui/components/button.tsx';
 import { overlayContainer } from '#/ui/components/overlay-container.ts';
+
+const SELECTION_START = 'protected-selection-start';
 
 type Geometry = { width: number; height: number; boxes: GlyphBox[] };
 type Selection = { anchor: number; focus: number; handles: boolean };
@@ -47,11 +49,12 @@ export function SurfaceSelection({
   );
   const gesture = useRef<Gesture | null>(null);
   const suppressClick = useRef(false);
+  const pointerType = useRef('');
   const copying = useRef<AbortController>(null);
   const [selection, setSelection] = useState<Selection>();
   const [marks, setMarks] = useState<TextRange[]>([]);
   const [dragging, setDragging] = useState(false);
-  const [position, setPosition] = useState<{ left: number; top: number }>();
+  const [position, setPosition] = useState<{ left: number; top: number; visible: boolean }>();
   const [feedback, setFeedback] = useState<'idle' | 'pending' | 'copied' | 'error'>('idle');
   const range = selection ? orderedRange(selection.anchor, selection.focus) : undefined;
   const active = range && range.start !== range.end ? range : undefined;
@@ -61,18 +64,28 @@ export function SurfaceSelection({
   const end = active && geometry.boxes.find((box) => box.end === active.end);
 
   useEffect(() => {
-    function outside(event: PointerEvent) {
+    function outside(event: Event) {
       const target = event.target;
       if (!(target instanceof Node)) return;
       if (host.current?.contains(target) || toolbar.current?.contains(target)) return;
+      if (
+        event instanceof window.MouseEvent &&
+        (event.clientX >= document.documentElement.clientWidth ||
+          event.clientY >= document.documentElement.clientHeight)
+      )
+        return;
       suppressClick.current = false;
       setSelection(undefined);
       setFeedback('idle');
     }
 
-    document.addEventListener('pointerdown', outside, true);
+    // A touch pointerdown can become a page swipe, and a scrollbar press can
+    // become a scroll. Only a completed click or a new selection dismisses.
+    document.addEventListener('click', outside, true);
+    document.addEventListener(SELECTION_START, outside);
     return () => {
-      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('click', outside, true);
+      document.removeEventListener(SELECTION_START, outside);
       clearTimeout(gesture.current?.timer);
       copying.current?.abort();
     };
@@ -87,36 +100,81 @@ export function SurfaceSelection({
     function reposition() {
       const rect = host.current?.getBoundingClientRect();
       if (!rect || !toolbar.current) return;
-      const first = rangeBoxes(geometry.boxes, currentRange)[0];
-      if (!first) return;
       const scale = rect.width / geometry.width;
       const verticalScale = rect.height / geometry.height;
       const size = toolbar.current.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const topEdge = viewport?.offsetTop ?? 0;
+      const leftEdge = viewport?.offsetLeft ?? 0;
+      const bottomEdge = topEdge + (viewport?.height ?? innerHeight);
+      const rightEdge = leftEdge + (viewport?.width ?? innerWidth);
+      const first = rangeBoxes(geometry.boxes, currentRange).find(
+        (box) =>
+          rect.top + (box.y + box.height) * verticalScale > topEdge &&
+          rect.top + box.y * verticalScale < bottomEdge &&
+          rect.left + (box.x + box.width) * scale > leftEdge &&
+          rect.left + box.x * scale < rightEdge,
+      );
+      if (!first) {
+        setPosition({ left: 0, top: 0, visible: false });
+        return;
+      }
       const y = rect.top + first.y * verticalScale;
-      const left = Math.max(8, Math.min(innerWidth - size.width - 8, rect.left + first.x * scale));
+      const left = Math.max(
+        leftEdge + 8,
+        Math.min(rightEdge - size.width - 8, rect.left + first.x * scale),
+      );
       const above = y - size.height - 8;
       const below = y + first.height * verticalScale + 12;
-      const top = Math.max(8, Math.min(innerHeight - size.height - 8, above >= 8 ? above : below));
-      setPosition({ left, top });
+      const top = Math.max(
+        topEdge + 8,
+        Math.min(bottomEdge - size.height - 8, above >= topEdge + 8 ? above : below),
+      );
+      setPosition({ left, top, visible: true });
     }
 
     reposition();
     window.addEventListener('scroll', reposition, true);
     window.addEventListener('resize', reposition);
+    window.visualViewport?.addEventListener('scroll', reposition);
+    window.visualViewport?.addEventListener('resize', reposition);
 
     return () => {
       window.removeEventListener('scroll', reposition, true);
       window.removeEventListener('resize', reposition);
+      window.visualViewport?.removeEventListener('scroll', reposition);
+      window.visualViewport?.removeEventListener('resize', reposition);
     };
   }, [geometry, activeStart, activeEnd, dragging]);
 
-  function point(event: ReactPointerEvent) {
+  function point(event: Pick<MouseEvent, 'clientX' | 'clientY'>) {
     const rect = host.current!.getBoundingClientRect();
 
     return {
       x: ((event.clientX - rect.left) * geometry.width) / rect.width,
       y: ((event.clientY - rect.top) * geometry.height) / rect.height,
     };
+  }
+
+  function claimSelection() {
+    host.current?.dispatchEvent(new Event(SELECTION_START, { bubbles: true }));
+    setFeedback('idle');
+  }
+
+  function selectRepeatedClick(event: MouseEvent<HTMLSpanElement>) {
+    if (pointerType.current !== 'mouse' || event.button !== 0 || event.detail < 2) return;
+    if (event.target instanceof Element && event.target.closest('[data-selection-handle]')) return;
+    const { x, y } = point(event);
+    const box = nearestGlyph(geometry.boxes, x, y);
+    if (!box) return;
+    if (event.type === 'mousedown') {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    claimSelection();
+    host.current?.focus({ preventScroll: true });
+    const unit = event.detail >= 3 ? box.paragraph : box.word;
+    setSelection({ anchor: unit.start, focus: unit.end, handles: false });
   }
 
   function begin(event: ReactPointerEvent, handle?: 'start' | 'end') {
@@ -126,6 +184,7 @@ export function SurfaceSelection({
     const target = host.current;
     if (!box || !target) return;
     suppressClick.current = false;
+    pointerType.current = event.pointerType;
     const touch = event.pointerType === 'touch';
     const current: Gesture = {
       pointer: event.pointerId,
@@ -150,9 +209,8 @@ export function SurfaceSelection({
       setDragging(true);
       return;
     }
-    setSelection(undefined);
-    // Do not cancel or retarget a normal answer click. Capture only once a
-    // mouse drag or touch long press actually becomes a text selection.
+    // Keep any existing range until a click or a new selection is confirmed.
+    // A pointerdown alone is not evidence that the user wants to clear it.
     if (touch) {
       current.timer = setTimeout(() => {
         if (gesture.current !== current || current.moved) return;
@@ -162,16 +220,14 @@ export function SurfaceSelection({
         // Touch normally already has implicit capture.
         if (!target.hasPointerCapture(current.pointer)) target.setPointerCapture(current.pointer);
         target.focus({ preventScroll: true });
+        claimSelection();
         setSelection({ anchor: box.word.start, focus: box.word.end, handles: current.handles });
       }, 450);
     } else {
       // Capture on the original text target; a simple click still bubbles to the
       // choice. This also preserves a drag that immediately leaves the text.
       target.setPointerCapture(event.pointerId);
-      if (!withinChoice) {
-        event.preventDefault();
-        target.focus({ preventScroll: true });
-      }
+      if (!withinChoice) target.focus({ preventScroll: true });
     }
   }
 
@@ -187,6 +243,7 @@ export function SurfaceSelection({
       if (current.touch) return;
       current.selecting = true;
       suppressClick.current = true;
+      claimSelection();
       host.current?.focus({ preventScroll: true });
     }
     const box = nearestGlyph(geometry.boxes, x, y);
@@ -217,6 +274,9 @@ export function SurfaceSelection({
     if (!active || copying.current) return;
     const controller = new AbortController();
     copying.current = controller;
+    // Disabling the focused Copy button can move focus to the document body.
+    // Keep keyboard ownership on the selected surface during async clipboard writes.
+    host.current?.focus({ preventScroll: true });
     setFeedback('pending');
     try {
       await writeProtectedClipboard(() => read(active, controller.signal), controller.signal);
@@ -233,7 +293,8 @@ export function SurfaceSelection({
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c' && active) {
       event.preventDefault();
       void copy();
-    } else if (event.key === 'Escape') {
+    } else if (event.key === 'Escape' && active) {
+      event.preventDefault();
       setSelection(undefined);
     } else if (event.shiftKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault();
@@ -243,8 +304,10 @@ export function SurfaceSelection({
         event.key === 'ArrowRight'
           ? boundaries.find((index) => index > focus)
           : [...boundaries].reverse().find((index) => index < focus);
-      if (next !== undefined)
+      if (next !== undefined) {
+        claimSelection();
         setSelection({ anchor: selection?.anchor ?? focus, focus: next, handles: false });
+      }
     }
   }
 
@@ -269,20 +332,26 @@ export function SurfaceSelection({
         onPointerDown={(event) => begin(event)}
         onPointerMove={move}
         onPointerUp={finish}
-        onPointerCancel={(event) => {
-          finish(event);
-          setSelection(undefined);
-        }}
+        onPointerCancel={finish}
         onLostPointerCapture={finish}
         onPointerLeave={(event) => {
           if (!host.current?.hasPointerCapture(event.pointerId)) finish(event);
         }}
         onClick={(event) => {
-          if (!suppressClick.current) return;
-          suppressClick.current = false;
-          event.preventDefault();
-          event.stopPropagation();
+          if (suppressClick.current) {
+            suppressClick.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          if (pointerType.current === 'mouse' && event.detail >= 2) {
+            selectRepeatedClick(event);
+            return;
+          }
+          setSelection(undefined);
+          setFeedback('idle');
         }}
+        onMouseDown={selectRepeatedClick}
         onContextMenu={(event) => event.preventDefault()}
         onKeyDown={(event) => {
           if (withinChoice && (event.key === 'Enter' || event.key === ' ')) return;
@@ -344,7 +413,11 @@ export function SurfaceSelection({
             aria-label={label}
             data-selection-toolbar
             className="fixed z-50 inline-flex touch-manipulation items-center rounded-lg border border-line bg-surface p-1 shadow-lg"
-            style={{ left: position?.left ?? 8, top: position?.top ?? 8 }}
+            style={{
+              left: position?.left ?? 8,
+              top: position?.top ?? 8,
+              visibility: position?.visible ? 'visible' : 'hidden',
+            }}
             onPointerDown={(event) => event.stopPropagation()}
             onPointerUp={(event) => event.stopPropagation()}
             onTouchStart={(event) => {

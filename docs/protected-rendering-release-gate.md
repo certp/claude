@@ -21,6 +21,8 @@ WASM and explicit secure zeroization are deferred to a separate Phase 5 PR. They
 
 ## Selection interaction verification
 
-- Mouse: tap/click and deselect, drag forward/backward, drag off the text bounds, adjust selection handles, keyboard copy and Escape; no answer mutation from a selection or toolbar action.
-- Touch: short tap, scroll/swipe, long press, handle drag, tap outside, and tap another option. Run cross-engine emulated touch taps and Chromium CDP touch sequences in CI. Emulation is not a substitute for real iOS Safari and Android Chrome testing.
+- Mouse: click and deselect, double-click a word, triple-click a logical paragraph including wrapped lines, wheel/trackpad scroll with an active range, scrollbar interaction, drag forward/backward, drag off the text bounds, no mouse selection handles, keyboard copy and Escape; no answer mutation from drag or toolbar actions. Double-click on an enabled choice may also activate its ordinary immediate click (documented limitation).
+- Touch: short tap, scroll/swipe with and without an active range, long press, handle drag, tap outside, and tap another option. Run cross-engine emulated touch taps and Chromium CDP touch sequences in CI. Emulation is not a substitute for real iOS Safari and Android Chrome testing.
 - Confirm locked choices remain selectable but not answerable, selection does not introduce a toggle, and language switching/resize does not leak or mismatch the bitmap.
+
+- Review the [native selection parity checklist](native-text-selection-parity.md) on every selection change; keep limitations explicit and record test evidence before marking a behavior verified. Do not claim complete native parity while any limitation remains.
