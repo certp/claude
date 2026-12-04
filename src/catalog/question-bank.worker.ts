@@ -6,14 +6,14 @@ import {
   type QuestionRecord,
 } from './protected-question-bank';
 import { gradeQuestions, readQuestionView, type QuestionSource } from './question-reader';
-import { isCopyRequest, isSurfaceFrame, releaseSurfaceFrame } from './question-surface';
+import { isCopyRequest } from './question-surface';
 import {
   copyQuestionContent,
   describeQuestion,
   renderQuestionSurface,
 } from './question-surface.worker';
-import { wire, type WireMessage } from './question-worker-protocol';
-import type { WorkerRequest, WorkerResponse, WorkerValue } from './question-worker-protocol';
+import type { WorkerRequest, WireMessage, WorkerResponse, WorkerValue } from './question-worker-protocol';
+import { serveWorkerRequests } from './question-worker-server';
 import { initializeSurfaceParser } from './surface-parser';
 import type { CertId } from './types';
 
@@ -27,7 +27,6 @@ const sources = {
 };
 
 const banks = new Map<CertId, Promise<QuestionSource>>();
-const operations = new Map<number, AbortController>();
 
 async function loadChunk(name: string) {
   const url = new URL(import.meta.env.BASE_URL + 'banks/' + name, globalThis.location.origin);
@@ -120,40 +119,4 @@ const scope = globalThis as unknown as {
   onmessage: (event: MessageEvent<WireMessage>) => void;
   postMessage: (response: WorkerResponse, transfer?: Transferable[]) => void;
 };
-scope.onmessage = ({ data: encoded }) => {
-  let data;
-  try {
-    data = wire.decode(encoded);
-  } catch {
-    return;
-  }
-  if ('cancel' in data) {
-    const controller = operations.get(data.cancel);
-    if (controller) {
-      controller.abort();
-      // Acknowledge cancellation so the transport can dispatch the next surface.
-      // An aborted operation will not publish its eventual result.
-      scope.postMessage({ requestId: data.cancel, error: 'bank.readError' });
-    }
-    return;
-  }
-  const controller = new AbortController();
-  operations.set(data.requestId, controller);
-  void handle(data, controller.signal)
-    .then(
-      (value) => {
-        if (controller.signal.aborted) {
-          if (isSurfaceFrame(value)) releaseSurfaceFrame(value);
-          return;
-        }
-        if (isSurfaceFrame(value))
-          scope.postMessage({ requestId: data.requestId, value }, [value.pixels.buffer]);
-        else scope.postMessage({ requestId: data.requestId, value });
-      },
-      () => {
-        if (!controller.signal.aborted)
-          scope.postMessage({ requestId: data.requestId, error: 'bank.readError' });
-      },
-    )
-    .finally(() => operations.delete(data.requestId));
-};
+serveWorkerRequests(scope, handle);
