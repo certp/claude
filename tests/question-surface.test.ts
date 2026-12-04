@@ -370,3 +370,34 @@ test('surface transport drops queued renders and keeps other operations responsi
   assert.equal(await b, 'second');
   assert.equal(await latest, 'latest');
 });
+
+test('cancelled surface without acknowledgement cannot permanently occupy a dispatch slot', async () => {
+  vi.useFakeTimers();
+  try {
+    const instance = {
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+      onmessage: undefined as ((event: { data: unknown }) => void) | undefined,
+    };
+    const transport = createWorkerTransport(() => instance as unknown as Worker, 100, 1);
+    const message = {
+      cert: 'ccaf',
+      operation: 'question',
+      id: 'fixture',
+      reveal: false,
+      language: 'en',
+      presentation: request,
+    } as const;
+    const controller = new AbortController();
+    const response = transport.request(message, controller.signal);
+    await Promise.resolve();
+    assert.equal(instance.postMessage.mock.calls.length, 1);
+    const cancelled = assert.rejects(response);
+    controller.abort();
+    await cancelled;
+    await vi.advanceTimersByTimeAsync(100);
+    assert.equal(instance.terminate.mock.calls.length, 1);
+  } finally {
+    vi.useRealTimers();
+  }
+});

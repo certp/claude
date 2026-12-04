@@ -4,9 +4,10 @@ import {
   type SurfaceRequest,
 } from '../../src/catalog/question-surface';
 import type { WorkerRequest } from '../../src/catalog/question-worker-protocol';
+import type { SurfaceConcurrency } from '../../src/catalog/surface-concurrency';
 import { createWorkerTransport } from '../../src/catalog/worker-transport';
 
-const modes = [Infinity, 1, 2, 4, 8];
+const modes: SurfaceConcurrency[] = [Infinity, 1, 2, 4, 8, 'adaptive'];
 const workloads = ['steady', 'navigation', 'language', 'resize'] as const;
 type Workload = (typeof workloads)[number];
 type Counts = { started: number; rendered: number; cancelled: number };
@@ -27,7 +28,7 @@ function percentile(values: number[], fraction: number) {
   return sorted[Math.ceil(sorted.length * fraction) - 1];
 }
 
-async function setup(code: string, bytes: number[], limit: number) {
+async function setup(code: string, bytes: number[], limit: SurfaceConcurrency) {
   const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
   const worker = new Worker(url);
   const channel = new MessageChannel();
@@ -182,6 +183,8 @@ async function benchmark(code: string, bytes: number[]) {
       for (let round = 0; round < 4; round++) {
         for (let offset = 0; offset < modes.length; offset++) {
           const index = (round + offset) % modes.length;
+          // Keep adaptive policy state from leaking between independent trials.
+          if (modes[index] === 'adaptive') await delay(100);
           cases[index].push(await runCase(instances[index], workload));
         }
       }
@@ -189,7 +192,7 @@ async function benchmark(code: string, bytes: number[]) {
         const latencies = runs.flatMap((run) => run.finalLatencies);
         results.push({
           workload,
-          limit: Number.isFinite(modes[index]) ? modes[index] : 'unlimited',
+          limit: modes[index] === Infinity ? 'unlimited' : modes[index],
           rounds: runs.length,
           finalFrames: latencies.length,
           submitted: runs.reduce((sum, run) => sum + run.submitted, 0),

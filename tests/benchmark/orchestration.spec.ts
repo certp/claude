@@ -62,7 +62,8 @@ test('profile surface transport under synthetic navigation, language and resize 
     { worker, bytes: Array.from(bytes) },
   );
   console.log('SURFACE_ORCHESTRATION_BENCH ' + browserName + ' ' + JSON.stringify(metrics));
-  expect(metrics).toHaveLength(20);
+  expect(metrics).toHaveLength(24);
+  expect(metrics.filter((result) => result.limit === 'adaptive')).toHaveLength(4);
   for (const result of metrics) {
     expect(result).toMatchObject({ rounds: 4, finalFrames: 20 });
     expect(result.droppedBeforeDispatch).toBeGreaterThanOrEqual(0);

@@ -6,6 +6,8 @@ import {
   type WorkerValue,
 } from './question-worker-protocol';
 
+import { createSurfaceConcurrency, type SurfaceConcurrency } from './surface-concurrency';
+
 const REQUEST_TIMEOUT = 30_000;
 const MAX_SURFACE_REQUESTS = 2;
 
@@ -18,22 +20,24 @@ type PendingRequest = {
 export function createWorkerTransport(
   createWorker: () => Worker,
   timeout = REQUEST_TIMEOUT,
-  maxSurfaceRequests = MAX_SURFACE_REQUESTS,
+  maxSurfaceRequests: SurfaceConcurrency = MAX_SURFACE_REQUESTS,
 ) {
   let worker: Worker | undefined;
   let sequence = 0;
   const pending = new Map<number, PendingRequest>();
   const queued = new Map<number, () => void>();
   const rendering = new Set<number>();
+  const cancellationTimers = new Map<number, ReturnType<typeof setTimeout>>();
+  const concurrency = createSurfaceConcurrency(maxSurfaceRequests);
   let scheduled = false;
 
   function scheduleSurfaces() {
-    if (scheduled || !queued.size || rendering.size >= maxSurfaceRequests) return;
+    if (scheduled || !queued.size || rendering.size >= concurrency.limit()) return;
     scheduled = true;
     queueMicrotask(() => {
       scheduled = false;
       for (const [id, send] of queued) {
-        if (rendering.size >= maxSurfaceRequests) break;
+        if (rendering.size >= concurrency.limit()) break;
         queued.delete(id);
         rendering.add(id);
         send();
@@ -42,9 +46,14 @@ export function createWorkerTransport(
   }
 
   function settle(requestId: number, result: WorkerResponse) {
-    rendering.delete(requestId);
-    scheduleSurfaces();
+    const wasRendering = rendering.delete(requestId);
+    const timer = cancellationTimers.get(requestId);
+    clearTimeout(timer);
+    cancellationTimers.delete(requestId);
     const entry = pending.get(requestId);
+    if (wasRendering && entry && 'value' in result && isSurfaceFrame(result.value))
+      concurrency.completed();
+    scheduleSurfaces();
     if (!entry) {
       if ('value' in result && isSurfaceFrame(result.value)) releaseSurfaceFrame(result.value);
       return;
@@ -66,6 +75,9 @@ export function createWorkerTransport(
     pending.clear();
     queued.clear();
     rendering.clear();
+    for (const timer of cancellationTimers.values()) clearTimeout(timer);
+    cancellationTimers.clear();
+    concurrency.reset();
   }
 
   function getWorker() {
@@ -105,8 +117,20 @@ export function createWorkerTransport(
         pending.delete(requestId);
         entry.cleanup();
         reject(signal?.reason ?? new DOMException('Request cancelled', 'AbortError'));
+        if (surface) concurrency.cancelled();
         if (queued.delete(requestId)) return;
         if (surface && !rendering.has(requestId)) return;
+        if (surface) {
+          // The caller's timeout has been cleared, but the dispatch slot still
+          // belongs to this request until a response or cancellation acknowledgement.
+          cancellationTimers.set(
+            requestId,
+            setTimeout(
+              () => reset(instance, new Error('Question worker cancellation timed out')),
+              timeout,
+            ),
+          );
+        }
         try {
           instance.postMessage(wire.encode({ cancel: requestId }));
         } catch {
@@ -140,7 +164,7 @@ export function createWorkerTransport(
         }
       };
 
-      if (surface && Number.isFinite(maxSurfaceRequests)) {
+      if (surface && maxSurfaceRequests !== Infinity) {
         queued.set(requestId, send);
         scheduleSurfaces();
       } else {
