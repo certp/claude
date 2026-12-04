@@ -1,6 +1,11 @@
 import { isSurfaceRequest } from '../../src/catalog/question-surface';
 import { renderQuestionSurface } from '../../src/catalog/question-surface.worker';
-import type { WireMessage, WorkerRequest, WorkerResponse, WorkerValue } from '../../src/catalog/question-worker-protocol';
+import type {
+  WireMessage,
+  WorkerRequest,
+  WorkerResponse,
+  WorkerValue,
+} from '../../src/catalog/question-worker-protocol';
 import { serveWorkerRequests } from '../../src/catalog/question-worker-server';
 import { initializeSurfaceParser } from '../../src/catalog/surface-parser';
 import type { QuestionView } from '../../src/catalog/types';
@@ -31,7 +36,7 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
       id: request.id,
       topic: 'd1',
       m: 1,
-      q: '<p>' + content.repeat(5) + '<b>Sample.</b></p>',
+      q: '<p>' + request.id + ': ' + content.repeat(5) + '<b>Sample.</b></p>',
       o: ['a', 'b', 'c', 'd'].map((k) => ({ k, h: '<p>' + content.repeat(2) + '</p>' })),
     };
     const frame = renderQuestionSurface(view, request.presentation);

@@ -1,5 +1,10 @@
 import { isSurfaceFrame, isSurfaceRequest, releaseSurfaceFrame } from './question-surface';
-import { wire, type WorkerRequest, type WorkerResponse, type WorkerValue } from './question-worker-protocol';
+import {
+  wire,
+  type WorkerRequest,
+  type WorkerResponse,
+  type WorkerValue,
+} from './question-worker-protocol';
 
 const REQUEST_TIMEOUT = 30_000;
 const MAX_SURFACE_REQUESTS = 2;

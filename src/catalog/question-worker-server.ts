@@ -1,5 +1,11 @@
 import { isSurfaceFrame, releaseSurfaceFrame } from './question-surface';
-import { wire, type WireMessage, type WorkerRequest, type WorkerResponse, type WorkerValue } from './question-worker-protocol';
+import {
+  wire,
+  type WireMessage,
+  type WorkerRequest,
+  type WorkerResponse,
+  type WorkerValue,
+} from './question-worker-protocol';
 
 type WorkerScope = {
   onmessage: (event: MessageEvent<WireMessage>) => void;

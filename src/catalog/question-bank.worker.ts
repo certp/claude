@@ -12,7 +12,12 @@ import {
   describeQuestion,
   renderQuestionSurface,
 } from './question-surface.worker';
-import type { WorkerRequest, WireMessage, WorkerResponse, WorkerValue } from './question-worker-protocol';
+import type {
+  WorkerRequest,
+  WireMessage,
+  WorkerResponse,
+  WorkerValue,
+} from './question-worker-protocol';
 import { serveWorkerRequests } from './question-worker-server';
 import { initializeSurfaceParser } from './surface-parser';
 import type { CertId } from './types';

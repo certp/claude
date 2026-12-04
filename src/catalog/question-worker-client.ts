@@ -1,9 +1,9 @@
 import { createQuestionReader } from './question-reader';
-import {
-  type TextRange,
-  type QuestionPresentation,
-  type SurfaceRequest,
-  type SurfaceFrame,
+import type {
+  TextRange,
+  QuestionPresentation,
+  SurfaceRequest,
+  SurfaceFrame,
 } from './question-surface';
 import type {
   CertId,

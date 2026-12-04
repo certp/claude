@@ -1,4 +1,8 @@
-import { releaseSurfaceFrame, type SurfaceFrame, type SurfaceRequest } from '../../src/catalog/question-surface';
+import {
+  releaseSurfaceFrame,
+  type SurfaceFrame,
+  type SurfaceRequest,
+} from '../../src/catalog/question-surface';
 import type { WorkerRequest } from '../../src/catalog/question-worker-protocol';
 import { createWorkerTransport } from '../../src/catalog/worker-transport';
 
@@ -26,12 +30,13 @@ function percentile(values: number[], fraction: number) {
 async function setup(code: string, bytes: number[], limit: number) {
   const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
   const worker = new Worker(url);
-  URL.revokeObjectURL(url);
   const channel = new MessageChannel();
   const ready = receive<string>(channel.port1);
   const input = Uint8Array.from(bytes).buffer;
   worker.postMessage({ bytes: input, port: channel.port2 }, [input, channel.port2]);
-  if ((await ready) !== 'ready') throw new Error('Synthetic worker initialization failed');
+  const initialized = await ready;
+  URL.revokeObjectURL(url);
+  if (initialized !== 'ready') throw new Error('Synthetic worker initialization failed');
 
   return {
     worker,
@@ -47,10 +52,7 @@ async function snapshot(port: MessagePort) {
   return result;
 }
 
-async function runCase(
-  instance: Awaited<ReturnType<typeof setup>>,
-  workload: Workload,
-) {
+async function runCase(instance: Awaited<ReturnType<typeof setup>>, workload: Workload) {
   const before = await snapshot(instance.port);
   const canvases = Array.from({ length: 5 }, () => document.createElement('canvas'));
   const finalLatencies: number[] = [];
