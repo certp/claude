@@ -66,7 +66,11 @@ const variants: Variant[] = [
   },
   { name: 'combined', parse: richTextRuns, options: { cacheMetrics: true, readFrequently: true } },
   { name: 'typescriptCache', parse: referenceRichTextRuns, options: { cacheMetrics: true } },
-  { name: 'copyReadback', parse: richTextRuns, options: { cacheMetrics: true, copyReadback: true } },
+  {
+    name: 'copyReadback',
+    parse: richTextRuns,
+    options: { cacheMetrics: true, copyReadback: true },
+  },
 ];
 
 function renderBatch(variant: Variant, instrumented = false) {
