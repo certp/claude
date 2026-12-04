@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { seedSelectionRound } from './selection-fixture';
+import { firstLinePoint, seedSelectionRound } from './selection-fixture';
 
 test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
@@ -35,7 +35,7 @@ test('native browser touch sequences distinguish long press, handle drag and scr
   const choice = page.locator('#main-slot [data-opt]').first();
   const text = choice.locator('[data-selection-overlay]').first();
   const toolbar = page.locator('[data-selection-toolbar]');
-  await text.scrollIntoViewIfNeeded();
+  await firstLinePoint(text);
   const cdp = await page.context().newCDPSession(page);
 
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
@@ -66,15 +66,43 @@ test('native browser touch sequences distinguish long press, handle drag and scr
   await touch('touchEnd');
   await expect(toolbar).toBeVisible();
   await expect(choice).toHaveAttribute('aria-pressed', 'false');
+  const selected = text.locator('[data-selection-active]');
+  await expect(selected.first()).toBeVisible();
+  const count = await selected.count();
+
+  async function swipeText() {
+    await firstLinePoint(text);
+    const swipe = (await text.boundingBox())!;
+    const before = await page.evaluate(() => window.scrollY);
+    const direction = await page.evaluate(() =>
+      window.scrollY < document.documentElement.scrollHeight - innerHeight - 140 ? -1 : 1,
+    );
+    await touch('touchStart', swipe.x + 15, swipe.y + 10);
+    for (let step = 1; step <= 5; step++)
+      await touch('touchMove', swipe.x + 15, swipe.y + 10 + direction * step * 25);
+    await touch('touchEnd');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).not.toBe(before);
+    await expect(choice).toHaveAttribute('aria-pressed', 'false');
+    await firstLinePoint(text);
+  }
+
+  // The swipe must not clear the active range before the user marks it.
+  await swipeText();
+  await expect(selected).toHaveCount(count);
   const highlight = toolbar.locator('[data-selection-highlight]');
   await expect(highlight).toBeVisible();
   await highlight.tap();
-  await expect(text.locator('[data-selection-mark]').first()).toBeVisible();
+  const saved = text.locator('[data-selection-mark]');
+  await expect(saved.first()).toBeVisible();
+  const marks = await saved.count();
   await expect(toolbar).toHaveCount(0);
-  await expect(choice).toHaveAttribute('aria-pressed', 'false');
 
+  // A committed highlight also survives a second native touch swipe.
+  await swipeText();
+  await expect(saved).toHaveCount(marks);
+  await expect(toolbar).toHaveCount(0);
   // A mouse on the same touch-capable device must not produce touch handles.
-  await text.scrollIntoViewIfNeeded();
+  await firstLinePoint(text);
   const mouseBounds = (await text.boundingBox())!;
   await page.mouse.move(mouseBounds.x + 5, mouseBounds.y + 10);
   await page.mouse.down();
@@ -87,20 +115,6 @@ test('native browser touch sequences distinguish long press, handle drag and scr
   await page.keyboard.press('Escape');
   await expect(toolbar).toHaveCount(0);
   await expect(choice).toHaveAttribute('aria-pressed', 'false');
-
-  // Start a swipe before the long-press timer elapses.
-  await text.scrollIntoViewIfNeeded();
-  const swipe = (await text.boundingBox())!;
-  const before = await page.evaluate(() => window.scrollY);
-  const direction = await page.evaluate(() =>
-    window.scrollY < document.documentElement.scrollHeight - innerHeight - 140 ? -1 : 1,
-  );
-  await touch('touchStart', swipe.x + 15, swipe.y + 10);
-  for (let step = 1; step <= 5; step++)
-    await touch('touchMove', swipe.x + 15, swipe.y + 10 + direction * step * 25);
-  await touch('touchEnd');
-  await expect.poll(() => page.evaluate(() => window.scrollY)).not.toBe(before);
-  await expect(toolbar).toHaveCount(0);
-  await expect(choice).toHaveAttribute('aria-pressed', 'false');
+  await expect(saved).toHaveCount(marks);
   await cdp.detach();
 });

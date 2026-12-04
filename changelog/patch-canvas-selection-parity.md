@@ -1,0 +1,1 @@
+- [#123] Improve protected text selection with double-click word selection, scroll persistence and a documented native behavior parity checklist.

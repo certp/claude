@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { readAuditQuestions } from '../source-bank';
 
@@ -23,4 +23,19 @@ export async function seedSelectionRound(page: Page, multi: boolean) {
       }),
     );
   }, question.id);
+
+  return question;
+}
+
+// The first line must be visible and clear of sticky headers/footers, even when
+// a long surface is taller than the viewport or belongs to a disabled answer.
+export async function firstLinePoint(surface: Locator) {
+  await surface.waitFor({ state: 'visible' });
+  await surface.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    window.scrollTo({ top: window.scrollY + rect.top - innerHeight / 2, behavior: 'instant' });
+  });
+  const rect = (await surface.boundingBox())!;
+
+  return { x: rect.x + 3, y: rect.y + 10 };
 }
