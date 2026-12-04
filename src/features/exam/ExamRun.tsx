@@ -1,4 +1,3 @@
-import { produce } from 'immer';
 import { LayoutGrid, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useState } from 'react';
@@ -26,6 +25,7 @@ import { ConfirmDialog } from '#/ui/ConfirmDialog.tsx';
 import { Icon } from '#/ui/Icon.tsx';
 
 import { examProgress, exSel } from './exam-session.ts';
+import { ExamSessionModel } from './exam-session-model.ts';
 import { ExamRunHeader } from './ExamRunHeader';
 
 export function ExamRun({
@@ -61,24 +61,11 @@ export function ExamRun({
   const nextFlagged = items.findIndex((item, index) => index !== s.idx && item.flagged);
 
   function toggleFlag() {
-    update((state) => {
-      if (state.phase !== 'run') return null;
-      return produce(state, (draft) => {
-        const flags = (draft.flagged ??= []);
-        const index = flags.indexOf(id);
-        if (index < 0) flags.push(id);
-        else flags.splice(index, 1);
-      });
-    });
+    update((state) => new ExamSessionModel(state).toggleFlag(id));
   }
 
   function clearAnswer() {
-    update((state) => {
-      if (state.phase !== 'run') return null;
-      const { [id]: _answer, ...ans } = state.ans;
-
-      return { ...state, ans };
-    });
+    update((state) => new ExamSessionModel(state).clearAnswer(id));
   }
 
   useKeyboard(

@@ -47,7 +47,7 @@ export default defineConfig({
     ],
     jsPlugins: [
       { name: 'stylistic', specifier: '@stylistic/eslint-plugin' },
-      { name: 'certp', specifier: './scripts/lint/no-delete.mjs' },
+      { name: 'certp', specifier: './.github/lint/no-delete.mjs' },
     ],
     rules: {
       'certp/no-delete-operator': 'error',

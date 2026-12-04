@@ -22,6 +22,7 @@ import {
   exitRetry,
 } from './learn-actions.ts';
 import { selectedDomains } from './learn-session';
+import { LearningRound } from './learning-round.ts';
 
 export function useLearnSession(
   bank: ReadableQuestionBank,
@@ -88,19 +89,14 @@ export function useLearnSession(
     }, 'learn.checkError');
   }
 
-  function reorder(rnd: boolean, patch: Partial<LearnSession> = {}, force = false) {
-    update((state) => changeOrder(bank, { ...state, ...patch }, rnd, force));
+  function reorder(rnd: boolean, force = false) {
+    update((state) => changeOrder(bank, state, rnd, force));
     setMapOpen(false);
   }
 
   function applyFilters(domains: string[], memoryFilters: string[]) {
     if (
-      update((state) => {
-        const { topic: _topic, memoryFilter: _memoryFilter, ...round } = state;
-        const next = { ...round, domains, memoryFilters };
-
-        return changeOrder(bank, next, state.shuffle, true);
-      })
+      update((state) => new LearningRound(state).withFilters(bank, domains, memoryFilters))
     ) {
       setReveal(false);
       setMapOpen(false);

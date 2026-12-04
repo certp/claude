@@ -1,1 +1,1 @@
-- [#131] Enforce immutable object-property removal through explicit state reconstruction and filtered records; ban the delete operator and Reflect.deleteProperty with lint regression coverage while preserving persisted session compatibility.
+- [#131] Encapsulate learning and exam state transitions in domain models, reconstruct snapshots without in-place property deletion, enforce the delete prohibition in lint, and preserve saved-session compatibility.

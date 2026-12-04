@@ -39,3 +39,7 @@ Application contexts use React 19 provider shorthand and use(Context); preserve 
 Keep the generated private engine paths intact. Preserve worker-only protected rendering, session persistence, focus, scroll, responsive behavior and language semantics. Follow the protected rendering release gate and the [code review skill](../.agents/skills/code-review/SKILL.md).
 
 Large screens compose extracted question feedback, explanations, question map, learning controls, exam timer and domain scores. Keep session and selection ownership in their existing parents; preserve DOM structure and protected-content behavior during decomposition.
+
+## Session domain models
+
+LearningRound and ExamSessionModel own state transitions and phase-specific operations. Construct them from a plain session snapshot at the action boundary; return plain snapshots rather than storing class instances in React, localStorage, or backups. Learning round restoration is a separate domain operation; storage recovery, journal writes and asynchronous grading remain in the application services. UI handlers invoke named domain operations instead of editing or removing individual fields. Preserve the existing serialized format and legacy fields when resuming older rounds. Do not add generic patch methods, base entity classes or mutable class state merely to avoid object spread.

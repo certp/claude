@@ -19,3 +19,7 @@ Before implementing a UI element, inspect the existing components in `src/shared
 ## Responsive utilities
 
 Use named Tailwind breakpoints (`sm`, `md`, `lg`, `xl`, `2xl`, and documented extensions in `styles/app.css`). Do not use arbitrary pixel-based breakpoint variants. Define new breakpoints centrally in rem only when the existing named ranges are insufficient. Preserve CSS/React media query alignment and test immediately below and at layout boundaries.
+
+## Domain state transitions
+
+For session lifecycle changes, use named domain operations on the owning model rather than arbitrary patches in React handlers. Keep model instances transient and store plain snapshots for React, persistence and backup. Prefer composition and explicit state construction over inheritance or generic builders.

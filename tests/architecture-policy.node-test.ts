@@ -392,7 +392,7 @@ test('Oxlint enforces source restrictions and permits type-only cycles', () => {
       assert.match(forbidden.output, /no-delete-operator/);
     }
     const permitted = lint(
-      "const { key: _key, ...rest } = { key: 1, other: 2 }; new Set([1]).delete(1); new Map([[1, 2]]).delete(1); export { rest };",
+      'const { key: _key, ...rest } = { key: 1, other: 2 }; new Set([1]).delete(1); new Map([[1, 2]]).delete(1); export { rest };',
       'export {};',
     );
     assert.equal(permitted.status, 0, permitted.output);
