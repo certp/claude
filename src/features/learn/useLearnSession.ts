@@ -95,9 +95,7 @@ export function useLearnSession(
   }
 
   function applyFilters(domains: string[], memoryFilters: string[]) {
-    if (
-      update((state) => new LearningRound(state).withFilters(bank, domains, memoryFilters))
-    ) {
+    if (update((state) => new LearningRound(state).withFilters(bank, domains, memoryFilters))) {
       setReveal(false);
       setMapOpen(false);
     }

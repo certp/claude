@@ -24,8 +24,8 @@ import { DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '#/ui/com
 import { ConfirmDialog } from '#/ui/ConfirmDialog.tsx';
 import { Icon } from '#/ui/Icon.tsx';
 
-import { examProgress, exSel } from './exam-session.ts';
 import { ExamSessionModel } from './exam-session-model.ts';
+import { examProgress, exSel } from './exam-session.ts';
 import { ExamRunHeader } from './ExamRunHeader';
 
 export function ExamRun({

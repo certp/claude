@@ -119,6 +119,7 @@ export class LearningRound {
       checked: {},
       optionOrders: random ? optionOrders(order, bank) : null,
     };
+
     return next;
   }
 
@@ -189,11 +190,7 @@ export class LearningRound {
   withFilters(bank: QuestionBank, domains: string[], memoryFilters: string[]): LearnSession {
     const { topic: _topic, memoryFilter: _filter, ...round } = this.state;
 
-    return new LearningRound({ ...round, domains, memoryFilters }).reorder(
-      bank,
-      round.shuffle,
-      true,
-    );
+    return new LearningRound({ ...round, domains, memoryFilters }).reorder(bank, round.shuffle, true);
   }
 
   retryWrong(grades: QuestionGrades): LearnSession {
@@ -204,7 +201,7 @@ export class LearningRound {
 
     return {
       ...s,
-      fullOrder: s.retry ? s.fullOrder : s.order.slice(),
+      ...(!s.retry ? { fullOrder: s.order.slice() } : {}),
       retry: true,
       order: wrong,
       idx: 0,
