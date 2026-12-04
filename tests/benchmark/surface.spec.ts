@@ -60,6 +60,8 @@ test('profile synthetic surface rendering in a browser worker', async ({ page, b
     { code: code.code, bytes: Array.from(bytes) },
   );
 
+  // Always emit numeric diagnostics before failing a correctness gate.
+  console.log('SURFACE_BROWSER_BENCH ' + browserName + ' ' + JSON.stringify(metrics));
   expect(metrics.error).toBeUndefined();
   expect(metrics.samples).toBe(12);
   for (const key of ['compileMs', 'initMs', 'firstBatchMs', 'tsMedianMs', 'wasmMedianMs']) {
@@ -70,5 +72,4 @@ test('profile synthetic surface rendering in a browser worker', async ({ page, b
   expect(metrics.comparisons).toHaveProperty('cache');
   expect(metrics.comparisons).toHaveProperty('readFrequently');
   expect(metrics.comparisons).toHaveProperty('combined');
-  console.log('SURFACE_BROWSER_BENCH ' + browserName + ' ' + JSON.stringify(metrics));
 });

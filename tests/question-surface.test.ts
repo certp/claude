@@ -286,3 +286,38 @@ test('cancelled and obsolete worker responses clear transferred pixel buffers', 
   instance.onmessage?.({ data: { requestId, value } });
   assert.ok(pixels.every((byte) => byte === 0));
 });
+
+test('metric cache never reuses unscaled widths after resizing and scaling', () => {
+  class FakeCanvas {
+    width = 0;
+    height = 0;
+    scaled = false;
+
+    getContext() {
+      return {
+        font: '',
+        fillStyle: '',
+        textBaseline: '',
+        scale: () => {
+          this.scaled = true;
+        },
+        fillText: () => {},
+        measureText: (text: string) => ({ width: text.length * (this.scaled ? 8.25 : 8) }),
+        getImageData: (_x: number, _y: number, width: number, height: number) => ({
+          data: new Uint8ClampedArray(width * height * 4),
+        }),
+      };
+    }
+  }
+  vi.stubGlobal('OffscreenCanvas', FakeCanvas);
+  try {
+    const repeated = { ...fixture, q: '<p>repeat repeat repeat repeat</p>' };
+    const selectable = { ...request, selectable: true };
+    const baseline = renderQuestionSurface(repeated, selectable, undefined, undefined, {
+      cacheMetrics: false,
+    });
+    assert.deepEqual(renderQuestionSurface(repeated, selectable), baseline);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

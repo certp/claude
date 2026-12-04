@@ -91,6 +91,9 @@ function renderBatch(variant: Variant, instrumented = false) {
   return { elapsed: performance.now() - start, metrics, pixels, glyphs };
 }
 
+let stage = 'initialize';
+let activeVariant = 'none';
+
 function benchmark(bytes: ArrayBuffer) {
   const start = performance.now();
   const module = new WebAssembly.Module(bytes);
@@ -98,13 +101,20 @@ function benchmark(bytes: ArrayBuffer) {
   const initStart = performance.now();
   initializeSurfaceParser(module);
   const initMs = performance.now() - initStart;
+  stage = 'warmup';
+  activeVariant = 'wasm';
   const first = renderBatch(variants[1]);
-  for (const variant of variants) renderBatch(variant);
+  for (const variant of variants) {
+    activeVariant = variant.name;
+    renderBatch(variant);
+  }
 
   // Check geometry and actual pixels in an untimed pass. Different Canvas backends
   // may rasterize differently, so the readback hint remains experimental.
+  stage = 'parity';
   const parity = Object.fromEntries(variants.map(({ name }) => [name, { geometry: 0, pixels: 0 }]));
   for (const { view, request } of scenarios) {
+    activeVariant = 'wasm';
     const reference = renderQuestionSurface(
       view,
       request,
@@ -113,7 +123,7 @@ function benchmark(bytes: ArrayBuffer) {
       variants[1].options,
     );
     for (const variant of variants) {
-      if (variant.name === 'wasm') continue;
+      activeVariant = variant.name;
       const frame = renderQuestionSurface(view, request, undefined, variant.parse, variant.options);
       if (
         frame.width !== reference.width ||
@@ -132,19 +142,28 @@ function benchmark(bytes: ArrayBuffer) {
     }
     releaseSurfaceFrame(reference);
   }
-  if (parity.cache.geometry || parity.cache.pixels || parity.typescript.geometry)
-    throw new Error('Exact surface parity mismatch');
+  const parityFailed =
+    parity.wasm.geometry ||
+    parity.wasm.pixels ||
+    parity.cache.geometry ||
+    parity.cache.pixels ||
+    parity.typescript.geometry ||
+    parity.typescript.pixels;
+  stage = 'timing';
 
   const timings = Object.fromEntries(variants.map(({ name }) => [name, [] as number[]]));
   // Rotate the ordering to reduce bias due to JIT, thermal state and GC.
   for (let round = 0; round < 7; round++) {
     for (let offset = 0; offset < variants.length; offset++) {
       const variant = variants[(round + offset) % variants.length];
+      activeVariant = variant.name;
       timings[variant.name].push(renderBatch(variant).elapsed);
     }
   }
+  stage = 'metrics';
   const comparisons = Object.fromEntries(
     variants.map((variant) => {
+      activeVariant = variant.name;
       const stages = Array.from({ length: 5 }, () => renderBatch(variant, true).metrics);
       const metrics = Object.fromEntries(
         Object.keys(stages[0]).map((key) => [
@@ -159,8 +178,8 @@ function benchmark(bytes: ArrayBuffer) {
       ];
     }),
   );
-  if (comparisons.cache.metrics.measureCalls >= comparisons.wasm.metrics.measureCalls)
-    throw new Error('Metric cache did not reduce native measurements');
+  const cacheFailed =
+    comparisons.cache.metrics.measureCalls >= comparisons.wasm.metrics.measureCalls;
 
   return {
     samples: scenarios.length,
@@ -171,6 +190,8 @@ function benchmark(bytes: ArrayBuffer) {
     wasmMedianMs: comparisons.wasm.medianMs,
     metrics: comparisons.cache.metrics,
     comparisons,
+    ...(parityFailed ? { error: 'surface-parity-mismatch' } : {}),
+    ...(cacheFailed ? { error: 'measurement-cache-ineffective' } : {}),
   };
 }
 
@@ -182,6 +203,6 @@ scope.onmessage = ({ data }) => {
   try {
     scope.postMessage(benchmark(data));
   } catch {
-    scope.postMessage({ error: 'Surface benchmark failed' });
+    scope.postMessage({ error: 'surface-benchmark-failed', stage, variant: activeVariant });
   }
 };

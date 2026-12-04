@@ -366,7 +366,10 @@ export function renderQuestionSurface(
     throw new Error('Protected surface exceeds pixel budget');
   canvas.width = pixelWidth;
   canvas.height = pixelHeight;
-  // Resizing resets the Canvas state, including the assigned font.
+  // Resizing resets Canvas state and scaling may affect browser font metrics.
+  // Never share measurements between the unscaled layout and drawing contexts.
+  cache.clear();
+  entries = 0;
   currentFont = undefined;
   context.scale(dpr, dpr);
   context.fillStyle = color;
