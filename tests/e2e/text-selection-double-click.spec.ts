@@ -139,7 +139,9 @@ test('three or more rapid mouse clicks select the whole source paragraph', async
       .evaluate((element) => element.removeAttribute('data-paragraph-copy'));
     await toolbar.locator('[data-selection-copy]').click();
     await expect(page.locator('html')).toHaveAttribute('data-paragraph-copy', 'true');
+    await expect(surface).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(toolbar).toHaveCount(0);
+    await expect(active).toHaveCount(0);
   }
 });

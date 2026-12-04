@@ -16,8 +16,8 @@ The proposed implementation sequence and test architecture are in [native select
 
 | Status | Behaviors |
 | --- | ---: |
-| ✅ Covered | 17 |
-| 🟡 Partial | 20 |
+| ✅ Covered | 16 |
+| 🟡 Partial | 21 |
 | ⏳ Pending | 4 |
 | ❌ Limitation | 19 |
 | Total | 60 |
@@ -95,12 +95,12 @@ Counts describe individual checklist rows, not a weighted native-parity score. D
 | Toolbar Copy (plain text) | ✅ Covered | Exact first-word and before/after-scroll clipboard checks on baseline. |
 | Ctrl/Cmd+C | 🟡 Partial | Shortcut implemented; dedicated platform/browser clipboard test pending. |
 | Shift+Left/Right grapheme extension | 🟡 Partial | Shift+Right regression; reverse direction, focus and key variants pending. |
-| Escape clears selection | ✅ Covered | Desktop, repeated-click baseline and hybrid regressions. |
+| Escape clears selection | 🟡 Partial | Desktop and hybrid baseline regressions passed; Escape after toolbar Copy failed on all engines. Focus restoration fix awaits confirmation. |
 | Shift+Up/Down, Home/End, word modifiers, PageUp/PageDown | ❌ Limitation | No full keyboard navigation. |
 | Ctrl/Cmd+A | ❌ Limitation | No custom select-all. |
 | Browser Edit > Copy and native copy event | ❌ Limitation | No true Selection/Range; async worker copy only. |
 | Drag selected text to another application | ❌ Limitation | No synchronous native drag payload. |
-| Focus restoration and keyboard-only selection across answers | 🟡 Partial | Basic answer keyboard interaction preserved; selection-specific audit pending. |
+| Focus restoration and keyboard-only selection across answers | 🟡 Partial | Copy restores focus to the selected surface before disabling its button; new focus assertion awaits CI. Full keyboard audit pending. |
 | Screen reader and OS accessibility services | ❌ Limitation | Canvas does not expose readable native text. |
 | Rich HTML clipboard, cut/paste and editable text | ❌ Limitation | Read-only plain text by design. |
 
@@ -122,4 +122,5 @@ Counts describe individual checklist rows, not a weighted native-parity score. D
 - PR #108 completed CI for its original scope; it did not establish native parity.
 - Passing baseline: [run 47387821119](https://github.com/certp/claude/actions/runs/47387821119), commit `248faaaf`. Latest attempt passed Verify, all three browser engines, private smoke and Vercel preview. Covered rows above refer to the tested scope of this baseline.
 - Repeated-click implementation: [run 47390269728](https://github.com/certp/claude/actions/runs/47390269728), commit `adc7642`. At review time Verify failed on test formatting and a blank-line lint rule; browser jobs were still running. The style fixes accompany this checklist update. Do not promote Pending rows until the new implementation passes.
+- [Run 47390847966](https://github.com/certp/claude/actions/runs/47390847966), commit `14de6c74`: Verify, private smoke and Vercel preview passed. Chromium, Firefox and WebKit reached exact paragraph-copy assertion, but failed on Escape after Copy. Fourth-click iteration was not reached; retain Pending for repeated-click E2E. The follow-up restores focus before pending Copy disables its button and asserts focus and range dismissal; verification pending.
 - No real-device, full native differential, accessibility or physical performance evidence collected for the new implementation. Keep the manual gates open.

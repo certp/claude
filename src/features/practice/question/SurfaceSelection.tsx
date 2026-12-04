@@ -274,6 +274,9 @@ export function SurfaceSelection({
     if (!active || copying.current) return;
     const controller = new AbortController();
     copying.current = controller;
+    // Disabling the focused Copy button can move focus to the document body.
+    // Keep keyboard ownership on the selected surface during async clipboard writes.
+    host.current?.focus({ preventScroll: true });
     setFeedback('pending');
     try {
       await writeProtectedClipboard(() => read(active, controller.signal), controller.signal);
@@ -290,7 +293,8 @@ export function SurfaceSelection({
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c' && active) {
       event.preventDefault();
       void copy();
-    } else if (event.key === 'Escape') {
+    } else if (event.key === 'Escape' && active) {
+      event.preventDefault();
       setSelection(undefined);
     } else if (event.shiftKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault();
