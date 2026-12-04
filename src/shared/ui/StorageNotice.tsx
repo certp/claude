@@ -10,7 +10,7 @@ export function StorageNoticeProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState('');
 
   return (
-    <NoticeContext.Provider value={setNotice}>
+    <NoticeContext value={setNotice}>
       {notice && (
         <div
           role="alert"
@@ -27,6 +27,6 @@ export function StorageNoticeProvider({ children }: { children: ReactNode }) {
         </div>
       )}
       {children}
-    </NoticeContext.Provider>
+    </NoticeContext>
   );
 }

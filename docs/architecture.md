@@ -34,7 +34,7 @@ Run `npm run typecheck` with native TypeScript 7.0.2. The AST architecture test 
 
 ## React 19
 
-Use context provider shorthand and use(Context) where appropriate, and useEffectEvent for non-reactive effect callbacks. Keep external store snapshots stable and all effects cancellable. Do not introduce optimistic grading, retain decrypted content in Activity, or use new APIs without a concrete benefit.
+Application contexts use React 19 provider shorthand and use(Context); preserve provider defaults and missing-provider guards. Use useEffectEvent for non-reactive effect callbacks. Keep external store snapshots stable and all effects cancellable. Do not introduce optimistic grading, retain decrypted content in Activity, or use new APIs without a concrete benefit.
 
 Keep the generated private engine paths intact. Preserve worker-only protected rendering, session persistence, focus, scroll, responsive behavior and language semantics. Follow the protected rendering release gate and the [code review skill](../.agents/skills/code-review/SKILL.md).
 

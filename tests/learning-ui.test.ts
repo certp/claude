@@ -36,7 +36,7 @@ test('learning progress renders both segments and accessible counts, including e
     };
     const html = renderToStaticMarkup(
       createElement(
-        MemoryContext.Provider,
+        MemoryContext,
         { value: empty },
         createElement(LearnProgressPanel, { bank, model }),
       ),
@@ -74,7 +74,7 @@ test('memory tag reflects history and exam readiness without relying on navigati
   const render = (value: typeof empty, deadline?: number) =>
     renderToStaticMarkup(
       createElement(
-        MemoryContext.Provider,
+        MemoryContext,
         { value },
         createElement(MemoryTag, { cert: 'ccaf', id: '1', deadline }),
       ),

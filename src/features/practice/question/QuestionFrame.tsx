@@ -1,5 +1,5 @@
 import type { ComponentProps, Ref } from 'react';
-import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, use, useLayoutEffect, useRef, useState } from 'react';
 
 import { Card } from '#/ui/components/card.tsx';
 
@@ -16,7 +16,7 @@ type Status = 'loading' | 'ready' | 'error';
 const ReadingReady = createContext(true);
 
 export function useReadingReady() {
-  return useContext(ReadingReady);
+  return use(ReadingReady);
 }
 
 // Readiness belongs to the committed card revision, not an individual canvas.
