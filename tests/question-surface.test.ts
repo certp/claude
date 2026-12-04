@@ -329,7 +329,7 @@ test('surface transport drops queued renders and keeps other operations responsi
     terminate: vi.fn(),
     onmessage: undefined as ((event: { data: unknown }) => void) | undefined,
   };
-  const transport = createWorkerTransport(() => instance as unknown as Worker);
+  const transport = createWorkerTransport(() => instance as unknown as Worker, 30_000, 2);
   const message = {
     cert: 'ccaf',
     operation: 'question',
@@ -400,4 +400,51 @@ test('cancelled surface without acknowledgement cannot permanently occupy a disp
   } finally {
     vi.useRealTimers();
   }
+});
+
+test('production transport reduces dispatch after cancellations and releases stale frames', async () => {
+  const instance = {
+    postMessage: vi.fn(),
+    terminate: vi.fn(),
+    onmessage: undefined as ((event: { data: unknown }) => void) | undefined,
+  };
+  const transport = createWorkerTransport(() => instance as unknown as Worker);
+  const message = {
+    cert: 'ccaf',
+    operation: 'question',
+    id: 'fixture',
+    reveal: false,
+    language: 'en',
+    presentation: request,
+  } as const;
+  const controller = new AbortController();
+  const obsolete = Array.from({ length: 8 }, () =>
+    assert.rejects(transport.request(message, controller.signal)),
+  );
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 8);
+  const ids = instance.postMessage.mock.calls.map((call) => call[0][1]);
+  controller.abort();
+  await Promise.all(obsolete);
+  assert.equal(instance.postMessage.mock.calls.length, 16);
+  const latest = Array.from({ length: 3 }, () => transport.request(message));
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 16);
+  for (const requestId of ids) {
+    const pixels = new Uint8ClampedArray([1, 2, 3, 255]);
+    instance.onmessage?.({
+      data: { requestId, value: { pixels, pixelWidth: 1, pixelHeight: 1, width: 1, height: 1 } },
+    });
+    assert.ok(pixels.every((byte) => byte === 0));
+  }
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 18);
+  for (const call of instance.postMessage.mock.calls.slice(16))
+    instance.onmessage?.({ data: { requestId: call[0][1], value: 'ready' } });
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 19);
+  instance.onmessage?.({
+    data: { requestId: instance.postMessage.mock.calls[18][0][1], value: 'ready' },
+  });
+  assert.deepEqual(await Promise.all(latest), ['ready', 'ready', 'ready']);
 });

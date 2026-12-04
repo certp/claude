@@ -8,7 +8,6 @@ import {
 import { createSurfaceConcurrency, type SurfaceConcurrency } from './surface-concurrency';
 
 const REQUEST_TIMEOUT = 30_000;
-const MAX_SURFACE_REQUESTS = 2;
 
 type PendingRequest = {
   resolve: (value: WorkerValue) => void;
@@ -19,7 +18,7 @@ type PendingRequest = {
 export function createWorkerTransport(
   createWorker: () => Worker,
   timeout = REQUEST_TIMEOUT,
-  maxSurfaceRequests: SurfaceConcurrency = MAX_SURFACE_REQUESTS,
+  maxSurfaceRequests: SurfaceConcurrency = 'adaptive',
 ) {
   let worker: Worker | undefined;
   let sequence = 0;

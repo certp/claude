@@ -10,9 +10,7 @@ import {
 } from '../../src/catalog/surface-parser';
 import type { QuestionView } from '../../src/catalog/types';
 import { referenceRichTextRuns } from '../fixtures/reference-rich-text';
-import { adaptiveReadback } from './adaptive-readback';
-import { pixelDifference } from './pixel-difference';
-import { verifyReadbackMatrix } from './readback-matrix';
+import { verifySurfaceParity } from './surface-parity-matrix';
 
 const samples = [
   '<p>Which synthetic operation is correct? &amp; <b>Check the result.</b></p>',
@@ -55,28 +53,14 @@ type Variant = {
   name: string;
   parse: typeof richTextRuns;
   options: SurfaceRenderOptions;
-  adaptive?: boolean;
 };
 
 const variants: Variant[] = [
   { name: 'typescript', parse: referenceRichTextRuns, options: { cacheMetrics: false } },
   { name: 'wasm', parse: richTextRuns, options: { cacheMetrics: false } },
   { name: 'cache', parse: richTextRuns, options: { cacheMetrics: true } },
-  {
-    name: 'readFrequently',
-    parse: richTextRuns,
-    options: { cacheMetrics: false, readFrequently: true },
-  },
-  { name: 'combined', parse: richTextRuns, options: { cacheMetrics: true, readFrequently: true } },
   { name: 'typescriptCache', parse: referenceRichTextRuns, options: { cacheMetrics: true } },
-  { name: 'adaptive', parse: richTextRuns, options: { cacheMetrics: true }, adaptive: true },
 ];
-
-function renderOptions(variant: Variant, request: SurfaceRequest) {
-  return variant.adaptive
-    ? { ...variant.options, readFrequently: adaptiveReadback(request) }
-    : variant.options;
-}
 
 function renderBatch(variant: Variant, instrumented = false) {
   const metrics: Partial<Record<SurfaceMetric, number>> = {};
@@ -93,7 +77,7 @@ function renderBatch(variant: Variant, instrumented = false) {
           }
         : undefined,
       variant.parse,
-      renderOptions(variant, request),
+      variant.options,
     );
     pixels += frame.pixels.length;
     glyphs += frame.geometry?.length ?? 0;
@@ -121,29 +105,9 @@ function benchmark(bytes: ArrayBuffer) {
     renderBatch(variant);
   }
 
-  // Check geometry and actual pixels in an untimed pass. Different Canvas backends
-  // may rasterize differently, so the readback hint remains experimental.
+  // Check exact geometry and actual pixels in an untimed pass.
   stage = 'parity';
   const parity = Object.fromEntries(variants.map(({ name }) => [name, { geometry: 0, pixels: 0 }]));
-  const visual = Object.fromEntries(
-    variants.map(({ name }) => [
-      name,
-      {
-        inkUnion: 0,
-        inkIntersection: 0,
-        strongInkUnion: 0,
-        strongInkIntersection: 0,
-        missingInk: 0,
-        addedInk: 0,
-        different: 0,
-        alphaError: 0,
-        compositeError: 0,
-        maxCompositeError: 0,
-        boundsMismatches: 0,
-        sizeMismatches: 0,
-      },
-    ]),
-  );
   for (const { view, request } of scenarios) {
     activeVariant = 'wasm';
     const reference = renderQuestionSurface(
@@ -160,7 +124,7 @@ function benchmark(bytes: ArrayBuffer) {
         request,
         undefined,
         variant.parse,
-        renderOptions(variant, request),
+        variant.options,
       );
       if (
         frame.width !== reference.width ||
@@ -175,27 +139,6 @@ function benchmark(bytes: ArrayBuffer) {
         frame.pixels.some((value, index) => value !== reference.pixels[index])
       )
         parity[variant.name].pixels++;
-      const aggregate = visual[variant.name];
-      if (
-        frame.pixelWidth === reference.pixelWidth &&
-        frame.pixelHeight === reference.pixelHeight &&
-        frame.pixels.length === reference.pixels.length
-      ) {
-        const diff = pixelDifference(reference.pixels, frame.pixels, reference.pixelWidth);
-        aggregate.inkUnion += diff.inkUnion;
-        aggregate.inkIntersection += diff.inkIntersection;
-        aggregate.strongInkUnion += diff.strongInkUnion;
-        aggregate.strongInkIntersection += diff.strongInkIntersection;
-        aggregate.missingInk += diff.missingInk;
-        aggregate.addedInk += diff.addedInk;
-        aggregate.different += diff.different;
-        aggregate.alphaError += diff.alphaError;
-        aggregate.compositeError += diff.compositeError;
-        aggregate.maxCompositeError = Math.max(aggregate.maxCompositeError, diff.maxCompositeError);
-        if (!diff.boundsEqual) aggregate.boundsMismatches++;
-      } else {
-        aggregate.sizeMismatches++;
-      }
       releaseSurfaceFrame(frame);
     }
     releaseSurfaceFrame(reference);
@@ -238,7 +181,6 @@ function benchmark(bytes: ArrayBuffer) {
           medianMs: median(timings[variant.name]),
           metrics,
           parity: parity[variant.name],
-          visual: visual[variant.name],
         },
       ];
     }),
@@ -246,8 +188,8 @@ function benchmark(bytes: ArrayBuffer) {
   const cacheFailed =
     comparisons.cache.metrics.measureCalls >= comparisons.wasm.metrics.measureCalls;
   stage = 'visual-matrix';
-  activeVariant = 'combined';
-  const matrix = verifyReadbackMatrix(samples);
+  activeVariant = 'cache';
+  const matrix = verifySurfaceParity(samples);
 
   return {
     samples: scenarios.length,

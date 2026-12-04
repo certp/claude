@@ -271,7 +271,6 @@ export function layoutTextRuns(
 
 export type SurfaceRenderOptions = {
   cacheMetrics?: boolean;
-  readFrequently?: boolean;
 };
 
 export function renderQuestionSurface(
@@ -308,7 +307,7 @@ export function renderQuestionSurface(
   )
     throw new Error('Invalid surface layout');
   const canvas = new OffscreenCanvas(1, 1);
-  const context = canvas.getContext('2d', { willReadFrequently: options.readFrequently ?? false });
+  const context = canvas.getContext('2d', { willReadFrequently: false });
   if (!context) throw new Error('Canvas context unavailable');
   let start = profile ? performance.now() : 0;
   const runs = contentRuns(view, request, parse, profile);
