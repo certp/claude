@@ -12,6 +12,7 @@ import {
   layoutTextRuns,
 } from '../src/catalog/question-surface.worker';
 import type { CertId, DisplayLanguage } from '../src/catalog/types';
+import './fixtures/init-surface-parser.ts';
 
 const request: SurfaceRequest = {
   section: 'stem',
