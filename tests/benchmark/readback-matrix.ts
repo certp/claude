@@ -2,6 +2,7 @@ import { releaseSurfaceFrame, type SurfaceRequest } from '../../src/catalog/ques
 import { renderQuestionSurface } from '../../src/catalog/question-surface.worker';
 import { richTextRuns } from '../../src/catalog/surface-parser';
 import type { QuestionView } from '../../src/catalog/types';
+import { adaptiveReadback } from './adaptive-readback';
 import { pixelDifference } from './pixel-difference';
 
 type Profile = Pick<
@@ -93,9 +94,24 @@ const profiles: Profile[] = [
   },
 ];
 
+// A controlled 2 × 2 experiment holds typography, RGB channels and dimensions
+// constant while varying opacity and DPR independently. Use the same samples.
+const factorialProfiles: Profile[] = [1.5, 2].flatMap((dpr) =>
+  [false, true].map((opaque) => ({
+    name: 'factorial-' + dpr + (opaque ? '-opaque' : '-translucent'),
+    width: 481,
+    dpr,
+    fontSize: 15,
+    lineHeight: 23,
+    fontFamily: 'Arial, sans-serif',
+    fontWeight: '400',
+    color: opaque ? 'rgb(35, 120, 180)' : 'rgba(35, 120, 180, 0.72)',
+  })),
+);
+
 export function verifyReadbackMatrix(samples: string[]) {
   let cacheMismatches = 0;
-  const results = profiles.map(({ name, ...style }) => {
+  const results = [...profiles, ...factorialProfiles].map(({ name, ...style }) => {
     const result = {
       name,
       cases: 0,
@@ -110,6 +126,9 @@ export function verifyReadbackMatrix(samples: string[]) {
       maxCompositeError: 0,
       worstMeanCompositeError: 0,
       rejected: 0,
+      adaptiveFast: 0,
+      adaptiveFallback: 0,
+      adaptiveRejected: 0,
     };
     for (const [index, q] of samples.entries()) {
       const view: QuestionView = {
@@ -125,6 +144,9 @@ export function verifyReadbackMatrix(samples: string[]) {
         order: ['a'],
         selectable: index % 2 === 0,
       };
+      const fast = adaptiveReadback(request);
+      if (fast) result.adaptiveFast++;
+      else result.adaptiveFallback++;
       const baseline = renderQuestionSurface(view, request, undefined, richTextRuns, {
         cacheMetrics: false,
       });
@@ -160,6 +182,7 @@ export function verifyReadbackMatrix(samples: string[]) {
             if (!size) {
               result.sizeMismatches++;
               result.rejected++;
+              if (fast) result.adaptiveRejected++;
               continue;
             }
             if (candidate.pixels.some((value, offset) => value !== reference.pixels[offset]))
@@ -185,8 +208,10 @@ export function verifyReadbackMatrix(samples: string[]) {
               diff.maxAlphaError > 1 ||
               diff.maxCompositeError > 3 ||
               mean > 1
-            )
+            ) {
               result.rejected++;
+              if (fast) result.adaptiveRejected++;
+            }
           } finally {
             releaseSurfaceFrame(candidate);
           }
@@ -205,6 +230,9 @@ export function verifyReadbackMatrix(samples: string[]) {
     cases: results.reduce((sum, result) => sum + result.cases, 0),
     rejected: results.reduce((sum, result) => sum + result.rejected, 0),
     cacheMismatches,
+    adaptiveFast: results.reduce((sum, result) => sum + result.adaptiveFast, 0),
+    adaptiveFallback: results.reduce((sum, result) => sum + result.adaptiveFallback, 0),
+    adaptiveRejected: results.reduce((sum, result) => sum + result.adaptiveRejected, 0),
     profiles: results,
   };
 }

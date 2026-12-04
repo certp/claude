@@ -10,6 +10,7 @@ import {
 } from '../../src/catalog/surface-parser';
 import type { QuestionView } from '../../src/catalog/types';
 import { referenceRichTextRuns } from '../fixtures/reference-rich-text';
+import { adaptiveReadback } from './adaptive-readback';
 import { pixelDifference } from './pixel-difference';
 import { verifyReadbackMatrix } from './readback-matrix';
 
@@ -54,6 +55,7 @@ type Variant = {
   name: string;
   parse: typeof richTextRuns;
   options: SurfaceRenderOptions;
+  adaptive?: boolean;
 };
 
 const variants: Variant[] = [
@@ -67,7 +69,14 @@ const variants: Variant[] = [
   },
   { name: 'combined', parse: richTextRuns, options: { cacheMetrics: true, readFrequently: true } },
   { name: 'typescriptCache', parse: referenceRichTextRuns, options: { cacheMetrics: true } },
+  { name: 'adaptive', parse: richTextRuns, options: { cacheMetrics: true }, adaptive: true },
 ];
+
+function renderOptions(variant: Variant, request: SurfaceRequest) {
+  return variant.adaptive
+    ? { ...variant.options, readFrequently: adaptiveReadback(request) }
+    : variant.options;
+}
 
 function renderBatch(variant: Variant, instrumented = false) {
   const metrics: Partial<Record<SurfaceMetric, number>> = {};
@@ -84,7 +93,7 @@ function renderBatch(variant: Variant, instrumented = false) {
           }
         : undefined,
       variant.parse,
-      variant.options,
+      renderOptions(variant, request),
     );
     pixels += frame.pixels.length;
     glyphs += frame.geometry?.length ?? 0;
@@ -146,7 +155,13 @@ function benchmark(bytes: ArrayBuffer) {
     );
     for (const variant of variants) {
       activeVariant = variant.name;
-      const frame = renderQuestionSurface(view, request, undefined, variant.parse, variant.options);
+      const frame = renderQuestionSurface(
+        view,
+        request,
+        undefined,
+        variant.parse,
+        renderOptions(variant, request),
+      );
       if (
         frame.width !== reference.width ||
         frame.height !== reference.height ||
