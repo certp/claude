@@ -17,7 +17,7 @@ import { Button } from '#/ui/components/button.tsx';
 import { overlayContainer } from '#/ui/components/overlay-container.ts';
 
 type Geometry = { width: number; height: number; boxes: GlyphBox[] };
-type Selection = { anchor: number; focus: number };
+type Selection = { anchor: number; focus: number; handles: boolean };
 type Gesture = {
   pointer: number;
   x: number;
@@ -26,6 +26,7 @@ type Gesture = {
   anchor: number;
   selecting: boolean;
   touch: boolean;
+  handles: boolean;
   moved: boolean;
 };
 
@@ -133,11 +134,12 @@ export function SurfaceSelection({
       anchor: selectionBoundary(box, x),
       selecting: false,
       touch,
+      handles: touch || event.pointerType === 'pen',
       moved: false,
     };
     gesture.current = current;
     setFeedback('idle');
-    if (handle && active) {
+    if (handle && active && current.handles) {
       event.stopPropagation();
       event.preventDefault();
       suppressClick.current = true;
@@ -160,7 +162,7 @@ export function SurfaceSelection({
         // Touch normally already has implicit capture.
         if (!target.hasPointerCapture(current.pointer)) target.setPointerCapture(current.pointer);
         target.focus({ preventScroll: true });
-        setSelection({ anchor: box.word.start, focus: box.word.end });
+        setSelection({ anchor: box.word.start, focus: box.word.end, handles: current.handles });
       }, 450);
     } else {
       // Capture on the original text target; a simple click still bubbles to the
@@ -190,7 +192,11 @@ export function SurfaceSelection({
     const box = nearestGlyph(geometry.boxes, x, y);
     if (!box) return;
     event.stopPropagation();
-    setSelection({ anchor: current.anchor, focus: selectionBoundary(box, x) });
+    setSelection({
+      anchor: current.anchor,
+      focus: selectionBoundary(box, x),
+      handles: current.handles,
+    });
     setDragging(true);
   }
 
@@ -237,7 +243,8 @@ export function SurfaceSelection({
         event.key === 'ArrowRight'
           ? boundaries.find((index) => index > focus)
           : [...boundaries].reverse().find((index) => index < focus);
-      if (next !== undefined) setSelection({ anchor: selection?.anchor ?? focus, focus: next });
+      if (next !== undefined)
+        setSelection({ anchor: selection?.anchor ?? focus, focus: next, handles: false });
     }
   }
 
@@ -303,7 +310,7 @@ export function SurfaceSelection({
             style={paint(box)}
           />
         ))}
-        {start && end && (
+        {selection?.handles && start && end && (
           <>
             {(
               [

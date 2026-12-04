@@ -1,0 +1,1 @@
+- [#132] Show protected text selection handles only for touch and pen input while preserving the selection toolbar for mouse and keyboard.
