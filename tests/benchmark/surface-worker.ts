@@ -11,9 +11,9 @@ import {
 import type { QuestionView } from '../../src/catalog/types';
 import { referenceRichTextRuns } from '../fixtures/reference-rich-text';
 import { adaptiveReadback } from './adaptive-readback';
+import { normalizePremultiplied } from './normalize-premultiplied';
 import { pixelDifference } from './pixel-difference';
 import { verifyReadbackMatrix } from './readback-matrix';
-import { normalizePremultiplied } from './normalize-premultiplied';
 
 const samples = [
   '<p>Which synthetic operation is correct? &amp; <b>Check the result.</b></p>',

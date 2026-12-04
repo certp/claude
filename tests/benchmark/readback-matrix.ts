@@ -3,8 +3,8 @@ import { renderQuestionSurface } from '../../src/catalog/question-surface.worker
 import { richTextRuns } from '../../src/catalog/surface-parser';
 import type { QuestionView } from '../../src/catalog/types';
 import { adaptiveReadback } from './adaptive-readback';
-import { pixelDifference } from './pixel-difference';
 import { normalizePremultiplied } from './normalize-premultiplied';
+import { pixelDifference } from './pixel-difference';
 
 type Profile = Pick<
   SurfaceRequest,

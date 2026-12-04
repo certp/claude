@@ -384,9 +384,7 @@ export function renderQuestionSurface(
       const right = context.measureText(fragment.text).actualBoundingBoxRight;
       profile?.('boundsMeasureCalls', 1);
       // Keep the full drawing surface and a conservative rasterization margin.
-      inkRight = Number.isFinite(right)
-        ? Math.max(inkRight, fragment.x + right + fontSize)
-        : width;
+      inkRight = Number.isFinite(right) ? Math.max(inkRight, fragment.x + right + fontSize) : width;
     }
     context.fillText(fragment.text, fragment.x, fragment.y + (lineHeight - fontSize) / 2);
   }
