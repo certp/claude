@@ -134,7 +134,9 @@ test('three or more rapid mouse clicks select the whole source paragraph', async
     await expect(active.first()).toBeVisible();
     await expect(toolbar).toBeVisible();
     await expect(card.locator('[data-selection-handle]')).toHaveCount(0);
-    await page.locator('html').evaluate((element) => element.removeAttribute('data-paragraph-copy'));
+    await page
+      .locator('html')
+      .evaluate((element) => element.removeAttribute('data-paragraph-copy'));
     await toolbar.locator('[data-selection-copy]').click();
     await expect(page.locator('html')).toHaveAttribute('data-paragraph-copy', 'true');
     await page.keyboard.press('Escape');

@@ -21,7 +21,7 @@ Normalize a selected interval into ordered per-adapter slices. Copy only those s
 
 ## P0 implementation status
 
-The initial native differential harness is in tests/e2e/native-selection-reference.ts. It uses an independent DOM parser and real browser double-click on a synthetic text fixture, records the native text and offsets, and compares native text against the protected clipboard result. This covers the first word only; rich multi-node layout, direction/offset comparisons, touch and full cross-surface comparisons remain later milestones. The wheel test compares copied text before and after scrolling as well as visible selection and marks. No parity statuses are upgraded until CI verifies the new head.
+The initial native differential harness is in tests/e2e/native-selection-reference.ts. It uses an independent DOM parser and real browser double-click on a synthetic text fixture, records the native text and offsets, and compares native text against the protected clipboard result. This covers the first word only; rich multi-node layout, direction/offset comparisons, touch and full cross-surface comparisons remain later milestones. The wheel test compares copied text before and after scrolling as well as visible selection and marks. See the checklist for recorded baseline evidence and current implementation verification. Pending rows are not promoted until their changed behavior passes CI.
 
 ## Delivery milestones
 
@@ -43,7 +43,7 @@ The initial native differential harness is in tests/e2e/native-selection-referen
 
 ### P2: desktop and keyboard
 
-- Use browser mouse event detail/mousedown for click granularity. One click places a logical caret, second click chooses the worker word, third and subsequent rapid clicks now select the logical source paragraph using numeric worker offsets, independent of wrapping. Platform-specific native visual-line behavior and repeated-click drag remain future parity work.
+- Use browser mouse event detail/mousedown for click granularity. A logical caret on single click remains planned; the second click chooses the worker word, third and subsequent rapid clicks now select the logical source paragraph using numeric worker offsets, independent of wrapping. Platform-specific native visual-line behavior and repeated-click drag remain future parity work.
 - Store the original unit interval when beginning a word/paragraph drag. Extend to the far boundary of the target unit; when crossing the anchor reverse direction without losing the original unit.
 - Shift+click extends from the existing logical caret/anchor. Shift+arrow extends by grapheme, vertical arrows preserve preferred x, Home/End map to visual line boundaries, platform word/paragraph modifiers use word/paragraph metadata, PageUp/PageDown target a viewport-relative row. Route only when protected selection owns focus; leave ordinary answer keyboard shortcuts and native form controls alone.
 - Ctrl/Cmd+A in the selection context selects the current mounted question's allowed content; a second or outside invocation can retain ordinary browser behavior if documented and tested. This is question-scoped, not full-page native parity.

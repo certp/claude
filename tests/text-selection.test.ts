@@ -144,6 +144,7 @@ test('paragraph geometry follows source breaks rather than wrapped lines', () =>
   const paragraphs = ['One e\u0301 Việt and two. Another sentence.', 'Second 日本語 paragraph.'];
   const runs = richTextRuns('<p>' + paragraphs[0] + '</p><p>' + paragraphs[1] + '</p>');
   const source = runs.map((run) => run.text).join('');
+
   const measure = (text: string) => Array.from(text).length * 8;
 
   for (const width of [32, 240]) {
