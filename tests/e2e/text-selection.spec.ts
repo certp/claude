@@ -26,6 +26,11 @@ test('protected text can be selected, copied and highlighted without changing an
   const card = page.locator('#main-slot .qcard');
   const overlay = card.locator('[data-surface-section="stem"] [data-selection-overlay]').first();
   await overlay.scrollIntoViewIfNeeded();
+  await overlay.focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(overlay.locator('[data-selection-active]').first()).toBeVisible();
+  await expect(card.locator('[data-selection-handle]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   const rect = (await overlay.boundingBox())!;
   await page.mouse.move(rect.x + 5, rect.y + 10);
   await page.mouse.down();
@@ -33,6 +38,7 @@ test('protected text can be selected, copied and highlighted without changing an
   await page.mouse.up();
   const toolbar = page.locator('[data-selection-toolbar]');
   await expect(toolbar).toBeVisible();
+  await expect(card.locator('[data-selection-handle]')).toHaveCount(0);
   await toolbar.locator('[data-selection-copy]').click();
   await expect(page.locator('html')).toHaveAttribute('data-selection-length', /^[1-9]\d*$/);
   await toolbar.locator('[data-selection-highlight]').click();
@@ -52,6 +58,7 @@ test('protected text can be selected, copied and highlighted without changing an
   });
   await page.mouse.up();
   await expect(toolbar).toBeVisible();
+  await expect(card.locator('[data-selection-handle]')).toHaveCount(0);
   await expect(choice).toHaveAttribute('aria-pressed', 'false');
   await toolbar.locator('[data-selection-copy]').click();
   await expect(choice).toHaveAttribute('aria-pressed', 'false');
@@ -79,6 +86,7 @@ test('protected text can be selected, copied and highlighted without changing an
   });
   await page.mouse.up();
   await expect(toolbar).toBeVisible();
+  await expect(card.locator('[data-selection-handle]')).toHaveCount(0);
   await expect(choice).toBeDisabled();
   await toolbar.locator('[data-selection-copy]').click();
   await expect(choice).toBeDisabled();
