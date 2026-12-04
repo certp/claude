@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 
 import { expect, test, type Locator } from '@playwright/test';
 
-import { validateMemoryLedger } from '../../src/memory/ledger.ts';
+import { validateMemoryLedger } from '#/memory/ledger.ts';
+
 import { readRecords } from '../source-bank.ts';
 
 async function ready(surface: Locator) {

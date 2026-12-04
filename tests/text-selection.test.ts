@@ -2,21 +2,22 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import type { SurfaceRequest } from '../src/catalog/question-surface';
+import type { SurfaceRequest } from '#/catalog/question-surface.ts';
 import {
   copyQuestionContent,
   layoutTextRuns,
   richTextRuns,
   textGeometry,
-} from '../src/catalog/question-surface.worker';
-import { workerCodec } from '../src/catalog/question-worker-protocol';
+} from '#/catalog/question-surface.worker.ts';
+import { workerCodec } from '#/catalog/question-worker-protocol.ts';
 import {
   nearestGlyph,
   orderedRange,
   rangeBoxes,
   selectionBoundary,
-} from '../src/catalog/text-selection';
-import type { QuestionView } from '../src/catalog/types';
+} from '#/catalog/text-selection.ts';
+import type { QuestionView } from '#/catalog/types.ts';
+
 import './fixtures/init-surface-parser.ts';
 
 const request: SurfaceRequest = {

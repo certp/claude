@@ -1,0 +1,177 @@
+import { Link } from '@tanstack/react-router';
+import { Award, BookOpen, ChevronRight, Code2, Layers3 } from 'lucide-react';
+import type { CSSProperties } from 'react';
+import questionIds from 'virtual:question-ids';
+
+import { BackupPanel } from '#/backup/BackupPanel.tsx';
+import { CERTS } from '#/catalog/certificates.ts';
+import { useUiTranslation } from '#/core/i18n.ts';
+import { KEY } from '#/core/storage.ts';
+import { useUiLanguage } from '#/core/useLanguagePreference.ts';
+import { useStorageSnapshot } from '#/core/useStorageSnapshot.ts';
+import { memorySummary } from '#/memory/memory-summary.ts';
+import { MemoryProvider } from '#/memory/MemoryProvider.tsx';
+import { useMemoryIndex } from '#/memory/useMemory.ts';
+import { Badge } from '#/ui/components/badge.tsx';
+import { CardContent } from '#/ui/components/card.tsx';
+import { Progress, ProgressIndicator, ProgressTrack } from '#/ui/components/progress.tsx';
+import { LanguageSelect } from '#/ui/LanguageSelect.tsx';
+
+type DeadlineSnapshot = { examDeadline?: number };
+const progressKeys = CERTS.map((cert) => KEY(cert.id, 'learn'));
+
+export function HomePage() {
+  return (
+    <MemoryProvider>
+      <HomeDashboard />
+    </MemoryProvider>
+  );
+}
+
+function deadlineLabel(deadline: number, now: number, t: ReturnType<typeof useUiTranslation>['t']) {
+  const minutes = Math.ceil((deadline - now) / 60_000);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  if (days) return t('home.daysUntil', { days, hours: hours % 24 });
+  if (hours) return t('home.hoursUntil', { hours, minutes: minutes % 60 });
+
+  return t('home.minutesUntil', { minutes });
+}
+
+function HomeDashboard() {
+  const { t } = useUiTranslation();
+  const [language, setLanguage] = useUiLanguage();
+  const snapshots = useStorageSnapshot<DeadlineSnapshot>(progressKeys);
+  const { index, now, error } = useMemoryIndex();
+
+  return (
+    <>
+      <header className="border-b border-border bg-card/90">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-5 sm:py-4">
+          <Link
+            to="/"
+            className="flex min-w-0 items-center gap-3 font-semibold text-foreground no-underline"
+          >
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-xs text-primary-foreground">
+              <BookOpen
+                className="size-5"
+                aria-hidden="true"
+              />
+            </span>
+            <span className="text-sm font-bold tracking-tight sm:text-base">
+              Claude Cert Practice
+            </span>
+          </Link>
+          <LanguageSelect
+            language={language}
+            onChange={setLanguage}
+            id="home-language-select"
+            kind="ui"
+          />
+          <Badge
+            variant="outline"
+            className="gap-2 border-border bg-secondary text-muted-foreground"
+          >
+            <span className="size-1.5 rounded-full bg-gray-ink" />
+            Offline
+          </Badge>
+        </div>
+      </header>
+      <main className="home mx-auto max-w-[1600px] space-y-4 px-3 py-4 max-md:space-y-3 max-md:py-3 sm:space-y-5 sm:px-5 sm:py-5 desktop:space-y-7 desktop:py-8">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="mb-1 hidden text-xs font-semibold tracking-widest text-primary uppercase sm:block">
+              {t('home.chooseTrack')}
+            </p>
+            <h1 className="text-xl font-bold tracking-tight sm:text-3xl">
+              {t('home.certificates')}
+            </h1>
+            <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
+              {t('home.subtitle')}
+            </p>
+          </div>
+          <Badge variant="outline">{t('home.tracks', { count: CERTS.length })}</Badge>
+        </div>
+        <div className="cards grid grid-cols-1 gap-3 max-md:gap-3 md:grid-cols-2 lg:gap-4 laptop:grid-cols-2 desktop:gap-5">
+          {CERTS.map((cert, i) => {
+            const { total, learned, deadline, percent } = memorySummary(
+              index,
+              cert.id,
+              questionIds[cert.id],
+              now,
+              snapshots[i]?.examDeadline,
+            );
+            const label = deadline ? t('home.ready') : t('home.remembered');
+            const CertIcon =
+              cert.id === 'ccaf' || cert.id === 'ccap'
+                ? Layers3
+                : cert.id === 'ccao'
+                  ? Award
+                  : Code2;
+            const track = cert.name.replace('Claude Certified ', '');
+
+            return (
+              <Link
+                key={cert.id}
+                to="/$cert/$mode/"
+                params={{ cert: cert.id, mode: 'learn' }}
+                data-cert={cert.id}
+                data-cert-theme={cert.id}
+                className="cert-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground no-underline transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transform-none laptop:grid laptop:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"
+                style={{ '--primary': cert.accent } as CSSProperties}
+              >
+                <div className="relative isolate flex items-center gap-3 p-4 text-foreground laptop:flex-col laptop:items-stretch laptop:justify-between laptop:p-4 desktop:p-6">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+                    <CertIcon
+                      className="size-6"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base font-semibold tracking-tight laptop:text-xl">
+                      {track}
+                    </h3>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {t('home.bankCount', { code: cert.code, count: total })}
+                    </p>
+                  </div>
+                </div>
+                <CardContent className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-4 pt-0 pb-4 lg:p-4 laptop:pt-4 desktop:p-6">
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <span className="text-muted-foreground">{label}</span>
+                    <span className="ml-auto text-sm font-semibold text-foreground tabular-nums">
+                      {error ? '—' : percent + '%'}
+                    </span>
+                    <ChevronRight
+                      className="size-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  {error ? (
+                    <p className="text-xs text-muted-foreground">{t('home.memoryError')}</p>
+                  ) : (
+                    <>
+                      <Progress
+                        value={percent}
+                        aria-label={label}
+                      >
+                        <ProgressTrack className="bg-accent/10">
+                          <ProgressIndicator />
+                        </ProgressTrack>
+                      </Progress>
+                      <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
+                        <span>{t('home.learned', { learned, total })}</span>
+                        {deadline && <span>{deadlineLabel(deadline, now, t)}</span>}
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Link>
+            );
+          })}
+        </div>
+        <BackupPanel />
+      </main>
+    </>
+  );
+}

@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-import { richTextRuns } from '../../src/catalog/question-surface.worker';
-import { formatQuestionStem, resolveChoiceReferences } from '../../src/ui/question-card';
+import { formatQuestionStem, resolveChoiceReferences } from '#/catalog/question-format.ts';
+import { richTextRuns } from '#/catalog/question-surface.worker.ts';
+
+import '../fixtures/init-surface-parser.ts';
 import { referenceRichTextRuns } from '../fixtures/reference-rich-text.ts';
 import { readRecords } from '../source-bank';
-import '../fixtures/init-surface-parser.ts';
 
 for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
   test(

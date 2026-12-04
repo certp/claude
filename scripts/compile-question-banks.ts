@@ -2,9 +2,10 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { packNames, type QuestionRecord } from '#/catalog/protected-question-bank.ts';
+import type { CertId } from '#/catalog/types.ts';
+
 import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
-import { packNames, type QuestionRecord } from '../src/catalog/protected-question-bank.ts';
-import type { CertId } from '../src/catalog/types';
 import { deriveBuildMaterial } from './private/build-material.ts';
 import { protectQuestionBank } from './private/protection.ts';
 

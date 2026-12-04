@@ -1,4 +1,4 @@
-import type { TextRun } from '../../src/catalog/surface-parser.ts';
+import type { TextRun } from '#/catalog/surface-parser.ts';
 
 const entities: Record<string, string> = {
   amp: '&',

@@ -4,8 +4,9 @@ import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { QUESTION_COUNTS } from '../../src/catalog/question-counts.ts';
-import type { CertId } from '../../src/catalog/types.ts';
+import { QUESTION_COUNTS } from '#/catalog/question-counts.ts';
+import type { CertId } from '#/catalog/types.ts';
+
 import { SYNTHETIC_PREFIX, syntheticQuestion } from './synthetic-records.ts';
 
 export const SYNTHETIC_MARKER = '.synthetic-bank';

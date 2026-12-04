@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { Plugin } from 'vite';
 
-import { CERTS } from '../src/catalog/certificates';
+import { CERTS } from '#/catalog/certificates.ts';
 
 const moduleId = 'virtual:question-ids';
 const resolvedId = '\0' + moduleId;

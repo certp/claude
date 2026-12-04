@@ -271,7 +271,7 @@ jobs:
           QUESTION_BANK_ORIGIN: http://127.0.0.1:4173
         run: tools/ci/target/release/ci-tools private-check npm run build
       - name: Type-check React application
-        run: tools/ci/target/release/ci-tools private-check npx tsc --noEmit
+        run: tools/ci/target/release/ci-tools private-check npm run typecheck
       - name: Run Vitest unit, integration and component suites
         run: tools/ci/target/release/ci-tools private-check npm test
       - name: Upload verified E2E build

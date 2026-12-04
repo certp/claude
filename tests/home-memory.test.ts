@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import questionIds from 'virtual:question-ids';
 import { test } from 'vite-plus/test';
 
-import { loadSourceQuestionBank, QUESTION_COUNTS } from '../src/catalog/question-bank';
-import type { CertId } from '../src/catalog/types';
-import { emptyMemoryLedger } from '../src/memory/ledger';
-import { memorySummary } from '../src/memory/memory-summary';
-import { buildMemoryIndex } from '../src/memory/statistics';
+import { loadSourceQuestionBank, QUESTION_COUNTS } from '#/catalog/question-bank.ts';
+import type { CertId } from '#/catalog/types.ts';
+import { emptyMemoryLedger } from '#/memory/ledger.ts';
+import { memorySummary } from '#/memory/memory-summary.ts';
+import { buildMemoryIndex } from '#/memory/statistics.ts';
 
 test('home virtual question IDs match the actual lazy-loaded banks', async () => {
   for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {

@@ -4,9 +4,11 @@ For any UI/UX work, read [DESIGN.md](DESIGN.md) first. Follow its tokens, shared
 
 Use the isolated synthetic question-bank workspace for routine debugging, test diagnostics, screenshots and traces. Never print real-bank data or private implementation. Verify the generated source, aggregate and build seal before diagnostics. Reproduce smoke tests with E2E_SMOKE=1 in synthetic mode; see README.md for the restricted real-bank verification lane.
 
+Before implementation and review, apply the [code review skill](.agents/skills/code-review/SKILL.md) and read [architecture](docs/architecture.md).
+
 ## Shadcn-first UI rule
 
-Before implementing a UI element, inspect the existing components in `src/ui/components` and the official shadcn registry configured by `components.json` (Base UI / base-nova). Reuse an existing component first; if missing, add the matching official shadcn component, adapt only theme tokens and required project integration, and compose it in the feature. Do not recreate supported primitives with raw HTML, custom event handlers or direct Base UI imports in feature code. Semantic layout, native links, file inputs and protected canvas rendering remain appropriate exceptions. A custom primitive requires an explicit documented reason in the PR and reviewer approval. Review all changed controls against this rule before requesting merge.
+Before implementing a UI element, inspect the existing components in `src/shared/ui/components` and the official shadcn registry configured by `components.json` (Base UI / base-nova). Reuse an existing component first; if missing, add the matching official shadcn component, adapt only theme tokens and required project integration, and compose it in the feature. Do not recreate supported primitives with raw HTML, custom event handlers or direct Base UI imports in feature code. Semantic layout, native links, file inputs and protected canvas rendering remain appropriate exceptions. A custom primitive requires an explicit documented reason in the PR and reviewer approval. Review all changed controls against this rule before requesting merge.
 
 ## Responsive utilities
 

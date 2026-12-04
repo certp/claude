@@ -4,16 +4,22 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vite-plus/test';
 
-import { displayedQuestion } from '../src/core/question-session.ts';
-import { same } from '../src/core/utils';
-import { ExamReviewContent } from '../src/exam/ExamReview.tsx';
+import { formatQuestionStem, resolveChoiceReferences } from '#/catalog/question-format.ts';
+import { displayedQuestion } from '#/core/question-session.ts';
+import { same } from '#/core/utils.ts';
+import { ExamReviewContent } from '#/exam/ExamReview.tsx';
 import {
   examReviewStatus as statusForGrade,
   examReviewIds as idsForGrades,
   answerLetters,
-} from '../src/exam/review.ts';
-import { formatQuestionStem, resolveChoiceReferences } from '../src/ui/question-card.ts';
-import { QuestionCard, Feedback, AnswerTip, Explanation } from '../src/ui/QuestionCard.tsx';
+} from '#/exam/review.ts';
+import {
+  QuestionCard,
+  Feedback,
+  AnswerTip,
+  Explanation,
+} from '#/practice/question/QuestionCard.tsx';
+
 import { readAuditQuestions } from './source-bank.ts';
 
 const render = (component, props) => renderToStaticMarkup(React.createElement(component, props));

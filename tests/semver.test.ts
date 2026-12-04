@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { isReleaseVersion, isVersionIncrease } from '../src/core/semver';
+import { isReleaseVersion, isVersionIncrease } from '#/core/semver.ts';
 
 test('accepts stable SemVer and rejects malformed or non-release versions', () => {
   for (const version of ['0.1.0', '1.0.0', '10.20.300']) {

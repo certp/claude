@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { copyQuestionContent } from '../src/catalog/question-surface.worker';
-import { workerCodec } from '../src/catalog/question-worker-protocol';
-import type { QuestionView } from '../src/catalog/types';
+import { copyQuestionContent } from '#/catalog/question-surface.worker.ts';
+import { workerCodec } from '#/catalog/question-worker-protocol.ts';
+import type { QuestionView } from '#/catalog/types.ts';
+
 import './fixtures/init-surface-parser.ts';
 
 const fixture: QuestionView = {

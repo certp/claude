@@ -1,14 +1,14 @@
-import { isSurfaceRequest } from '../../src/catalog/question-surface';
-import { renderQuestionSurface } from '../../src/catalog/question-surface.worker';
+import { isSurfaceRequest } from '#/catalog/question-surface.ts';
+import { renderQuestionSurface } from '#/catalog/question-surface.worker.ts';
 import type {
   WireMessage,
   WorkerRequest,
   WorkerResponse,
   WorkerValue,
-} from '../../src/catalog/question-worker-protocol';
-import { serveWorkerRequests } from '../../src/catalog/question-worker-server';
-import { initializeSurfaceParser } from '../../src/catalog/surface-parser';
-import type { QuestionView } from '../../src/catalog/types';
+} from '#/catalog/question-worker-protocol.ts';
+import { serveWorkerRequests } from '#/catalog/question-worker-server.ts';
+import { initializeSurfaceParser } from '#/catalog/surface-parser.ts';
+import type { QuestionView } from '#/catalog/types.ts';
 
 const scope = globalThis as unknown as {
   onmessage: (event: MessageEvent<WireMessage>) => void;

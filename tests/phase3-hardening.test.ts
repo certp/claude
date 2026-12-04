@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { deriveBuildMaterial } from '../scripts/private/build-material';
-import { protectQuestionBank } from '../scripts/protect-question-bank';
 import {
   openProtectedBank,
   recordMetadata,
   type QuestionRecord,
-} from '../src/catalog/protected-question-bank';
-import { workerCodec, type WorkerMessage } from '../src/catalog/question-worker-protocol';
+} from '#/catalog/protected-question-bank.ts';
+import { workerCodec, type WorkerMessage } from '#/catalog/question-worker-protocol.ts';
+
+import { deriveBuildMaterial } from '../scripts/private/build-material';
+import { protectQuestionBank } from '../scripts/protect-question-bank';
 
 const origin = 'https://example.invalid';
 const first = deriveBuildMaterial('1'.repeat(64));

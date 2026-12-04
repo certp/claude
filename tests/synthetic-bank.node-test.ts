@@ -4,6 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { BLUEPRINTS } from '#/catalog/certificates.ts';
+import { QUESTION_COUNTS } from '#/catalog/question-counts.ts';
+import type { CertId } from '#/catalog/types.ts';
+
 import {
   assertDeployable,
   assertQuestionBuild,
@@ -12,9 +16,6 @@ import {
   sealQuestionBuild,
   SOURCE_FILE,
 } from '../scripts/question-source.ts';
-import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
-import type { CertId } from '../src/catalog/types.ts';
 import {
   assertQuestionBuild as assertLegacyBuild,
   questionSource as legacySource,
