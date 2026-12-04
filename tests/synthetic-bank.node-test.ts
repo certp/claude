@@ -12,10 +12,14 @@ import {
   sealQuestionBuild,
   SOURCE_FILE,
 } from '../scripts/question-source.ts';
-import { generateSyntheticBank, syntheticQuestion } from '../scripts/synthetic-bank.ts';
 import { BLUEPRINTS } from '../src/catalog/certificates.ts';
 import { QUESTION_COUNTS } from '../src/catalog/question-counts.ts';
 import type { CertId } from '../src/catalog/types.ts';
+import {
+  assertQuestionBuild as assertLegacyBuild,
+  questionSource as legacySource,
+} from './fixtures/legacy-question-source.ts';
+import { generateSyntheticBank, syntheticQuestion } from './fixtures/synthetic-bank.ts';
 
 test('synthetic records are reproducible, independent, and cover all domains', () => {
   for (const [cert, count] of Object.entries(QUESTION_COUNTS)) {
@@ -52,6 +56,7 @@ test('generation and provenance fail closed', () => {
   try {
     generateSyntheticBank(root);
     assert.equal(questionSource(root, 'synthetic'), 'synthetic');
+    assert.equal(legacySource(root, 'synthetic'), 'synthetic');
     assert.throws(() => questionSource(root, 'real'));
     assert.throws(() => questionSource(root, 'unknown'));
     generateSyntheticBank(root);
@@ -112,6 +117,7 @@ test('synthetic diagnostics reject modified records, stale aggregates and mixed 
     writeFileSync(join(dist, 'index.html'), 'synthetic fixture');
     sealQuestionBuild(dist, 'synthetic');
     assertQuestionBuild(dist, 'synthetic');
+    assertLegacyBuild(dist, 'synthetic');
     assert.throws(() => assertDeployable(dist));
     writeFileSync(join(dist, 'index.html'), 'unverified artifact');
     assert.throws(() => assertQuestionBuild(dist, 'synthetic'));

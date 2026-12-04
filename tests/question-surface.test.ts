@@ -13,6 +13,7 @@ import {
 import { createWorkerTransport } from '../src/catalog/question-worker-client';
 import { workerCodec } from '../src/catalog/question-worker-protocol';
 import type { QuestionView } from '../src/catalog/types';
+import './fixtures/init-surface-parser.ts';
 
 const fixture: QuestionView = {
   id: 'fixture',
@@ -205,7 +206,7 @@ test('renderer scales backing pixels and returns only pixel data', () => {
     getImageData: (_x: number, _y: number, width: number, height: number) => ({
       data: new Uint8ClampedArray(width * height * 4),
     }),
-    measureText: (text: string) => ({ width: text.length * 8 }),
+    measureText: vi.fn((text: string) => ({ width: text.length * 8 })),
   };
   class FakeCanvas {
     width = 0;
@@ -233,6 +234,21 @@ test('renderer scales backing pixels and returns only pixel data', () => {
     assert.deepEqual(scale.mock.calls, [[2, 2]]);
     assert.ok(fillText.mock.calls.length > 0);
     assert.ok(fillText.mock.calls.every(([, x, y]) => x >= 0 && y >= 0 && y < frame.height));
+
+    const repeated = { ...fixture, q: '<p>repeat repeat repeat repeat repeat repeat</p>' };
+    const selectable = { ...request, selectable: true };
+    context.measureText.mockClear();
+    const baseline = renderQuestionSurface(repeated, selectable, undefined, undefined, {
+      cacheMetrics: false,
+    });
+    const baselineCalls = context.measureText.mock.calls.length;
+    context.measureText.mockClear();
+    const optimized = renderQuestionSurface(repeated, selectable);
+    assert.deepEqual(optimized, baseline);
+    assert.ok(context.measureText.mock.calls.length < baselineCalls);
+    context.measureText.mockClear();
+    renderQuestionSurface(repeated, selectable);
+    assert.equal(context.measureText.mock.calls.length > 0, true);
   } finally {
     vi.unstubAllGlobals();
   }
@@ -258,6 +274,7 @@ test('cancelled and obsolete worker responses clear transferred pixel buffers', 
     },
     controller.signal,
   );
+  await Promise.resolve();
   const [, requestId] = instance.postMessage.mock.calls[0][0];
   controller.abort();
   await assert.rejects(response);
@@ -269,4 +286,165 @@ test('cancelled and obsolete worker responses clear transferred pixel buffers', 
   pixels.fill(255);
   instance.onmessage?.({ data: { requestId, value } });
   assert.ok(pixels.every((byte) => byte === 0));
+});
+
+test('metric cache never reuses unscaled widths after resizing and scaling', () => {
+  class FakeCanvas {
+    width = 0;
+    height = 0;
+    scaled = false;
+
+    getContext() {
+      return {
+        font: '',
+        fillStyle: '',
+        textBaseline: '',
+        scale: () => {
+          this.scaled = true;
+        },
+        fillText: () => {},
+        measureText: (text: string) => ({ width: text.length * (this.scaled ? 8.25 : 8) }),
+        getImageData: (_x: number, _y: number, width: number, height: number) => ({
+          data: new Uint8ClampedArray(width * height * 4),
+        }),
+      };
+    }
+  }
+  vi.stubGlobal('OffscreenCanvas', FakeCanvas);
+  try {
+    const repeated = { ...fixture, q: '<p>repeat repeat repeat repeat</p>' };
+    const selectable = { ...request, selectable: true };
+    const baseline = renderQuestionSurface(repeated, selectable, undefined, undefined, {
+      cacheMetrics: false,
+    });
+    assert.deepEqual(renderQuestionSurface(repeated, selectable), baseline);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test('surface transport drops queued renders and keeps other operations responsive', async () => {
+  const instance = {
+    postMessage: vi.fn(),
+    terminate: vi.fn(),
+    onmessage: undefined as ((event: { data: unknown }) => void) | undefined,
+  };
+  const transport = createWorkerTransport(() => instance as unknown as Worker, 30_000, 2);
+  const message = {
+    cert: 'ccaf',
+    operation: 'question',
+    id: 'fixture',
+    reveal: false,
+    language: 'en',
+    presentation: request,
+  } as const;
+  const first = new AbortController();
+  const obsolete = new AbortController();
+  const a = transport.request(message, first.signal);
+  const b = transport.request(message);
+  const dropped = transport.request(message, obsolete.signal);
+  const latest = transport.request({ ...message, id: 'latest' });
+  const rejected = assert.rejects(dropped);
+  obsolete.abort();
+  await rejected;
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 2);
+  const [, aId] = instance.postMessage.mock.calls[0][0];
+  const [, bId] = instance.postMessage.mock.calls[1][0];
+  const metadata = transport.request({ cert: 'ccaf', operation: 'metadata' });
+  assert.equal(instance.postMessage.mock.calls.length, 3);
+  const [, metadataId] = instance.postMessage.mock.calls[2][0];
+  instance.onmessage?.({ data: { requestId: metadataId, value: [] } });
+  assert.deepEqual(await metadata, []);
+  const cancelled = assert.rejects(a);
+  first.abort();
+  await cancelled;
+  assert.equal(instance.postMessage.mock.calls.length, 4);
+  instance.onmessage?.({ data: { requestId: aId, error: 'bank.readError' } });
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 5);
+  const [, latestId, , latestQuestion] = instance.postMessage.mock.calls[4][0];
+  assert.equal(latestQuestion, 'latest');
+  instance.onmessage?.({ data: { requestId: bId, value: 'second' } });
+  instance.onmessage?.({ data: { requestId: latestId, value: 'latest' } });
+  assert.equal(await b, 'second');
+  assert.equal(await latest, 'latest');
+});
+
+test('cancelled surface without acknowledgement cannot permanently occupy a dispatch slot', async () => {
+  vi.useFakeTimers();
+  try {
+    const instance = {
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+      onmessage: undefined as ((event: { data: unknown }) => void) | undefined,
+    };
+    const transport = createWorkerTransport(() => instance as unknown as Worker, 100, 1);
+    const message = {
+      cert: 'ccaf',
+      operation: 'question',
+      id: 'fixture',
+      reveal: false,
+      language: 'en',
+      presentation: request,
+    } as const;
+    const controller = new AbortController();
+    const response = transport.request(message, controller.signal);
+    await Promise.resolve();
+    assert.equal(instance.postMessage.mock.calls.length, 1);
+    const cancelled = assert.rejects(response);
+    controller.abort();
+    await cancelled;
+    await vi.advanceTimersByTimeAsync(100);
+    assert.equal(instance.terminate.mock.calls.length, 1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('production transport reduces dispatch after cancellations and releases stale frames', async () => {
+  const instance = {
+    postMessage: vi.fn(),
+    terminate: vi.fn(),
+    onmessage: undefined as ((event: { data: unknown }) => void) | undefined,
+  };
+  const transport = createWorkerTransport(() => instance as unknown as Worker);
+  const message = {
+    cert: 'ccaf',
+    operation: 'question',
+    id: 'fixture',
+    reveal: false,
+    language: 'en',
+    presentation: request,
+  } as const;
+  const controller = new AbortController();
+  const obsolete = Array.from({ length: 8 }, () =>
+    assert.rejects(transport.request(message, controller.signal)),
+  );
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 8);
+  const ids = instance.postMessage.mock.calls.map((call) => call[0][1]);
+  controller.abort();
+  await Promise.all(obsolete);
+  assert.equal(instance.postMessage.mock.calls.length, 16);
+  const latest = Array.from({ length: 3 }, () => transport.request(message));
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 16);
+  for (const requestId of ids) {
+    const pixels = new Uint8ClampedArray([1, 2, 3, 255]);
+    instance.onmessage?.({
+      data: { requestId, value: { pixels, pixelWidth: 1, pixelHeight: 1, width: 1, height: 1 } },
+    });
+    assert.ok(pixels.every((byte) => byte === 0));
+  }
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 18);
+  for (const call of instance.postMessage.mock.calls.slice(16))
+    instance.onmessage?.({ data: { requestId: call[0][1], value: 'ready' } });
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 19);
+  instance.onmessage?.({
+    data: { requestId: instance.postMessage.mock.calls[18][0][1], value: 'ready' },
+  });
+  assert.deepEqual(await Promise.all(latest), ['ready', 'ready', 'ready']);
 });

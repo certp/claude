@@ -665,6 +665,11 @@ test('submitted exam scrolls to the selected review question on mobile and deskt
       if (width < 1024) await page.locator('.side .map-toggle').click();
       await page.locator('.side [data-go="' + index + '"]').click();
       await expect(questionNumber).toHaveText('Câu ' + (index + 1));
+      await expect(review.locator('[data-reading-frame]')).toHaveAttribute(
+        'data-reading-status',
+        'ready',
+      );
+      await expect(page.locator('html')).not.toHaveAttribute('data-reading-transition', '');
       await expect(questionNumber).toBeInViewport({ ratio: 1 });
       await expect
         .poll(async () => {
@@ -1772,6 +1777,13 @@ test('exam review explanation language change does not scroll to question header
   const toggle = review.locator('#explanation-language-select');
   await expect(toggle).toContainText('Theo giao diện');
   await explanationPixels(explanation, 'vi');
+  // Separate initial selection anchoring from the subsequent language change.
+  await expect(review.locator('[data-reading-frame]')).toHaveAttribute(
+    'data-reading-status',
+    'ready',
+  );
+  await expect(page.locator('html')).not.toHaveAttribute('data-reading-transition', '');
+  await expect(review.locator('.qnum')).toBeInViewport({ ratio: 1 });
   await toggle.evaluate((element) => {
     window.scrollBy({ top: element.getBoundingClientRect().top - 180, behavior: 'instant' });
   });

@@ -35,16 +35,50 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s\n' "$PR_TITLE" | npm exec --yes --package=@commitlint/cli@19.8.1 -- commitlint --config .github/commitlint.config.cjs
+      - name: Set up pinned Rust toolchain
+        run: |
+          rustup toolchain install
+          rustc --version
+          cargo --version
+      - name: Check native CI tooling
+        run: |
+          if ! cargo fetch --manifest-path tools/ci/Cargo.toml --locked; then
+            cargo generate-lockfile --manifest-path tools/ci/Cargo.toml
+            git diff -- tools/ci/Cargo.lock
+            exit 1
+          fi
+          cargo fmt --manifest-path tools/ci/Cargo.toml --check
+          cargo clippy --manifest-path tools/ci/Cargo.toml --all-targets --release --locked --offline -- -D warnings
+          cargo build --manifest-path tools/ci/Cargo.toml --release --locked --offline --bins
+          cargo test --manifest-path tools/ci/Cargo.toml --release --locked --offline
+      - name: Build and verify WebAssembly surface parser
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo fmt --manifest-path tools/surface-parser/Cargo.toml --check
+          cargo clippy --manifest-path tools/surface-parser/Cargo.toml --all-targets --release --locked --offline -- -D warnings
+          cargo test --manifest-path tools/surface-parser/Cargo.toml --release --locked --offline
+          cargo build --manifest-path tools/surface-parser/Cargo.toml --target wasm32-unknown-unknown --target-dir tools/ci/target --release --locked --offline
+          node --test tests/surface-parser.node-test.ts
       - name: Require changelog or dedicated release PR
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: node scripts/check-version.ts check "$BASE_SHA" "$(git rev-parse HEAD)"
+        run: tools/ci/target/release/release-policy check "$BASE_SHA" "$(git rev-parse HEAD)"
       - run: npm run test:synthetic-fixtures
-      - run: node --test tests/release-policy.node-test.ts
+      - run: node --test tests/release-policy.node-test.ts tests/release-policy-history.node-test.ts
       - run: bash tests/release-workflow.sh
+      - name: Upload native CI tools
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-ci-tools
+          path: |
+            tools/ci/target/release/release-policy
+            tools/ci/target/release/ci-tools
+            tools/ci/target/wasm32-unknown-unknown/release/surface_parser.wasm
+          if-no-files-found: error
+          retention-days: 1
 
   synthetic-e2e:
     name: Synthetic E2E (${{ matrix.browser }}, ${{ matrix.shard }})
@@ -79,6 +113,13 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Download native CI tools
+        uses: actions/download-artifact@v4
+        with:
+          name: native-ci-tools
+          path: tools/ci/target
+      - name: Enable native CI tools
+        run: chmod +x tools/ci/target/release/release-policy tools/ci/target/release/ci-tools
       - name: Fetch only the pinned engine and assembler (never the private corpus)
         env:
           GH_TOKEN: ${{ secrets.QUESTION_BANK_TOKEN }}
@@ -97,13 +138,13 @@ jobs:
               "https://api.github.com/repos/certp/questions/contents/$path?ref=$rev" > "questions/$path"
           done
       - name: Generate independent question data
-        run: node scripts/synthetic-workspace.ts --prepare
+        run: tools/ci/target/release/ci-tools synthetic-workspace --prepare
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Build protected synthetic application
-        run: node scripts/run-private-check.ts npm run build
+        run: tools/ci/target/release/ci-tools private-check npm run build
       - name: Prepare verified aggregate fixtures
-        run: node scripts/run-private-check.ts npm run questions:prepare
+        run: tools/ci/target/release/ci-tools private-check npm run questions:prepare
       - name: Run synthetic Vitest regression suites
         if: matrix.browser == 'chromium-firefox'
         run: npm test
@@ -119,6 +160,12 @@ jobs:
       - name: Run WebKit shard with full diagnostics
         if: matrix.browser == 'webkit'
         run: npm run test:e2e -- --project=webkit --shard=${{ matrix.shard }}
+      - name: Profile synthetic surface worker (Chromium and Firefox)
+        if: matrix.browser == 'chromium-firefox'
+        run: npx playwright test --config playwright.surface-benchmark.config.ts --project=chromium --project=firefox
+      - name: Profile synthetic surface worker (WebKit)
+        if: matrix.browser == 'webkit' && matrix.shard == '1/2'
+        run: npx playwright test --config playwright.surface-benchmark.config.ts --project=webkit
       - name: Exercise controlled synthetic diagnostic failure
         if: matrix.browser == 'chromium-firefox'
         env:
@@ -183,6 +230,13 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Download native CI tools
+        uses: actions/download-artifact@v4
+        with:
+          name: native-ci-tools
+          path: tools/ci/target
+      - name: Enable native CI tools
+        run: chmod +x tools/ci/target/release/release-policy tools/ci/target/release/ci-tools
       - name: Detect explicit release
         id: release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -193,7 +247,7 @@ jobs:
           previous=$(git show "$BEFORE_SHA:VERSION")
           next=$(cat VERSION)
           if [[ "$previous" != "$next" ]]; then
-            node scripts/check-version.ts check "$BEFORE_SHA" "$GITHUB_SHA"
+            tools/ci/target/release/release-policy check "$BEFORE_SHA" "$GITHUB_SHA"
             printf 'version=%s\n' "$next" >> "$GITHUB_OUTPUT"
           fi
       - name: Validate workflows
@@ -215,11 +269,11 @@ jobs:
         env:
           APP_BASE: /claude/
           QUESTION_BANK_ORIGIN: http://127.0.0.1:4173
-        run: node scripts/run-private-check.ts npm run build
+        run: tools/ci/target/release/ci-tools private-check npm run build
       - name: Type-check React application
-        run: node scripts/run-private-check.ts npx tsc --noEmit
+        run: tools/ci/target/release/ci-tools private-check npx tsc --noEmit
       - name: Run Vitest unit, integration and component suites
-        run: node scripts/run-private-check.ts npm test
+        run: tools/ci/target/release/ci-tools private-check npm test
       - name: Upload verified E2E build
         uses: actions/upload-artifact@v4
         with:
@@ -247,6 +301,13 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Download native CI tools
+        uses: actions/download-artifact@v4
+        with:
+          name: native-ci-tools
+          path: tools/ci/target
+      - name: Enable native CI tools
+        run: chmod +x tools/ci/target/release/release-policy tools/ci/target/release/ci-tools
       - name: Prepare private question bank
         run: npm run questions:prepare -- --engine-only
       - name: Install project dependencies
@@ -259,9 +320,9 @@ jobs:
           QUESTION_BANK_ORIGIN: ${{ steps.pages.outputs.origin }}
         run: |
           test -n "$QUESTION_BANK_ORIGIN"
-          node scripts/run-private-check.ts npm run build
+          tools/ci/target/release/ci-tools private-check npm run build
       - name: Reject non-real deployment artifacts
-        run: node scripts/assert-deployable.ts dist
+        run: tools/ci/target/release/ci-tools assert-deployable dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -290,6 +351,13 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Download native CI tools
+        uses: actions/download-artifact@v4
+        with:
+          name: native-ci-tools
+          path: tools/ci/target
+      - name: Enable native CI tools
+        run: chmod +x tools/ci/target/release/release-policy tools/ci/target/release/ci-tools
       - name: Prepare private question bank
         run: npm run questions:prepare
       - name: Install project dependencies
@@ -304,13 +372,13 @@ jobs:
         env:
           APP_BASE: /claude/
         run: >
-          node scripts/run-private-check.ts npm run test:e2e --
+          tools/ci/target/release/ci-tools private-check npm run test:e2e --
           --project=chromium --project=firefox --project=webkit private-bank-smoke
       - name: Verify real-corpus HTML parity against native DOM
         env:
           APP_BASE: /claude/
         run: >-
-          node scripts/run-private-check.ts npm run test:e2e --
+          tools/ci/target/release/ci-tools private-check npm run test:e2e --
           --project=chromium protected-content-parity
 
   preview-deploy:
@@ -367,6 +435,15 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Download native CI tools
+        if: steps.guard.outputs.ready == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: native-ci-tools
+          path: tools/ci/target
+      - name: Enable native CI tools
+        if: steps.guard.outputs.ready == 'true'
+        run: chmod +x tools/ci/target/release/release-policy tools/ci/target/release/ci-tools
       - name: Fetch only the pinned engine and assembler (never the private corpus)
         if: steps.guard.outputs.ready == 'true'
         env:
@@ -387,7 +464,7 @@ jobs:
           done
       - name: Generate independent question data
         if: steps.guard.outputs.ready == 'true'
-        run: node scripts/synthetic-workspace.ts --prepare
+        run: tools/ci/target/release/ci-tools synthetic-workspace --prepare
       - name: Install project dependencies
         if: steps.guard.outputs.ready == 'true'
         run: npm ci --no-audit --no-fund
@@ -402,20 +479,20 @@ jobs:
         run: |
           VITE_PREVIEW_COMMIT="$(git rev-parse HEAD)"
           export VITE_PREVIEW_COMMIT
-          node scripts/run-private-check.ts npm run build
-          node scripts/assert-deployable.ts dist synthetic
+          tools/ci/target/release/ci-tools private-check npm run build
+          tools/ci/target/release/ci-tools assert-deployable dist synthetic
           mkdir -p .vercel/output
           mv dist .vercel/output/static
       - name: Publish preview (never production)
         id: publish
         if: steps.guard.outputs.ready == 'true'
-        run: node scripts/vercel/deploy.ts
+        run: tools/ci/target/release/ci-tools vercel-deploy
 
       - name: Remove superseded previews
         if: steps.publish.outputs.url != ''
         env:
           KEEP_URL: ${{ steps.publish.outputs.url }}
-        run: node scripts/vercel/cleanup.ts
+        run: tools/ci/target/release/ci-tools vercel-cleanup
 
   publish-release:
     name: Publish GitHub release

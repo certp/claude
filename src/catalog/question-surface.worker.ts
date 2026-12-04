@@ -7,7 +7,10 @@ import type {
   SurfaceFrame,
   SurfaceRequest,
 } from './question-surface';
+import { richTextRuns, type SurfaceProfiler, type TextRun } from './surface-parser';
 import type { CertId, DisplayLanguage, QuestionView } from './types';
+
+export { richTextRuns } from './surface-parser';
 
 export function describeQuestion(
   view: QuestionView,
@@ -40,147 +43,24 @@ export function describeQuestion(
   };
 }
 
-const entities: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  ndash: '–',
-  mdash: '—',
-  hellip: '…',
-  lsquo: '‘',
-  rsquo: '’',
-  ldquo: '“',
-  rdquo: '”',
-  bull: '•',
-  times: '×',
-  le: '≤',
-  ge: '≥',
-  rarr: '→',
-  larr: '←',
-  copy: '©',
-  reg: '®',
-};
-
-function decodeEntities(text: string) {
-  return text.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (original, key: string) => {
-    if (key.startsWith('#')) {
-      const point =
-        key[1].toLowerCase() === 'x' ? Number.parseInt(key.slice(2), 16) : Number(key.slice(1));
-
-      return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff)
-        ? String.fromCodePoint(point)
-        : '\uFFFD';
-    }
-
-    return entities[key] ?? original;
-  });
-}
-
-type TextRun = {
-  text: string;
-  bold?: boolean;
-  italic?: boolean;
-  code?: boolean;
-  pre?: boolean;
-  decoration?: boolean;
-};
-
-// The input is curated rich HTML, not an executable document. Preserve the supported
-// inline styles, paragraph breaks, lists and table cell boundaries without creating DOM.
-export function richTextRuns(html: string): TextRun[] {
-  const runs: TextRun[] = [];
-  const stack: string[] = [];
-  const lists: { ordered: boolean; index: number }[] = [];
-  const block = new Set([
-    'p',
-    'div',
-    'section',
-    'blockquote',
-    'pre',
-    'ul',
-    'ol',
-    'li',
-    'tr',
-    'table',
-    'h1',
-    'h2',
-    'h3',
-    'h4',
-    'h5',
-    'h6',
-  ]);
-
-  const push = (text: string, decoration = false) => {
-    if (!text) return;
-    runs.push({
-      text,
-      decoration,
-      bold: stack.some((tag) => /^(strong|b|th|h[1-6])$/.test(tag)),
-      italic: stack.some((tag) => tag === 'em' || tag === 'i'),
-      code: stack.some((tag) => tag === 'code' || tag === 'pre'),
-      pre: stack.includes('pre'),
-    });
-  };
-
-  function newline() {
-    if (runs.length && !runs[runs.length - 1].text.endsWith('\n')) push('\n');
-  }
-
-  for (const token of html.match(/<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>|[^<]+|</g) ?? []) {
-    if (token.startsWith('<!--')) continue;
-    const tagMatch = /^<(\/?)([a-z][a-z0-9]*)\b/i.exec(token);
-    if (!tagMatch) {
-      const text = decodeEntities(token);
-      push(stack.includes('pre') ? text : text.replace(/\s+/gu, ' '));
-      continue;
-    }
-    const [, closing, rawTag] = tagMatch;
-    const tag = rawTag.toLowerCase();
-    if (tag === 'br') {
-      push('\n');
-      continue;
-    }
-    if (closing) {
-      if (block.has(tag)) newline();
-      if (tag === 'td' || tag === 'th') push('   |   ', true);
-      if (tag === 'ul' || tag === 'ol') lists.pop();
-      const index = stack.lastIndexOf(tag);
-      if (index >= 0) stack.splice(index);
-      continue;
-    }
-    if (block.has(tag)) newline();
-    if (tag === 'ul' || tag === 'ol') lists.push({ ordered: tag === 'ol', index: 0 });
-    if (tag === 'li') {
-      const list = lists[lists.length - 1];
-      push(list?.ordered ? String(++list.index) + '. ' : '• ', true);
-    }
-    if (!['hr', 'img', 'input', 'wbr', 'meta', 'link'].includes(tag) && !token.endsWith('/>'))
-      stack.push(tag);
-    if (tag === 'hr') newline();
-  }
-
-  return runs;
-}
-
 export function contentRuns(
   view: QuestionView,
   request: Pick<SurfaceRequest, 'section' | 'order' | 'choiceKey'>,
+  parse: typeof richTextRuns = richTextRuns,
+  profile?: SurfaceProfiler,
 ): TextRun[] {
-  if (request.section === 'stem') return richTextRuns(formatQuestionStem(view.q));
+  if (request.section === 'stem') return parse(formatQuestionStem(view.q), profile);
   if (request.section === 'choice') {
     const choice = view.o.find(({ k }) => k === request.choiceKey);
     if (!choice) throw new Error('Unknown choice');
-    return richTextRuns(choice.h);
+    return parse(choice.h, profile);
   }
   if (!view.a) throw new Error('Solution not revealed');
   if (request.section === 'explanation') {
     const options = request.order.map((k) => ({ k }));
     const resolved = resolveChoiceReferences(view.e ?? '', options);
     if (resolved === null) throw new Error('Invalid choice references');
-    return richTextRuns(resolved);
+    return parse(resolved, profile);
   }
   if (request.section === 'tip') return [{ text: view.tip?.text ?? '' }];
   if (request.section === 'contrast') return [{ text: view.tip?.contrast ?? '' }];
@@ -212,7 +92,7 @@ export function copyQuestionContent(view: QuestionView, request: CopyRequest): s
     const source = contentRuns(view, request)
       .map((run) => run.text)
       .join('');
-    const boundaries = new Intl.Segmenter().segment(source);
+    const boundaries = graphemes().segment(source);
     const { start, end } = request;
     if (
       !Number.isSafeInteger(start) ||
@@ -242,6 +122,18 @@ export function copyQuestionContent(view: QuestionView, request: CopyRequest): s
   ].join('\n\n');
 }
 
+// Segmenter instances contain locale rules, not previously segmented question text.
+let graphemeSegmenter: Intl.Segmenter | undefined;
+let wordSegmenter: Intl.Segmenter | undefined;
+
+function graphemes() {
+  return (graphemeSegmenter ??= new Intl.Segmenter());
+}
+
+function words() {
+  return (wordSegmenter ??= new Intl.Segmenter(undefined, { granularity: 'word' }));
+}
+
 type Fragment = {
   text: string;
   font: string;
@@ -257,12 +149,13 @@ export function textGeometry(
   height: number,
   measure: (text: string, font: string) => number,
 ): GlyphBox[] {
-  const graphemes = new Intl.Segmenter();
-  const words = new Intl.Segmenter(undefined, { granularity: 'word' }).segment(source);
+  const segments = words().segment(source);
+  const grapheme = graphemes();
+  let previousWord: Intl.SegmentData | undefined;
   const result: GlyphBox[] = [];
   for (const fragment of fragments) {
     let left = 0;
-    for (const { segment, index } of graphemes.segment(fragment.text)) {
+    for (const { segment, index } of grapheme.segment(fragment.text)) {
       const start =
         index === 0 && fragment.leadingSpace !== undefined
           ? fragment.leadingSpace
@@ -271,7 +164,13 @@ export function textGeometry(
         index === 0 && fragment.leadingSpace !== undefined
           ? fragment.start
           : start + segment.length;
-      const word = words.containing(start);
+      if (
+        !previousWord ||
+        start < previousWord.index ||
+        start >= previousWord.index + previousWord.segment.length
+      )
+        previousWord = segments.containing(start);
+      const word = previousWord;
       const right = Math.max(
         left,
         measure(fragment.text.slice(0, index + segment.length), fragment.font),
@@ -345,8 +244,7 @@ export function layoutTextRuns(
         continue;
       }
       // Long code tokens and unbroken words wrap at grapheme boundaries.
-      const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-      for (const { segment, index } of segmenter.segment(part)) {
+      for (const { segment, index } of graphemes().segment(part)) {
         const advance = measure(segment, font);
         if (x > 0 && x + advance > width) {
           x = 0;
@@ -371,7 +269,17 @@ export function layoutTextRuns(
   return { fragments, height: Math.ceil(height) };
 }
 
-export function renderQuestionSurface(view: QuestionView, request: SurfaceRequest): SurfaceFrame {
+export type SurfaceRenderOptions = {
+  cacheMetrics?: boolean;
+};
+
+export function renderQuestionSurface(
+  view: QuestionView,
+  request: SurfaceRequest,
+  profile?: SurfaceProfiler,
+  parse: typeof richTextRuns = richTextRuns,
+  options: SurfaceRenderOptions = {},
+): SurfaceFrame {
   const { width, dpr, fontSize, lineHeight, fontWeight, fontFamily, color, order } = request;
   if (
     !Number.isFinite(width) ||
@@ -399,38 +307,91 @@ export function renderQuestionSurface(view: QuestionView, request: SurfaceReques
   )
     throw new Error('Invalid surface layout');
   const canvas = new OffscreenCanvas(1, 1);
-  const context = canvas.getContext('2d');
+  const context = canvas.getContext('2d', { willReadFrequently: false });
   if (!context) throw new Error('Canvas context unavailable');
-  const runs = contentRuns(view, request);
-  const layout = layoutTextRuns(runs, request, (text, font) => {
-    context.font = font;
-    return context.measureText(text).width;
-  });
+  let start = profile ? performance.now() : 0;
+  const runs = contentRuns(view, request, parse, profile);
+  if (profile) {
+    profile('content', performance.now() - start);
+    start = performance.now();
+  }
+
+  // Cache exact full-string metrics (never approximate grapheme widths by addition).
+  // Bound the cache to this render; do not retain question text between requests.
+  const cache = new Map<string, Map<string, number>>();
+  const cacheMetrics = options.cacheMetrics !== false;
+  let entries = 0;
+  let currentFont: string | undefined;
+  let resolvedFont = '';
+
+  const setFont = (font: string) => {
+    if (!cacheMetrics || currentFont !== font) {
+      context.font = font;
+      currentFont = font;
+      if (cacheMetrics) resolvedFont = context.font;
+      profile?.('fontAssignments', 1);
+    }
+  };
+
+  const measure = (text: string, font: string) => {
+    setFont(font);
+    // A browser can ignore an invalid font assignment. Cache by the actual font,
+    // so such requests cannot reuse metrics measured with a different fallback.
+    const eligible = cacheMetrics && text.length <= 256;
+    const actualFont = eligible ? resolvedFont : '';
+    const widths = eligible ? cache.get(actualFont) : undefined;
+    const cached = widths?.get(text);
+    if (cached !== undefined) {
+      profile?.('measureHits', 1);
+      return cached;
+    }
+    profile?.('measureCalls', 1);
+    const measured = context.measureText(text).width;
+    if (eligible && entries < 2048) {
+      if (widths) widths.set(text, measured);
+      else cache.set(actualFont, new Map([[text, measured]]));
+      entries++;
+    }
+
+    return measured;
+  };
+
+  const layout = layoutTextRuns(runs, request, measure);
+  if (profile) {
+    profile('layout', performance.now() - start);
+    start = performance.now();
+  }
   const pixelWidth = Math.ceil(width * dpr);
   const pixelHeight = Math.ceil(layout.height * dpr);
   if (pixelHeight > 16384 || pixelWidth * pixelHeight > 16_777_216)
     throw new Error('Protected surface exceeds pixel budget');
   canvas.width = pixelWidth;
   canvas.height = pixelHeight;
+  // Resizing resets Canvas state and scaling may affect browser font metrics.
+  // Never share measurements between the unscaled layout and drawing contexts.
+  cache.clear();
+  entries = 0;
+  currentFont = undefined;
   context.scale(dpr, dpr);
   context.fillStyle = color;
   context.textBaseline = 'top';
   for (const fragment of layout.fragments) {
-    context.font = fragment.font;
+    setFont(fragment.font);
     context.fillText(fragment.text, fragment.x, fragment.y + (lineHeight - fontSize) / 2);
   }
+  if (profile) {
+    profile('draw', performance.now() - start);
+    start = performance.now();
+  }
   const geometry = request.selectable
-    ? textGeometry(
-        layout.fragments,
-        runs.map((run) => run.text).join(''),
-        lineHeight,
-        (text, font) => {
-          context.font = font;
-          return context.measureText(text).width;
-        },
-      )
+    ? textGeometry(layout.fragments, runs.map((run) => run.text).join(''), lineHeight, measure)
     : undefined;
+  if (profile) {
+    profile('geometry', performance.now() - start);
+    start = performance.now();
+  }
   // Drop references to transient strings; JavaScript GC does not guarantee zeroization.
+  cache.clear();
   runs.length = 0;
   layout.fragments.length = 0;
 
@@ -438,6 +399,7 @@ export function renderQuestionSurface(view: QuestionView, request: SurfaceReques
   const pixels = context.getImageData(0, 0, pixelWidth, pixelHeight).data;
   canvas.width = 0;
   canvas.height = 0;
+  profile?.('readback', performance.now() - start);
 
   return {
     pixels,

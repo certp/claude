@@ -23,6 +23,7 @@ import { LanguageSelect } from '../ui/LanguageSelect';
 import { QuestionCard, Explanation } from '../ui/QuestionCard';
 import { QuestionFrame } from '../ui/QuestionFrame';
 import { QuestionLoadError } from '../ui/QuestionLoadError';
+import { useReadingTransitionPending } from '../ui/reading-transition';
 import { exSel } from './exam-session.ts';
 import { examReviewStatus, examReviewIds, answerLetters } from './review.ts';
 
@@ -68,19 +69,56 @@ export function ExamReview({
   if (rawQuestion && !hasSolution(rawQuestion)) throw new Error('Question solution is missing');
   const question = rawQuestion ? displayedQuestion(rawQuestion, session) : null;
   const ready = !id || rawQuestion?.id === id;
+  const transitioning = useReadingTransitionPending();
 
-  // The question is decrypted asynchronously. Scroll only after its card has committed,
-  // not while the document ends at the short loading placeholder.
+  // Only an explicit review selection may request automatic scrolling. If the
+  // reader interacts while its surfaces are pending, do not steal their position.
   useLayoutEffect(() => {
     if (!selection) {
       lastScrolledSelection.current = null;
       return;
     }
-    if (!ready || lastScrolledSelection.current === selection) return;
-    lastScrolledSelection.current = selection;
+
+    function cancelScroll() {
+      lastScrolledSelection.current = selection;
+    }
+
+    const events = ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const;
+    for (const event of events)
+      document.addEventListener(event, cancelScroll, { capture: true, passive: true });
+
+    return () => {
+      for (const event of events) document.removeEventListener(event, cancelScroll, true);
+    };
+  }, [selection]);
+
+  // Metadata can arrive before protected surfaces paint. Wait for a settled
+  // frame and the native transition, then consume this selection exactly once.
+  useLayoutEffect(() => {
+    if (!selection || !ready || transitioning || lastScrolledSelection.current === selection)
+      return;
     const target = questionRef.current ?? sectionRef.current;
-    target?.scrollIntoView({ behavior: 'instant', block: 'start', inline: 'nearest' });
-  }, [selection, ready]);
+    if (!target) return;
+
+    function scrollWhenReady() {
+      if (
+        !target ||
+        lastScrolledSelection.current === selection ||
+        target.dataset.readingStatus === 'loading'
+      )
+        return;
+      lastScrolledSelection.current = selection;
+      observer.disconnect();
+      target.scrollIntoView({ behavior: 'instant', block: 'start', inline: 'nearest' });
+    }
+
+    const observer = new MutationObserver(scrollWhenReady);
+
+    observer.observe(target, { attributes: true, attributeFilter: ['data-reading-status'] });
+    scrollWhenReady();
+
+    return () => observer.disconnect();
+  }, [selection, ready, transitioning]);
 
   return (
     <ExamReviewContent

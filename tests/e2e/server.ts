@@ -13,6 +13,7 @@ const types: Record<string, string> = {
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
+  '.wasm': 'application/wasm',
 };
 // Worker module requests are not exposed consistently through Playwright's page routing.
 const bankRequests = new Map<string, string[]>();

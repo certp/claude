@@ -5,13 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
 import { packNames, type QuestionRecord } from '../src/catalog/protected-question-bank.ts';
 import type { CertId } from '../src/catalog/types';
+import { deriveBuildMaterial } from './private/build-material.ts';
 import { protectQuestionBank } from './private/protection.ts';
 
 const source = fileURLToPath(new URL('../questions/data/', import.meta.url));
 const manifests = fileURLToPath(new URL('../data/compiled/', import.meta.url));
 const assets = fileURLToPath(new URL('../public/banks/', import.meta.url));
 
-export function compileQuestionBanks(masks: Record<CertId, string>) {
+function compileQuestionBanks(masks: Record<CertId, string>) {
   rmSync(manifests, { recursive: true, force: true });
   rmSync(assets, { recursive: true, force: true });
   mkdirSync(manifests, { recursive: true });
@@ -38,3 +39,5 @@ export function compileQuestionBanks(masks: Record<CertId, string>) {
     );
   }
 }
+
+compileQuestionBanks(deriveBuildMaterial(process.env.QUESTION_BUILD_SEED ?? '').masks);

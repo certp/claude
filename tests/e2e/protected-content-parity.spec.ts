@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 
 import { richTextRuns } from '../../src/catalog/question-surface.worker';
 import { formatQuestionStem, resolveChoiceReferences } from '../../src/ui/question-card';
+import { referenceRichTextRuns } from '../fixtures/reference-rich-text.ts';
 import { readRecords } from '../source-bank';
+import '../fixtures/init-surface-parser.ts';
 
 for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
   test(
@@ -12,9 +14,12 @@ for (const cert of ['ccaf', 'ccao', 'ccdf', 'ccap']) {
       const sections: { html: string; rendered: string }[] = [];
 
       function add(html: string) {
+        const runs = richTextRuns(html);
+        if (JSON.stringify(runs) !== JSON.stringify(referenceRichTextRuns(html)))
+          throw new Error('WASM rich-text parity mismatch');
         sections.push({
           html,
-          rendered: richTextRuns(html)
+          rendered: runs
             .filter((run) => !run.decoration)
             .map((run) => run.text)
             .join(''),

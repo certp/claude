@@ -1,0 +1,132 @@
+{
+  "scenarios": [
+    {
+      "en": [
+        "A warehouse robot sorts colored tiles.",
+        "Inspect the tile label",
+        "Ignore the label"
+      ],
+      "vi": [
+        "Rô-bốt trong kho phân loại các ô màu.",
+        "Kiểm tra nhãn của ô",
+        "Bỏ qua nhãn"
+      ],
+      "ja": [
+        "倉庫のロボットが色付きのタイルを仕分けます。",
+        "タイルのラベルを確認する",
+        "ラベルを無視する"
+      ]
+    },
+    {
+      "en": [
+        "A library kiosk scans fictional book tokens.",
+        "Validate the book token",
+        "Discard the token"
+      ],
+      "vi": [
+        "Máy tại thư viện quét mã sách giả lập.",
+        "Xác thực mã sách",
+        "Loại bỏ mã"
+      ],
+      "ja": [
+        "図書館の端末が架空の書籍トークンを読み取ります。",
+        "書籍トークンを検証する",
+        "トークンを破棄する"
+      ]
+    },
+    {
+      "en": [
+        "A greenhouse sensor reports fictional temperature samples.",
+        "Check the sample",
+        "Skip the sample"
+      ],
+      "vi": [
+        "Cảm biến nhà kính gửi các mẫu nhiệt độ giả lập.",
+        "Kiểm tra mẫu đo",
+        "Bỏ qua mẫu đo"
+      ],
+      "ja": [
+        "温室のセンサーが架空の温度データを送信します。",
+        "測定値を確認する",
+        "測定値を無視する"
+      ]
+    },
+    {
+      "en": [
+        "A toy train controller routes miniature trains.",
+        "Verify the route",
+        "Bypass the route check"
+      ],
+      "vi": [
+        "Bộ điều khiển phân luồng tàu mô hình.",
+        "Xác minh tuyến đường",
+        "Bỏ qua kiểm tra tuyến đường"
+      ],
+      "ja": [
+        "おもちゃの鉄道制御装置が列車の経路を設定します。",
+        "経路を検証する",
+        "経路の確認を省略する"
+      ]
+    },
+    {
+      "en": [
+        "A fictional weather station validates measurement packets.",
+        "Validate the packet",
+        "Accept an unchecked packet"
+      ],
+      "vi": [
+        "Trạm thời tiết giả lập kiểm tra gói dữ liệu đo.",
+        "Xác thực gói dữ liệu",
+        "Chấp nhận gói chưa kiểm tra"
+      ],
+      "ja": [
+        "架空の気象観測所が測定パケットを検証します。",
+        "パケットを検証する",
+        "未確認のパケットを受け入れる"
+      ]
+    },
+    {
+      "en": [
+        "A museum display assembles a fictional inventory report.",
+        "Check the inventory entry",
+        "Omit the inventory check"
+      ],
+      "vi": [
+        "Màn hình bảo tàng tạo báo cáo kiểm kê giả lập.",
+        "Kiểm tra mục kiểm kê",
+        "Bỏ qua bước kiểm kê"
+      ],
+      "ja": [
+        "博物館の展示端末が架空の在庫レポートを作成します。",
+        "在庫項目を確認する",
+        "在庫確認を省略する"
+      ]
+    }
+  ],
+  "copy": {
+    "en": {
+      "fixture": "Synthetic fixture",
+      "ask": "Select the actions that perform the required check.",
+      "detail": "The simulated system processes each item independently and records its status.",
+      "answer": "The required checks are",
+      "reason": "These actions validate the input instead of skipping verification.",
+      "tip": "Look for an explicit verification step."
+    },
+    "vi": {
+      "fixture": "Câu hỏi giả lập",
+      "ask": "Chọn những thao tác thực hiện bước kiểm tra bắt buộc.",
+      "detail": "Hệ thống mô phỏng xử lý riêng từng mục và ghi lại trạng thái của mục đó.",
+      "answer": "Các thao tác kiểm tra cần chọn là",
+      "reason": "Những thao tác này xác thực dữ liệu đầu vào thay vì bỏ qua bước kiểm tra.",
+      "tip": "Tìm thao tác có bước xác minh rõ ràng."
+    },
+    "ja": {
+      "fixture": "テスト用の架空問題",
+      "ask": "必要な確認を実行する操作を選択してください。",
+      "detail": "模擬システムは各項目を個別に処理し、その状態を記録します。",
+      "answer": "必要な確認操作は",
+      "reason": "これらの操作は検証を省略せず、入力データを確認します。",
+      "tip": "明示的な確認手順に注目してください。"
+    }
+  }
+}

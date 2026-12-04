@@ -5,6 +5,7 @@ import { test } from 'vite-plus/test';
 import { copyQuestionContent } from '../src/catalog/question-surface.worker';
 import { workerCodec } from '../src/catalog/question-worker-protocol';
 import type { QuestionView } from '../src/catalog/types';
+import './fixtures/init-surface-parser.ts';
 
 const fixture: QuestionView = {
   id: 'synthetic',
