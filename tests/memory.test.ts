@@ -491,7 +491,7 @@ test('saved learning round survives bank changes and retries', () => {
   };
   localStorage.setItem(KEY('ccaf', 'learn'), JSON.stringify(retryRound));
   assert.deepEqual(loadLearn(sessionBank), retryRound);
-  delete sessionBank.byId['3'];
+  Reflect.deleteProperty(sessionBank.byId, '3');
   sessionBank.qs = Object.values(sessionBank.byId);
   const pruned = loadLearn(sessionBank);
   assert.deepEqual(pruned.order, ['1']);

@@ -76,7 +76,7 @@ export function ExamRun({
     update((state) => {
       if (state.phase !== 'run') return null;
       return produce(state, (draft) => {
-        delete draft.ans[id];
+        Reflect.deleteProperty(draft.ans, id);
       });
     });
   }

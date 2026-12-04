@@ -92,7 +92,7 @@ function flushMemoryState<T extends JournaledState | null>(
   if (!state?.memoryPending?.length) return state;
   writeMemoryEvents(state.memoryPending, storage);
   const clean = { ...state };
-  delete clean.memoryPending;
+  Reflect.deleteProperty(clean, 'memoryPending');
   storage.setItem(key, JSON.stringify(clean));
   return clean;
 }
@@ -105,7 +105,7 @@ function commitMemoryState<T extends object>(
 ): { state: T & JournaledState; pending: boolean; error?: unknown } {
   const journal: T & JournaledState = { ...next, memoryPending: events };
   if (!events.length) {
-    delete journal.memoryPending;
+    Reflect.deleteProperty(journal, 'memoryPending');
     storage.setItem(key, JSON.stringify(journal));
     return { state: journal, pending: false };
   }

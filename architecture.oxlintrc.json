@@ -1,7 +1,9 @@
 {
   "plugins": ["import", "typescript"],
+  "jsPlugins": [{ "name": "certp", "specifier": "./scripts/lint/no-delete.mjs" }],
   "ignorePatterns": ["src/catalog/private/**"],
   "rules": {
+    "certp/no-delete-operator": "error",
     "import/no-cycle": [
       "error",
       {

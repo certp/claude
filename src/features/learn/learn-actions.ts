@@ -61,12 +61,12 @@ export function newRound(
   return produce(clean, (draft) => {
     normalizeDeadline(draft, draft.examDeadline);
     Object.assign(draft, { retry: false, idx: 0, ans: {}, checked: {} });
-    delete draft.fullOrder;
-    delete draft.size;
+    Reflect.deleteProperty(draft, 'fullOrder');
+    Reflect.deleteProperty(draft, 'size');
     if (filter !== undefined) {
       const selected = effectiveMemoryFilter(filter, draft.examDeadline);
       draft.memoryFilters = selected === 'all' ? [] : [selected];
-      delete draft.memoryFilter;
+      Reflect.deleteProperty(draft, 'memoryFilter');
     }
     draft.order = learnOrder(bank, draft);
     draft.optionOrders = draft.shuffle ? optionOrders(draft.order, bank) : null;
@@ -89,8 +89,8 @@ export function changeOrder(
           bank,
         )
       : null;
-    delete draft.fullOrder;
-    delete draft.size;
+    Reflect.deleteProperty(draft, 'fullOrder');
+    Reflect.deleteProperty(draft, 'size');
     draft.order = learnOrder(bank, draft, rnd);
   });
 }
@@ -102,8 +102,8 @@ export function retryWrong(session: LearnSession, grades: QuestionGrades): Learn
     if (!draft.retry) draft.fullOrder = draft.order.slice();
     Object.assign(draft, { retry: true, order: wrong, idx: 0 });
     for (const id of wrong) {
-      delete draft.ans[id];
-      delete draft.checked[id];
+      Reflect.deleteProperty(draft.ans, id);
+      Reflect.deleteProperty(draft.checked, id);
     }
   });
 }
@@ -112,7 +112,7 @@ export function exitRetry(session: LearnSession): LearnSession {
   if (!session.retry) return session;
   return produce(session, (draft) => {
     Object.assign(draft, { order: draft.fullOrder ?? draft.order, retry: false, idx: 0 });
-    delete draft.fullOrder;
+    Reflect.deleteProperty(draft, 'fullOrder');
   });
 }
 

@@ -23,7 +23,7 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
       if (state.phase !== 'intro') return null;
       return produce(state, (draft) => {
         draft.domains = domains;
-        delete draft.topic;
+        Reflect.deleteProperty(draft, 'topic');
       });
     });
   }

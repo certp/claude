@@ -195,7 +195,7 @@ function backupSession(value: unknown, cert: string, mode: string) {
     if (pending.some((e) => e.cert !== cert || e.mode !== mode)) throw backupError();
   }
   const session = { ...value };
-  delete session.memoryPending;
+  Reflect.deleteProperty(session, 'memoryPending');
   return { session, pending };
 }
 

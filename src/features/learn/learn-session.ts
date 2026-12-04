@@ -46,7 +46,7 @@ function loadLearn(bank: QuestionBank): LearnSession {
       activeId = original[s.idx || 0];
     if (s.domains) s.domains = selectedDomains(bank, s);
     else s.topic = topic;
-    if (!validMemoryTime(s.examDeadline)) delete s.examDeadline;
+    if (!validMemoryTime(s.examDeadline)) Reflect.deleteProperty(s, 'examDeadline');
     if (s.memoryFilters) s.memoryFilters = selectedMemoryFilters(s);
     else s.memoryFilter = memoryFilter;
     s.order = original.filter(exists);
@@ -55,26 +55,26 @@ function loadLearn(bank: QuestionBank): LearnSession {
       if (!s.order.length && s.fullOrder.length) {
         s.order = s.fullOrder.slice();
         s.retry = false;
-        delete s.fullOrder;
+        Reflect.deleteProperty(s, 'fullOrder');
       }
     } else if (s.retry) {
       s.retry = false;
-      delete s.fullOrder;
+      Reflect.deleteProperty(s, 'fullOrder');
     }
     // If every saved question was removed, start from the current bank.
     // An intentionally empty filtered round stays empty until a new round.
     if (original.length && !s.order.length) {
       s.order = learnOrder(bank, s);
       s.retry = false;
-      delete s.fullOrder;
+      Reflect.deleteProperty(s, 'fullOrder');
     }
     const retainedIndex = s.order.indexOf(activeId);
     s.idx =
       retainedIndex >= 0 ? retainedIndex : Math.max(0, Math.min(s.idx || 0, s.order.length - 1));
     s.ans = s.ans || {};
     s.checked = s.checked || {};
-    for (const id of Object.keys(s.ans)) if (!exists(id)) delete s.ans[id];
-    for (const id of Object.keys(s.checked)) if (!exists(id)) delete s.checked[id];
+    for (const id of Object.keys(s.ans)) if (!exists(id)) Reflect.deleteProperty(s.ans, id);
+    for (const id of Object.keys(s.checked)) if (!exists(id)) Reflect.deleteProperty(s.checked, id);
     if (s.shuffle) {
       const orders = s.optionOrders || {};
       for (const id of new Set([...s.order, ...(s.fullOrder || [])])) {

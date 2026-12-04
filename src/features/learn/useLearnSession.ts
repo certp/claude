@@ -100,8 +100,8 @@ export function useLearnSession(
         const next = produce(state, (draft) => {
           draft.domains = domains;
           draft.memoryFilters = memoryFilters;
-          delete draft.topic;
-          delete draft.memoryFilter;
+          Reflect.deleteProperty(draft, 'topic');
+          Reflect.deleteProperty(draft, 'memoryFilter');
         });
 
         return changeOrder(bank, next, state.shuffle, true);
