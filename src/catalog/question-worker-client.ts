@@ -105,6 +105,7 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
     const instance = getWorker();
     const requestId = ++sequence;
     const surface = message.operation === 'question' && isSurfaceRequest(message.presentation);
+
     const result = await new Promise<WorkerValue>((resolve, reject) => {
       function cancel() {
         const entry = pending.get(requestId);
@@ -138,6 +139,7 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
         cancel();
         return;
       }
+
       const send = () => {
         try {
           instance.postMessage(wire.encode({ ...message, requestId }));

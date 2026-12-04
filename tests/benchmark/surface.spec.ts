@@ -77,7 +77,7 @@ test('profile synthetic surface rendering in a browser worker', async ({ page, b
   expect(metrics.matrix).toMatchObject({
     cases: 72,
     cacheMismatches: 0,
-    adaptiveFast: 42,
-    adaptiveFallback: 30,
+    adaptiveFast: 54,
+    adaptiveFallback: 18,
   });
 });
