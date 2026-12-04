@@ -10,9 +10,10 @@ const DECORATION: u16 = 16;
 
 fn eq_ascii(units: &[u16], ascii: &str) -> bool {
     units.len() == ascii.len()
-        && units.iter().zip(ascii.bytes()).all(|(&u, b)| {
-            u8::try_from(u).is_ok_and(|c| c.eq_ignore_ascii_case(&b))
-        })
+        && units
+            .iter()
+            .zip(ascii.bytes())
+            .all(|(&u, b)| u8::try_from(u).is_ok_and(|c| c.eq_ignore_ascii_case(&b)))
 }
 
 fn one_of(units: &[u16], names: &[&str]) -> bool {
@@ -21,7 +22,10 @@ fn one_of(units: &[u16], names: &[&str]) -> bool {
 
 fn starts(units: &[u16], ascii: &str) -> bool {
     units.len() >= ascii.len()
-        && units[..ascii.len()].iter().copied().eq(ascii.bytes().map(u16::from))
+        && units[..ascii.len()]
+            .iter()
+            .copied()
+            .eq(ascii.bytes().map(u16::from))
 }
 
 fn find(units: &[u16], ascii: &str) -> Option<usize> {
@@ -54,25 +58,48 @@ fn entity(key: &[u16]) -> Option<char> {
             let d = char::from_u32(u32::from(unit))?.to_digit(radix)?;
             number = number.saturating_mul(radix).saturating_add(d);
         }
-        return Some(char::from_u32(number).filter(|&c| c != '\0').unwrap_or('\u{fffd}'));
+        return Some(
+            char::from_u32(number)
+                .filter(|&c| c != '\0')
+                .unwrap_or('\u{fffd}'),
+        );
     }
     const NAMED: [(&str, char); 21] = [
-        ("amp", '&'), ("lt", '<'), ("gt", '>'), ("quot", '"'), ("apos", '\''),
-        ("nbsp", ' '), ("ndash", '–'), ("mdash", '—'), ("hellip", '…'),
-        ("lsquo", '‘'), ("rsquo", '’'), ("ldquo", '“'), ("rdquo", '”'),
-        ("bull", '•'), ("times", '×'), ("le", '≤'), ("ge", '≥'), ("rarr", '→'),
-        ("larr", '←'), ("copy", '©'), ("reg", '®'),
+        ("amp", '&'),
+        ("lt", '<'),
+        ("gt", '>'),
+        ("quot", '"'),
+        ("apos", '\''),
+        ("nbsp", ' '),
+        ("ndash", '–'),
+        ("mdash", '—'),
+        ("hellip", '…'),
+        ("lsquo", '‘'),
+        ("rsquo", '’'),
+        ("ldquo", '“'),
+        ("rdquo", '”'),
+        ("bull", '•'),
+        ("times", '×'),
+        ("le", '≤'),
+        ("ge", '≥'),
+        ("rarr", '→'),
+        ("larr", '←'),
+        ("copy", '©'),
+        ("reg", '®'),
     ];
     NAMED.iter().find_map(|(name, value)| {
-        (key.len() == name.len()
-            && key.iter().copied().eq(name.bytes().map(u16::from))).then_some(*value)
+        (key.len() == name.len() && key.iter().copied().eq(name.bytes().map(u16::from)))
+            .then_some(*value)
     })
 }
 
 fn flags(stack: &[&[u16]]) -> u16 {
     let mut flags = 0;
     for tag in stack {
-        if one_of(tag, &["strong", "b", "th", "h1", "h2", "h3", "h4", "h5", "h6"]) {
+        if one_of(
+            tag,
+            &["strong", "b", "th", "h1", "h2", "h3", "h4", "h5", "h6"],
+        ) {
             flags |= BOLD;
         }
         if one_of(tag, &["em", "i"]) {
@@ -124,7 +151,9 @@ fn text(output: &mut Vec<u16>, style: u16, token: &[u16]) {
             // A candidate cannot contain another '&' or any character outside
             // the original entity grammar. Scan once, without rescanning suffixes.
             let rest = &token[cursor + 1..];
-            let end = rest.iter().position(|&u| !(letter(u) || digit(u) || u == 35));
+            let end = rest
+                .iter()
+                .position(|&u| !(letter(u) || digit(u) || u == 35));
             if let Some(end) = end
                 && rest[end] == 59
                 && let Some(value) = entity(&rest[..end])
@@ -182,16 +211,36 @@ fn parse(input: &[u16], output: &mut Vec<u16>) {
         };
         let token = &rest[..=end];
         cursor += token.len();
-        let length = token[begin..].iter().take_while(|&&u| letter(u) || digit(u)).count();
+        let length = token[begin..]
+            .iter()
+            .take_while(|&&u| letter(u) || digit(u))
+            .count();
         let tag = &token[begin..begin + length];
         if token.get(begin + length) == Some(&95) {
             text(output, style, token);
             continue;
         }
-        let block = one_of(tag, &[
-            "p", "div", "section", "blockquote", "pre", "ul", "ol", "li",
-            "tr", "table", "h1", "h2", "h3", "h4", "h5", "h6",
-        ]);
+        let block = one_of(
+            tag,
+            &[
+                "p",
+                "div",
+                "section",
+                "blockquote",
+                "pre",
+                "ul",
+                "ol",
+                "li",
+                "tr",
+                "table",
+                "h1",
+                "h2",
+                "h3",
+                "h4",
+                "h5",
+                "h6",
+            ],
+        );
         if eq_ascii(tag, "br") {
             literal(output, style, "\n");
             continue;
@@ -207,9 +256,11 @@ fn parse(input: &[u16], output: &mut Vec<u16>) {
                 lists.pop();
             }
             if let Some(index) = stack.iter().rposition(|(open, _)| {
-                open.len() == tag.len() && open.iter().zip(tag).all(|(&a, &b)| {
-                    (a as u8).eq_ignore_ascii_case(&(b as u8))
-                })
+                open.len() == tag.len()
+                    && open
+                        .iter()
+                        .zip(tag)
+                        .all(|(&a, &b)| (a as u8).eq_ignore_ascii_case(&(b as u8)))
             }) {
                 style = stack[index].1;
                 stack.truncate(index);
@@ -292,7 +343,10 @@ mod tests {
     #[test]
     fn preserves_style_and_offsets() {
         let mut result = Vec::new();
-        parse(&"<b>Việt &amp; 😀</b>".encode_utf16().collect::<Vec<_>>(), &mut result);
+        parse(
+            &"<b>Việt &amp; 😀</b>".encode_utf16().collect::<Vec<_>>(),
+            &mut result,
+        );
         let expected = "Việt & 😀".encode_utf16().collect::<Vec<_>>();
         assert_eq!(&result[..3], &[BOLD, expected.len() as u16, 0]);
         assert_eq!(&result[3..], expected);
@@ -300,8 +354,14 @@ mod tests {
 
     #[test]
     fn invalid_code_points_and_ecmascript_spaces() {
-        assert_eq!(entity(&"#0".encode_utf16().collect::<Vec<_>>()), Some('\u{fffd}'));
-        assert_eq!(entity(&"#xD800".encode_utf16().collect::<Vec<_>>()), Some('\u{fffd}'));
+        assert_eq!(
+            entity(&"#0".encode_utf16().collect::<Vec<_>>()),
+            Some('\u{fffd}')
+        );
+        assert_eq!(
+            entity(&"#xD800".encode_utf16().collect::<Vec<_>>()),
+            Some('\u{fffd}')
+        );
         assert_eq!(entity(&"AMP".encode_utf16().collect::<Vec<_>>()), None);
         assert!(whitespace(0xfeff));
         assert!(!whitespace(0x85));
