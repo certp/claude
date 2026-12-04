@@ -38,4 +38,4 @@ Application contexts use React 19 provider shorthand and use(Context); preserve 
 
 Keep the generated private engine paths intact. Preserve worker-only protected rendering, session persistence, focus, scroll, responsive behavior and language semantics. Follow the protected rendering release gate and the [code review skill](../.agents/skills/code-review/SKILL.md).
 
-Existing component interaction logic is preserved during the relocation. Decompose large components separately with regression coverage.
+Large screens compose extracted question feedback, explanations, question map, learning controls, exam timer and domain scores. Keep session and selection ownership in their existing parents; preserve DOM structure and protected-content behavior during decomposition.

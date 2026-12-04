@@ -644,24 +644,24 @@ test('production full backup restore, exam resume, submission and review', async
   assert.deepEqual(pageErrors, [], 'No uncaught application errors');
 });
 
-test('submitted exam scrolls to the selected review question on mobile and desktop', async ({
-  page,
-  baseURL,
-}) => {
-  await page.goto(baseURL + 'ccaf/exam/');
-  await page.locator('[data-exam-size="10"]').click();
-  await page.locator('#btn-start').click();
-  await expect(page.locator('#main-slot .qcard')).toBeVisible();
-  await page.locator('#main-slot [data-opt]').first().click();
-  await page.locator('#btn-submit').click();
-  await page.locator('#modal-root [data-x="1"]').click();
-  await expect(page.locator('#btn-retake')).toBeVisible();
+for (const width of [390, 1366]) {
+  test(`submitted exam scrolls to the selected review question at ${width}px`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(baseURL + 'ccaf/exam/');
+    await page.locator('[data-exam-size="10"]').click();
+    await page.locator('#btn-start').click();
+    await expect(page.locator('#main-slot .qcard')).toBeVisible();
+    await page.locator('#main-slot [data-opt]').first().click();
+    await page.locator('#btn-submit').click();
+    await page.locator('#modal-root [data-x="1"]').click();
+    await expect(page.locator('#btn-retake')).toBeVisible();
 
-  // The encrypted reader resolves after selection. Check the actual question header,
-  // not just that a review container exists somewhere below the domain summary.
-  const review = page.locator('#exam-review');
-  const questionNumber = review.locator('.qnum');
-  for (const width of [390, 1366]) {
+    // The encrypted reader resolves after selection. Check the actual question header,
+    // not just that a review container exists somewhere below the domain summary.
+    const review = page.locator('#exam-review');
+    const questionNumber = review.locator('.qnum');
     await page.setViewportSize({ width, height: 844 });
     for (const index of [0, 1, 0]) {
       if (width < 1024) await page.locator('.side .map-toggle').click();
@@ -684,8 +684,8 @@ test('submitted exam scrolls to the selected review question on mobile and deskt
         })
         .toBe(true);
     }
-  }
-});
+  });
+}
 
 async function waitForLearningSession(page: Page) {
   await expect(page.locator('#main-slot .qcard')).toBeVisible();

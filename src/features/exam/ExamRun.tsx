@@ -1,8 +1,7 @@
-import { Link } from '@tanstack/react-router';
 import { produce } from 'immer';
-import { Bookmark, Eraser, LayoutGrid, X } from 'lucide-react';
+import { LayoutGrid, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import type {
   Certificate,
@@ -15,8 +14,6 @@ import { useUiTranslation } from '#/core/i18n.ts';
 import { displayedQuestion } from '#/core/question-session.ts';
 import type { SessionAction } from '#/core/session-store.ts';
 import { useQuestionLanguage } from '#/core/useLanguagePreference.ts';
-import { fmtTime } from '#/core/utils.ts';
-import { segmentClass } from '#/practice/classes.ts';
 import { QuestionMap, Progress, useCompactWorkspace } from '#/practice/PracticeLayout.tsx';
 import { QuestionCard } from '#/practice/question/QuestionCard.tsx';
 import { QuestionFrame } from '#/practice/question/QuestionFrame.tsx';
@@ -29,24 +26,7 @@ import { ConfirmDialog } from '#/ui/ConfirmDialog.tsx';
 import { Icon } from '#/ui/Icon.tsx';
 
 import { examProgress, exSel } from './exam-session.ts';
-
-function Timer({ start }: { start: number }) {
-  const [elapsed, setElapsed] = useState(() => fmtTime((Date.now() - start) / 1000));
-  useEffect(() => {
-    const tick = () => setElapsed(fmtTime((Date.now() - start) / 1000));
-
-    tick();
-    const handle = setInterval(tick, 1000);
-
-    return () => clearInterval(handle);
-  }, [start]);
-  return (
-    <span className="timer inline-flex shrink-0 items-center gap-1 rounded-md bg-surface-alt px-2 py-1.5 text-xs font-semibold tabular-nums sm:text-sm">
-      <Icon name="clock" />
-      <span id="timer">{elapsed}</span>
-    </span>
-  );
-}
+import { ExamRunHeader } from './ExamRunHeader';
 
 export function ExamRun({
   cert,
@@ -143,91 +123,19 @@ export function ExamRun({
           className="min-h-screen max-lg:bg-workspace"
           style={{ '--accent': cert.accent } as CSSProperties}
         >
-          <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card/95 backdrop-blur-[10px] max-md:bg-workspace-tint">
-            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 py-1.5 sm:gap-3 sm:px-6 3xl:max-w-[1840px]">
-              <Link
-                id="btn-home"
-                to="/"
-                aria-label={t('common.backToCerts')}
-                className="grid size-11 shrink-0 place-items-center rounded-lg border border-muted text-foreground sm:size-9"
-              >
-                <Icon name="back" />
-              </Link>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-foreground">
-                  {cert.code} · {t('exam.mock')}
-                </p>
-                <p className="hidden truncate text-xs text-muted-foreground sm:block">
-                  {cert.name}
-                </p>
-              </div>
-              <div className="hidden gap-1 rounded-lg bg-secondary p-1 sm:flex">
-                {['learn', 'exam'].map((mode) => (
-                  <Link
-                    key={mode}
-                    to="/$cert/$mode/"
-                    params={{ cert: cert.id, mode }}
-                    data-mode={mode}
-                    aria-current={mode === 'exam' ? 'page' : undefined}
-                    className={segmentClass(mode === 'exam')}
-                  >
-                    {mode === 'learn' ? t('common.learn') : t('common.exam')}
-                  </Link>
-                ))}
-              </div>
-              <Timer start={s.start} />
-              <Button
-                variant="default"
-                className="min-h-11 px-3 font-semibold sm:min-h-9"
-                id="btn-submit"
-                disabled={pending}
-                onClick={() => setConfirm(true)}
-              >
-                {pending ? t('exam.grading') : t('exam.submit')}
-              </Button>
-            </div>
-            <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-3 pb-1.5 text-xs sm:gap-3 sm:px-6 3xl:max-w-[1840px]">
-              <div className="grid min-w-0 flex-1 gap-1">
-                <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs tabular-nums">
-                  <span className="font-semibold">
-                    {t('exam.progress', { answered, total: n })}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {t('exam.remaining', { count: left })}
-                  </span>
-                </div>
-                <Progress value={(answered / n) * 100} />
-              </div>
-              <Button
-                id="btn-flag"
-                variant="outline"
-                aria-label={marked ? t('exam.unflag') : t('common.flag')}
-                title={marked ? t('exam.unflag') : t('common.flag')}
-                size="icon"
-                aria-pressed={marked}
-                onClick={toggleFlag}
-                className={
-                  marked
-                    ? 'size-11 border-warn bg-warn text-warn-foreground hover:bg-warn hover:text-warn-foreground sm:size-9'
-                    : 'size-11 sm:size-9'
-                }
-              >
-                <Bookmark className={marked ? 'size-4 fill-current' : 'size-4'} />
-              </Button>
-              <Button
-                id="btn-clear-answer"
-                variant="outline"
-                size="icon"
-                aria-label={t('exam.clearSelection')}
-                title={t('exam.clearSelection')}
-                className="size-11 sm:size-9"
-                disabled={!selected.length}
-                onClick={clearAnswer}
-              >
-                <Eraser className="size-4" />
-              </Button>
-            </div>
-          </header>
+          <ExamRunHeader
+            cert={cert}
+            start={s.start}
+            pending={pending}
+            answered={answered}
+            total={n}
+            left={left}
+            marked={marked}
+            hasSelection={selected.length > 0}
+            onSubmit={() => setConfirm(true)}
+            toggleFlag={toggleFlag}
+            clearAnswer={clearAnswer}
+          />
           <div className="mx-auto grid max-w-[1760px] grid-cols-1 items-start gap-4 px-3 py-4 max-md:gap-2 max-md:px-4 max-md:py-3 lg:max-2xl:grid-cols-[200px_minmax(0,1fr)] lg:max-2xl:gap-4 lg:max-2xl:p-4 2xl:gap-6 2xl:p-6 2xl:max-3xl:grid-cols-[240px_minmax(0,1fr)_260px] 3xl:max-w-[1840px] 3xl:grid-cols-[320px_minmax(0,1fr)_280px] lg:[&>.side]:top-[108px] lg:[&>.side]:max-h-[calc(100dvh_-_128px)]">
             {!mobile && navigator}
             <main

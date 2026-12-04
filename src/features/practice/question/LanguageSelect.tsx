@@ -16,7 +16,13 @@ import {
   type ExplanationPreference,
 } from '#/core/language.ts';
 import { Field, FieldLabel } from '#/ui/components/field.tsx';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '#/ui/components/select.tsx';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '#/ui/components/select.tsx';
 
 import { changeReadingView } from './reading-transition';
 
