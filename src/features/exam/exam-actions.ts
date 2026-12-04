@@ -14,7 +14,12 @@ import { memoryEvent } from '#/memory/history.ts';
 import type { ReportStorageError } from '#/memory/session-journal.ts';
 import { ensureMemorySession, saveMemoryTransition } from '#/memory/session-journal.ts';
 
-import { ExamSessionModel } from './exam-session-model.ts';
+import {
+  createExamAttempt,
+  createExamIntro,
+  createExamRetry,
+  finishExamAttempt,
+} from './exam-session-model.ts';
 import { exSel } from './exam-session.ts';
 
 export function startExam(
@@ -22,7 +27,7 @@ export function startExam(
   session: ExamSession,
   language?: DisplayLanguage,
 ): ExamRunSession | null {
-  return new ExamSessionModel(session).start(bank, language);
+  return createExamAttempt(session, bank, language);
 }
 
 export function retryExam(
@@ -36,7 +41,7 @@ export function retryExam(
   const clean = ensureMemorySession(KEY(cert, 'exam'), session, report);
   if (!clean) return null;
 
-  return new ExamSessionModel(clean).retry(bank, language);
+  return createExamRetry(clean, bank, language);
 }
 
 export function retakeExam(
@@ -46,7 +51,7 @@ export function retakeExam(
 ): ExamIntroSession | null {
   const clean = ensureMemorySession(KEY(cert, 'exam'), session, report);
   if (!clean) return null;
-  return new ExamSessionModel(clean).retake();
+  return createExamIntro(clean);
 }
 
 export function submitExam(
@@ -61,7 +66,7 @@ export function submitExam(
   const key = KEY(cert, 'exam'),
     clean = ensureMemorySession(key, session, report);
   if (!clean) return null;
-  const next = new ExamSessionModel(clean).submit(grades, submittedAt);
+  const next = finishExamAttempt(clean, grades, submittedAt);
   if (!next) return null;
 
   return saveMemoryTransition(

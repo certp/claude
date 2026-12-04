@@ -22,4 +22,4 @@ Use named Tailwind breakpoints (`sm`, `md`, `lg`, `xl`, `2xl`, and documented ex
 
 ## Domain state transitions
 
-For session lifecycle changes, use named domain operations on the owning model rather than arbitrary patches in React handlers. Keep model instances transient and store plain snapshots for React, persistence and backup. Prefer composition and explicit state construction over inheritance or generic builders.
+React-first: function components and custom hooks own UI composition and orchestration; domain modules expose named immutable snapshot transitions. Prefer functions or pure reducers over class wrappers and generic patch methods. Keep one authoritative state source; do not mirror an external store into useState/useReducer. Reducers and rendering must be deterministic and free of side effects. Perform storage, worker calls, time-dependent selection and randomness at event/application boundaries, not in render or reducers. Persist plain snapshots, not class instances. Use classes only where identity, lifecycle or resource ownership provides concrete value.

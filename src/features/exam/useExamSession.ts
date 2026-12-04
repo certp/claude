@@ -6,7 +6,7 @@ import { useSessionOperation } from '#/core/useSessionOperation.ts';
 import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 
 import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts';
-import { ExamSessionModel } from './exam-session-model.ts';
+import { changeExamDomains, changeExamSize } from './exam-session-model.ts';
 
 export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<ExamSession>) {
   const report = useStorageNotice();
@@ -18,11 +18,11 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
   }
 
   function setDomains(domains: string[]) {
-    update((state) => new ExamSessionModel(state).withDomains(domains));
+    update((state) => changeExamDomains(state, domains));
   }
 
   function setSize(size: string) {
-    update((state) => new ExamSessionModel(state).withSize(size));
+    update((state) => changeExamSize(state, size));
   }
 
   return {

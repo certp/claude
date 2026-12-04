@@ -24,7 +24,7 @@ import { DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '#/ui/com
 import { ConfirmDialog } from '#/ui/ConfirmDialog.tsx';
 import { Icon } from '#/ui/Icon.tsx';
 
-import { ExamSessionModel } from './exam-session-model.ts';
+import { clearExamAnswer, toggleExamFlag } from './exam-session-model.ts';
 import { examProgress, exSel } from './exam-session.ts';
 import { ExamRunHeader } from './ExamRunHeader';
 
@@ -61,11 +61,11 @@ export function ExamRun({
   const nextFlagged = items.findIndex((item, index) => index !== s.idx && item.flagged);
 
   function toggleFlag() {
-    update((state) => new ExamSessionModel(state).toggleFlag(id));
+    update((state) => toggleExamFlag(state, id));
   }
 
   function clearAnswer() {
-    update((state) => new ExamSessionModel(state).clearAnswer(id));
+    update((state) => clearExamAnswer(state, id));
   }
 
   useKeyboard(

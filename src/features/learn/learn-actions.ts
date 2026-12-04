@@ -1,18 +1,12 @@
-import type { QuestionBank, LearnSession, QuestionGrades } from '#/catalog/types.ts';
+import type { QuestionBank, LearnSession } from '#/catalog/types.ts';
 import { KEY } from '#/core/storage.ts';
 import { memoryEvent } from '#/memory/history.ts';
 import type { ReportStorageError } from '#/memory/session-journal.ts';
 import { ensureMemorySession, saveMemoryTransition } from '#/memory/session-journal.ts';
 
-import { LearningRound } from './learning-round.ts';
+import { createLearningRound, markChecked, resetLearningRound } from './learning-round.ts';
 
-export function changeExamDeadline(
-  session: LearnSession,
-  examDeadline?: number,
-  now = Date.now(),
-): LearnSession {
-  return new LearningRound(session).withDeadline(examDeadline, now);
-}
+export { changeExamDeadline, changeOrder, exitRetry, retryWrong } from './learning-round.ts';
 
 export function checkAnswer(
   bank: QuestionBank,
@@ -30,7 +24,7 @@ export function checkAnswer(
   const key = KEY(cert, 'learn'),
     clean = ensureMemorySession(key, session, report);
   if (!clean) return null;
-  const next = new LearningRound(clean).markChecked(id);
+  const next = markChecked(clean, id);
 
   return saveMemoryTransition(key, next, [memoryEvent(cert, id, correct, 'learn')], report);
 }
@@ -43,24 +37,7 @@ export function newRound(
 ): LearnSession | null {
   const clean = ensureMemorySession(KEY(bank.cert, 'learn'), session, report);
 
-  return clean ? new LearningRound(clean).newRound(bank, filter) : null;
-}
-
-export function changeOrder(
-  bank: QuestionBank,
-  session: LearnSession,
-  rnd: boolean,
-  force = false,
-): LearnSession {
-  return new LearningRound(session).reorder(bank, rnd, force);
-}
-
-export function retryWrong(session: LearnSession, grades: QuestionGrades): LearnSession {
-  return new LearningRound(session).retryWrong(grades);
-}
-
-export function exitRetry(session: LearnSession): LearnSession {
-  return new LearningRound(session).exitRetry();
+  return clean ? createLearningRound(bank, clean, filter) : null;
 }
 
 export function resetRound(
@@ -70,5 +47,5 @@ export function resetRound(
 ): LearnSession | null {
   const clean = ensureMemorySession(KEY(bank.cert, 'learn'), session, report);
 
-  return clean ? new LearningRound(clean).reset(bank) : null;
+  return clean ? resetLearningRound(bank, clean) : null;
 }

@@ -22,7 +22,7 @@ import {
   exitRetry,
 } from './learn-actions.ts';
 import { selectedDomains } from './learn-session';
-import { LearningRound } from './learning-round.ts';
+import { applyLearningFilters } from './learning-round.ts';
 
 export function useLearnSession(
   bank: ReadableQuestionBank,
@@ -95,7 +95,7 @@ export function useLearnSession(
   }
 
   function applyFilters(domains: string[], memoryFilters: string[]) {
-    if (update((state) => new LearningRound(state).withFilters(bank, domains, memoryFilters))) {
+    if (update((state) => applyLearningFilters(bank, state, domains, memoryFilters))) {
       setReveal(false);
       setMapOpen(false);
     }
