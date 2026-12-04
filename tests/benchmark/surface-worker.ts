@@ -119,13 +119,7 @@ function benchmark(bytes: ArrayBuffer) {
     );
     for (const variant of variants) {
       activeVariant = variant.name;
-      const frame = renderQuestionSurface(
-        view,
-        request,
-        undefined,
-        variant.parse,
-        variant.options,
-      );
+      const frame = renderQuestionSurface(view, request, undefined, variant.parse, variant.options);
       if (
         frame.width !== reference.width ||
         frame.height !== reference.height ||
