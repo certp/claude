@@ -665,6 +665,11 @@ test('submitted exam scrolls to the selected review question on mobile and deskt
       if (width < 1024) await page.locator('.side .map-toggle').click();
       await page.locator('.side [data-go="' + index + '"]').click();
       await expect(questionNumber).toHaveText('Câu ' + (index + 1));
+      await expect(review.locator('[data-reading-frame]')).toHaveAttribute(
+        'data-reading-status',
+        'ready',
+      );
+      await expect(page.locator('html')).not.toHaveAttribute('data-reading-transition', '');
       await expect(questionNumber).toBeInViewport({ ratio: 1 });
       await expect
         .poll(async () => {
