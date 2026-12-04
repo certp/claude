@@ -20,7 +20,10 @@ test('named learning actions operate on the latest snapshot and respect reveal a
     ans: { 1: ['A'] },
     checked: { 1: true },
   };
-  const store = createSessionStore(() => initial, () => true);
+  const store = createSessionStore(
+    () => initial,
+    () => true,
+  );
   store.initialize();
   const actions = createQuestionActions(bank, store.update);
   actions.selectAnswer('B');
@@ -37,7 +40,10 @@ test('named learning actions operate on the latest snapshot and respect reveal a
 });
 
 test('exam question actions reject non-running phases', () => {
-  const store = createSessionStore<ExamSession>(() => ({ phase: 'intro' }), () => true);
+  const store = createSessionStore<ExamSession>(
+    () => ({ phase: 'intro' }),
+    () => true,
+  );
   store.initialize();
   const actions = createQuestionActions(bank, store.update);
   assert.equal(actions.navigate(0), false);
