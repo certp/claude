@@ -10,6 +10,7 @@ import { useExplanationLanguage, useStudyQuestionLanguage } from '#/core/useLang
 import { useSessionOperation } from '#/core/useSessionOperation.ts';
 import { useMemoryFilterOptions, useMemoryNow } from '#/memory/useMemory.ts';
 import { createQuestionActions } from '#/practice/question-actions.ts';
+import { changeReadingView } from '#/practice/question/reading-transition.ts';
 import { useKeyboard, useQuestionNavigation } from '#/practice/usePractice.ts';
 import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 
@@ -23,7 +24,7 @@ import {
   exitRetry,
 } from './learn-actions.ts';
 import { selectedDomains } from './learn-session';
-import { applyLearningFilters } from './learning-round.ts';
+import { applyLearningFilters, retryCurrentQuestion } from './learning-round.ts';
 
 export function useLearnSession(
   bank: ReadableQuestionBank,
@@ -56,6 +57,7 @@ export function useLearnSession(
     bank,
     Object.fromEntries(s.order.filter((id) => s.checked[id]).map((id) => [id, s.ans[id] || []])),
   );
+  const canRetryCurrent = !!s.checked[id] && grades?.[id] === false;
   const now = useMemoryNow();
   const domains = useMemo(
     () => selectedDomains(bank, { domains: s.domains, topic: s.topic }),
@@ -82,7 +84,7 @@ export function useLearnSession(
   }
 
   function check() {
-    if (!q || checked || selected.length !== q.m) return;
+    if (!q || checked || !selected.length) return;
     void run(async (snapshot, signal) => {
       const activeId = snapshot.order[snapshot.idx];
       const result = await bank.reader.grade({ [activeId]: snapshot.ans[activeId] || [] }, signal);
@@ -120,6 +122,16 @@ export function useLearnSession(
       setMapOpen(false);
     }
     setConfirmReset(false);
+  }
+
+  function retryCurrent() {
+    if (!canRetryCurrent) return;
+    changeReadingView(() => {
+      if (update((state) => (state === s ? retryCurrentQuestion(state, id, false) : null))) {
+        setReveal(false);
+        card.current?.scrollIntoView({ block: 'start' });
+      }
+    });
   }
 
   function retry() {
@@ -178,6 +190,8 @@ export function useLearnSession(
     memoryOptions,
     reset,
     retry,
+    canRetryCurrent,
+    retryCurrent,
     exit,
   };
 }

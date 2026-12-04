@@ -18,9 +18,8 @@ export function checkAnswer(
   const cert = bank.cert;
   const id = session.order[session.idx];
   if (!id || session.checked[id] || reveal) return null;
-  const q = bank.byId[id],
-    selected = session.ans[id] || [];
-  if (selected.length !== q.m) return null;
+  const selected = session.ans[id] || [];
+  if (!bank.byId[id] || !selected.length) return null;
   const key = KEY(cert, 'learn'),
     clean = ensureMemorySession(key, session, report);
   if (!clean) return null;

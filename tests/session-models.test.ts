@@ -9,7 +9,7 @@ import {
   clearExamAnswer,
   toggleExamFlag,
 } from '#/exam/exam-session-model.ts';
-import { exitRetry, retryWrong } from '#/learn/learning-round.ts';
+import { exitRetry, retryCurrentQuestion, retryWrong } from '#/learn/learning-round.ts';
 
 test('learning retry and exit are immutable named transitions', () => {
   const initial: LearnSession = {
@@ -57,4 +57,30 @@ test('exam model guards phases and preserves original snapshots', () => {
   assert.deepEqual(clearExamAnswer(run, '1'), cleared);
   assert.deepEqual(toggleExamFlag(run, '1'), { ...run, flagged: [] });
   assert.deepEqual(run, snapshot);
+});
+
+test('retrying the active incorrect question preserves the round and unrelated answers', () => {
+  const before: LearnSession = {
+    order: ['1', '2', '3'],
+    idx: 1,
+    ans: { 1: ['a'], 2: ['b'], 3: ['c'] },
+    checked: { 1: true, 2: true, 3: true },
+    shuffle: true,
+    optionOrders: { 2: [1, 0] },
+    memoryFilters: ['exam-risk'],
+    examDeadline: 2000,
+  };
+  const next = retryCurrentQuestion(before, '2', false);
+  assert.ok(next);
+  assert.equal(next.idx, before.idx);
+  assert.strictEqual(next.order, before.order);
+  assert.strictEqual(next.optionOrders, before.optionOrders);
+  assert.strictEqual(next.memoryFilters, before.memoryFilters);
+  assert.deepEqual(next.ans, { '1': ['a'], '3': ['c'] });
+  assert.deepEqual(next.checked, { '1': true, '3': true });
+  assert.strictEqual(next.ans['1'], before.ans['1']);
+  assert.equal(before.checked['2'], true);
+  assert.equal(retryCurrentQuestion(before, '2', true), null);
+  assert.equal(retryCurrentQuestion(before, '1', false), null);
+  assert.equal(retryCurrentQuestion(next, '2', false), null);
 });

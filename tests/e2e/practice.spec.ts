@@ -475,6 +475,105 @@ test('production dashboard, learning and persisted progress', async ({ page, bas
   assert.deepEqual(pageErrors, [], 'No uncaught application errors');
 });
 
+test('incorrect learning question can be retried without losing its history', async ({
+  page,
+  baseURL,
+}) => {
+  const questions = readAuditQuestions('ccaf');
+  const first = questions.find((q) => q.a.length > 1)!;
+  const next = questions.find((q) => q.id !== first.id)!;
+  const snapshot = {
+    order: [first.id, next.id],
+    idx: 0,
+    ans: { [next.id]: next.a },
+    checked: { [next.id]: true },
+    shuffle: false,
+    optionOrders: null,
+  };
+  await page.goto(baseURL);
+  await page.evaluate((state) => {
+    localStorage.setItem('ccprac.v1.ccaf.learn', JSON.stringify(state));
+  }, snapshot);
+  await page.goto(baseURL + 'ccaf/learn/');
+  const retry = page.locator('#btn-retry-question');
+  const check = page.locator('#btn-check');
+  const feedback = page.locator('#main-slot .feedback');
+
+  const stored = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.v1.ccaf.learn') ?? 'null'));
+
+  const memory = async () =>
+    api.validateMemoryLedger(
+      await page.evaluate(() => JSON.parse(localStorage.getItem('ccprac.memory.v1') ?? 'null')),
+    ).events;
+
+  await expect(retry).toHaveCount(0);
+  await expect(check).toBeDisabled();
+  const partial = page.locator('#main-slot [data-opt="' + first.a[0] + '"]');
+  await partial.click();
+  await expect(check).toBeEnabled();
+  await partial.click();
+  await expect(check).toBeDisabled();
+  await partial.click();
+  await expect(check).toBeEnabled();
+  await check.click();
+  await expect(feedback).toHaveClass(/\bko\b/);
+  await expect(retry).toBeVisible();
+  await expect(retry).toHaveCSS('color', 'rgb(109, 40, 217)');
+  await expect(retry).toHaveCSS(
+    'background-color',
+    await mixedThemeColor(page, '#6d28d9', 12, 'white'),
+  );
+  for (const width of [320, 389, 390, 430, 767, 768, 834, 1023, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(retry).toBeVisible();
+    await expect
+      .poll(
+        () =>
+          page.locator('.qfoot').evaluate((element) => element.scrollWidth <= element.clientWidth),
+        { message: `Learning footer fits at ${width}px` },
+      )
+      .toBe(true);
+  }
+  await expect
+    .poll(async () => {
+      const [back, again, next] = await Promise.all([
+        page.locator('#btn-prev').boundingBox(),
+        retry.boundingBox(),
+        page.locator('#btn-next').boundingBox(),
+      ]);
+
+      return (
+        !!back &&
+        !!again &&
+        !!next &&
+        again.x - back.x - back.width > 12 &&
+        next.x - again.x - again.width <= 12 &&
+        Math.abs(next.y - again.y) <= 1
+      );
+    })
+    .toBe(true);
+  const history = await memory();
+  expect(history).toHaveLength(1);
+  expect(history[0].correct).toBe(false);
+  await retry.click();
+  await expect(check).toBeDisabled();
+  await expect(feedback).toHaveCount(0);
+  await expect(retry).toHaveCount(0);
+  await expect(page.locator('#main-slot [data-opt][aria-pressed="true"]')).toHaveCount(0);
+  expect(await stored()).toMatchObject(snapshot);
+  expect(await memory()).toEqual(history);
+
+  await page.reload();
+  await expect(check).toBeDisabled();
+  await expect(retry).toHaveCount(0);
+  for (const k of first.a) await page.locator('#main-slot [data-opt="' + k + '"]').click();
+  await check.click();
+  await expect(feedback).toHaveClass(/\bok\b/);
+  await expect(retry).toHaveCount(0);
+  expect((await memory()).map((e) => e.correct)).toEqual([false, true]);
+});
+
 test('production backup export, clipboard fallback and legacy import', async ({
   page,
   baseURL,
