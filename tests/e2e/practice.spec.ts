@@ -1050,12 +1050,23 @@ test('combined multi-select filters preserve progress and apply union within eac
   const { stored } = productionPractice(page);
   const selectedTopics = ['d1', 'd2'];
 
+  async function expectFilterClosed() {
+    // Focus and aria-expanded can update before Base UI unmounts the closing popup.
+    await expect(page.locator('#learn-filter-dialog')).toHaveCount(0);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toBeFocused();
+    await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
+  }
+
   async function expectNavigatorCount(count: number, mobile: boolean) {
     if (mobile) await page.locator('#learn-map-open').click();
     await expect(nodes).toHaveCount(count);
     if (mobile) {
       await page.keyboard.press('Escape');
       await expect(page.locator('#map-slot')).toBeHidden();
+      await expect(page.locator('[data-slot="drawer-popup"]')).toHaveCount(0);
+      await expect(page.locator('#learn-map-open')).toBeFocused();
+      await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
     }
   }
 
@@ -1101,8 +1112,7 @@ test('combined multi-select filters preserve progress and apply union within eac
     assert.deepEqual(filtered.order, expectedIds);
     assert.deepEqual(filtered.ans, snapshot.ans);
     assert.deepEqual(filtered.checked, snapshot.checked);
-    await expect(trigger).toBeFocused();
-    await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
+    await expectFilterClosed();
     await expectNavigatorCount(expectedIds.length, mobile);
     await trigger.click();
     await expect(popup.getByRole('button', { name: /^D1 ·/ })).toHaveAttribute(
@@ -1111,10 +1121,12 @@ test('combined multi-select filters preserve progress and apply union within eac
     );
     await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
     await page.keyboard.press('Escape');
+    await expectFilterClosed();
     await expectNavigatorCount(expectedIds.length, mobile);
     await trigger.click();
     await popup.getByRole('button', { name: 'Xóa bộ lọc' }).click();
     await popup.getByRole('button', { name: 'Áp dụng' }).click();
+    await expectFilterClosed();
     await expectNavigatorCount(questions.length, mobile);
   }
 });
