@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { initializeSurfaceParser } from '../../src/catalog/surface-parser.ts';
+import { initializeSurfaceParser } from '#/catalog/surface-parser.ts';
 
 initializeSurfaceParser(
   new WebAssembly.Module(

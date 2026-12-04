@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { createSurfaceConcurrency } from '../src/catalog/surface-concurrency';
+import { createSurfaceConcurrency } from '#/catalog/surface-concurrency.ts';
 
 test('adaptive surface concurrency responds to cancellation bursts and recovers', () => {
   let time = 0;

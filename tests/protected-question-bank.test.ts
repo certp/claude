@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { protectQuestionBank } from '../scripts/protect-question-bank';
 import {
   localeCoverage,
   memoryMultilingualSource,
   openProtectedBank,
   type QuestionRecord,
-} from '../src/catalog/protected-question-bank';
+} from '#/catalog/protected-question-bank.ts';
+
+import { protectQuestionBank } from '../scripts/protect-question-bank';
 
 const origin = 'https://example.com';
 const mask = Buffer.alloc(32, 7).toString('base64');

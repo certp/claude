@@ -1,14 +1,15 @@
-import { releaseSurfaceFrame, type SurfaceRequest } from '../../src/catalog/question-surface';
+import { releaseSurfaceFrame, type SurfaceRequest } from '#/catalog/question-surface.ts';
 import {
   renderQuestionSurface,
   type SurfaceRenderOptions,
-} from '../../src/catalog/question-surface.worker';
+} from '#/catalog/question-surface.worker.ts';
 import {
   initializeSurfaceParser,
   richTextRuns,
   type SurfaceMetric,
-} from '../../src/catalog/surface-parser';
-import type { QuestionView } from '../../src/catalog/types';
+} from '#/catalog/surface-parser.ts';
+import type { QuestionView } from '#/catalog/types.ts';
+
 import { referenceRichTextRuns } from '../fixtures/reference-rich-text';
 import { verifySurfaceParity } from './surface-parity-matrix';
 

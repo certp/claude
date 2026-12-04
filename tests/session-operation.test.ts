@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 
 import { test } from 'vite-plus/test';
 
-import { createSessionOperation } from '../src/core/session-operation';
-import { createSessionStore } from '../src/core/session-store';
+import { createSessionOperation } from '#/core/session-operation.ts';
+import { createSessionStore } from '#/core/session-store.ts';
 
 function fixture() {
   const store = createSessionStore(

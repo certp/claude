@@ -1,7 +1,7 @@
-import { releaseSurfaceFrame, type SurfaceRequest } from '../../src/catalog/question-surface';
-import { renderQuestionSurface } from '../../src/catalog/question-surface.worker';
-import { richTextRuns } from '../../src/catalog/surface-parser';
-import type { QuestionView } from '../../src/catalog/types';
+import { releaseSurfaceFrame, type SurfaceRequest } from '#/catalog/question-surface.ts';
+import { renderQuestionSurface } from '#/catalog/question-surface.worker.ts';
+import { richTextRuns } from '#/catalog/surface-parser.ts';
+import type { QuestionView } from '#/catalog/types.ts';
 
 type Profile = Pick<
   SurfaceRequest,

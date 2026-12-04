@@ -4,10 +4,10 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test, beforeEach, afterEach, vi } from 'vite-plus/test';
 
-import { certById } from '../src/catalog/certificates.ts';
-import { BLUEPRINTS } from '../src/catalog/certificates.ts';
-import { startExam, retakeExam } from '../src/exam/exam-actions.ts';
-import { ExamIntro } from '../src/exam/ExamIntro.tsx';
+import { certById } from '#/catalog/certificates.ts';
+import { BLUEPRINTS } from '#/catalog/certificates.ts';
+import { startExam, retakeExam } from '#/exam/exam-actions.ts';
+import { ExamIntro } from '#/exam/ExamIntro.tsx';
 import {
   weightedExamQuotas,
   weightedExamIds,
@@ -17,7 +17,8 @@ import {
   scopedExamIds,
   balancedExamOrder,
   retryExamIds,
-} from '../src/exam/sampling.ts';
+} from '#/exam/sampling.ts';
+
 import { createAuditBank, readAuditQuestions } from './source-bank.ts';
 
 beforeEach(() => vi.stubGlobal('localStorage', { getItem: () => null }));

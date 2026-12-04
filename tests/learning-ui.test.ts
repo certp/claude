@@ -4,12 +4,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vite-plus/test';
 
-import type { QuestionBank } from '../src/catalog/types';
-import { LearnProgressPanel } from '../src/learn/LearnProgressPanel';
-import { emptyMemoryLedger } from '../src/memory/ledger';
-import { MemoryTag } from '../src/memory/MemoryTag';
-import { buildMemoryIndex } from '../src/memory/statistics';
-import { MemoryContext } from '../src/memory/useMemory';
+import type { QuestionBank } from '#/catalog/types.ts';
+import { LearnProgressPanel } from '#/learn/LearnProgressPanel.tsx';
+import { emptyMemoryLedger } from '#/memory/ledger.ts';
+import { MemoryTag } from '#/memory/MemoryTag.tsx';
+import { buildMemoryIndex } from '#/memory/statistics.ts';
+import { MemoryContext } from '#/memory/useMemory.ts';
 
 const now = 1700000000000;
 const bank: QuestionBank = { cert: 'ccaf', qs: [], byId: {} };
@@ -36,7 +36,7 @@ test('learning progress renders both segments and accessible counts, including e
     };
     const html = renderToStaticMarkup(
       createElement(
-        MemoryContext.Provider,
+        MemoryContext,
         { value: empty },
         createElement(LearnProgressPanel, { bank, model }),
       ),
@@ -74,7 +74,7 @@ test('memory tag reflects history and exam readiness without relying on navigati
   const render = (value: typeof empty, deadline?: number) =>
     renderToStaticMarkup(
       createElement(
-        MemoryContext.Provider,
+        MemoryContext,
         { value },
         createElement(MemoryTag, { cert: 'ccaf', id: '1', deadline }),
       ),

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { richTextRuns } from '../src/catalog/surface-parser.ts';
-import { referenceRichTextRuns } from './fixtures/reference-rich-text.ts';
+import { richTextRuns } from '#/catalog/surface-parser.ts';
+
 import './fixtures/init-surface-parser.ts';
+import { referenceRichTextRuns } from './fixtures/reference-rich-text.ts';
 
 const samples = [
   '',

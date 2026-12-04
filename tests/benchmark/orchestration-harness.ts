@@ -2,10 +2,10 @@ import {
   releaseSurfaceFrame,
   type SurfaceFrame,
   type SurfaceRequest,
-} from '../../src/catalog/question-surface';
-import type { WorkerRequest } from '../../src/catalog/question-worker-protocol';
-import type { SurfaceConcurrency } from '../../src/catalog/surface-concurrency';
-import { createWorkerTransport } from '../../src/catalog/worker-transport';
+} from '#/catalog/question-surface.ts';
+import type { WorkerRequest } from '#/catalog/question-worker-protocol.ts';
+import type { SurfaceConcurrency } from '#/catalog/surface-concurrency.ts';
+import { createWorkerTransport } from '#/catalog/worker-transport.ts';
 
 const modes: SurfaceConcurrency[] = [Infinity, 1, 2, 4, 8, 'adaptive'];
 const workloads = ['steady', 'navigation', 'language', 'resize'] as const;

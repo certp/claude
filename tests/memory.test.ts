@@ -3,24 +3,24 @@ import { readFileSync } from 'node:fs';
 
 import { test, afterEach, vi } from 'vite-plus/test';
 
-import { memoryExportText, memoryImportText } from '../src/backup/backup-service.ts';
-import { KEY } from '../src/core/storage.ts';
-import { submitExam } from '../src/exam/exam-actions.ts';
+import { memoryExportText, memoryImportText } from '#/backup/backup-service.ts';
+import { KEY } from '#/core/storage.ts';
+import { submitExam } from '#/exam/exam-actions.ts';
 import {
   changeExamDeadline,
   checkAnswer,
   changeOrder,
   newRound,
   resetRound,
-} from '../src/learn/learn-actions.ts';
-import { loadLearn } from '../src/learn/learn-session.ts';
+} from '#/learn/learn-actions.ts';
+import { loadLearn } from '#/learn/learn-session.ts';
 import {
   readMemoryLedger,
   writeMemoryEvents,
   examMemoryEvents,
   commitMemoryState,
   flushMemoryState,
-} from '../src/memory/history.ts';
+} from '#/memory/history.ts';
 import {
   MEMORY_KEY,
   MEMORY_LABELS,
@@ -29,13 +29,9 @@ import {
   validateMemoryLedger,
   mergeMemoryLedgers,
   compactMemoryLedger,
-} from '../src/memory/ledger.ts';
-import { memoryOverview } from '../src/memory/memory-overview.ts';
-import {
-  effectiveMemoryFilter,
-  learnPool,
-  memoryFilterOptions,
-} from '../src/memory/memory-view.ts';
+} from '#/memory/ledger.ts';
+import { memoryOverview } from '#/memory/memory-overview.ts';
+import { effectiveMemoryFilter, learnPool, memoryFilterOptions } from '#/memory/memory-view.ts';
 import {
   buildMemoryIndex,
   memoryStatus,
@@ -45,7 +41,8 @@ import {
   examReadiness,
   memoryMatches,
   blankMemoryStats,
-} from '../src/memory/statistics.ts';
+} from '#/memory/statistics.ts';
+
 const T = 1700000000000;
 
 const event = (id, correct, at = T, cert = 'ccaf', questionId = '1', mode = 'learn') => ({
@@ -423,7 +420,10 @@ test('idempotent storage journal and quota recovery', () => {
   assert.equal(readMemoryLedger(storage).events.length, 2);
   assert.throws(() => writeMemoryEvents([event('learn1', false)], storage));
   assert.equal(readMemoryLedger(storage).events.length, 2, 'conflict must not alter local ledger');
-  const homePage = readFileSync(new URL('../src/home/HomePage.tsx', import.meta.url), 'utf8');
+  const homePage = readFileSync(
+    new URL('../src/features/home/HomePage.tsx', import.meta.url),
+    'utf8',
+  );
   assert.doesNotMatch(homePage, /ans:\{\}|checked:\{\}|LS\.set/);
 });
 
@@ -952,7 +952,7 @@ test('legacy V1 and V2 migrate before writes and new runtimes use distinct write
     assert.deepEqual(JSON.parse(storage.getItem(MEMORY_KEY)), packed);
     assert.equal(writeMemoryEvents(oldEvents), 0);
   }
-  const firstRuntime = await import('../src/memory/history.ts');
+  const firstRuntime = await import('#/memory/history.ts');
   const a = firstRuntime.memoryEvent('ccaf', '1', true, 'learn', T);
   const b = firstRuntime.memoryEvent('ccaf', '1', false, 'exam', T + 1);
   assert.notEqual(a.id, b.id);
@@ -960,7 +960,7 @@ test('legacy V1 and V2 migrate before writes and new runtimes use distinct write
   commitMemoryState('learn', { checked: true }, [a]);
   commitMemoryState('exam', { phase: 'result' }, [b]);
   vi.resetModules();
-  const nextRuntime = await import('../src/memory/history.ts');
+  const nextRuntime = await import('#/memory/history.ts');
   assert.deepEqual(
     sortedEvents(nextRuntime.readMemoryLedger()),
     sortedEvents(ledger([...oldEvents, a, b])),
