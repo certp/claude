@@ -153,6 +153,7 @@ export function textGeometry(
   const segments = words().segment(source);
   const grapheme = graphemes();
   let previousWord: Intl.SegmentData | undefined;
+  let paragraph: GlyphBox['paragraph'] | undefined;
   const result: GlyphBox[] = [];
   for (const fragment of fragments) {
     let left = 0;
@@ -172,6 +173,14 @@ export function textGeometry(
       )
         previousWord = segments.containing(start);
       const word = previousWord;
+      // Source breaks, not visual wrapping, delimit a selectable paragraph.
+      if (!paragraph || start < paragraph.start || start >= paragraph.end) {
+        const nextBreak = source.indexOf('\n', end);
+        paragraph = {
+          start: source.lastIndexOf('\n', start) + 1,
+          end: nextBreak === -1 ? source.length : nextBreak,
+        };
+      }
       const right = Math.max(
         left,
         measure(fragment.text.slice(0, index + segment.length), fragment.font),
@@ -184,6 +193,7 @@ export function textGeometry(
         width: right - left,
         height,
         word: word ? { start: word.index, end: word.index + word.segment.length } : { start, end },
+        paragraph,
       });
       left = right;
     }

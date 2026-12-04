@@ -161,17 +161,20 @@ export function SurfaceSelection({
     setFeedback('idle');
   }
 
-  function selectWord(event: MouseEvent<HTMLSpanElement>) {
-    if (pointerType.current !== 'mouse' || event.button !== 0) return;
+  function selectRepeatedClick(event: MouseEvent<HTMLSpanElement>) {
+    if (pointerType.current !== 'mouse' || event.button !== 0 || event.detail < 2) return;
     if (event.target instanceof Element && event.target.closest('[data-selection-handle]')) return;
     const { x, y } = point(event);
     const box = nearestGlyph(geometry.boxes, x, y);
     if (!box) return;
-    event.preventDefault();
-    event.stopPropagation();
+    if (event.type === 'mousedown') {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     claimSelection();
     host.current?.focus({ preventScroll: true });
-    setSelection({ anchor: box.word.start, focus: box.word.end, handles: false });
+    const unit = event.detail >= 3 ? box.paragraph : box.word;
+    setSelection({ anchor: unit.start, focus: unit.end, handles: false });
   }
 
   function begin(event: ReactPointerEvent, handle?: 'start' | 'end') {
@@ -337,14 +340,14 @@ export function SurfaceSelection({
             event.stopPropagation();
             return;
           }
-          if (pointerType.current === 'mouse' && event.detail === 2) return;
+          if (pointerType.current === 'mouse' && event.detail >= 2) {
+            selectRepeatedClick(event);
+            return;
+          }
           setSelection(undefined);
           setFeedback('idle');
         }}
-        onMouseDown={(event) => {
-          if (event.detail === 2) selectWord(event);
-        }}
-        onDoubleClick={selectWord}
+        onMouseDown={selectRepeatedClick}
         onContextMenu={(event) => event.preventDefault()}
         onKeyDown={(event) => {
           if (withinChoice && (event.key === 'Enter' || event.key === ' ')) return;

@@ -43,7 +43,7 @@ The initial native differential harness is in tests/e2e/native-selection-referen
 
 ### P2: desktop and keyboard
 
-- Use browser mouse event detail/mousedown for click granularity. One click places a logical caret, second click chooses the worker word, third click selects the logical paragraph or visual line according to the native reference on that platform. The worker supplies paragraph ranges before wrapping; do not mistake every wrapped line for a paragraph.
+- Use browser mouse event detail/mousedown for click granularity. One click places a logical caret, second click chooses the worker word, third and subsequent rapid clicks now select the logical source paragraph using numeric worker offsets, independent of wrapping. Platform-specific native visual-line behavior and repeated-click drag remain future parity work.
 - Store the original unit interval when beginning a word/paragraph drag. Extend to the far boundary of the target unit; when crossing the anchor reverse direction without losing the original unit.
 - Shift+click extends from the existing logical caret/anchor. Shift+arrow extends by grapheme, vertical arrows preserve preferred x, Home/End map to visual line boundaries, platform word/paragraph modifiers use word/paragraph metadata, PageUp/PageDown target a viewport-relative row. Route only when protected selection owns focus; leave ordinary answer keyboard shortcuts and native form controls alone.
 - Ctrl/Cmd+A in the selection context selects the current mounted question's allowed content; a second or outside invocation can retain ordinary browser behavior if documented and tested. This is question-scoped, not full-page native parity.

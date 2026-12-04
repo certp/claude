@@ -20,7 +20,7 @@ The proposed implementation sequence and test architecture are in [native select
 | Drag beyond the text bounds | Partial | Pointer capture continues within current surface; no automatic scrolling or crossing into a second surface. |
 | Double-click a word | Covered | Worker word boundaries, native double-click and mousedown detail; exact copied-word E2E. |
 | Double-click and extend by whole words | Limitation | Word-wise drag after double-click is not implemented. |
-| Triple-click paragraph/line; repeated-click granularity | Limitation | Native paragraph or line granularity varies by browser; not implemented. |
+| Triple-click paragraph/line; repeated-click granularity | Partial | Three or more rapid mouse clicks select the logical source paragraph, including wrapped lines. Numeric offset unit test and exact-copy E2E; native paragraph/line behavior varies by browser and platform. |
 | Shift+click extend selection | Limitation | No shared document anchor. |
 | Right-click preserves range; native contextual Copy / search / dictionary | Limitation | Custom toolbar only; native context menu is suppressed on protected surfaces. |
 | Wheel, trackpad and scrollbar scroll without clearing selection | Partial | Wheel regression checks offscreen and return; trackpad and scrollbar drag need manual validation. |
