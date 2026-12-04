@@ -95,7 +95,11 @@ export function createExamIntro(session: ExamSession): ExamIntroSession {
   return { phase: 'intro', domains: session.domains, size: session.size || 'OFFICIAL' };
 }
 
-export function finishExamAttempt(session: ExamSession, grades: QuestionGrades, submittedAt: number): ExamResultSession | null {
+export function finishExamAttempt(
+  session: ExamSession,
+  grades: QuestionGrades,
+  submittedAt: number,
+): ExamResultSession | null {
   const s = session;
   if (s.phase !== 'run') return null;
   const wrong = s.ids.filter((id) => !requireGrade(grades, id));

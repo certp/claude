@@ -120,7 +120,11 @@ export function restoreLearningRound(bank: QuestionBank, saved: LearnSession | n
   return next;
 }
 
-export function changeExamDeadline(session: LearnSession, examDeadline?: number, now = Date.now()): LearnSession {
+export function changeExamDeadline(
+  session: LearnSession,
+  examDeadline?: number,
+  now = Date.now(),
+): LearnSession {
   const next = { ...session, examDeadline };
 
   return {
@@ -152,7 +156,11 @@ function regularRound(session: LearnSession): LearnSession {
   };
 }
 
-export function createLearningRound(bank: QuestionBank, session: LearnSession, filter?: string): LearnSession {
+export function createLearningRound(
+  bank: QuestionBank,
+  session: LearnSession,
+  filter?: string,
+): LearnSession {
   const round = changeExamDeadline(regularRound(session), session.examDeadline);
   const { memoryFilter: _legacy, ...settings } = round;
   const selected = effectiveMemoryFilter(filter, round.examDeadline);
@@ -167,7 +175,12 @@ export function createLearningRound(bank: QuestionBank, session: LearnSession, f
   return { ...next, order, optionOrders: next.shuffle ? optionOrders(order, bank) : null };
 }
 
-export function changeOrder(bank: QuestionBank, session: LearnSession, random: boolean, force = false): LearnSession {
+export function changeOrder(
+  bank: QuestionBank,
+  session: LearnSession,
+  random: boolean,
+  force = false,
+): LearnSession {
   if (!force && random === session.shuffle && !session.retry) return session;
   const round = changeExamDeadline(regularRound(session), session.examDeadline);
 
@@ -184,7 +197,12 @@ export function changeOrder(bank: QuestionBank, session: LearnSession, random: b
   };
 }
 
-export function applyLearningFilters(bank: QuestionBank, session: LearnSession, domains: string[], memoryFilters: string[]): LearnSession {
+export function applyLearningFilters(
+  bank: QuestionBank,
+  session: LearnSession,
+  domains: string[],
+  memoryFilters: string[],
+): LearnSession {
   const { topic: _topic, memoryFilter: _filter, ...round } = session;
 
   return changeOrder(bank, { ...round, domains, memoryFilters }, round.shuffle, true);
