@@ -52,6 +52,7 @@ test('native browser touch sequences distinguish long press, handle drag and scr
   await touch('touchEnd');
   await expect(choice).toHaveAttribute('aria-pressed', 'false');
   const handle = text.locator('[data-selection-handle="end"]');
+  await expect(text.locator('[data-selection-handle]')).toHaveCount(2);
   await expect(handle).toBeVisible();
   const mark = (await handle.boundingBox())!;
   await touch('touchStart', mark.x + mark.width / 2, mark.y + mark.height / 2);
@@ -69,6 +70,21 @@ test('native browser touch sequences distinguish long press, handle drag and scr
   await expect(highlight).toBeVisible();
   await highlight.tap();
   await expect(text.locator('[data-selection-mark]').first()).toBeVisible();
+  await expect(toolbar).toHaveCount(0);
+  await expect(choice).toHaveAttribute('aria-pressed', 'false');
+
+  // A mouse on the same touch-capable device must not produce touch handles.
+  await text.scrollIntoViewIfNeeded();
+  const mouseBounds = (await text.boundingBox())!;
+  await page.mouse.move(mouseBounds.x + 5, mouseBounds.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(mouseBounds.x + Math.min(65, mouseBounds.width - 5), mouseBounds.y + 10, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  await expect(toolbar).toBeVisible();
+  await expect(text.locator('[data-selection-handle]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await expect(toolbar).toHaveCount(0);
   await expect(choice).toHaveAttribute('aria-pressed', 'false');
 
