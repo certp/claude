@@ -1,11 +1,8 @@
-import { produce } from 'immer';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
-import { toggleSel } from '#/catalog/question-format.ts';
-import type { ExamSession, LearnSession, QuestionBank } from '#/catalog/types.ts';
-import type { SessionAction } from '#/core/session-store.ts';
 import { compactWorkspaceQuery } from '#/ui/breakpoints.ts';
 
+import type { QuestionActions } from './question-actions.ts';
 import { canSelectReadingAnswer, changeReadingView } from './question/reading-transition';
 
 export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = false) {
@@ -33,26 +30,13 @@ export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = 
   }, [disabled]);
 }
 
-export function useQuestionNavigation<T extends LearnSession | ExamSession>(
-  bank: QuestionBank,
-  update: (action: SessionAction<T>) => boolean,
-  reveal = false,
-  onNavigate?: () => void,
-) {
+export function useQuestionNavigation(actions: QuestionActions, onNavigate?: () => void) {
   const [mapOpen, setMapOpen] = useState(false);
   const card = useRef<HTMLElement>(null);
 
   function go(idx: number) {
     changeReadingView(() => {
-      if (
-        !update((state) => {
-          if ('phase' in state && state.phase !== 'run') return null;
-          const ids = 'order' in state ? state.order : state.ids;
-
-          return idx >= 0 && idx < ids.length ? { ...state, idx } : null;
-        })
-      )
-        return;
+      if (!actions.navigate(idx)) return;
       onNavigate?.();
       setMapOpen(false);
       if (window.matchMedia(compactWorkspaceQuery).matches)
@@ -62,16 +46,7 @@ export function useQuestionNavigation<T extends LearnSession | ExamSession>(
   }
 
   function select(key: string) {
-    if (!canSelectReadingAnswer()) return;
-    update((state) => {
-      if ('phase' in state && state.phase !== 'run') return null;
-      const ids = 'order' in state ? state.order : state.ids;
-      const id = ids[state.idx];
-      if (!id || reveal || ('checked' in state && state.checked[id])) return null;
-      return produce(state, (draft: LearnSession | ExamSession) => {
-        if ('ans' in draft) draft.ans[id] = toggleSel(bank.byId[id], draft.ans[id] || [], key);
-      });
-    });
+    if (canSelectReadingAnswer()) actions.selectAnswer(key);
   }
 
   return { mapOpen, setMapOpen, card, go, select };

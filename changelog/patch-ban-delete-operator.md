@@ -1,1 +1,1 @@
-- [#131] Centralize learning and exam state transitions in React-first functional domain modules, preserve immutable persisted snapshots, and enforce the object-property deletion prohibition in lint.
+- [#131] Encapsulate learning and exam session updates in composed hooks and named actions, preserve immutable persisted snapshots, and enforce the object-property deletion prohibition in lint.

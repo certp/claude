@@ -27,7 +27,7 @@ export function ExamPage({
         cert={cert}
         bank={bank}
         session={session}
-        update={actions.update}
+        actions={actions}
         onSubmit={actions.submit}
         pending={actions.pending}
       />

@@ -9,6 +9,7 @@ import { KEY } from '#/core/storage.ts';
 import { useExplanationLanguage, useStudyQuestionLanguage } from '#/core/useLanguagePreference.ts';
 import { useSessionOperation } from '#/core/useSessionOperation.ts';
 import { useMemoryFilterOptions, useMemoryNow } from '#/memory/useMemory.ts';
+import { createQuestionActions } from '#/practice/question-actions.ts';
 import { useKeyboard, useQuestionNavigation } from '#/practice/usePractice.ts';
 import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 
@@ -35,7 +36,8 @@ export function useLearnSession(
   const [explanationLanguage] = useExplanationLanguage();
   const [reveal, setReveal] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  const { mapOpen, setMapOpen, card, go, select } = useQuestionNavigation(bank, update, reveal);
+  const navigation = useQuestionNavigation(createQuestionActions(bank, update, reveal));
+  const { mapOpen, setMapOpen, card, go, select } = navigation;
   const questions = bank.byId,
     n = s.order.length;
   const id = s.order[s.idx];

@@ -3,10 +3,16 @@ import type { SessionAction, SessionStore } from '#/core/session-store.ts';
 import { KEY } from '#/core/storage.ts';
 import { useQuestionLanguage } from '#/core/useLanguagePreference.ts';
 import { useSessionOperation } from '#/core/useSessionOperation.ts';
+import { createQuestionActions } from '#/practice/question-actions.ts';
 import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 
 import { startExam, submitExam, retryExam, retakeExam } from './exam-actions.ts';
-import { changeExamDomains, changeExamSize } from './exam-session-model.ts';
+import {
+  changeExamDomains,
+  changeExamSize,
+  clearExamAnswer,
+  toggleExamFlag,
+} from './exam-session-model.ts';
 
 export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<ExamSession>) {
   const report = useStorageNotice();
@@ -26,8 +32,14 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
   }
 
   return {
-    update,
+    ...createQuestionActions(bank, update),
     pending,
+    clearAnswer: (id: string) => {
+      update((state) => clearExamAnswer(state, id));
+    },
+    toggleFlag: (id: string) => {
+      update((state) => toggleExamFlag(state, id));
+    },
     setDomains,
     setSize,
     start: () => {

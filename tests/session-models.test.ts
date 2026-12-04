@@ -34,7 +34,11 @@ test('learning retry and exit are immutable named transitions', () => {
 
 test('exam model guards phases and preserves original snapshots', () => {
   const intro = { phase: 'intro' as const, topic: 'old', size: '10' };
-  assert.deepEqual(changeExamDomains(intro, ['d1']), { phase: 'intro', size: '10', domains: ['d1'] });
+  assert.deepEqual(changeExamDomains(intro, ['d1']), {
+    phase: 'intro',
+    size: '10',
+    domains: ['d1'],
+  });
   assert.equal(clearExamAnswer(intro, '1'), null);
   assert.equal(toggleExamFlag(intro, '1'), null);
   const run: ExamRunSession = {
