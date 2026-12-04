@@ -198,9 +198,15 @@ async function benchmark(code: string, bytes: number[]) {
           painted: runs.reduce((sum, run) => sum + run.painted, 0),
           droppedBeforeDispatch: runs.reduce((sum, run) => sum + run.droppedBeforeDispatch, 0),
           discardedAfterRender: runs.reduce((sum, run) => sum + run.discardedAfterRender, 0),
-          finalMedianMs: percentile(runs.map((run) => run.finalMs), 0.5),
+          finalMedianMs: percentile(
+            runs.map((run) => run.finalMs),
+            0.5,
+          ),
           surfaceP95Ms: percentile(latencies, 0.95),
-          metadataP95Ms: percentile(runs.map((run) => run.metadataMs), 0.95),
+          metadataP95Ms: percentile(
+            runs.map((run) => run.metadataMs),
+            0.95,
+          ),
           totalMs: runs.reduce((sum, run) => sum + run.elapsedMs, 0),
         });
       }
