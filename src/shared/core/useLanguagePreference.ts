@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
 import type { DisplayLanguage, StudyLanguage } from '#/catalog/types.ts';
-import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 
 import { i18n } from './i18n';
 import {
@@ -16,6 +15,7 @@ import {
   type ExplanationPreference,
 } from './language';
 import { LS } from './storage';
+import { useStorageNotice } from './storage-notice';
 import { useStorageSnapshot } from './useStorageSnapshot';
 
 const questionLanguageKeys = [QUESTION_LANGUAGE_KEY];

@@ -10,6 +10,7 @@ import { hasPriorityFilter } from '#/memory/memory-view.ts';
 import { MemoryTag } from '#/memory/MemoryTag.tsx';
 import { learnLayoutClass, practiceMainClass, questionPanelClass } from '#/practice/classes.ts';
 import { Topbar, QuestionMap, useCompactWorkspace } from '#/practice/PracticeLayout.tsx';
+import { LanguageSelect } from '#/practice/question/LanguageSelect.tsx';
 import { QuestionCard, Feedback } from '#/practice/question/QuestionCard.tsx';
 import { QuestionFrame } from '#/practice/question/QuestionFrame.tsx';
 import { QuestionLoadError } from '#/practice/question/QuestionLoadError.tsx';
@@ -20,7 +21,6 @@ import { DrawerContent, DrawerTitle, DrawerTrigger } from '#/ui/components/drawe
 import { ToggleGroup, ToggleGroupItem } from '#/ui/components/toggle-group.tsx';
 import { ConfirmDialog } from '#/ui/ConfirmDialog.tsx';
 import { Icon } from '#/ui/Icon.tsx';
-import { LanguageSelect } from '#/ui/LanguageSelect.tsx';
 
 import { selectedDomains, selectedMemoryFilters } from './learn-session';
 import { LearnFilterDialog } from './LearnFilterDialog';

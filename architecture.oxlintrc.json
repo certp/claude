@@ -1,0 +1,32 @@
+{
+  "plugins": ["import", "typescript"],
+  "ignorePatterns": ["src/catalog/private/**"],
+  "rules": {
+    "import/no-cycle": [
+      "error",
+      {
+        "ignoreExternal": true,
+        "ignoreTypes": true,
+        "allowUnsafeDynamicCyclicDependency": false
+      }
+    ],
+    "import/no-dynamic-require": [
+      "error",
+      {
+        "esmodule": true
+      }
+    ],
+    "typescript/no-require-imports": "error",
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "^(?:@/|/)",
+            "message": "Use native package imports or colocated relative imports."
+          }
+        ]
+      }
+    ]
+  }
+}

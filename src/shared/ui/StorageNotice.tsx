@@ -1,12 +1,9 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { useUiTranslation } from '#/core/i18n.ts';
+import { NoticeContext } from '#/core/storage-notice.ts';
 
-const NoticeContext = createContext<(message: string) => void>(() => {});
-
-export function useStorageNotice() {
-  return useContext(NoticeContext);
-}
+export { useStorageNotice } from '#/core/storage-notice.ts';
 
 export function StorageNoticeProvider({ children }: { children: ReactNode }) {
   const { t } = useUiTranslation();

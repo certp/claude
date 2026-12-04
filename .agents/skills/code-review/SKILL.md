@@ -5,6 +5,8 @@ description: Review Claude Cert Practice changes for correctness, domain archite
 
 Read AGENTS.md, docs/architecture.md and DESIGN.md for UI. Inspect the diff and relevant callers, tests, build configuration and private-engine boundaries. Report concrete findings ordered by severity with file, line, evidence, impact and corrective change.
 
+Prefer established linter rules before creating custom enforcement. Convert mechanical findings into CI gates and use custom checks only for repository-specific invariants or verified tooling gaps.
+
 ## Checklist
 
 - [ ] Correctness: learning, exam setup/run/result/review, scoring, memory, backup, locale switching, loading, errors, retry and stale responses.

@@ -6,11 +6,11 @@ import { examCount } from '#/catalog/selectors.ts';
 import type { Certificate, QuestionBank, ExamIntroSession } from '#/catalog/types.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
 import { useQuestionLanguage } from '#/core/useLanguagePreference.ts';
+import { LanguageSelect } from '#/practice/question/LanguageSelect.tsx';
 import { Button } from '#/ui/components/button.tsx';
 import { Card } from '#/ui/components/card.tsx';
 import { ToggleGroup, ToggleGroupItem } from '#/ui/components/toggle-group.tsx';
 import { Icon } from '#/ui/Icon.tsx';
-import { LanguageSelect } from '#/ui/LanguageSelect.tsx';
 
 import { ExamDomainPicker } from './ExamDomainPicker';
 import { examSelection, examDomainQuotas } from './sampling.ts';

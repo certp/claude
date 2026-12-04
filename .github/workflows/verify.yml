@@ -35,6 +35,10 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s\n' "$PR_TITLE" | npm exec --yes --package=@commitlint/cli@19.8.1 -- commitlint --config .github/commitlint.config.cjs
+      - name: Install public architecture test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Enforce source architecture (including negative tests)
+        run: npm run test:architecture
       - name: Set up pinned Rust toolchain
         run: |
           rustup toolchain install

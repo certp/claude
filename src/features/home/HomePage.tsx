@@ -12,10 +12,10 @@ import { useStorageSnapshot } from '#/core/useStorageSnapshot.ts';
 import { memorySummary } from '#/memory/memory-summary.ts';
 import { MemoryProvider } from '#/memory/MemoryProvider.tsx';
 import { useMemoryIndex } from '#/memory/useMemory.ts';
+import { LanguageSelect } from '#/practice/question/LanguageSelect.tsx';
 import { Badge } from '#/ui/components/badge.tsx';
 import { CardContent } from '#/ui/components/card.tsx';
 import { Progress, ProgressIndicator, ProgressTrack } from '#/ui/components/progress.tsx';
-import { LanguageSelect } from '#/ui/LanguageSelect.tsx';
 
 type DeadlineSnapshot = { examDeadline?: number };
 const progressKeys = CERTS.map((cert) => KEY(cert.id, 'learn'));

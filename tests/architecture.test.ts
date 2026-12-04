@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -7,20 +7,6 @@ import ts from '@typescript/typescript6';
 import { test } from 'vite-plus/test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-
-const packageImports: Record<string, string> = JSON.parse(
-  readFileSync(join(root, 'package.json'), 'utf8'),
-).imports;
-
-function resolveSourceImport(specifier: string) {
-  for (const [pattern, target] of Object.entries(packageImports)) {
-    const prefix = pattern.slice(0, -1);
-    if (pattern.endsWith('*') && specifier.startsWith(prefix)) {
-      return resolve(root, target.replace('*', specifier.slice(prefix.length)));
-    }
-  }
-  throw new Error('Unmapped source import: ' + specifier);
-}
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -35,8 +21,7 @@ const modules = walk(join(root, 'src')).filter((path) =>
   ),
 );
 
-test('domain modules parse, import and form an acyclic dependency graph', async () => {
-  const graph = new Map<string, string[]>();
+test('domain modules parse and import without browser setup', async () => {
   for (const path of modules) {
     const source = readFileSync(path, 'utf8');
     const parsed = ts.transpileModule(source, {
@@ -50,35 +35,7 @@ test('domain modules parse, import and form an acyclic dependency graph', async 
       errors.map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n')),
       [],
     );
-    const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
-    const deps = ast.statements.flatMap((statement) => {
-      if (
-        !ts.isImportDeclaration(statement) ||
-        statement.importClause?.isTypeOnly ||
-        !ts.isStringLiteral(statement.moduleSpecifier)
-      )
-        return [];
-      const name = statement.moduleSpecifier.text;
-      if (name.startsWith('#/')) return [resolveSourceImport(name)];
-      if (!name.startsWith('.')) return [];
-      return [resolve(dirname(path), name.endsWith('.ts') ? name : name + '.ts')];
-    });
-    for (const dep of deps) assert.ok(modules.includes(dep), 'Missing module ' + dep);
-    graph.set(path, deps);
   }
-  const visited = new Set<string>();
-
-  function visit(path: string, ancestors: string[] = []) {
-    assert.ok(
-      !ancestors.includes(path),
-      'Circular dependency: ' + [...ancestors, path].map((p) => relative(root, p)).join(' -> '),
-    );
-    if (visited.has(path)) return;
-    for (const dep of graph.get(path) || []) visit(dep, [...ancestors, path]);
-    visited.add(path);
-  }
-
-  for (const path of modules) visit(path);
   for (const path of modules) await import(/* @vite-ignore */ pathToFileURL(path).href);
 });
 
@@ -234,38 +191,5 @@ test('private question bank inputs match the checked-out submodule', () => {
       readFileSync(join(root, 'questions', 'engine', file)).equals(readFileSync(join(root, file))),
       'Local private input is stale: ' + file,
     );
-  }
-});
-
-test('source groups and native package imports match the architecture', () => {
-  assert.deepEqual(readdirSync(join(root, 'src')).sort(), ['app', 'catalog', 'features', 'shared']);
-  const config = JSON.parse(readFileSync(join(root, 'tsconfig.json'), 'utf8'));
-  assert.equal(config.compilerOptions.paths, undefined);
-  assert.deepEqual(readdirSync(join(root, 'src/features')).sort(), [
-    'backup',
-    'exam',
-    'home',
-    'learn',
-    'memory',
-    'practice',
-  ]);
-  assert.deepEqual(readdirSync(join(root, 'src/shared')).sort(), ['core', 'ui']);
-  for (const path of walk(join(root, 'src')).filter((file) => /\.tsx?$/.test(file))) {
-    if (path.includes('/private/')) continue;
-    const ast = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
-    for (const statement of ast.statements) {
-      if (
-        (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) ||
-        !statement.moduleSpecifier ||
-        !ts.isStringLiteral(statement.moduleSpecifier)
-      )
-        continue;
-      const specifier = statement.moduleSpecifier.text;
-      assert.ok(!specifier.startsWith('@/'), path);
-      if (specifier.startsWith('#/')) {
-        assert.match(specifier, /\.(?:tsx?|json)$/);
-        assert.ok(existsSync(resolveSourceImport(specifier)), path + ': ' + specifier);
-      }
-    }
   }
 });

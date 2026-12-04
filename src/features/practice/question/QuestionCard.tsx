@@ -9,9 +9,9 @@ import { L, same } from '#/core/utils.ts';
 import { Badge } from '#/ui/components/badge.tsx';
 import { Button } from '#/ui/components/button.tsx';
 import { Toggle } from '#/ui/components/toggle-group.tsx';
-import { LanguageSelect } from '#/ui/LanguageSelect.tsx';
 
 import { CopyQuestionButton } from './CopyQuestionButton';
+import { LanguageSelect } from './LanguageSelect';
 import { ProtectedContent } from './ProtectedContent';
 import { useReadingReady } from './QuestionFrame';
 

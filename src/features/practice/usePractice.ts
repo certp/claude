@@ -1,23 +1,12 @@
 import { produce } from 'immer';
-import { useEffect, useEffectEvent, useRef, useState, useCallback } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { toggleSel } from '#/catalog/question-format.ts';
 import type { ExamSession, LearnSession, QuestionBank } from '#/catalog/types.ts';
-import type { SessionAction, SessionStore } from '#/core/session-store.ts';
+import type { SessionAction } from '#/core/session-store.ts';
 import { compactWorkspaceQuery } from '#/ui/breakpoints.ts';
-import { useStorageNotice } from '#/ui/StorageNotice.tsx';
 
 import { canSelectReadingAnswer, changeReadingView } from './question/reading-transition';
-
-export function useSessionActions<T>(store: SessionStore<T>) {
-  const report = useStorageNotice();
-
-  return useCallback(
-    (action: SessionAction<T>, persist = true) =>
-      store.update(action, persist, () => report('storage.progressFailed')),
-    [store, report],
-  );
-}
 
 export function useKeyboard(handler: (event: KeyboardEvent) => void, disabled = false) {
   const onKey = useEffectEvent(handler);

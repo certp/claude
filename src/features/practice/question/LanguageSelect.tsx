@@ -15,10 +15,10 @@ import {
   UI_LOCALES,
   type ExplanationPreference,
 } from '#/core/language.ts';
-import { changeReadingView } from '#/practice/question/reading-transition.ts';
+import { Field, FieldLabel } from '#/ui/components/field.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '#/ui/components/select.tsx';
 
-import { Field, FieldLabel } from './components/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/select';
+import { changeReadingView } from './reading-transition';
 
 type LanguageSelectProps = { id: string; disabled?: boolean; compact?: boolean } & (
   | {

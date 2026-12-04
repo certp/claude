@@ -8,6 +8,7 @@
   "scripts": {
     "questions:prepare": "node scripts/native-ci.ts materialize",
     "questions:synthetic": "node scripts/native-ci.ts synthetic-workspace",
+    "test:architecture": "oxlint -c architecture.oxlintrc.json --deny-warnings src && node --test tests/architecture-policy.node-test.ts",
     "test:synthetic-fixtures": "node --test tests/synthetic-bank.node-test.ts",
     "predev": "npm run questions:prepare",
     "dev": "vp dev",
@@ -56,6 +57,7 @@
     "@typescript/typescript6": "6.0.2",
     "@vitejs/plugin-react": "6.0.1",
     "javascript-obfuscator": "5.10.1",
+    "oxlint": "1.94.0",
     "tailwindcss": "4.2.2",
     "typescript": "7.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
