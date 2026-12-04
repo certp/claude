@@ -323,12 +323,7 @@ export function renderQuestionSurface(
     start = performance.now();
   }
   const geometry = request.selectable
-    ? textGeometry(
-        layout.fragments,
-        runs.map((run) => run.text).join(''),
-        lineHeight,
-        measure,
-      )
+    ? textGeometry(layout.fragments, runs.map((run) => run.text).join(''), lineHeight, measure)
     : undefined;
   if (profile) {
     profile('geometry', performance.now() - start);

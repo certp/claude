@@ -34,11 +34,13 @@ test('profile synthetic surface rendering in a browser worker', async ({ page, b
     route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Benchmark</title>' }),
   );
   await page.goto('http://surface-benchmark.invalid/');
+
   const metrics = await page.evaluate(
     ({ code, bytes }) =>
       new Promise<Record<string, unknown>>((resolve, reject) => {
         const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
         const worker = new Worker(url);
+
         const finish = () => {
           worker.terminate();
           URL.revokeObjectURL(url);
@@ -57,6 +59,7 @@ test('profile synthetic surface rendering in a browser worker', async ({ page, b
       }),
     { code: code.code, bytes: Array.from(bytes) },
   );
+
   expect(metrics.error).toBeUndefined();
   expect(metrics.samples).toBe(12);
   for (const key of ['compileMs', 'initMs', 'firstBatchMs', 'tsMedianMs', 'wasmMedianMs']) {
