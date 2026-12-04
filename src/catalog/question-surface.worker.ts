@@ -333,19 +333,22 @@ export function renderQuestionSurface(
   };
 
   const measure = (text: string, font: string) => {
+    setFont(font);
+    // A browser can ignore an invalid font assignment. Cache by the actual font,
+    // so such requests cannot reuse metrics measured with a different fallback.
     const eligible = cacheMetrics && text.length <= 256;
-    const widths = eligible ? cache.get(font) : undefined;
+    const actualFont = eligible ? context.font : '';
+    const widths = eligible ? cache.get(actualFont) : undefined;
     const cached = widths?.get(text);
     if (cached !== undefined) {
       profile?.('measureHits', 1);
       return cached;
     }
     profile?.('measureCalls', 1);
-    setFont(font);
     const measured = context.measureText(text).width;
     if (eligible && entries < 2048) {
       if (widths) widths.set(text, measured);
-      else cache.set(font, new Map([[text, measured]]));
+      else cache.set(actualFont, new Map([[text, measured]]));
       entries++;
     }
 
