@@ -13,6 +13,7 @@ import { referenceRichTextRuns } from '../fixtures/reference-rich-text';
 import { adaptiveReadback } from './adaptive-readback';
 import { pixelDifference } from './pixel-difference';
 import { verifyReadbackMatrix } from './readback-matrix';
+import { createReadbackQualifier } from './readback-qualifier';
 
 const samples = [
   '<p>Which synthetic operation is correct? &amp; <b>Check the result.</b></p>',
@@ -101,6 +102,66 @@ function renderBatch(variant: Variant, instrumented = false) {
   }
 
   return { elapsed: performance.now() - start, metrics, pixels, glyphs };
+}
+
+function mixedBenchmark() {
+  const qualifier = createReadbackQualifier();
+  const mixed = scenarios.map(({ view, request }, index) => ({
+    view,
+    request: {
+      ...request,
+      dpr: [1, 1.5, 2, 3][index % 4],
+      color: ['#111', '#fafafa', '#171717', 'rgba(35, 120, 180, 0.72)'][index % 4],
+    },
+  }));
+  const modes = ['cache', 'adaptive', 'qualified'] as const;
+  const times: Record<(typeof modes)[number], number[]> = {
+    cache: [],
+    adaptive: [],
+    qualified: [],
+  };
+  const coldStart = performance.now();
+  const eligible = mixed.filter(({ request }) => qualifier.accepts(request)).length;
+  const coldProbeMs = performance.now() - coldStart;
+  for (let round = 0; round < 10; round++) {
+    for (let offset = 0; offset < modes.length; offset++) {
+      const mode = modes[(round + offset) % modes.length];
+      for (const { view, request } of mixed) {
+        const start = performance.now();
+        const readFrequently =
+          mode === 'adaptive'
+            ? adaptiveReadback(request)
+            : mode === 'qualified' && qualifier.accepts(request);
+        const frame = renderQuestionSurface(view, request, undefined, richTextRuns, {
+          readFrequently,
+        });
+        releaseSurfaceFrame(frame);
+        times[mode].push(performance.now() - start);
+      }
+    }
+  }
+
+  return {
+    surfaces: mixed.length,
+    rounds: 10,
+    eligible,
+    coldProbeMs,
+    qualification: qualifier.stats(),
+    latency: Object.fromEntries(
+      modes.map((mode) => {
+        const sorted = [...times[mode]].sort((a, b) => a - b);
+
+        return [
+          mode,
+          {
+            medianMs: median(sorted),
+            p95Ms: sorted[Math.ceil(sorted.length * 0.95) - 1],
+            totalMs: sorted.reduce((sum, value) => sum + value, 0),
+          },
+        ];
+      }),
+    ),
+  };
 }
 
 let stage = 'initialize';
@@ -248,6 +309,9 @@ function benchmark(bytes: ArrayBuffer) {
   stage = 'visual-matrix';
   activeVariant = 'combined';
   const matrix = verifyReadbackMatrix(samples);
+  stage = 'mixed-workload';
+  activeVariant = 'qualified';
+  const mixed = mixedBenchmark();
 
   return {
     samples: scenarios.length,
@@ -259,6 +323,8 @@ function benchmark(bytes: ArrayBuffer) {
     metrics: comparisons.cache.metrics,
     comparisons,
     matrix,
+    mixed,
+    ...(matrix.fallbackMismatches ? { error: 'adaptive-fallback-parity-mismatch' } : {}),
     ...(matrix.cacheMismatches ? { error: 'expanded-cache-parity-mismatch' } : {}),
     ...(parityFailed ? { error: 'surface-parity-mismatch' } : {}),
     ...(cacheFailed ? { error: 'measurement-cache-ineffective' } : {}),

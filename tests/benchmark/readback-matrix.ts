@@ -4,6 +4,7 @@ import { richTextRuns } from '../../src/catalog/surface-parser';
 import type { QuestionView } from '../../src/catalog/types';
 import { adaptiveReadback } from './adaptive-readback';
 import { pixelDifference } from './pixel-difference';
+import { createReadbackQualifier } from './readback-qualifier';
 
 type Profile = Pick<
   SurfaceRequest,
@@ -111,6 +112,7 @@ const factorialProfiles: Profile[] = [1.5, 2].flatMap((dpr) =>
 
 export function verifyReadbackMatrix(samples: string[]) {
   let cacheMismatches = 0;
+  const qualifier = createReadbackQualifier();
   const results = [...profiles, ...factorialProfiles].map(({ name, ...style }) => {
     const result = {
       name,
@@ -129,6 +131,10 @@ export function verifyReadbackMatrix(samples: string[]) {
       adaptiveFast: 0,
       adaptiveFallback: 0,
       adaptiveRejected: 0,
+      qualifiedFast: 0,
+      qualifiedFallback: 0,
+      qualifiedRejected: 0,
+      fallbackMismatches: 0,
     };
     for (const [index, q] of samples.entries()) {
       const view: QuestionView = {
@@ -145,6 +151,9 @@ export function verifyReadbackMatrix(samples: string[]) {
         selectable: index % 2 === 0,
       };
       const fast = adaptiveReadback(request);
+      const qualified = qualifier.accepts(request);
+      if (qualified) result.qualifiedFast++;
+      else result.qualifiedFallback++;
       if (fast) result.adaptiveFast++;
       else result.adaptiveFallback++;
       const baseline = renderQuestionSurface(view, request, undefined, richTextRuns, {
@@ -153,6 +162,25 @@ export function verifyReadbackMatrix(samples: string[]) {
       try {
         const reference = renderQuestionSurface(view, request);
         try {
+          if (!qualified) {
+            const fallback = renderQuestionSurface(view, request, undefined, richTextRuns, {
+              readFrequently: false,
+            });
+            try {
+              if (
+                fallback.width !== reference.width ||
+                fallback.height !== reference.height ||
+                fallback.pixelWidth !== reference.pixelWidth ||
+                fallback.pixelHeight !== reference.pixelHeight ||
+                fallback.pixels.length !== reference.pixels.length ||
+                JSON.stringify(fallback.geometry) !== JSON.stringify(reference.geometry) ||
+                fallback.pixels.some((value, offset) => value !== reference.pixels[offset])
+              )
+                result.fallbackMismatches++;
+            } finally {
+              releaseSurfaceFrame(fallback);
+            }
+          }
           const candidate = renderQuestionSurface(view, request, undefined, richTextRuns, {
             readFrequently: true,
           });
@@ -183,6 +211,7 @@ export function verifyReadbackMatrix(samples: string[]) {
               result.sizeMismatches++;
               result.rejected++;
               if (fast) result.adaptiveRejected++;
+              if (qualified) result.qualifiedRejected++;
               continue;
             }
             if (candidate.pixels.some((value, offset) => value !== reference.pixels[offset]))
@@ -211,6 +240,7 @@ export function verifyReadbackMatrix(samples: string[]) {
             ) {
               result.rejected++;
               if (fast) result.adaptiveRejected++;
+              if (qualified) result.qualifiedRejected++;
             }
           } finally {
             releaseSurfaceFrame(candidate);
@@ -233,6 +263,11 @@ export function verifyReadbackMatrix(samples: string[]) {
     adaptiveFast: results.reduce((sum, result) => sum + result.adaptiveFast, 0),
     adaptiveFallback: results.reduce((sum, result) => sum + result.adaptiveFallback, 0),
     adaptiveRejected: results.reduce((sum, result) => sum + result.adaptiveRejected, 0),
+    qualifiedFast: results.reduce((sum, result) => sum + result.qualifiedFast, 0),
+    qualifiedFallback: results.reduce((sum, result) => sum + result.qualifiedFallback, 0),
+    qualifiedRejected: results.reduce((sum, result) => sum + result.qualifiedRejected, 0),
+    fallbackMismatches: results.reduce((sum, result) => sum + result.fallbackMismatches, 0),
+    qualification: qualifier.stats(),
     profiles: results,
   };
 }

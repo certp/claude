@@ -4,10 +4,10 @@ import { test } from 'vite-plus/test';
 
 import { adaptiveReadback } from './adaptive-readback';
 
-test('adaptive experiment accepts only known opaque sRGB and integer DPR', () => {
+test('adaptive experiment accepts only known opaque sRGB and bounded DPR', () => {
   for (const color of ['#111', '#fafafa', 'rgb(24, 24, 27)', 'RGB(0,255,1)']) {
-    for (const dpr of [1, 2, 3]) assert.equal(adaptiveReadback({ color, dpr }), true);
-    for (const dpr of [1.5, 2.5, 0, 4, NaN]) assert.equal(adaptiveReadback({ color, dpr }), false);
+    for (const dpr of [1, 1.5, 2, 2.5, 3]) assert.equal(adaptiveReadback({ color, dpr }), true);
+    for (const dpr of [0, 4, NaN, Infinity]) assert.equal(adaptiveReadback({ color, dpr }), false);
   }
   for (const color of [
     '#1234',
