@@ -128,7 +128,13 @@ scope.onmessage = ({ data: encoded }) => {
     return;
   }
   if ('cancel' in data) {
-    operations.get(data.cancel)?.abort();
+    const controller = operations.get(data.cancel);
+    if (controller) {
+      controller.abort();
+      // Acknowledge cancellation so the transport can dispatch the next surface.
+      // An aborted operation will not publish its eventual result.
+      scope.postMessage({ requestId: data.cancel, error: 'bank.readError' });
+    }
     return;
   }
   const controller = new AbortController();

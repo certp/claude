@@ -1,6 +1,7 @@
 import { createQuestionReader } from './question-reader';
 import {
   isSurfaceFrame,
+  isSurfaceRequest,
   releaseSurfaceFrame,
   type TextRange,
   type QuestionPresentation,
@@ -18,6 +19,7 @@ import type {
 } from './types';
 
 const REQUEST_TIMEOUT = 30_000;
+const MAX_SURFACE_REQUESTS = 2;
 
 type PendingRequest = {
   resolve: (value: WorkerValue) => void;
@@ -29,8 +31,27 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
   let worker: Worker | undefined;
   let sequence = 0;
   const pending = new Map<number, PendingRequest>();
+  const queued = new Map<number, () => void>();
+  const rendering = new Set<number>();
+  let scheduled = false;
+
+  function scheduleSurfaces() {
+    if (scheduled || !queued.size || rendering.size >= MAX_SURFACE_REQUESTS) return;
+    scheduled = true;
+    queueMicrotask(() => {
+      scheduled = false;
+      for (const [id, send] of queued) {
+        if (rendering.size >= MAX_SURFACE_REQUESTS) break;
+        queued.delete(id);
+        rendering.add(id);
+        send();
+      }
+    });
+  }
 
   function settle(requestId: number, result: WorkerResponse) {
+    rendering.delete(requestId);
+    scheduleSurfaces();
     const entry = pending.get(requestId);
     if (!entry) {
       if ('value' in result && isSurfaceFrame(result.value)) releaseSurfaceFrame(result.value);
@@ -51,6 +72,8 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
       entry.reject(error);
     }
     pending.clear();
+    queued.clear();
+    rendering.clear();
   }
 
   function getWorker() {
@@ -81,6 +104,7 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
     signal?.throwIfAborted();
     const instance = getWorker();
     const requestId = ++sequence;
+    const surface = message.operation === 'question' && isSurfaceRequest(message.presentation);
     const result = await new Promise<WorkerValue>((resolve, reject) => {
       function cancel() {
         const entry = pending.get(requestId);
@@ -88,6 +112,8 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
         pending.delete(requestId);
         entry.cleanup();
         reject(signal?.reason ?? new DOMException('Request cancelled', 'AbortError'));
+        if (queued.delete(requestId)) return;
+        if (surface && !rendering.has(requestId)) return;
         try {
           instance.postMessage(wire.encode({ cancel: requestId }));
         } catch {
@@ -112,10 +138,19 @@ export function createWorkerTransport(createWorker: () => Worker, timeout = REQU
         cancel();
         return;
       }
-      try {
-        instance.postMessage(wire.encode({ ...message, requestId }));
-      } catch {
-        reset(instance, new Error('Question worker failed'));
+      const send = () => {
+        try {
+          instance.postMessage(wire.encode({ ...message, requestId }));
+        } catch {
+          reset(instance, new Error('Question worker failed'));
+        }
+      };
+
+      if (surface) {
+        queued.set(requestId, send);
+        scheduleSurfaces();
+      } else {
+        send();
       }
     });
 

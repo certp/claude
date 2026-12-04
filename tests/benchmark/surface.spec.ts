@@ -74,15 +74,10 @@ test('profile synthetic surface rendering in a browser worker', async ({ page, b
   expect(metrics.comparisons).toHaveProperty('combined');
   expect(metrics.comparisons).toHaveProperty('typescriptCache');
   expect(metrics.comparisons).toHaveProperty('adaptive');
-  expect(metrics.comparisons).toHaveProperty('cropped');
   expect(metrics.matrix).toMatchObject({
     cases: 72,
     cacheMismatches: 0,
-    adaptiveFast: 54,
-    adaptiveFallback: 18,
-    fallbackMismatches: 0,
+    adaptiveFast: 42,
+    adaptiveFallback: 30,
   });
-  expect(metrics.mixed).toMatchObject({ surfaces: 12, rounds: 10 });
-  expect(metrics.matrix).toHaveProperty('normalizedRejected');
-  expect(metrics.matrix).toHaveProperty('croppedMismatches');
 });

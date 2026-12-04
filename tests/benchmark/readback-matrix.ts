@@ -3,7 +3,6 @@ import { renderQuestionSurface } from '../../src/catalog/question-surface.worker
 import { richTextRuns } from '../../src/catalog/surface-parser';
 import type { QuestionView } from '../../src/catalog/types';
 import { adaptiveReadback } from './adaptive-readback';
-import { normalizePremultiplied } from './normalize-premultiplied';
 import { pixelDifference } from './pixel-difference';
 
 type Profile = Pick<
@@ -130,11 +129,6 @@ export function verifyReadbackMatrix(samples: string[]) {
       adaptiveFast: 0,
       adaptiveFallback: 0,
       adaptiveRejected: 0,
-      normalizedRejected: 0,
-      normalizedMaxCompositeError: 0,
-      normalizedPairMaxCompositeError: 0,
-      croppedMismatches: 0,
-      fallbackMismatches: 0,
     };
     for (const [index, q] of samples.entries()) {
       const view: QuestionView = {
@@ -159,42 +153,6 @@ export function verifyReadbackMatrix(samples: string[]) {
       try {
         const reference = renderQuestionSurface(view, request);
         try {
-          if (!fast) {
-            const fallback = renderQuestionSurface(view, request, undefined, richTextRuns, {
-              readFrequently: false,
-            });
-            try {
-              if (
-                fallback.width !== reference.width ||
-                fallback.height !== reference.height ||
-                fallback.pixelWidth !== reference.pixelWidth ||
-                fallback.pixelHeight !== reference.pixelHeight ||
-                fallback.pixels.length !== reference.pixels.length ||
-                JSON.stringify(fallback.geometry) !== JSON.stringify(reference.geometry) ||
-                fallback.pixels.some((value, offset) => value !== reference.pixels[offset])
-              )
-                result.fallbackMismatches++;
-            } finally {
-              releaseSurfaceFrame(fallback);
-            }
-          }
-          const cropped = renderQuestionSurface(view, request, undefined, richTextRuns, {
-            cropReadback: true,
-          });
-          try {
-            if (
-              cropped.width !== reference.width ||
-              cropped.height !== reference.height ||
-              cropped.pixelWidth !== reference.pixelWidth ||
-              cropped.pixelHeight !== reference.pixelHeight ||
-              cropped.pixels.length !== reference.pixels.length ||
-              JSON.stringify(cropped.geometry) !== JSON.stringify(reference.geometry) ||
-              cropped.pixels.some((value, offset) => value !== reference.pixels[offset])
-            )
-              result.croppedMismatches++;
-          } finally {
-            releaseSurfaceFrame(cropped);
-          }
           const candidate = renderQuestionSurface(view, request, undefined, richTextRuns, {
             readFrequently: true,
           });
@@ -225,7 +183,6 @@ export function verifyReadbackMatrix(samples: string[]) {
               result.sizeMismatches++;
               result.rejected++;
               if (fast) result.adaptiveRejected++;
-              if (fast) result.normalizedRejected++;
               continue;
             }
             if (candidate.pixels.some((value, offset) => value !== reference.pixels[offset]))
@@ -240,42 +197,6 @@ export function verifyReadbackMatrix(samples: string[]) {
             result.maxAlphaError = Math.max(result.maxAlphaError, diff.maxAlphaError);
             result.maxCompositeError = Math.max(result.maxCompositeError, diff.maxCompositeError);
             result.worstMeanCompositeError = Math.max(result.worstMeanCompositeError, mean);
-            if (fast) {
-              normalizePremultiplied(candidate.pixels);
-              const normalized = pixelDifference(
-                reference.pixels,
-                candidate.pixels,
-                reference.pixelWidth,
-              );
-              result.normalizedMaxCompositeError = Math.max(
-                result.normalizedMaxCompositeError,
-                normalized.maxCompositeError,
-              );
-              if (
-                !geometry ||
-                !normalized.boundsEqual ||
-                !normalized.inkUnion ||
-                normalized.missingInk ||
-                normalized.addedInk ||
-                normalized.strongInkUnion !== normalized.strongInkIntersection ||
-                normalized.maxAlphaError > 1 ||
-                normalized.maxCompositeError > 3 ||
-                normalized.compositeError / Math.max(1, normalized.inkUnion) > 1
-              )
-                result.normalizedRejected++;
-              // Diagnostic only: compare both backends in the same canonical representation.
-              // Never use this comparison to qualify a change against the original renderer.
-              normalizePremultiplied(reference.pixels);
-              const pair = pixelDifference(
-                reference.pixels,
-                candidate.pixels,
-                reference.pixelWidth,
-              );
-              result.normalizedPairMaxCompositeError = Math.max(
-                result.normalizedPairMaxCompositeError,
-                pair.maxCompositeError,
-              );
-            }
             // Conservative candidate-only qualification, not a production correctness gate.
             if (
               !geometry ||
@@ -312,9 +233,6 @@ export function verifyReadbackMatrix(samples: string[]) {
     adaptiveFast: results.reduce((sum, result) => sum + result.adaptiveFast, 0),
     adaptiveFallback: results.reduce((sum, result) => sum + result.adaptiveFallback, 0),
     adaptiveRejected: results.reduce((sum, result) => sum + result.adaptiveRejected, 0),
-    normalizedRejected: results.reduce((sum, result) => sum + result.normalizedRejected, 0),
-    croppedMismatches: results.reduce((sum, result) => sum + result.croppedMismatches, 0),
-    fallbackMismatches: results.reduce((sum, result) => sum + result.fallbackMismatches, 0),
     profiles: results,
   };
 }

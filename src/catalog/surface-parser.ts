@@ -19,9 +19,7 @@ export type SurfaceMetric =
   | 'readback'
   | 'measureCalls'
   | 'measureHits'
-  | 'fontAssignments'
-  | 'boundsMeasureCalls'
-  | 'readbackBytes';
+  | 'fontAssignments';
 
 export type SurfaceProfiler = (metric: SurfaceMetric, value: number) => void;
 

@@ -274,6 +274,7 @@ test('cancelled and obsolete worker responses clear transferred pixel buffers', 
     },
     controller.signal,
   );
+  await Promise.resolve();
   const [, requestId] = instance.postMessage.mock.calls[0][0];
   controller.abort();
   await assert.rejects(response);
@@ -320,4 +321,52 @@ test('metric cache never reuses unscaled widths after resizing and scaling', () 
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+test('surface transport drops queued renders and keeps other operations responsive', async () => {
+  const instance = {
+    postMessage: vi.fn(),
+    terminate: vi.fn(),
+    onmessage: undefined as ((event: { data: unknown }) => void) | undefined,
+  };
+  const transport = createWorkerTransport(() => instance as unknown as Worker);
+  const message = {
+    cert: 'ccaf',
+    operation: 'question',
+    id: 'fixture',
+    reveal: false,
+    language: 'en',
+    presentation: request,
+  } as const;
+  const first = new AbortController();
+  const obsolete = new AbortController();
+  const a = transport.request(message, first.signal);
+  const b = transport.request(message);
+  const dropped = transport.request(message, obsolete.signal);
+  const latest = transport.request({ ...message, id: 'latest' });
+  const rejected = assert.rejects(dropped);
+  obsolete.abort();
+  await rejected;
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 2);
+  const [, aId] = instance.postMessage.mock.calls[0][0];
+  const [, bId] = instance.postMessage.mock.calls[1][0];
+  const metadata = transport.request({ cert: 'ccaf', operation: 'metadata' });
+  assert.equal(instance.postMessage.mock.calls.length, 3);
+  const [, metadataId] = instance.postMessage.mock.calls[2][0];
+  instance.onmessage?.({ data: { requestId: metadataId, value: [] } });
+  assert.deepEqual(await metadata, []);
+  const cancelled = assert.rejects(a);
+  first.abort();
+  await cancelled;
+  assert.equal(instance.postMessage.mock.calls.length, 4);
+  instance.onmessage?.({ data: { requestId: aId, error: 'bank.readError' } });
+  await Promise.resolve();
+  assert.equal(instance.postMessage.mock.calls.length, 5);
+  const [, latestId, , latestQuestion] = instance.postMessage.mock.calls[4][0];
+  assert.equal(latestQuestion, 'latest');
+  instance.onmessage?.({ data: { requestId: bId, value: 'second' } });
+  instance.onmessage?.({ data: { requestId: latestId, value: 'latest' } });
+  assert.equal(await b, 'second');
+  assert.equal(await latest, 'latest');
 });

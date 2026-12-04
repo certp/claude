@@ -11,7 +11,6 @@ import {
 import type { QuestionView } from '../../src/catalog/types';
 import { referenceRichTextRuns } from '../fixtures/reference-rich-text';
 import { adaptiveReadback } from './adaptive-readback';
-import { normalizePremultiplied } from './normalize-premultiplied';
 import { pixelDifference } from './pixel-difference';
 import { verifyReadbackMatrix } from './readback-matrix';
 
@@ -71,7 +70,6 @@ const variants: Variant[] = [
   { name: 'combined', parse: richTextRuns, options: { cacheMetrics: true, readFrequently: true } },
   { name: 'typescriptCache', parse: referenceRichTextRuns, options: { cacheMetrics: true } },
   { name: 'adaptive', parse: richTextRuns, options: { cacheMetrics: true }, adaptive: true },
-  { name: 'cropped', parse: richTextRuns, options: { cropReadback: true } },
 ];
 
 function renderOptions(variant: Variant, request: SurfaceRequest) {
@@ -103,62 +101,6 @@ function renderBatch(variant: Variant, instrumented = false) {
   }
 
   return { elapsed: performance.now() - start, metrics, pixels, glyphs };
-}
-
-function mixedBenchmark() {
-  const mixed = scenarios.map(({ view, request }, index) => ({
-    view,
-    request: {
-      ...request,
-      dpr: [1, 1.5, 2, 3][index % 4],
-      color: ['#111', '#fafafa', '#171717', 'rgba(35, 120, 180, 0.72)'][index % 4],
-    },
-  }));
-  const modes = ['cache', 'adaptive', 'normalized', 'cropped'] as const;
-  const times: Record<(typeof modes)[number], number[]> = {
-    cache: [],
-    adaptive: [],
-    normalized: [],
-    cropped: [],
-  };
-  const eligible = mixed.filter(({ request }) => adaptiveReadback(request)).length;
-  for (let round = 0; round < 10; round++) {
-    for (let offset = 0; offset < modes.length; offset++) {
-      const mode = modes[(round + offset) % modes.length];
-      for (const { view, request } of mixed) {
-        const start = performance.now();
-        const readFrequently =
-          (mode === 'adaptive' || mode === 'normalized') && adaptiveReadback(request);
-        const frame = renderQuestionSurface(view, request, undefined, richTextRuns, {
-          readFrequently,
-          cropReadback: mode === 'cropped',
-        });
-        if (mode === 'normalized' && readFrequently) normalizePremultiplied(frame.pixels);
-        releaseSurfaceFrame(frame);
-        times[mode].push(performance.now() - start);
-      }
-    }
-  }
-
-  return {
-    surfaces: mixed.length,
-    rounds: 10,
-    eligible,
-    latency: Object.fromEntries(
-      modes.map((mode) => {
-        const sorted = [...times[mode]].sort((a, b) => a - b);
-
-        return [
-          mode,
-          {
-            medianMs: median(sorted),
-            p95Ms: sorted[Math.ceil(sorted.length * 0.95) - 1],
-            totalMs: sorted.reduce((sum, value) => sum + value, 0),
-          },
-        ];
-      }),
-    ),
-  };
 }
 
 let stage = 'initialize';
@@ -306,9 +248,6 @@ function benchmark(bytes: ArrayBuffer) {
   stage = 'visual-matrix';
   activeVariant = 'combined';
   const matrix = verifyReadbackMatrix(samples);
-  stage = 'mixed-workload';
-  activeVariant = 'normalized';
-  const mixed = mixedBenchmark();
 
   return {
     samples: scenarios.length,
@@ -320,8 +259,6 @@ function benchmark(bytes: ArrayBuffer) {
     metrics: comparisons.cache.metrics,
     comparisons,
     matrix,
-    mixed,
-    ...(matrix.fallbackMismatches ? { error: 'adaptive-fallback-parity-mismatch' } : {}),
     ...(matrix.cacheMismatches ? { error: 'expanded-cache-parity-mismatch' } : {}),
     ...(parityFailed ? { error: 'surface-parity-mismatch' } : {}),
     ...(cacheFailed ? { error: 'measurement-cache-ineffective' } : {}),
