@@ -1,0 +1,1 @@
+- [#131] Ban the JavaScript and TypeScript delete operator with an enforced lint rule and regression coverage while preserving existing property removal behavior.
