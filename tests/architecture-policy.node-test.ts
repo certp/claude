@@ -384,13 +384,15 @@ test('Oxlint enforces source restrictions and permits type-only cycles', () => {
       'const obj = { key: 1 }; delete obj.key;',
       "const obj = { key: 1 }; const key = 'key'; delete obj[key];",
       'const obj = { key: 1 }; delete obj?.key;',
+      "const obj = { key: 1 }; Reflect.deleteProperty(obj, 'key');",
+      "const obj = { key: 1 }; Reflect['deleteProperty'](obj, 'key');",
     ]) {
       const forbidden = lint(source, 'export {};');
       assert.equal(forbidden.status, 1, forbidden.output);
       assert.match(forbidden.output, /no-delete-operator/);
     }
     const permitted = lint(
-      "const obj = { key: 1 }; Reflect.deleteProperty(obj, 'key'); new Set([1]).delete(1); new Map([[1, 2]]).delete(1);",
+      "const { key: _key, ...rest } = { key: 1, other: 2 }; new Set([1]).delete(1); new Map([[1, 2]]).delete(1); export { rest };",
       'export {};',
     );
     assert.equal(permitted.status, 0, permitted.output);

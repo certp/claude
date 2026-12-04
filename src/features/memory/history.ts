@@ -90,11 +90,11 @@ function flushMemoryState<T extends JournaledState | null>(
   storage: StorageWriter = localStorage,
 ): T {
   if (!state?.memoryPending?.length) return state;
-  writeMemoryEvents(state.memoryPending, storage);
-  const clean = { ...state };
-  Reflect.deleteProperty(clean, 'memoryPending');
+  const { memoryPending, ...clean } = state;
+  writeMemoryEvents(memoryPending, storage);
   storage.setItem(key, JSON.stringify(clean));
-  return clean;
+  // The journal is optional metadata; every domain field of T is preserved.
+  return clean as T;
 }
 
 function commitMemoryState<T extends object>(
@@ -103,12 +103,13 @@ function commitMemoryState<T extends object>(
   events: MemoryEvent[],
   storage: StorageWriter = localStorage,
 ): { state: T & JournaledState; pending: boolean; error?: unknown } {
-  const journal: T & JournaledState = { ...next, memoryPending: events };
   if (!events.length) {
-    Reflect.deleteProperty(journal, 'memoryPending');
-    storage.setItem(key, JSON.stringify(journal));
-    return { state: journal, pending: false };
+    const { memoryPending: _pending, ...clean } = next as T & JournaledState;
+    const state = clean as T & JournaledState;
+    storage.setItem(key, JSON.stringify(state));
+    return { state, pending: false };
   }
+  const journal: T & JournaledState = { ...next, memoryPending: events };
   storage.setItem(key, JSON.stringify(journal));
   try {
     return { state: flushMemoryState(key, journal, storage), pending: false };

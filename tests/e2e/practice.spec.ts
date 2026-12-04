@@ -1628,7 +1628,7 @@ test('explicit Vietnamese explanation with English UI and question loads only th
   await expect(page.locator('#main-slot .why')).toHaveCount(0);
   await page.evaluate(() => {
     const release = Reflect.get(window, '__releaseReveal');
-    Reflect.deleteProperty(window, '__releaseReveal');
+    Reflect.set(window, '__releaseReveal', undefined);
     release();
   });
   const explanation = page.locator('#main-slot .why');

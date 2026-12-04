@@ -9,7 +9,20 @@ export default {
             if (node.operator === 'delete') {
               context.report({
                 node,
-                message: 'Do not use the delete operator. Omit properties when constructing objects or use Reflect.deleteProperty for intentional in-place removal.',
+                message: 'Construct the next object or filter its entries instead of deleting properties.',
+              });
+            }
+          },
+          MemberExpression(node) {
+            if (
+              node.object.type === 'Identifier' &&
+              node.object.name === 'Reflect' &&
+              ((!node.computed && node.property.name === 'deleteProperty') ||
+                (node.computed && node.property.value === 'deleteProperty'))
+            ) {
+              context.report({
+                node,
+                message: 'Do not use Reflect.deleteProperty. Construct the next object or filter its entries.',
               });
             }
           },

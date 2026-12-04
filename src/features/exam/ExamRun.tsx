@@ -75,9 +75,9 @@ export function ExamRun({
   function clearAnswer() {
     update((state) => {
       if (state.phase !== 'run') return null;
-      return produce(state, (draft) => {
-        Reflect.deleteProperty(draft.ans, id);
-      });
+      const { [id]: _answer, ...ans } = state.ans;
+
+      return { ...state, ans };
     });
   }
 

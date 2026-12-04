@@ -10,7 +10,7 @@ Before implementation and review, apply the [code review skill](.agents/skills/c
 
 Prefer existing, maintained lint rules and dependency-analysis tools over custom scripts. Reuse the installed Vite+/Oxlint toolchain first; add a compatible pinned tool only when it materially improves coverage. Use custom checks only for repository-specific invariants or demonstrated upstream coverage gaps, document the reason and add regression tests. Enforce mechanical review findings in CI rather than relying on agent or human review alone.
 
-Do not use the JavaScript/TypeScript `delete` operator, including static, computed and optional-chain property access. Prefer constructing objects without the removed property. Use `Reflect.deleteProperty` only when intentional in-place removal is needed (including Immer drafts). Collection methods such as `Map.delete()` and `Set.delete()` are not the operator and remain allowed. The existing lint and public architecture CI gate enforce this rule; do not suppress it.
+Do not remove properties in place from objects (including Immer drafts). Construct the next domain state explicitly using object rest/spread for optional fields and filtered entries for dynamic records. Preserve field absence in persisted data; do not substitute undefined merely to bypass the rule. The JavaScript/TypeScript `delete` operator and direct `Reflect.deleteProperty` access are forbidden. Collection methods such as `Map.delete()` and `Set.delete()` remain allowed for actual collection lifecycle management. The existing lint and public architecture CI gate enforce this rule; do not suppress or work around it.
 
 ## Shadcn-first UI rule
 

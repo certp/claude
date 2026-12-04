@@ -1,1 +1,1 @@
-- [#131] Ban the JavaScript and TypeScript delete operator with an enforced lint rule and regression coverage while preserving existing property removal behavior.
+- [#131] Enforce immutable object-property removal through explicit state reconstruction and filtered records; ban the delete operator and Reflect.deleteProperty with lint regression coverage while preserving persisted session compatibility.

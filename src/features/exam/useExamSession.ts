@@ -1,5 +1,3 @@
-import { produce } from 'immer';
-
 import type { ExamSession, ReadableQuestionBank } from '#/catalog/types.ts';
 import type { SessionAction, SessionStore } from '#/core/session-store.ts';
 import { KEY } from '#/core/storage.ts';
@@ -21,10 +19,9 @@ export function useExamSession(bank: ReadableQuestionBank, store: SessionStore<E
   function setDomains(domains: string[]) {
     update((state) => {
       if (state.phase !== 'intro') return null;
-      return produce(state, (draft) => {
-        draft.domains = domains;
-        Reflect.deleteProperty(draft, 'topic');
-      });
+      const { topic: _topic, ...settings } = state;
+
+      return { ...settings, domains };
     });
   }
 
