@@ -9,7 +9,7 @@ export default {
             if (node.operator === 'delete') {
               context.report({
                 node,
-                message: 'Construct the next object or filter its entries instead of deleting properties.',
+                message: 'Construct the next object instead of deleting properties.',
               });
             }
           },
@@ -22,7 +22,7 @@ export default {
             ) {
               context.report({
                 node,
-                message: 'Do not use Reflect.deleteProperty. Construct the next object or filter its entries.',
+                message: 'Construct the next object instead of using Reflect.deleteProperty.',
               });
             }
           },

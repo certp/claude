@@ -104,8 +104,8 @@ function commitMemoryState<T extends object>(
   storage: StorageWriter = localStorage,
 ): { state: T & JournaledState; pending: boolean; error?: unknown } {
   if (!events.length) {
-    const { memoryPending: _pending, ...clean } = next as T & JournaledState;
-    const state = clean as T & JournaledState;
+    const { memoryPending: _pending, ...clean } = { ...next, memoryPending: undefined };
+    const state = clean as T;
     storage.setItem(key, JSON.stringify(state));
     return { state, pending: false };
   }

@@ -12,6 +12,8 @@ import {
   changeOrder,
   newRound,
   resetRound,
+  retryWrong,
+  exitRetry,
 } from '#/learn/learn-actions.ts';
 import { loadLearn } from '#/learn/learn-session.ts';
 import {
@@ -407,7 +409,9 @@ test('idempotent storage journal and quota recovery', () => {
   assert.equal(JSON.parse(storage.getItem(key)).memoryPending.length, 1);
   storage.fail = false;
   const saved = JSON.parse(storage.getItem(key));
-  assert.equal(flushMemoryState(key, saved, storage).memoryPending, undefined);
+  const clean = flushMemoryState(key, saved, storage);
+  assert.equal(Object.hasOwn(clean, 'memoryPending'), false);
+  assert.equal(Object.hasOwn(saved, 'memoryPending'), true);
   assert.equal(readMemoryLedger(storage).events.length, 2);
   flushMemoryState(key, saved, storage);
   assert.equal(
@@ -417,6 +421,7 @@ test('idempotent storage journal and quota recovery', () => {
   );
   const blank = commitMemoryState('exam', { phase: 'result' }, [], storage);
   assert.equal(blank.pending, false);
+  assert.equal(Object.hasOwn(blank.state, 'memoryPending'), false);
   assert.equal(readMemoryLedger(storage).events.length, 2);
   assert.throws(() => writeMemoryEvents([event('learn1', false)], storage));
   assert.equal(readMemoryLedger(storage).events.length, 2, 'conflict must not alter local ledger');
@@ -536,8 +541,22 @@ test('legacy size-limited rounds resume but new learning orders use the full mat
     resetRound(bank, legacy),
   ]) {
     assert.equal(round.order.length, bank.qs.length);
-    assert.equal(round.size, undefined);
+    assert.equal(Object.hasOwn(round, 'size'), false);
   }
+});
+
+test('retry constructs new answer records and preserves the original round', () => {
+  const original = structuredClone(savedRound);
+  const retry = retryWrong(original, { 3: false });
+  assert.deepEqual(original, savedRound);
+  assert.deepEqual(retry.ans, { 1: ['B'] });
+  assert.deepEqual(retry.checked, {});
+  assert.equal(Object.hasOwn(retry.ans, '3'), false);
+  assert.equal(Object.hasOwn(retry.checked, '3'), false);
+  const resumed = exitRetry(retry);
+  assert.deepEqual(resumed.order, savedRound.order);
+  assert.equal(Object.hasOwn(resumed, 'fullOrder'), false);
+  assert.deepEqual(retry.fullOrder, savedRound.order);
 });
 
 test('backup roundtrip, conflicts, invalid data and transactional rollback', () => {
