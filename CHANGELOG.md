@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0
+
+- [#130] Allow learners to retry the current incorrect question without losing memory history or other answers, and check incomplete multi-answer selections.
+- [#131] Encapsulate learning and exam session updates in composed hooks and named actions, preserve immutable persisted snapshots, and enforce the object-property deletion prohibition in lint.
+- [#123] Improve protected text selection with double-click word selection, repeated-click paragraph selection, scroll persistence and a documented native behavior parity checklist.
+- [#132] Show protected text selection handles only for touch and pen input while preserving the selection toolbar for mouse and keyboard.
+- [#105] Reorganize application domains and adopt native TypeScript 7 and package imports without changing practice behavior.
+
 ## 0.10.2
 
 - [#118] Optimize Playwright CI with a shared Chromium/Firefox synthetic job, two native WebKit shards, a consolidated private smoke job, configurable CI workers and privacy-safe performance summaries; reject diagnostic probe timeouts, upgrade Playwright to 1.65.2 with its matching Ubuntu 26.04 container, and update checkout and setup-node to v7 on ubuntu-latest.

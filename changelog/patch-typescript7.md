@@ -1,1 +1,0 @@
-- [#105] Reorganize application domains and adopt native TypeScript 7 and package imports without changing practice behavior.
