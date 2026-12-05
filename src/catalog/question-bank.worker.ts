@@ -11,6 +11,7 @@ import {
   copyQuestionContent,
   describeQuestion,
   renderQuestionSurface,
+  requiresHtmlParser,
 } from './question-surface.worker';
 import type {
   WorkerRequest,
@@ -22,6 +23,7 @@ import { serveWorkerRequests } from './question-worker-server';
 import { initializeSurfaceParser } from './surface-parser';
 import type { CertId } from './types';
 
+declare const __SYNTHETIC_BANK__: boolean;
 declare const __QUESTION_BANK_MASKS__: Record<CertId, string>;
 
 const sources = {
@@ -91,10 +93,6 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
   if (request.operation === 'question') {
     if (!request.presentation && !import.meta.env.DEV)
       throw new Error('Text reads are not supported');
-    if (request.presentation && request.presentation !== 'presentation') {
-      await surfaceParserReady();
-      signal.throwIfAborted();
-    }
     const view = await readQuestionView(
       bank,
       request.id,
@@ -111,9 +109,40 @@ async function handle(request: WorkerRequest, signal: AbortSignal): Promise<Work
         request.language ?? 'en',
         request.explanationLanguage,
       );
+    if (request.presentation && requiresHtmlParser(view, request.presentation)) {
+      await surfaceParserReady();
+      signal.throwIfAborted();
+    }
     if (isCopyRequest(request.presentation)) return copyQuestionContent(view, request.presentation);
-    if (request.presentation) return renderQuestionSurface(view, request.presentation);
+    if (request.presentation) {
+      const diagram =
+        request.presentation.section === 'explanation' && typeof view.e === 'object'
+          ? view.e.diagram
+          : undefined;
+      if (!diagram) return renderQuestionSurface(view, request.presentation);
+      if (!__SYNTHETIC_BANK__) throw new Error('SVG preview unavailable');
+      const { renderSvgDiagram } = await import('virtual:markdown-svg-renderer');
+      signal.throwIfAborted();
+      const layer = await renderSvgDiagram(diagram, request.presentation, signal);
+      try {
+        signal.throwIfAborted();
 
+        return renderQuestionSurface(view, request.presentation, undefined, undefined, {
+          diagram: layer.canvas,
+          diagramWidth: layer.width,
+        });
+      } finally {
+        layer.canvas.width = 0;
+        layer.canvas.height = 0;
+      }
+    }
+
+    if (
+      typeof view.q !== 'string' ||
+      view.o.some(({ h }) => typeof h !== 'string') ||
+      typeof view.e === 'object'
+    )
+      throw new Error('Compiled Markdown requires protected rendering');
     return view;
   }
 

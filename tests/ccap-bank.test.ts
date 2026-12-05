@@ -29,7 +29,8 @@ test('Professional practice bank preserves source IDs, choice keys and domain me
     [17, 13, 19, 16, 14, 14, 7],
   );
   assert.match(BLUEPRINTS.ccap.source, /1794946331/);
-  assert.equal(bank.qs.filter((q) => q.qualityFlags?.includes('content')).length, 9);
+  // The reviewed v7.3.14 source correction restored all nine missing contexts.
+  assert.equal(bank.qs.filter((q) => q.qualityFlags?.includes('content')).length, 0);
   assert.ok(bank.qs.every((q) => BLUEPRINTS.ccap.domains.some((d) => d.id === q.topic)));
   assert.deepEqual(MEMORY_CERTS, ['ccaf', 'ccao', 'ccdf', 'ccap']);
   for (const q of bank.qs) {

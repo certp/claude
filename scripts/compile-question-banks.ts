@@ -6,6 +6,7 @@ import { packNames, type QuestionRecord } from '#/catalog/protected-question-ban
 import type { CertId } from '#/catalog/types.ts';
 
 import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
+import { compileMarkdownPreview, previewRecords } from './markdown-preview.ts';
 import { deriveBuildMaterial } from './private/build-material.ts';
 import { protectQuestionBank } from './private/protection.ts';
 
@@ -18,9 +19,10 @@ function compileQuestionBanks(masks: Record<CertId, string>) {
   rmSync(assets, { recursive: true, force: true });
   mkdirSync(manifests, { recursive: true });
   mkdirSync(assets, { recursive: true });
+  compileMarkdownPreview();
   for (const cert of Object.keys(masks) as CertId[]) {
     const { bank, chunks } = protectQuestionBank(
-      readQuestions(source, cert) as Iterable<QuestionRecord>,
+      previewRecords(readQuestions(source, cert) as Iterable<QuestionRecord>, cert),
       cert,
       process.env.QUESTION_BANK_ORIGIN ?? '',
       masks[cert],
@@ -29,7 +31,7 @@ function compileQuestionBanks(masks: Record<CertId, string>) {
     const manifest = JSON.stringify(bank);
     writeFileSync(join(manifests, cert + '.json'), manifest);
     console.log(
-      'BANK7 ' +
+      'BANK8 ' +
         cert +
         ' manifest=' +
         Buffer.byteLength(manifest) +

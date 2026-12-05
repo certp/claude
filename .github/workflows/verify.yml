@@ -145,6 +145,8 @@ jobs:
         run: tools/ci/target/release/ci-tools synthetic-workspace --prepare
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Install Markdown preview compiler
+        run: npm install --prefix tests/markdown-poc --ignore-scripts --package-lock=false --no-audit --no-fund
       - name: Build protected synthetic application
         run: tools/ci/target/release/ci-tools private-check npm run build
       - name: Prepare verified aggregate fixtures
@@ -164,6 +166,14 @@ jobs:
       - name: Run WebKit shard with full diagnostics
         if: matrix.browser == 'webkit'
         run: npm run test:e2e -- --project=webkit --shard=${{ matrix.shard }}
+      - name: Upload synthetic Markdown preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: markdown-preview-${{ matrix.browser }}-${{ strategy.job-index }}
+          path: test-results/**/markdown-*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Profile synthetic surface worker (Chromium and Firefox)
         if: matrix.browser == 'chromium-firefox'
         run: npx playwright test --config playwright.surface-benchmark.config.ts --project=chromium --project=firefox
@@ -261,6 +271,12 @@ jobs:
         run: npm run questions:prepare -- --engine-only
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
+      - name: Install isolated Markdown migration dependencies
+        run: npm install --prefix tests/markdown-poc --ignore-scripts --package-lock=false --no-audit --no-fund
+      - name: Validate AI-authored private Markdown candidates
+        run: tools/ci/target/release/ci-tools private-check node tests/markdown-poc/validate-staged-batch.ts
+      - name: Audit private HTML to Markdown migration (aggregate only)
+        run: tools/ci/target/release/ci-tools private-check node tests/markdown-poc/migration-audit.ts
       - name: Check code quality (Vite+)
         id: quality
         run: npm run check
@@ -271,6 +287,7 @@ jobs:
           git diff --exit-code
       - name: Build localhost E2E application
         env:
+          QUESTION_MARKDOWN_PILOT: '1'
           APP_BASE: /claude/
           QUESTION_BANK_ORIGIN: http://127.0.0.1:4173
         run: tools/ci/target/release/ci-tools private-check npm run build
@@ -374,6 +391,7 @@ jobs:
 
       - name: Run protected real-bank smoke tests
         env:
+          QUESTION_MARKDOWN_PILOT: '1'
           APP_BASE: /claude/
         run: >
           tools/ci/target/release/ci-tools private-check npm run test:e2e --
@@ -472,6 +490,10 @@ jobs:
       - name: Install project dependencies
         if: steps.guard.outputs.ready == 'true'
         run: npm ci --no-audit --no-fund
+      - name: Install Markdown preview compiler
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          npm install --prefix tests/markdown-poc --ignore-scripts --package-lock=false --no-audit --no-fund
       - name: Build approved synthetic preview
         if: steps.guard.outputs.ready == 'true'
         env:
