@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 
+import { markdownSvgPlugin } from './scripts/markdown-svg-plugin';
 import { obfuscateQuestionWorker } from './scripts/obfuscate-question-worker';
 import { deriveBuildMaterial } from './scripts/private/build-material';
 import { protectedQuestionBankPlugin } from './scripts/protect-question-bank';
@@ -16,6 +17,7 @@ export default defineConfig({
   base,
   define: {
     __SYNTHETIC_BANK__: JSON.stringify(process.env.QUESTION_BANK_SOURCE === 'synthetic'),
+    ...(process.env.QUESTION_BANK_SOURCE === 'synthetic' ? { global: 'globalThis' } : {}),
     __QUESTION_WORKER_CODES__: JSON.stringify(material.codes),
     __QUESTION_BANK_MASKS__: JSON.stringify(material.masks),
   },
@@ -26,9 +28,13 @@ export default defineConfig({
   },
   test: {
     include: ['tests/**/*.test.ts'],
-    ...(process.env.QUESTION_BANK_SOURCE === 'synthetic'
-      ? { exclude: ['tests/question-banks.test.ts', 'tests/ccap-bank.test.ts'] }
-      : {}),
+    exclude: [
+      '**/node_modules/**',
+      '**/.git/**',
+      ...(process.env.QUESTION_BANK_SOURCE === 'synthetic'
+        ? ['tests/question-banks.test.ts', 'tests/ccap-bank.test.ts']
+        : []),
+    ],
     environment: 'node',
     testTimeout: 30_000,
     restoreMocks: true,
@@ -131,6 +137,7 @@ export default defineConfig({
     format: 'es',
     plugins: () => [
       protectedQuestionBankPlugin(),
+      markdownSvgPlugin(),
       obfuscateQuestionWorker(material.obfuscationSeed),
     ],
   },

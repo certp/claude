@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 
-import { resolveChoiceReferences } from '#/catalog/question-format.ts';
+import { legacyHtml, resolveChoiceReferences } from '#/catalog/question-format.ts';
 import type { RevealedQuestion } from '#/catalog/types.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
 import { useExplanationLanguage } from '#/core/useLanguagePreference.ts';
@@ -109,7 +109,7 @@ export function Explanation({
   retry,
 }: { question: RevealedQuestion } & ExplanationOptions) {
   const { t } = useUiTranslation();
-  const explanation = 'kind' in q ? q.hasExplanation : q.e?.trim();
+  const explanation = 'kind' in q ? q.hasExplanation : legacyHtml(q.e ?? '').trim();
   const resolved =
     typeof explanation === 'string' && explanation
       ? resolveChoiceReferences(explanation, q.o)

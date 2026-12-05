@@ -1,6 +1,13 @@
 import { L } from '#/core/utils.ts';
 
-import type { QuestionMetadata } from './types';
+import type { QuestionMetadata, QuestionText } from './types';
+
+export function legacyHtml(content: QuestionText): string {
+  if (typeof content !== 'string')
+    throw new Error('Compiled Markdown requires protected rendering');
+
+  return content;
+}
 
 // Present only existing stem layout markers; the question bank remains unchanged.
 function formatQuestionStem(stem: string) {

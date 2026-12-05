@@ -10,6 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory() && entry.name === 'node_modules') return [];
     const path = join(dir, entry.name);
 
     return entry.isDirectory() ? walk(path) : [path];
