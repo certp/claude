@@ -1,0 +1,18 @@
+name: Redeploy Production
+
+on:
+  workflow_dispatch:
+
+jobs:
+  redeploy:
+    # A reusable workflow cannot elevate the caller's permissions. Its individual
+    # jobs still use their narrower permissions; publish-release is skipped.
+    permissions:
+      contents: write
+      pull-requests: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/verify.yml
+    with:
+      redeploy: true
+    secrets: inherit
