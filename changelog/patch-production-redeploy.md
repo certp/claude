@@ -1,0 +1,1 @@
+- [#135] Add manual GitHub Pages recovery for the current published version without creating a new release.
