@@ -47,7 +47,9 @@ jobs:
           fi
       - name: Check out published revision for recovery
         if: inputs.redeploy
-        run: git checkout --detach '${{ steps.source.outputs.sha }}'
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: git checkout --detach "$SOURCE_SHA"
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version

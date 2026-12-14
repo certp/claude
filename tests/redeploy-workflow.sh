@@ -54,7 +54,17 @@ git commit -qm wrong-version
 git tag v1.2.3
 git checkout -q main
 reject
+# Even an ancestor tag must contain the matching VERSION.
+printf '0.0.1\n' > VERSION
+git add VERSION
+git commit -qm wrong-version-on-main
+git tag -f v1.2.3 HEAD
+printf '1.2.3\n' > VERSION
+git add VERSION
+git commit -qm restore-version
+reject
 git tag -f v1.2.3 "$released"
+# A newly bumped version without a published release must fail closed.
 printf '1.2.4\n' > VERSION
 reject
 echo 'Production recovery regression tests passed.'
