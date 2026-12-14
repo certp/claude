@@ -13,10 +13,11 @@ import {
   type ProtectedQuestionBank,
 } from '#/catalog/protected-question-bank.ts';
 import { QUESTION_COUNTS } from '#/catalog/question-counts.ts';
-import type { CertId } from '#/catalog/types.ts';
+import type { CertId, QuestionText } from '#/catalog/types.ts';
 import { isBuildVersion } from '#/core/build-version.ts';
 
 import { readQuestions } from '../questions/scripts/assemble-banks.mjs';
+import { previewRecords } from './markdown-preview.ts';
 import { deriveBuildMaterial } from './private/build-material.ts';
 
 const seed = process.env.QUESTION_BUILD_SEED ?? '';
@@ -40,8 +41,8 @@ const files = readdirSync(output, { recursive: true, withFileTypes: true }).filt
   entry.isFile(),
 );
 assert.ok(
-  !files.some((entry) => /\.(?:map|json)$/i.test(entry.name)),
-  'No raw JSON or source maps in output',
+  !files.some((entry) => /\.(?:map|json|md|markdown)$/i.test(entry.name)),
+  'No raw JSON, Markdown or source maps in output',
 );
 assert.ok(!chunks.some((name) => name.endsWith('.map')), 'Source maps must not be published');
 assert.ok(
@@ -61,6 +62,14 @@ for (const [cert, mask] of Object.entries(material.masks)) {
   );
 }
 console.log('PHASE3 worker bytes=' + Buffer.byteLength(workerCode));
+const svgChunks = chunks.filter((name) => /^_?svg-renderer-[\w-]+\.js$/.test(name));
+const synthetic = process.env.QUESTION_BANK_SOURCE === 'synthetic';
+assert.equal(svgChunks.length, synthetic ? 1 : 0, 'Unexpected SVG renderer chunk');
+if (synthetic) {
+  const svgBytes = readFileSync(join(output, 'assets', svgChunks[0])).byteLength;
+  assert.ok(svgBytes <= 350_000, 'SVG renderer exceeds 350 KB separate chunk budget');
+  console.log('SVG renderer bytes=' + svgBytes);
+}
 assert.ok(
   !outputText.some((value) => /\/\/[#@]\s*sourceMappingURL=data:/i.test(value)),
   'No inline source maps in output',
@@ -71,13 +80,23 @@ function assertKeys(value: object, keys: string[], label: string) {
 }
 
 function contentStrings(question: QuestionRecord) {
+  const flatten = (content: QuestionText | undefined) =>
+    typeof content === 'object'
+      ? [
+          JSON.stringify(content),
+          content.runs.map(({ text }) => text).join(''),
+          ...content.runs.map(({ text }) => text),
+          content.diagram?.svg,
+        ]
+      : [content];
+
   const values = [
     ...Object.values(question.questions).flatMap(({ stem, choices }) => [
-      stem,
-      ...Object.values(choices),
+      ...flatten(stem),
+      ...Object.values(choices).flatMap(flatten),
     ]),
-    ...Object.values(question.explanations).flatMap(({ html, tip }) => [
-      html,
+    ...Object.values(question.explanations).flatMap(({ html, markdown, tip }) => [
+      ...flatten(markdown ?? html),
       tip?.text,
       tip?.contrast,
       ...(tip?.cues ?? []).flatMap(({ phrase, label }) => [phrase, label]),
@@ -132,7 +151,10 @@ for (const cert of Object.keys(QUESTION_COUNTS) as CertId[]) {
   );
   let count = 0;
   const source = fileURLToPath(new URL('../questions/data/', import.meta.url));
-  for (const question of readQuestions(source, cert) as Iterable<QuestionRecord>) {
+  for (const question of previewRecords(
+    readQuestions(source, cert) as Iterable<QuestionRecord>,
+    cert,
+  )) {
     assert.equal(reader.metadata[count++]?.id, question.id, 'Question order mismatch');
     assert.ok(isDeepStrictEqual(await reader.read(question.id), question), 'Record mismatch');
     for (const value of contentStrings(question)) {

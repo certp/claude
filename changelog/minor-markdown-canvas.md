@@ -1,0 +1,1 @@
+- [#133] Introduce native multilingual Markdown migration with AI-assisted authoring, independent integrity validation, typed v8 encrypted content, synthetic beautiful-mermaid previews, and an opt-in private three-record Associate rendering pilot verified through cross-browser smoke tests; keep the original HTML baseline and synthetic-only public previews.

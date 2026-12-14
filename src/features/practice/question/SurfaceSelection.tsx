@@ -18,7 +18,7 @@ import { overlayContainer } from '#/ui/components/overlay-container.ts';
 
 const SELECTION_START = 'protected-selection-start';
 
-type Geometry = { width: number; height: number; boxes: GlyphBox[] };
+type Geometry = { width: number; height: number; boxes: GlyphBox[]; textOnly?: boolean };
 type Selection = { anchor: number; focus: number; handles: boolean };
 type Gesture = {
   pointer: number;
@@ -329,6 +329,7 @@ export function SurfaceSelection({
         tabIndex={withinChoice ? -1 : 0}
         data-selection-overlay
         className="absolute inset-0 cursor-text touch-pan-y outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-ring"
+        style={geometry.textOnly ? { height: geometry.height + 'px' } : undefined}
         onPointerDown={(event) => begin(event)}
         onPointerMove={move}
         onPointerUp={finish}

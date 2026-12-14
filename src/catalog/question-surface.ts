@@ -2,6 +2,7 @@ import type { CertId, DisplayLanguage, QuestionMetadata } from './types';
 
 export type QuestionPresentation = QuestionMetadata & {
   kind: 'protected';
+  contentFormat?: 'markdown';
   cert: CertId;
   language: DisplayLanguage;
   translationLocale?: DisplayLanguage;
@@ -48,6 +49,7 @@ export type SurfaceFrame = {
   width: number;
   height: number;
   geometry?: GlyphBox[];
+  textHeight?: number;
 };
 
 export type CopyRequest =

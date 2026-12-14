@@ -9,9 +9,13 @@ import type {
   SurfaceRequest,
 } from './question-surface';
 import { richTextRuns, type SurfaceProfiler, type TextRun } from './surface-parser';
-import type { CertId, DisplayLanguage, QuestionView } from './types';
+import type { CertId, DisplayLanguage, QuestionText, QuestionView } from './types';
 
 export { richTextRuns } from './surface-parser';
+
+function hasContent(value: QuestionText | undefined) {
+  return typeof value === 'string' ? !!value.trim() : !!value?.runs.length;
+}
 
 export function describeQuestion(
   view: QuestionView,
@@ -32,7 +36,8 @@ export function describeQuestion(
     explanationLanguage,
     qualityFlags,
     ...(a ? { a: [...a] } : {}),
-    hasExplanation: !!e?.trim(),
+    hasExplanation: hasContent(e),
+    ...(typeof view.q !== 'string' ? { contentFormat: 'markdown' as const } : {}),
     missingExplanation,
     tipInfo: tip
       ? {
@@ -44,24 +49,48 @@ export function describeQuestion(
   };
 }
 
+// Only the requested content can require the legacy HTML/WASM parser.
+export function requiresHtmlParser(view: QuestionView, request: SurfaceRequest | CopyRequest) {
+  if (!('section' in request)) {
+    return request.copy === 'question'
+      ? typeof view.q === 'string' || view.o.some(({ h }) => typeof h === 'string')
+      : typeof view.e === 'string';
+  }
+  if (request.section === 'stem') return typeof view.q === 'string';
+  if (request.section === 'choice')
+    return typeof view.o.find(({ k }) => k === request.choiceKey)?.h === 'string';
+  if (request.section === 'explanation') return typeof view.e === 'string';
+
+  return false;
+}
+
 export function contentRuns(
   view: QuestionView,
   request: Pick<SurfaceRequest, 'section' | 'order' | 'choiceKey'>,
   parse: typeof richTextRuns = richTextRuns,
   profile?: SurfaceProfiler,
 ): TextRun[] {
-  if (request.section === 'stem') return parse(formatQuestionStem(view.q), profile);
+  if (request.section === 'stem')
+    return typeof view.q === 'string' ? parse(formatQuestionStem(view.q), profile) : view.q.runs;
   if (request.section === 'choice') {
     const choice = view.o.find(({ k }) => k === request.choiceKey);
     if (!choice) throw new Error('Unknown choice');
-    return parse(choice.h, profile);
+    return typeof choice.h === 'string' ? parse(choice.h, profile) : choice.h.runs;
   }
   if (!view.a) throw new Error('Solution not revealed');
   if (request.section === 'explanation') {
     const options = request.order.map((k) => ({ k }));
-    const resolved = resolveChoiceReferences(view.e ?? '', options);
-    if (resolved === null) throw new Error('Invalid choice references');
-    return parse(resolved, profile);
+
+    const resolve = (value: string) => {
+      const resolved = resolveChoiceReferences(value, options);
+      if (resolved === null) throw new Error('Invalid choice references');
+
+      return resolved;
+    };
+
+    if (typeof view.e === 'object')
+      return view.e.runs.map((run) => ({ ...run, text: resolve(run.text) }));
+    return view.e === undefined ? [] : parse(resolve(view.e), profile);
   }
   if (request.section === 'tip') return [{ text: view.tip?.text ?? '' }];
   if (request.section === 'contrast') return [{ text: view.tip?.contrast ?? '' }];
@@ -110,7 +139,7 @@ export function copyQuestionContent(view: QuestionView, request: CopyRequest): s
   }
 
   if (request.copy === 'explanation') {
-    if (!view.a || !view.e?.trim()) throw new Error('Explanation unavailable');
+    if (!view.a || !hasContent(view.e)) throw new Error('Explanation unavailable');
     return text(contentRuns(view, { section: 'explanation', order }));
   }
 
@@ -282,6 +311,8 @@ export function layoutTextRuns(
 
 export type SurfaceRenderOptions = {
   cacheMetrics?: boolean;
+  diagram?: ImageBitmap | OffscreenCanvas;
+  diagramWidth?: number;
 };
 
 export function renderQuestionSurface(
@@ -318,106 +349,115 @@ export function renderQuestionSurface(
   )
     throw new Error('Invalid surface layout');
   const canvas = new OffscreenCanvas(1, 1);
-  const context = canvas.getContext('2d', { willReadFrequently: false });
-  if (!context) throw new Error('Canvas context unavailable');
-  let start = profile ? performance.now() : 0;
-  const runs = contentRuns(view, request, parse, profile);
-  if (profile) {
-    profile('content', performance.now() - start);
-    start = performance.now();
-  }
-
-  // Cache exact full-string metrics (never approximate grapheme widths by addition).
-  // Bound the cache to this render; do not retain question text between requests.
-  const cache = new Map<string, Map<string, number>>();
-  const cacheMetrics = options.cacheMetrics !== false;
-  let entries = 0;
-  let currentFont: string | undefined;
-  let resolvedFont = '';
-
-  const setFont = (font: string) => {
-    if (!cacheMetrics || currentFont !== font) {
-      context.font = font;
-      currentFont = font;
-      if (cacheMetrics) resolvedFont = context.font;
-      profile?.('fontAssignments', 1);
-    }
-  };
-
-  const measure = (text: string, font: string) => {
-    setFont(font);
-    // A browser can ignore an invalid font assignment. Cache by the actual font,
-    // so such requests cannot reuse metrics measured with a different fallback.
-    const eligible = cacheMetrics && text.length <= 256;
-    const actualFont = eligible ? resolvedFont : '';
-    const widths = eligible ? cache.get(actualFont) : undefined;
-    const cached = widths?.get(text);
-    if (cached !== undefined) {
-      profile?.('measureHits', 1);
-      return cached;
-    }
-    profile?.('measureCalls', 1);
-    const measured = context.measureText(text).width;
-    if (eligible && entries < 2048) {
-      if (widths) widths.set(text, measured);
-      else cache.set(actualFont, new Map([[text, measured]]));
-      entries++;
+  try {
+    const context = canvas.getContext('2d', { willReadFrequently: false });
+    if (!context) throw new Error('Canvas context unavailable');
+    let start = profile ? performance.now() : 0;
+    const runs = contentRuns(view, request, parse, profile);
+    if (profile) {
+      profile('content', performance.now() - start);
+      start = performance.now();
     }
 
-    return measured;
-  };
+    // Cache exact full-string metrics (never approximate grapheme widths by addition).
+    // Bound the cache to this render; do not retain question text between requests.
+    const cache = new Map<string, Map<string, number>>();
+    const cacheMetrics = options.cacheMetrics !== false;
+    let entries = 0;
+    let currentFont: string | undefined;
+    let resolvedFont = '';
 
-  const layout = layoutTextRuns(runs, request, measure);
-  if (profile) {
-    profile('layout', performance.now() - start);
-    start = performance.now();
-  }
-  const pixelWidth = Math.ceil(width * dpr);
-  const pixelHeight = Math.ceil(layout.height * dpr);
-  if (pixelHeight > 16384 || pixelWidth * pixelHeight > 16_777_216)
-    throw new Error('Protected surface exceeds pixel budget');
-  canvas.width = pixelWidth;
-  canvas.height = pixelHeight;
-  // Resizing resets Canvas state and scaling may affect browser font metrics.
-  // Never share measurements between the unscaled layout and drawing contexts.
-  cache.clear();
-  entries = 0;
-  currentFont = undefined;
-  context.scale(dpr, dpr);
-  context.fillStyle = color;
-  context.textBaseline = 'top';
-  for (const fragment of layout.fragments) {
-    setFont(fragment.font);
-    context.fillText(fragment.text, fragment.x, fragment.y + (lineHeight - fontSize) / 2);
-  }
-  if (profile) {
-    profile('draw', performance.now() - start);
-    start = performance.now();
-  }
-  const geometry = request.selectable
-    ? textGeometry(layout.fragments, runs.map((run) => run.text).join(''), lineHeight, measure)
-    : undefined;
-  if (profile) {
-    profile('geometry', performance.now() - start);
-    start = performance.now();
-  }
-  // Drop references to transient strings; JavaScript GC does not guarantee zeroization.
-  cache.clear();
-  runs.length = 0;
-  layout.fragments.length = 0;
+    const setFont = (font: string) => {
+      if (!cacheMetrics || currentFont !== font) {
+        context.font = font;
+        currentFont = font;
+        if (cacheMetrics) resolvedFont = context.font;
+        profile?.('fontAssignments', 1);
+      }
+    };
 
-  // Synchronous readback avoids relying on cross-thread ImageBitmap/GPU ownership.
-  const pixels = context.getImageData(0, 0, pixelWidth, pixelHeight).data;
-  canvas.width = 0;
-  canvas.height = 0;
-  profile?.('readback', performance.now() - start);
+    const measure = (text: string, font: string) => {
+      setFont(font);
+      // A browser can ignore an invalid font assignment. Cache by the actual font,
+      // so such requests cannot reuse metrics measured with a different fallback.
+      const eligible = cacheMetrics && text.length <= 256;
+      const actualFont = eligible ? resolvedFont : '';
+      const widths = eligible ? cache.get(actualFont) : undefined;
+      const cached = widths?.get(text);
+      if (cached !== undefined) {
+        profile?.('measureHits', 1);
+        return cached;
+      }
+      profile?.('measureCalls', 1);
+      const measured = context.measureText(text).width;
+      if (eligible && entries < 2048) {
+        if (widths) widths.set(text, measured);
+        else cache.set(actualFont, new Map([[text, measured]]));
+        entries++;
+      }
 
-  return {
-    pixels,
-    pixelWidth,
-    pixelHeight,
-    width,
-    height: layout.height,
-    ...(geometry ? { geometry } : {}),
-  };
+      return measured;
+    };
+
+    const layout = layoutTextRuns(runs, request, measure);
+    if (profile) {
+      profile('layout', performance.now() - start);
+      start = performance.now();
+    }
+    const bitmap = options.diagram;
+    const diagramWidth = bitmap ? Math.min(width, options.diagramWidth ?? bitmap.width / 2) : 0;
+    const diagramHeight = bitmap ? (diagramWidth * bitmap.height) / bitmap.width : 0;
+    const diagramY = layout.height + lineHeight / 2;
+    const height = bitmap ? Math.ceil(diagramY + diagramHeight) : layout.height;
+    const pixelWidth = Math.ceil(width * dpr);
+    const pixelHeight = Math.ceil(height * dpr);
+    if (pixelHeight > 16384 || pixelWidth * pixelHeight > 16_777_216)
+      throw new Error('Protected surface exceeds pixel budget');
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
+    // Resizing resets Canvas state and scaling may affect browser font metrics.
+    // Never share measurements between the unscaled layout and drawing contexts.
+    cache.clear();
+    entries = 0;
+    currentFont = undefined;
+    context.scale(dpr, dpr);
+    context.fillStyle = color;
+    context.textBaseline = 'top';
+    for (const fragment of layout.fragments) {
+      setFont(fragment.font);
+      context.fillText(fragment.text, fragment.x, fragment.y + (lineHeight - fontSize) / 2);
+    }
+    if (bitmap) context.drawImage(bitmap, 0, diagramY, diagramWidth, diagramHeight);
+    if (profile) {
+      profile('draw', performance.now() - start);
+      start = performance.now();
+    }
+    const geometry = request.selectable
+      ? textGeometry(layout.fragments, runs.map((run) => run.text).join(''), lineHeight, measure)
+      : undefined;
+    if (profile) {
+      profile('geometry', performance.now() - start);
+      start = performance.now();
+    }
+    // Drop references to transient strings; JavaScript GC does not guarantee zeroization.
+    cache.clear();
+    layout.fragments.length = 0;
+
+    // Synchronous readback avoids relying on cross-thread ImageBitmap/GPU ownership.
+    const pixels = context.getImageData(0, 0, pixelWidth, pixelHeight).data;
+    profile?.('readback', performance.now() - start);
+
+    return {
+      pixels,
+      pixelWidth,
+      pixelHeight,
+      width,
+      height,
+      ...(bitmap ? { textHeight: layout.height } : {}),
+      ...(geometry ? { geometry } : {}),
+    };
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }

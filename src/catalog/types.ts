@@ -1,6 +1,7 @@
 import type { MemoryEvent } from '#/memory/types.ts';
 
 import type { QuestionPresentation } from './question-surface';
+import type { TextRun } from './surface-parser';
 
 export type CertId = 'ccaf' | 'ccao' | 'ccdf' | 'ccap';
 
@@ -16,7 +17,13 @@ export type StudyLanguage =
   | 'bilingual'
   | `bilingual:${Exclude<DisplayLanguage, 'en'>}`;
 
-export type Choice = { k: string; h: string };
+export type SvgDiagram = { svg: string; width: number; height: number };
+
+export type MarkdownContent = { format: 'markdown-v1'; runs: TextRun[]; diagram?: SvgDiagram };
+
+export type QuestionText = string | MarkdownContent;
+
+export type Choice = { k: string; h: QuestionText };
 
 export type AnswerTip = {
   kind?: string;
@@ -28,16 +35,20 @@ export type AnswerTip = {
 export type QuestionContent = {
   id: string;
   topic: string;
-  q: string;
+  q: QuestionText;
   o: Choice[];
   m: number;
   qualityFlags?: string[];
-  translation?: { q: string; choices: Record<string, string>; locale?: DisplayLanguage };
+  translation?: {
+    q: QuestionText;
+    choices: Record<string, QuestionText>;
+    locale?: DisplayLanguage;
+  };
 };
 
 export type QuestionSolution = {
   a: string[];
-  e?: string;
+  e?: QuestionText;
   tip?: AnswerTip;
   missingExplanation?: boolean;
 };

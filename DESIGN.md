@@ -106,3 +106,9 @@ The question-language selector controls stems and choices. Learning and post-sub
 ### Preview environments
 
 The application footer shows the version. Preview builds append the PR number and its seven-character head commit SHA. The revision label tooltip includes the full PR head and actual checked-out build commit (which may be a synthetic merge commit). Production and local development omit preview metadata. Do not alter the production origin or storage keys.
+
+### Synthetic Markdown preview experiment
+
+Show a small outline Markdown format badge next to the question number when the protected question presentation identifies compiled Markdown. The format label is technical metadata, not question content.
+
+The one-question synthetic preview uses the existing question and explanation typography. Its terminal diagram is rasterized at build time, displayed inside the protected Canvas, scales down to its container, and never introduces an SVG or image DOM element into the reader. Selection is restricted to prose; the explanation copy includes the diagram's textual description, not the image. This experiment does not change the normal production appearance.

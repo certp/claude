@@ -1,0 +1,49 @@
+name: Markdown Canvas spike
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'tests/markdown-poc/**'
+      - '.github/workflows/markdown-canvas-spike.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  markdown-canvas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-resolute
+      options: --user 1001 --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - name: Install application test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install isolated spike dependencies
+        run: npm install --prefix tests/markdown-poc --ignore-scripts --package-lock=false --no-audit --no-fund
+      - name: Install isolated SVG candidate renderers
+        run: npm install --prefix tests/markdown-poc/svg-experiment --ignore-scripts --package-lock=false --no-audit --no-fund
+      - name: Verify Markdown compilation and migration tooling
+        run: node --test tests/markdown-poc/markdown-migration.node-test.ts tests/markdown-poc/ai-candidate.node-test.ts tests/markdown-poc/source-record.node-test.ts
+      - name: Verify synthetic Markdown and Mermaid
+        run: npx playwright test --config tests/markdown-poc/playwright.config.ts
+      - name: Upload synthetic canvas screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-markdown-canvas
+          path: |
+            tests/markdown-poc/test-results/**/canvas-*.png
+            tests/markdown-poc/test-results/**/markdown-performance-*.json
+            tests/markdown-poc/test-results/**/svg-candidates-*.json
+            tests/markdown-poc/test-results/**/svg-candidates-*.png
+          if-no-files-found: ignore
+          retention-days: 7

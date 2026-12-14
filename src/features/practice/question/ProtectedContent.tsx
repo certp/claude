@@ -50,6 +50,7 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
     width: number;
     height: number;
     boxes: GlyphBox[];
+    textOnly?: boolean;
   }>();
   const order = JSON.stringify(question.o.map(({ k }) => k));
   const { id, cert, language } = question;
@@ -128,7 +129,11 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
               frame.height <= 0 ||
               frame.pixelWidth !== Math.ceil(request.width * request.dpr) ||
               frame.pixelHeight !== Math.ceil(frame.height * request.dpr) ||
-              frame.pixels.length !== frame.pixelWidth * frame.pixelHeight * 4
+              frame.pixels.length !== frame.pixelWidth * frame.pixelHeight * 4 ||
+              (frame.textHeight !== undefined &&
+                (!Number.isSafeInteger(frame.textHeight) ||
+                  frame.textHeight <= 0 ||
+                  frame.textHeight > frame.height))
             )
               throw new Error('Invalid protected frame');
             target.width = frame.pixelWidth;
@@ -146,7 +151,13 @@ function ProtectedCanvas({ question, section, choiceKey, className }: Props) {
             retry = 0;
             setGeometry(
               frame.geometry
-                ? { key, width: frame.width, height: frame.height, boxes: frame.geometry }
+                ? {
+                    key,
+                    width: frame.width,
+                    height: frame.textHeight ?? frame.height,
+                    boxes: frame.geometry,
+                    textOnly: frame.textHeight !== undefined,
+                  }
                 : undefined,
             );
             setState({ key, status: 'ready' });

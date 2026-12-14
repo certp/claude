@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { formatQuestionStem } from '#/catalog/question-format.ts';
+import { formatQuestionStem, legacyHtml } from '#/catalog/question-format.ts';
 import type { DisplayQuestion, ReviewStatus } from '#/catalog/types.ts';
 import { useUiTranslation } from '#/core/i18n.ts';
 import { L } from '#/core/utils.ts';
@@ -55,6 +55,14 @@ export function QuestionCard({
           >
             {t('common.questionNumber', { count: number })}
           </Badge>
+          {'kind' in q && q.contentFormat === 'markdown' && (
+            <Badge
+              variant="outline"
+              data-content-format="markdown"
+            >
+              Markdown
+            </Badge>
+          )}
           {mode === 'review' && status && (
             <span
               className={
@@ -116,12 +124,12 @@ export function QuestionCard({
         ) : (
           <>
             <Rich
-              html={formatQuestionStem(q.q)}
+              html={formatQuestionStem(legacyHtml(q.q))}
               lang={q.translation ? 'en' : undefined}
             />
             {q.translation && (
               <Rich
-                html={formatQuestionStem(q.translation.q)}
+                html={formatQuestionStem(legacyHtml(q.translation.q))}
                 lang={q.translation.locale ?? 'vi'}
                 className="question-translation mt-3 border-l-2 border-primary/30 pl-3 text-sm font-normal text-muted 3xl:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
               />
@@ -220,12 +228,12 @@ export function QuestionCard({
                 ) : (
                   <>
                     <Rich
-                      html={'h' in op ? op.h : ''}
+                      html={'h' in op ? legacyHtml(op.h) : ''}
                       lang={q.translation ? 'en' : undefined}
                     />
                     {q.translation && (
                       <Rich
-                        html={q.translation.choices[op.k]}
+                        html={legacyHtml(q.translation.choices[op.k])}
                         lang={q.translation.locale ?? 'vi'}
                         className="choice-translation mt-1 text-sm text-muted 3xl:text-base [&:lang(ja)]:leading-[1.75] [&:lang(vi)]:italic"
                       />
